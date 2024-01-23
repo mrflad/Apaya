@@ -1,0 +1,16 @@
+﻿namespace SCBR.Models.Piditi
+{
+    public class GetHeaderPicklist
+    {
+        public int IdHeaderPicklist { get; set; }
+        public int IdStatus { get; set; }
+        public string Initial { get; set; }
+        public string StatusName { get; set; }
+        public int DepartureSite { get; set; }
+        public string AuditUsername { get; set; }
+        public DateTime AuditDateTime { get; set; }
+        public char AuditActivity { get; set; }
+        public int WaveNumber { get; set; }
+        public bool IsBalanced { get; set; }
+    }
+    }

@@ -1,0 +1,177 @@
+﻿@using System.Globalization;
+@using Microsoft.AspNetCore.Components.Web
+@inject IELogBookServices LogBookServices
+@inject NavigationManager navigate
+@inject ILoginServices loginService
+@inject IJSRuntime iJSRuntime;
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/DashboardLogBook"
+
+
+@if (userPriv.Contains("VW"))
+{
+    @if (alertMessage != "")
+    {
+        <div class="alert alert-danger" role="alert">
+            @alertMessage
+        </div>
+    }
+
+
+
+    <figure>
+        <blockquote class="blockquote">
+            <h3>Dashboard LogBook</h3>
+        </blockquote>
+        <figcaption class="blockquote-footer">
+            Loss Prevention
+        </figcaption>
+    </figure>
+    <hr />
+    <br />
+
+
+    <Tabs @bind-ActiveKey="@activeKey" OnChange="OnTabChange" Animated>
+        <TabPane Tab="Bulanan" Key="1">
+            <div class="form-group row mb-3">
+            <label for="ItemNo" class="col-sm-2 col-form-label">Nama Site</label>
+            <div class="col-sm-4">
+                <input type="text" class="form-control" @bind="SiteName" disabled />
+            </div>
+            <div class="col-sm-3 col-md-2 mt-2 mt-md-0">
+                @if (userPriv.Contains("ED"))
+                    {
+                        <button type="button" class="btn btn-warning" data-toggle="modal" data-target="#incidentAccidentPreviewModal">Search</button>
+                    }
+                </div>
+            </div>
+            <div class="form-group row mb-3">
+                <label for="ItemData" class="col-sm-2 col-form-label">Tahun</label>
+                <div class="col-sm-2">
+                    <div class="form-group">
+                        <select class="form-select" id="exampleFormControlSelect1" @onchange="@((ChangeEventArgs e) => OnChangeType(e))">
+                            @foreach (var proc in DataYear)
+                            {
+                                <option value="@proc">@proc</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-md-2 mt-2 mt-md-0">
+                    <button type="button" class="btn btn-primary" @onclick="@(() => ProcessDataMonth())">Process</button>
+                </div>
+            </div>
+            <br />
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-2 text-center"><strong>Data LogBook Bulanan</strong></h5>
+
+                    @if (ChartDataMonth.Count() != 0)
+                    {
+                        <AntDesign.Charts.Column Data=ChartDataMonth Config="ChartDataMonthConfig" />
+                    }
+
+                </div>
+        </div>
+        </TabPane>
+        <TabPane Tab="Tahunan" Key="2">
+            <div class="form-group row mb-3">
+                <label for="ItemNo" class="col-sm-2 col-form-label">Nama Site</label>
+                <div class="col-sm-4">
+                    <input type="text" class="form-control" @bind="SiteName" disabled />
+                </div>
+                <div class="col-sm-3 col-md-2 mt-2 mt-md-0">
+                    @if (userPriv.Contains("ED"))
+                    {
+                        <button type="button" class="btn btn-warning" data-toggle="modal" data-target="#incidentAccidentPreviewModal">Search</button>
+                    }
+                </div>
+            </div>
+            <div class="form-group row mb-3">
+                <label for="ItemData" class="col-sm-2 col-form-label">Tahun</label>
+                <div class="col-sm-2">
+                    <div class="form-group">
+                        <select class="form-select" id="exampleFormControlSelect1" @bind="@Year">
+                            @foreach (var proc in DataYear)
+                            {
+                                <option value="@proc">@proc</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-md-2 mt-2 mt-md-0">
+                    <button type="button" class="btn btn-primary" @onclick="@(() => ProcessDataYear())">Process</button>
+                </div>
+            </div>
+            <br />
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-2 text-center"><strong>Data LogBook Tahunan</strong></h5>
+
+                    @if (ChartDataYear.Count() != 0)
+                    {
+                        <Pie Data=ChartDataYear Config="ChartDataYearConfig" />
+                    }
+
+                </div>
+            </div>
+        </TabPane>
+
+    </Tabs>
+
+
+    <div id="incidentAccidentPreviewModal" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-l modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">List of Sites</h5>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped ">
+                            <thead>
+                                <tr class="align-text-top">
+                                    <th>Action</th>
+                                    <th>Id Site</th>
+                                    <th>Site Name</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var data in SiteArea)
+                                {
+                                    <tr>
+                                        <td><button type="button" class="btn btn-warning" @onclick="() => GetSite(data.IdSite)" data-dismiss="modal">Pilih</button></td>
+                                        <td>@data.IdSite.ToString()</td>
+                                        <td>@data.SiteName.ToString()</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <h3>User Verification Process...</h3>
+        </div>
+    </div>
+}
+
+
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}
+

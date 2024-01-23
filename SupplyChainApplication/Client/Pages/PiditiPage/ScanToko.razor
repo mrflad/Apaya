@@ -1,0 +1,51 @@
+﻿@page "/ScanToko"
+
+<div class="container mt-3">
+    <div class="mb-3">
+        <label for="waveNumber" class="form-label">No Koli:</label>
+        <input type="text" class="form-control" id="waveNumber" @bind="NoKoli" />
+    </div>
+
+    <div class="mb-3">
+        <label for="barcode" class="form-label">Barcode:</label>
+        <div class="input-group">
+            <input type="text" class="form-control" id="barcode" @bind="Barcode" @oninput="HandleInput" />
+            <button class="btn btn-danger" @onclick="ClearBarcode">Delete</button>
+        </div>
+    </div>
+
+    @if (itemDetails != null && itemDetails.Count > 0)
+    {
+        <ul class="list-group">
+            @foreach (var item in itemDetails)
+            {
+                <li class="list-group-item">
+                    <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center">
+                        <div class="flex-grow-1 mb-2 mb-lg-0">
+                            <div><strong>Item No:</strong> @item.ItemNo</div>
+                            <div><strong>Item Name:</strong> @item.Description</div>
+                            <div><strong>Initial:</strong> @item.Initial</div>
+                            <div class="d-flex flex-column flex-lg-row">
+                                <input type="number" class="form-control mb-2 mb-lg-0 me-lg-2" @bind-value="@item.Qty" placeholder="Qty" style="width: 100px;" />
+                                <input type="text" class="form-control mb-2 mb-lg-0" @bind-value="@item.Lottable2" placeholder="Lottable2" style="width: 150px;" />
+
+                                <input type="date" class="form-control" id="tanggalPilih" placeholder="Kadaluarsa" @bind="tanggalPilihan" style="width: 150px;" />
+                              @*   <input type="text" class="form-control mb-2 mb-lg-0" @bind-value="@item.Lottable2" placeholder="Lottable2" style="width: 150px;" /> *@
+                            </div>
+                        </div>
+                        <button class="btn btn-danger btn-sm" @onclick="() => DeleteItem(item)">Delete</button>
+                    </div>
+                </li>
+            }
+        </ul>
+        <button class="btn btn-primary mt-3" @onclick="PrepareAndSubmitData">Submit</button>
+    }
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-warning">
+            @errorMessage
+        </div>
+    }
+
+</div>

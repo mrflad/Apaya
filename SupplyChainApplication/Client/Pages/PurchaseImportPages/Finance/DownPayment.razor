@@ -1,0 +1,354 @@
+﻿@using Microsoft.AspNetCore.Components.Web
+@inject IPurchaseImportServices PurchaseImportServices
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/DownPayment"
+
+@if (userPriv.Contains("VW"))
+{
+    <h3>Down Payment</h3>
+    <hr />
+
+    <form>
+        <div class="form-group row mb-3">
+            <label for="ItemNo" class="col-sm-2 col-form-label">PI Number</label>
+            <div class="col-sm-3">
+                <input type="text" class="form-control" id="ItemNo" @bind="DP.PINumber" disabled />
+            </div>
+            <div class="col-sm-3">
+                <button type="button" class="btn btn-info" data-toggle="modal" data-target="#incidentAccidentPreviewModal">Search</button>
+            </div>
+        </div>
+        <div class="form-group row mb-2">
+            <label for="ItemData" class="col-sm-2 col-form-label">PO Number</label>
+            <div class="col-sm-10">
+                <input type="text" class="form-control" id="ItemData" @bind="PoNumber" disabled />
+            </div>
+        </div>
+        <div class="form-group row mb-2">
+            <label for="ItemData" class="col-sm-2 col-form-label">ID System</label>
+            <div class="col-sm-10">
+                <input type="text" class="form-control" id="ItemData" @bind="IdSystem" disabled />
+            </div>
+        </div>
+        <div class="form-group row mb-2">
+            <label for="ItemData" class="col-sm-2 col-form-label">ID Vendor</label>
+            <div class="col-sm-10">
+                <input type="text" class="form-control" id="ItemData" @bind="DP.IdVendor" disabled />
+            </div>
+        </div>
+        <div class="form-group row mb-2">
+            <label for="ItemData" class="col-sm-2 col-form-label">Vendor Name</label>
+            <div class="col-sm-10">
+                <input type="text" class="form-control" id="ItemData" @bind="DP.VendorName" disabled />
+            </div>
+        </div>
+        <div class="form-group row mb-2">
+            <label for="ItemData" class="col-sm-2 col-form-label">PI Value</label>
+            <div class="col-sm-10">
+                <input type="text" class="form-control" id="ItemData" value="@DP.PIValue.ToString("N2")" disabled />
+            </div>
+        </div>
+        <div class="form-group row mb-2">
+            <label for="ItemData" class="col-sm-2 col-form-label">Extra Freight Cost</label>
+            <div class="col-sm-10">
+                <input type="text" class="form-control" id="ItemData" value="@DP.FreightCost.ToString("N2")" disabled />
+            </div>
+        </div>
+        <div class="form-group row mb-2">
+            <label for="ItemData" class="col-sm-2 col-form-label">Insurance Cost</label>
+            <div class="col-sm-10">
+                <input type="text" class="form-control" id="ItemData" value="@DP.InsuranceCost.ToString("N2")" disabled />
+            </div>
+        </div>
+        @if (DP.RowMD1Value != 0)
+        {
+            <div class="form-group row mb-2">
+                <label for="ItemData" class="col-sm-2 col-form-label">@DP.RowMD1</label>
+                <div class="col-sm-10">
+                    <input type="text" class="form-control" id="ItemData" value="@DP.RowMD1Value.ToString("N2")" disabled />
+                </div>
+            </div>
+        }
+        @if (DP.RowMD2Value != 0)
+        {
+            <div class="form-group row mb-2">
+                <label for="ItemData" class="col-sm-2 col-form-label">@DP.RowMD2</label>
+                <div class="col-sm-10">
+                    <input type="text" class="form-control" id="ItemData" value="@DP.RowMD2Value.ToString("N2")" disabled />
+                </div>
+            </div>
+        }
+        @if (DP.RowMD3Value != 0)
+        {
+            <div class="form-group row mb-2">
+                <label for="ItemData" class="col-sm-2 col-form-label">@DP.RowMD3</label>
+                <div class="col-sm-10">
+                    <input type="text" class="form-control" id="ItemData" value="@DP.RowMD3Value.ToString("N2")" disabled />
+                </div>
+            </div>
+        }
+        <div class="form-group row mb-2">
+            <label for="ItemData" class="col-sm-2 col-form-label">Grand Total</label>
+            <div class="col-sm-10">
+                <input type="text" class="form-control" id="ItemData" value="@DP.GrandTotal.ToString("N2")" disabled />
+            </div>
+        </div>
+       @* <div class="form-group row mb-2">
+            <label for="ItemData" class="col-sm-2 col-form-label">No GL</label>
+            <div class="col-sm-10">
+                <input type="text" class="form-control" id="ItemData" @bind="DP.NoGL" />
+            </div>
+        </div>*@
+        <div class="form-group row mb-2">
+            <label for="ItemData" class="col-sm-2 col-form-label">GL Date</label>
+            <div class="col-sm-10">
+                <input type="date" class="form-control" id="ItemData" @bind="DP.GLDate" />
+            </div>
+        </div>
+
+        <div class="form-group row mb-3">
+            <label for="ItemData" class="col-sm-2 col-form-label">DP Value</label>
+            <div class="col-sm-2">
+                <div class="form-group">
+                    <select class="form-select" id="exampleFormControlSelect1" @bind="selectedDPType">
+                        <option value="1">%</option>
+                        <option value="2">Value</option>
+                    </select>
+                </div>
+            </div>
+            @if (selectedDPType == "1")
+            {
+                <div class="col-sm-1">
+                    <input type="text" class="form-control" id="percent" @onblur="UpdateDPValue" @bind-value="percentValue" />
+                </div>
+            }
+        </div>
+        @if (selectedDPType == "1")
+        {
+            <div class="form-group row mb-2">
+                <label for="ItemData" class="col-sm-2 col-form-label"></label>
+                <div class="col-sm-3">
+                    <input type="number" class="form-control" id="ItemData" disabled @bind="@DP.DPValue" />
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="form-group row mb-2">
+                <label for="ItemData" class="col-sm-2 col-form-label"></label>
+                <div class="col-sm-3">
+                    <input type="text" class="form-control" id="ItemData" @bind="@DP.DPValue" />
+                </div>
+            </div>
+        }
+
+        <div class="form-group row mb-2">
+            <label for="ItemData" class="col-sm-2 col-form-label">Kurs</label>
+            <div class="col-sm-5">
+                <input type="text" class="form-control" id="ItemData" @bind="@DPFormattedKurs" />
+            </div>
+            <div class="col-sm-3">
+                <button type="button" class="btn btn-warning" @onclick="() => UpdateDPValueIDR()">Calculate</button>
+            </div>
+        </div>
+        <div class="form-group row mb-2">
+            <label for="ItemData" class="col-sm-2 col-form-label">DP Value IDR</label>
+            <div class="col-sm-10">
+                <input type="text" class="form-control" id="ItemData" value="@DP.DPValueIDR.ToString("N2")" disabled />
+            </div>
+        </div>
+        @if (!string.IsNullOrEmpty(alertMessage))
+        {
+            <div class="form-group row mb-2">
+                <label for="ItemData" class="col-sm-2 col-form-label"></label>
+                <label for="ItemData" class="col-sm-10 col-form-label text-danger">@alertMessage</label>
+
+            </div>
+        }
+        <div class="form-group row mb-2">
+            <label for="ItemData" class="col-sm-2 col-form-label"></label>
+            <div class="col-sm-10">
+                @if (userPriv.Contains("CR"))
+                {
+                    <button type="button" class="btn btn-primary" @onclick="@(() => ApproveHeaderAsync())">Ok</button>                    
+                }
+                <button type="button" class="btn btn-danger m-1" @onclick="() => Clear()">Clear</button>
+            </div>
+        </div>
+    </form>
+
+
+    <div id="incidentAccidentPreviewModal" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Summary Profoma Invoice</h5>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+
+                        <form class="mt-2">
+                            @foreach (var advFilter in advanceFilter)
+                            {
+                                <div class="input-group my-1">
+                                    <div class="input-group-prepend">
+                                        <select class="form-select" @bind="advFilter.type">
+                                            <option hidden disabled value="">Filter By</option>
+                                            <option value="VendorName">Vendor Name</option>
+                                            <option value="CategoryName">Category Name</option>
+                                            <option value="IdCode">Id System</option>
+                                            <option value="SiteName">Site Name</option>
+                                            <option value="InvoiceNumber">PI Number</option>
+                                            <option value="PONumber">PO Number</option>
+                                            <option value="Status">Status</option>
+                                        </select>
+                                    </div>
+                                    <input type="text" class="form-control" aria-label="Text input with dropdown button" @bind-value="advFilter.value">
+                                    <div class="input-group-append">
+                                        <button class="btn btn-outline-danger fw-bold" type="button" @onclick="@(() => advanceFilter.Remove(advFilter))"><i class="oi oi-x"></i></button>
+                                    </div>
+                                </div>
+                            }
+                        </form>
+                        <div class="row mt-1 mb-3">
+                            <div class="col">
+                                <button class="btn btn-outline-info fw-bold" type="button" @onclick="@(() => { if (advanceFilter.Count() < 3) {advanceFilter.Add(new());}})"><i class="oi oi-plus"></i> Add Filter</button>
+                                <button type="button" class="btn btn-outline-dark" @onclick="@(() => { if (advanceFilterOperandi.Equals("AND")) { advanceFilterOperandi = "AND"; } else if (advanceFilterOperandi.Equals("AND")) { advanceFilterOperandi = "AND"; } })"><b>@advanceFilterOperandi</b> Filter Operandi</button>
+                                <button class="btn btn-outline-primary fw-bold" type="button" @onclick="fundReturnAdvanceFilter"><i class="oi oi-magnifying-glass"></i> Filter</button>
+                                <button class="btn btn-outline-secondary fw-bold" type="button" @onclick="resetFundReturnFilter"><i class="oi oi-reload"></i> Reset</button>
+                            </div>
+                        </div>
+                        <br />
+                        <table class="table table-striped ">
+                            <thead>
+                                <tr class="align-text-top">
+                                    <th class="d-none">Id</th>
+                                    <th></th>
+                                    <th>Id System</th>
+                                    <th>PI Number</th>
+                                    <th>PO Number</th>
+                                    <th>Id Vendor</th>
+                                    <th>Vendor Name</th>
+                                    <th>Total Amount</th>
+                                    <th>Freight Cost</th>
+                                    <th>Insurance Cost</th>
+                                    <th>Grand Total</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var data in PIHeaderResult)
+                                {
+                                    <tr>
+                                        <td class="d-none">@data.Id.ToString()</td>
+                                        <td><button type="button" class="btn btn-warning" @onclick="() => Getdata(data.Id)" data-dismiss="modal">Pilih</button></td>
+                                        <td>@data.IdCode</td>
+                                        <td>@data.InvoiceNumber.ToString()</td>
+                                        <td>@data.PONumber.ToString()</td>
+                                        <td>@data.IdVendor</td>
+                                        <td>@data.VendorName</td>
+                                        <td>@data.TotalAmount.ToString("0.00")</td>
+                                        <td>@data.FreightCost.ToString("0.00")</td>
+                                        <td>@data.InsuranceCost.ToString("0.00")</td>
+                                        <td>@data.GrandTotal.ToString("0.00")</td>
+                                        <td>@data.StatusName</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+
+
+                        <nav aria-label="Fuel Stock Pagination">
+                            <ul class="pagination pagination-sm justify-content-center my-2">
+                                @if ((fuelStockPageActive - 2) > 0)
+                                {
+                                    <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+                                    <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 2)))"><span class="page-link">@(fuelStockPageActive - 2)</span></li>
+                                    <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+                                }
+                                else if ((fuelStockPageActive - 1) > 0)
+                                {
+                                    <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+                                    <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+                                }
+                                else
+                                {
+                                    <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Previous</span></li>
+                                    <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+                                }
+
+                                <li class="page-item active dis-paging-style"><span class="page-link">@fuelStockPageActive</span></li>
+
+                                @if ((fuelStockPageActive + 1) < fuelStockNumberofPages)
+                                {
+                                    <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                                    <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 2)))"><span class="page-link">@(fuelStockPageActive + 2)</span></li>
+                                    <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+                                }
+                                else if (fuelStockPageActive < fuelStockNumberofPages)
+                                {
+                                    <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                                    <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+                                }
+                                else
+                                {
+                                    <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+                                    <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Next</span></li>
+                                }
+                            </ul>
+                        </nav>
+
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    @if (isModalVisible)
+    {
+        <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Confirmation</h5>
+                        <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsync(false))"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Are you sure you want to proceed?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsync(false))">No</button>
+                        <button type="button" class="btn btn-primary" @onclick="@(() => HandleUserChoiceAsync(true))">Yes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <h3>User Verification Process...</h3>
+        </div>
+    </div>
+}
+
+
+
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}
+

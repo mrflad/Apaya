@@ -1,0 +1,78 @@
+﻿@page "/Login"
+@page "/"
+@inject IJSRuntime JS
+@inject ILoginServices loginService
+@inject NavigationManager navigate
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+
+
+<div class="form-bg">
+    <div class="container">
+        <div class="row center">
+            <div class="col-md-offset-4 col-md-4 col-sm-offset-3 col-sm-6">
+                <div class="text-center">
+                    <img src="/img/mitra10.png" style="width: 185px;" alt="logo">
+                    <h5>Welcome to Supply Chain Application</h5>
+                </div>
+                <br />
+                <div class="form-container">
+                    <h3 class="title">Sign In Account</h3>
+                    <form class="form-horizontal">
+                        <div class="form-group">
+                            <span class="input-icon"><i class="fa fa-user"></i></span>
+                            <input type="text" @bind="user.userName" class="form-control" placeholder="Email">
+                        </div>
+                        <div class="form-group">
+                            <span class="input-icon"><i class="fa fa-lock"></i></span>
+                            <input type="password" @bind="user.password" class="form-control" placeholder="Password">
+                        </div>
+                        <div class="form-group">
+                            <span class="input-icon"><i class="fa fa-cog"></i></span>
+                            <select class="form-select" @bind="user.locationId">
+                                <option hidden="" value="99999">Select Location</option>
+                                @if (loginService.locationsList.Count != 0)
+                                {
+                                    <option value="">HO - HEAD OFFICE</option>
+                                    foreach (var loc in loginService.locationsList)
+                                    {
+                                        <option value="@loc.locationId">@loc.locationId - @loc.locationName</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class=" d-flex justify-content-end">
+                            <button class="btn btn-primary me-2" type="button" @onclick="@(() => checkLogin())">Login</button>
+                            <button class="btn btn-danger" type="button" @onclick="@(() => Clear())">Clear</button>
+                        </div>
+                      
+                        @if (alertMessage != null)
+                        {
+                            <br />
+                            <div class="alert alert-danger" role="alert">
+                                @alertMessage
+                            </div>
+                        }
+                    </form>
+                </div>
+                <div class="footer title">
+                    <div>
+                        PT. Catur Mitra Sejati Sentosa
+                    </div>
+                    <div>
+                        Copyright &copy; @DateTime.Now.Year Supply Chain Development
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}

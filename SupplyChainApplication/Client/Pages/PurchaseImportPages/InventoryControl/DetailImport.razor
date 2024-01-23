@@ -1,0 +1,403 @@
+﻿@inject NavigationManager navigate
+@inject IPurchaseImportServices PurchaseImportServices
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/ImportDetail/{Id}/{Priv}"
+
+
+<div class="row">
+    <div class="col-8">
+        <h3>Import Detail</h3>
+    </div>
+    <div class="col-4 d-flex justify-content-end">
+        <button class="btn btn-danger" @onclick="GoBack">Back</button>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(alertMessage))
+{
+    <div class="alert alert-danger">
+        @alertMessage
+    </div>
+}
+
+<hr />
+
+
+<div class="row">
+    <div class="col-md-12">
+        <table class="table">
+            <tbody>
+                <tr>
+                    <td><strong>ID System</strong></td>
+                    <td>:</td>
+                    <td>@FileResult.ImportHeaders.IdCode</td>
+                </tr>
+                <tr>
+                    <td><strong>Vendor</strong></td>
+                    <td>:</td>
+                    <td>@FileResult.ImportHeaders.VendorName</td>
+                </tr>
+                <tr>
+                    <td><strong>Site</strong></td>
+                    <td>:</td>
+                    <td>@FileResult.ImportHeaders.SiteName</td>
+                </tr>
+                <tr>
+                    <td><strong>Category</strong></td>
+                    <td>:</td>
+                    <td>@FileResult.ImportHeaders.CategoryName</td>
+                </tr>
+                <tr>
+                    <td><strong>Plan ETA</strong></td>
+                    <td>:</td>
+                    <td>@FileResult.ImportHeaders.PlanETA</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+<br />
+<div class="row">
+    <div class="col-8">
+    @if (Priv == "ED")
+    {
+            @if (FileResult.ImportHeaders.Status == 2 || FileResult.ImportHeaders.Status == 8 || FileResult.ImportHeaders.Status == 12)
+        {
+            <button class="btn btn-primary" @onclick="Save">Save</button>
+        }
+    }
+    </div>
+    <div class="col-4 d-flex justify-content-end">
+        <input class="form-control" type="text" placeholder="Filter.." @bind="Filter" @bind:event="oninput" />
+    </div>
+</div>
+
+<hr />
+<div class="table-responsive-sm">
+    <table class="table table-striped ">
+        <thead>
+            <tr class="align-text-top">
+                @if (Priv == "ED")
+                {
+                    @if (FileResult.ImportHeaders.Status == 2 || FileResult.ImportHeaders.Status == 8 || FileResult.ImportHeaders.Status == 12)
+                    {
+                        <th style="text-align:center">Action</th>
+                    }
+                }
+                <th class="d-none">Id</th>
+                <th>Master Brand</th>
+                <th>Item No</th>
+                <th>Item Name</th>
+                <th>UOM</th>
+                
+                <th>Max Stock</th>
+                <th>Stock OnHand</th>
+                <th>OutStand PO</th>
+                <th>Suggest Order</th>
+                <th>Suggest Order Revise</th>
+@*                <th>Outstand TO</th>
+                <th>Outstand TR</th>*@
+                @*<th>Cubage</th>*@
+
+            </tr>
+        </thead>
+
+        <tbody>
+                @foreach (var item in TmpFileResult)
+                {
+                    if (!IsVisible(item))
+                    {
+                        continue;
+                    }
+                    else
+                    {
+                        <tr>
+                        @if (Priv == "ED")
+                        {
+                            @if (FileResult.ImportHeaders.Status == 2 || FileResult.ImportHeaders.Status == 8 || FileResult.ImportHeaders.Status == 12)
+                            {
+                                <td>
+                                    <button class="btn btn-outline-primary" @onclick="() => EditQtyData(item.IdItem)" data-toggle="modal" data-target="#incidentAccidentPreviewModal">Edit</button>
+                                </td>
+                            }
+                        }
+
+                        <td class="d-none">@item.Id.ToString()</td>
+                        <td>@item.ItemMasterBrand</td>
+                        <td>@item.IdItem.ToString()</td>
+                        <td>@item.ItemName.ToString()</td>
+                        <td>@item.UOM</td>
+                        <td style="text-align:right">@item.MaxStock.ToString("0.00")</td>
+                        <td style="text-align:right">@item.StockOnHand.ToString("0.00")</td>
+                        <td style="text-align:right">@item.OutstandingPO.ToString("0.00")</td>
+                        <td style="text-align:right">@item.QtyPO.ToString("0.00")</td>
+                        <td style="text-align:right">@item.QtyRevise.ToString("0.00")</td>
+                        </tr>
+                    }
+                }
+          
+
+        </tbody>
+    </table>
+
+    <nav>
+        <!-- Your other front-end code here -->
+        @if (TotalPages > 1)
+        {
+            <ul class="pagination justify-content-center my-2">
+                <li class="page-item @(IsFirstPage ? "disabled" : "")">
+                    <button class="page-link" disabled="@IsFirstPage" @onclick="PreviousPage">Previous</button>
+                </li>
+
+                @if (TotalPages > 2)
+                {
+                    @if (CurrentPage <= 2)
+                    {
+                        @for (int i = 1; i <= 3; i++)
+                        {
+                            int pagenum = i;
+                            <li class="page-item @(CurrentPage == pagenum ? "active" : "")">
+                                <button class="page-link" @onclick="(() => ChangePage(pagenum))">@pagenum</button>
+                            </li>
+                        }
+                        @if (TotalPages > 3)
+                        {
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        }
+                    }
+                    else if (CurrentPage >= TotalPages - 1)
+                    {
+                        if (TotalPages > 3)
+                        {
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        }
+                        for (int i = TotalPages - 2; i <= TotalPages; i++)
+                        {
+                            int pagenum = i;
+                            <li class="page-item @(CurrentPage == pagenum ? "active" : "")">
+                                <button class="page-link" @onclick="(() => ChangePage(pagenum))">@pagenum</button>
+                            </li>
+                        }
+                    }
+                    else
+                    {
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                        for (int i = CurrentPage - 1; i <= CurrentPage + 1; i++)
+                        {
+                            int pagenum = i;
+                            <li class="page-item @(CurrentPage == pagenum ? "active" : "")">
+                                <button class="page-link" @onclick="(() => ChangePage(pagenum))">@pagenum</button>
+                            </li>
+                        }
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    }
+                }
+                else
+                {
+                    @for (int i = 1; i <= TotalPages; i++)
+                    {
+                        int pagenum = i;
+                        <li class="page-item @(CurrentPage == pagenum ? "active" : "")">
+                            <button class="page-link" @onclick="(() => ChangePage(pagenum))">@pagenum</button>
+                        </li>
+                    }
+                }
+
+                <li class="page-item @(IsLastPage ? "disabled" : "")">
+                    <button class="page-link" disabled="@IsLastPage" @onclick="NextPage">Next</button>
+                </li>
+            </ul>
+        }
+
+        <!-- Your other front-end code here -->
+        @*    <ul class="pagination">
+            <li class="page-item @(CurrentPage == 1 ? "disabled" : "")">
+                <button class="page-link" disabled="@IsFirstPage" @onclick="PreviousPage">Previous</button>
+            </li>
+            @if (TotalPages > 2)
+            {
+                @if (CurrentPage <= 2)
+                {
+                    @for (int i = 1; i <= 2; i++)
+                    {
+                        int pagenum = i;
+                        <li class="page-item @(CurrentPage == pagenum ? "active" : "")">
+                            <button class="page-link" @onclick="(() => ChangePage(pagenum))">@pagenum</button>
+                        </li>
+                    }
+                    if (CurrentPage < TotalPages - 1)
+                    {
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    }
+                }
+                else if (CurrentPage > TotalPages - 2)
+                {
+                    if (TotalPages >= 3)
+                    {
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    }
+                    for (int i = TotalPages - 2; i <= TotalPages; i++)
+                    {
+                        int pagenum = i;
+                        <li class="page-item @(CurrentPage == pagenum ? "active" : "")">
+                            <button class="page-link" @onclick="(() => ChangePage(pagenum))">@pagenum</button>
+                        </li>
+                    }
+                }
+                else
+                {
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                    for (int i = CurrentPage - 1; i <= CurrentPage + 1; i++)
+                    {
+                        int pagenum = i;
+                        <li class="page-item @(CurrentPage == pagenum ? "active" : "")">
+                            <button class="page-link" @onclick="(() => ChangePage(pagenum))">@pagenum</button>
+                        </li>
+                    }
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                }
+            }
+            else
+            {
+                @for (int i = 1; i <= TotalPages; i++)
+                {
+                    int pagenum = i;
+                    <li class="page-item @(CurrentPage == pagenum ? "active" : "")">
+                        <button class="page-link" @onclick="(() => ChangePage(pagenum))">@pagenum</button>
+                    </li>
+                }
+                <li class="page-item disabled">
+                    <span class="page-link">...</span>
+                </li>
+            }
+
+            <li class="page-item @(CurrentPage == TotalPages ? "disabled" : "")">
+                <button class="page-link" disabled="@IsLastPage" @onclick="NextPage">Next</button>
+            </li>
+        </ul>*@
+
+    </nav>
+
+</div>
+
+<div id="incidentAccidentPreviewModal" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Qty</h5>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="form-group row mb-2">
+                        <label for="ItemNo" class="col-sm-2 col-form-label">Item No</label>
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control" id="ItemNo" disabled="disabled" placeholder="@ItemNo" @bind="@ItemNo" />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-2">
+                        <label for="ItemNo" class="col-sm-2 col-form-label">Item Name</label>
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control" id="ItemName" disabled="disabled" placeholder="@ItemName" @bind="@ItemName" />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-2">
+                        <label for="CurrQty" class="col-sm-2 col-form-label">Current Qty</label>
+                        <div class="col-sm-10">
+                            @*<input type="text" class="form-control" id="CurrQty" disabled="disabled" placeholder="@CurrQty" @bind="@CurrQty" />*@
+                            <input type="text" class="form-control" id="CurrQty" disabled="disabled" placeholder="0.00" value="@CurrQty.ToString("0.00")" />
+
+                        </div>
+                    </div>
+                    <div class="form-group row mb-2">
+                        <label for="Qty" class="col-sm-2 col-form-label" >Revise Qty</label>
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control" id="Qty" @bind="@EditQty">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-dismiss="modal" @onclick="@EditProcess">Ok</button>
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (isModalVisible)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmation</h5>
+                    <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsync(false,""))"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure to proceed this revise ?</p>
+                    <hr>
+                    <div class="table-responsive">
+                        <table class="table table-striped ">
+                            <thead>
+                                <tr class="align-text-top">
+                                    <th class="d-none">Id</th>
+                                    <th>No Item</th>
+                                    <th>Item Name</th>
+                                    <th>Current Qty</th>
+                                    <th>Revise Qty</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var data in DataEdit)
+                                {
+                                    <tr>
+                                        <td class="d-none">@data.Id.ToString()</td>
+                                        <td>@data.IdItem.ToString()</td>
+                                        <td>@data.ItemName.ToString()</td>
+                                        <td>@data.QtyPO.ToString()</td>
+                                        <td>@data.QtyRevise.ToString()</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <hr>
+                    <textarea rows="4" class="form-control" @bind="Remark"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsync(false,""))">No</button>
+                    <button type="button" class="btn btn-primary" @onclick="@(() => HandleUserChoiceAsync(true,Remark))">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}

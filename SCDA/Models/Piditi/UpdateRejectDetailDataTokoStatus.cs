@@ -1,0 +1,10 @@
+﻿namespace SCDA.Models.Piditi
+{
+    public class UpdateRejectDetailDataTokoStatus
+    {
+        public string ItemNo { get; set; }
+        public string Initial { get; set; }
+        public int IdDetailDataToko { get; set; }
+
+    }
+}

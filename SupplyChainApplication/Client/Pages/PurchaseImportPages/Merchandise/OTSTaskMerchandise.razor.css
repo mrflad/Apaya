@@ -1,0 +1,8 @@
+﻿.paging-style {
+    user-select: none;
+    cursor: pointer;
+}
+
+.dis-paging-style {
+    user-select: none;
+}

@@ -1,0 +1,330 @@
+﻿@using System.Globalization;
+@using Microsoft.AspNetCore.Components.Web
+@inject IELogBookServices LogBookServices
+@inject ILoginServices loginService
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+
+@page "/SummaryLogBook"
+
+@if (userPriv.Contains("VW"))
+{
+    @if (alertMessage != "" && alertMessage != null)
+    {
+        <div class="alert alert-danger" role="alert">
+            @alertMessage
+        </div>
+    }
+
+    <figure>
+        <blockquote class="blockquote">
+            <h3>Summary LogBook</h3>
+        </blockquote>
+        <figcaption class="blockquote-footer">
+            Loss Prevention
+        </figcaption>
+    </figure>
+    <hr />
+    <br />
+
+    <form class="mt-2" style="margin-bottom:2%">
+        @foreach (var advFilter in advanceFilter)
+        {
+            <div class="input-group my-1">
+                <div class="input-group-prepend">
+                    <select class="form-select" @bind="advFilter.type">
+                        <option hidden disabled value="">Filter By</option>
+                        <option value="SiteName">Nama Site</option>
+                        <option value="TypeName">Nama Tipe</option>
+                        <option value="IdCode">Id Pelaporan</option>
+                        <option value="Status">Status</option>
+                        <option value="Created">Dibuat Oleh</option>
+                    </select>
+                </div>
+                <input type="text" class="form-control" aria-label="Text input with dropdown button" @bind-value="advFilter.value">
+                <div class="input-group-append">
+                    <button class="btn btn-outline-danger fw-bold" type="button" @onclick="@(() => advanceFilter.Remove(advFilter))"><i class="oi oi-x"></i></button>
+                </div>
+            </div>
+        }
+    </form>
+    <div class="row mt-1 mb-3">
+        <div class="col">
+            <button class="btn btn-outline-info fw-bold m-0" type="button" @onclick="@(() => { if (advanceFilter.Count() < 3) {advanceFilter.Add(new());}})"><i class="oi oi-plus"></i> Add Filter</button>
+            <button class="btn btn-outline-primary fw-bold m-0" type="button" @onclick="fundReturnAdvanceFilter"><i class="oi oi-magnifying-glass"></i> Filter</button>
+            <button class="btn btn-outline-secondary fw-bold m-0" type="button" @onclick="resetFundReturnFilter"><i class="oi oi-reload"></i> Reset</button>
+        </div>
+    </div>
+
+    <br />
+
+    <div class="row row-cols-1 row-cols-md-2">
+        @foreach (var data in DataResult)
+        {
+            <div class="col mb-4" style="margin-bottom:2%;">
+                <div class="card h-100">
+                    <h5 class="card-header">@data.IdCode</h5>
+                    <div class="card-body">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="card-title">@data.SiteName</h6>
+                            <p>
+                                @if (@data.IdStatus == 1)
+                                {
+                                    <a href="#" class="link-warning link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover"
+                           @onclick="() => GetLogBookTracking(data.Id.ToString())" data-toggle="modal" data-target="#incidentAccidentPreviewModal">@data.StatusName.ToString()</a>
+
+                                }
+                                else if (data.IdStatus == 2)
+                                {
+                                    <a href="#" class="link-success link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover"
+                           @onclick="() => GetLogBookTracking(data.Id.ToString())" data-toggle="modal" data-target="#incidentAccidentPreviewModal">@data.StatusName.ToString()</a>
+
+                                }
+                                else if (data.IdStatus == 3)
+                                {
+                                    <a href="#" class="link-danger link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover"
+                           @onclick="() => GetLogBookTracking(data.Id.ToString())" data-toggle="modal" data-target="#incidentAccidentPreviewModal">@data.StatusName.ToString()</a>
+                                }
+                            </p>
+                        </div>
+                        @{
+                            string eventDetail = data.EventDetail;
+                            if (eventDetail.Length > 200)
+                            {
+                                eventDetail = eventDetail.Substring(0, 200) + " ...";
+                            }
+                        }
+                        <p class="fw-light text-justify "><small>@eventDetail</small></p>
+                        <br />
+                        <footer class="blockquote-footer">
+                            <cite title="Source Title">Dibuat Oleh : @data.CreatedBy</cite>
+                        </footer>
+                        <footer class="blockquote-footer">
+                            <cite title="Source Title">Tipe : @data.TypeName</cite>
+                        </footer>
+                    </div>
+                    <div class="card-footer bg-transparent border-success">
+                        <div class="col-12 d-flex justify-content-end">
+                            <button class="btn btn-primary mx-1 btn-sm" data-toggle="modal" data-target="#incidentAccidentPreviewModalProcessData" @onclick="() => GetDetailAsync(data.Id)">Detail</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <nav aria-label="Fuel Stock Pagination">
+        <ul class="pagination pagination-sm justify-content-center my-2">
+            @if ((fuelStockPageActive - 2) > 0)
+            {
+                <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 2)))"><span class="page-link">@(fuelStockPageActive - 2)</span></li>
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+            }
+            else if ((fuelStockPageActive - 1) > 0)
+            {
+                <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+            }
+            else
+            {
+                <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Previous</span></li>
+                <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+            }
+
+            <li class="page-item active dis-paging-style"><span class="page-link">@fuelStockPageActive</span></li>
+
+            @if ((fuelStockPageActive + 1) < fuelStockNumberofPages)
+            {
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 2)))"><span class="page-link">@(fuelStockPageActive + 2)</span></li>
+                <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+            }
+            else if (fuelStockPageActive < fuelStockNumberofPages)
+            {
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+            }
+            else
+            {
+                <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+                <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Next</span></li>
+            }
+        </ul>
+    </nav>
+
+    <div id="incidentAccidentPreviewModalProcessData" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">LogBook</h5>
+                    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body ">
+                    <form>
+                        <div class="row row-cols-1 row-cols-md-2">
+                            <div class="col-sm-6" style="margin-bottom:2%;">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title text-center">Detail LogBook</h5>
+                                        <div class="form-group" style="margin-bottom: 1%;">
+                                            <label for="exampleFormControlInput1" class="col-form-label-sm">ID Pelaporan</label>
+                                            <input type="text" class="form-control form-control-sm" id="exampleFormControlInput1" @bind="LogBookDetail.LogBook.IdCode" readonly />
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 1%;">
+                                            <label for="exampleFormControlInput1" class="col-form-label-sm">Nama Site</label>
+                                            <input type="text" class="form-control form-control-sm" id="exampleFormControlInput1" @bind="LogBookDetail.LogBook.SiteName" readonly />
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 1%;">
+                                            <label for="exampleFormControlInput1" class="col-form-label-sm">Kronologi</label>
+                                            <textarea class="form-control form-control-sm" id="exampleFormControlTextarea1" rows="8" @bind="LogBookDetail.LogBook.EventDetail" readonly></textarea>
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 1%;">
+                                            <label for="exampleFormControlInput1" class="col-form-label-sm">Dokumentasi:</label>
+                                            <ul>
+                                                @foreach (var file in LogBookDetail.LogBookFile)
+                                                {
+                                                    if (file.FileName != "")
+                                                    {
+                                                        <li style="color: blue;">
+                                                            <a @onclick="() => DownloadFile(file.Id.ToString())" class="link-primary">@file.FileName.ToString()</a>
+                                                        </li>
+                                                    }
+                                                }
+                                                @if (alertMessage != null && alertMessage != "")
+                                                {
+                                                    <li style="color: blue;">@alertMessage</li>
+                                                }
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6" style="margin-bottom:2%;">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title text-center">Process LogBook</h5>
+                                        <div class="row">
+                                            <div class="col">
+                                                <label for="exampleFormControlInput1" class="col-form-label-sm">Tanggal</label>
+                                                <input type="text" class="form-control form-control-sm" @bind="eventDate" id="exampleFormControlInput1" readonly />
+                                            </div>
+                                            <div class="col mb-3">
+                                                <label for="exampleFormControlInput1" class="col-form-label-sm">Jam</label>
+                                                <input type="text" class="form-control form-control-sm" @bind="eventTime" id="exampleFormControlInput1" readonly />
+                                            </div>
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 1%;">
+                                            <label for="exampleFormControlInput1" class="col-form-label-sm">Lokasi</label>
+                                            <input type="text" class="form-control form-control-sm" id="exampleFormControlInput1" @bind="LogBookDetail.LogBook.LocationName" readonly />
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 1%;">
+                                            <label for="exampleFormControlInput1" class="col-form-label-sm">Tipe</label>
+                                            <input type="text" class="form-control form-control-sm" id="exampleFormControlInput1" @bind="LogBookDetail.LogBook.TypeName" readonly />
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 1%;">
+                                            <label for="exampleFormControlInput1" class="col-form-label-sm">Kategori Header</label>
+                                            <input type="text" class="form-control form-control-sm" id="exampleFormControlInput1" @bind="LogBookDetail.LogBook.CategoryHeaderName" readonly />
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 1%;">
+                                            <label for="exampleFormControlInput1" class="col-form-label-sm">Kategori Detail</label>
+                                            <input type="text" class="form-control form-control-sm" id="exampleFormControlInput1" @bind="LogBookDetail.LogBook.CategoryDetailName" readonly />
+                                        </div>
+                                        <div class="row">
+                                            <div class="col mb-3">
+                                                <label for="exampleFormControlInput1" class="col-form-label-sm">Sumber Informasi</label>
+                                                <input type="text" class="form-control form-control-sm" id="exampleFormControlInput1" @bind="LogBookDetail.LogBook.InformationName" readonly />
+
+                                            </div>
+                                            <div class="col mb-3">
+                                                <label for="exampleFormControlInput1" class="col-form-label-sm">Pilihan Kejadian</label>
+                                                <input type="text" class="form-control form-control-sm" id="exampleFormControlInput1" @bind="LogBookDetail.LogBook.EventOptionName" readonly />
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col mb-3">
+                                                <label for="exampleFormControlInput1" class="col-form-label-sm">Jabatan Pelaku</label>
+                                                <input type="text" class="form-control form-control-sm" id="exampleFormControlInput1" @bind="LogBookDetail.LogBook.PositionName" readonly />
+                                            </div>
+                                            <div class="col mb-3">
+                                                <label for="exampleFormControlInput1" class="col-form-label-sm">Divisi Pelaku</label>
+                                                <input type="text" class="form-control form-control-sm" id="exampleFormControlInput1" @bind="LogBookDetail.LogBook.DivisionName" readonly />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="incidentAccidentPreviewModal" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Tracking Process</h5>
+                    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped ">
+                            <thead>
+                                <tr class="align-text-top">
+                                    <th class="d-none">Id</th>
+                                    <th>Id Pelaporan</th>
+                                    <th>Nama Status</th>
+                                    <th>Tanggal Proses</th>
+                                    <th>Dibuat Oleh</th>
+                                    <th>Catatan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (LogBookTracking != null)
+                                {
+                                    foreach (var data in LogBookTracking)
+                                    {
+                                        <tr>
+                                            <td class="d-none">@data.Id.ToString()</td>
+                                            <td>@data.IdCode.ToString()</td>
+                                            <td>@data.StatusName.ToString()</td>
+                                            <td>@data.ProcessDate.ToString()</td>
+                                            <td>@data.ProcessBy.ToString()</td>
+                                            <td>@data.remark.ToString()</td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+}
+else
+{
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <h3>User Verification Process...</h3>
+        </div>
+    </div>
+}
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}

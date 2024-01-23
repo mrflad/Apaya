@@ -1,0 +1,352 @@
+﻿using Microsoft.AspNetCore.Components;
+using SupplyChainApplication.Shared.MainModel.Piditi;
+using SupplyChainApplication.Client.Services.PiditiServices;
+using Microsoft.JSInterop;
+using SupplyChainApplication.Shared.DbModel;
+
+namespace SupplyChainApplication.Client.Pages.PiditiPage
+{
+    public partial class ReconsileDC : ComponentBase
+    {
+        [Inject]
+        public IPiditiService PiditiService { get; set; }
+
+        [Inject]
+        private IJSRuntime JSRuntime { get; set; }
+
+        [Parameter]
+        public string Initial { get; set; }
+
+
+        [Parameter]
+        public string DepartureSite { get; set; }
+
+        private bool isLoading = true;
+        public List<ReconciledDC> ReconsileDcs { get; set; }
+        public string SearchTerm { get; set; } = "";
+        private int currentPage = 1;
+        private int pageSize = 10;
+        private int totalItems => FilteredData.Count();
+        private int totalPages => (int)Math.Ceiling((decimal)totalItems / pageSize);
+        public bool IsDetailPopupVisible { get; set; } = false;
+        public List<DetailData> DetailData { get; set; } = new List<DetailData>();
+
+        private List<ReconciledDC> selectedItems = new List<ReconciledDC>();
+
+        private bool showMessageModal = false;
+        private string message = "";
+        private bool isDataNotFoundVisible = false;
+
+        private bool isEditPopupVisible = false;
+
+
+        private bool isEditStatusPopupVisible = false;
+
+        private bool isHistoryRejectPopupVisible = false;
+
+        private ReconciledDC currentItemForEdit;
+        private decimal editedQty; // Untuk menyimpan edited QTY
+        private string reasonnya; // Untuk menyimpan edited QTY
+        private string reason; // Untuk menyimpan edited QTY
+
+
+        private bool isHistoryPopupVisible = false;
+        private List<HistoryEditPicklistModel> historyData;
+
+        private List<HistoryRejectPicklistModel> historyReject;
+        private int selectedIdDetailPicklist;
+
+      
+
+
+        protected override async Task OnInitializedAsync()
+        {
+            isLoading = true;
+            var result = await PiditiService.GetReconciledDCHeader(DepartureSite, Initial);
+            if (result.isSuccess)
+            {
+                ReconsileDcs = result.Data;
+            }
+            isLoading = false;
+        }
+
+        private void NextPage() => currentPage = currentPage < totalPages ? currentPage + 1 : currentPage;
+        private void PrevPage() => currentPage = currentPage > 1 ? currentPage - 1 : currentPage;
+        private bool CanNext => currentPage < totalPages;
+        private bool CanPrev => currentPage > 1;
+
+        private string GetRowStyle(ReconciledDC item)
+        {
+            if (item.Diferent < 0) return "background-color: #ffeb3b;";
+            if (item.StatusName == "Cancel DC") 
+            {
+                return "background-color: #964B00; color: white;";
+            }else if (item.AdjustedQtyPicklist == 0 || item.Diferent < 0) 
+            {
+                return "background-color: #ff0000; color: white;";
+            }
+          
+            if (item.Diferent == 0) return "background-color: transparent; color: black;";
+            return "background-color: transparent;";
+        }
+
+        private void HandleCheckboxChange(ReconciledDC item)
+        {
+            selectedItems.Clear(); // Kosongkan list
+            selectedItems.Add(item); // Tambahkan item baru ke list
+        }
+
+
+
+        public async Task ViewSelectedDetails()
+        {
+            isLoading = true;
+            DetailData.Clear();
+            bool isDataFound = false;
+            foreach (var item in selectedItems)
+            {
+                string waveNumberDecimal = item.Initial.ToString();
+
+                var dataFound = await ViewDetail(decimal.Parse(item.ItemNo), waveNumberDecimal);
+                if (dataFound)
+                {
+                    isDataFound = true;
+                }
+            }
+
+            if (isDataFound)
+            {
+                IsDetailPopupVisible = true;
+            }
+            else
+            {
+                isDataNotFoundVisible = true; 
+            }
+            isLoading = false;
+        }
+
+
+
+        public async Task<bool> ViewDetail(decimal itemNo, string initials)
+        {
+            var result = await PiditiService.GetDetailDataByItemNoAndWaveNumber(itemNo, initials);
+            if (result.isSuccess && result.Data != null && result.Data.Any())
+            {
+                DetailData.AddRange(result.Data);
+                return true;
+            }
+            return false;
+        }
+
+
+
+        private async Task DownloadReconciledDC()
+        {
+            var result = await PiditiService.GetReconciledDC(DepartureSite, Initial);
+            if (result.isSuccess && result.Data != null)
+            {
+                using (var stream = new MemoryStream(result.Data))
+                {
+                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "ReconciledDC.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", stream.ToArray());
+                }
+            }
+            else Console.WriteLine("Error: " + result.ErrorMessage);
+        }
+
+        private IEnumerable<ReconciledDC> FilteredData => ReconsileDcs?
+   .Where(item =>
+       item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true
+       || item.ItemNo?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true
+       || item.Description?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true
+       || item.InternalShipmentNumber?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true
+       || item.Lottable2?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true
+       || item.UOM?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true);
+
+        private IEnumerable<ReconciledDC> PagedFilteredData => FilteredData
+            .Skip((currentPage - 1) * pageSize)
+            .Take(pageSize);
+
+
+        private async Task GetDataByWaveNumber()
+        {
+            var result = await PiditiService.GetDataByWaveNumber(Initial);
+            if (result.isSuccess && result.Data != null)
+            {
+                using (var stream = new MemoryStream(result.Data))
+                {
+                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "ReconciledDC.pdf", "application/pdf", stream.ToArray());
+                }
+            }
+            else Console.WriteLine("Error: " + result.ErrorMessage);
+        }
+
+        public bool AllItemsAdjustedQtyPicklistZero()
+        {
+            if (ReconsileDcs == null) return true;
+
+            bool allAdjustedQtyNotZero = ReconsileDcs.All(item => item.IsBalanced != true);
+
+            return allAdjustedQtyNotZero ;
+        }
+
+
+
+        public async Task UpdateSingleDetailData(DetailData detailData)
+        {
+            var updateModel = new DetailDataDCStatusUpdateModel
+            {
+                IdDetailDataDC = (int)detailData.IdDetailDataDC,
+                Initial = detailData.Initial.ToString(),
+                ItemNo = detailData.ItemNo.ToString(),
+            };
+
+            var queryModel = new QueryModel<DetailDataDCStatusUpdateModel> { Data = updateModel };
+            var result = await PiditiService.UpdateDetailDataDCStatus(queryModel);
+
+            if (result.isSuccess)
+            {
+                IsDetailPopupVisible = false;
+                message = "Data successfully updated.";
+                showMessageModal = true;
+                await OnInitializedAsync();
+
+            }
+            else
+            {
+                IsDetailPopupVisible = false;
+                message = "Error occurred: " + result.ErrorMessage;
+                showMessageModal = true;
+            }
+        }
+
+
+        public async Task UpdateSingleDetailDataPicklist()
+        {
+            if (string.IsNullOrWhiteSpace(reason))
+            {
+                // Tampilkan alert jika 'reasonnya' kosong
+                await JSRuntime.InvokeVoidAsync("alert", "Alasan harus diisi.");
+                return;
+            }
+            var updateModel = new PicklistUpdateModel
+            {
+                IdDetailPicklists = currentItemForEdit.IdDetailPicklist,
+                Initial = currentItemForEdit.Initial,
+                ItemNo = currentItemForEdit.ItemNo,
+                Reasonnya = reason,
+                AuditUsername = "tegar.wirawan@mitra10.com",
+                AuditActivity = 'U'
+            };
+
+            var queryModel = new QueryModel<PicklistUpdateModel> { Data = updateModel };
+            var result = await PiditiService.UpdateDetailDataPicklistStatus(queryModel);
+
+            if (result.isSuccess)
+            {
+                IsDetailPopupVisible = false;
+                message = "Data successfully updated.";
+                showMessageModal = true;
+                await OnInitializedAsync();
+                isEditStatusPopupVisible = false;
+
+            }
+            else
+            {
+                IsDetailPopupVisible = false;
+                message = "Error occurred: " + result.ErrorMessage;
+                showMessageModal = true;
+            }
+        }
+
+
+        private async Task ShowHistoryEditPicklist(int idDetailPicklist)
+        {
+            selectedIdDetailPicklist = idDetailPicklist;
+            var result = await PiditiService.GetHistoryEditPicklistByDetailId(idDetailPicklist);
+            if (result.isSuccess && result.Data != null)
+            {
+                historyData = result.Data;
+                isHistoryPopupVisible = true;
+            }
+            else
+            {
+                // Handle error atau tampilkan pesan tidak ada data
+            }
+
+        }
+
+        private async Task ShowHistoryrEJECTPicklist(int idDetailPicklist)
+        {
+            selectedIdDetailPicklist = idDetailPicklist;
+            var result = await PiditiService.GetHistoryRejectPicklistByDetailId(idDetailPicklist);
+            if (result.isSuccess && result.Data != null)
+            {
+                historyReject = result.Data;
+                isHistoryRejectPopupVisible = true;
+            }
+            else
+            {
+                // Handle error atau tampilkan pesan tidak ada data
+            }
+
+        }
+
+        private void OpenEditPopupStatus(ReconciledDC item)
+        {
+            currentItemForEdit = item;
+            isEditStatusPopupVisible = true;
+        }
+
+        private void OpenEditPopup(ReconciledDC item)
+        {
+            currentItemForEdit = item;
+            isEditPopupVisible = true;
+        }
+
+
+        private async Task SaveEdit()
+        {
+            if (string.IsNullOrWhiteSpace(reasonnya))
+            {
+                // Tampilkan alert jika 'reasonnya' kosong
+                await JSRuntime.InvokeVoidAsync("alert", "Alasan harus diisi.");
+                return;
+            }
+            var updateModel = new PicklistDetailUpdateModel
+            {
+                IdDetailPicklist = currentItemForEdit.IdDetailPicklist, // asumsikan ini ada pada currentItemForEdit
+                NewTotalQty = editedQty, // Mengubah string editedQty menjadi integer
+                Reasonnya = reasonnya, // Mengubah string editedQty menjadi integer
+                AuditUsername = "tegar.wirawan@mitra10.com",
+                AuditActivity = 'U'
+
+
+            };
+
+            // Kirim data ke server melalui PiditiService
+            var result = await PiditiService.UpdateAndLogDetailPicklistTotalQty(new QueryModel<PicklistDetailUpdateModel> { Data = updateModel });
+            if (result.isSuccess)
+            {
+                // Handle jika sukses
+                Console.WriteLine("Update berhasil!");
+                isEditPopupVisible = false;
+                // Mungkin refresh data atau tampilkan pesan sukses
+
+                await OnInitializedAsync();
+            }
+            else
+            {
+                // Handle jika gagal
+                Console.WriteLine($"Update gagal! Error: {result.ErrorMessage}");
+                // Mungkin tampilkan pesan error
+                await OnInitializedAsync();
+            }
+            isEditPopupVisible = false;
+        }
+        private void NavigateToUploadPicklistTambahan(string initial)
+        {
+            NavigationManager.NavigateTo($"/UploadPicklistTambahan/{initial}");
+        }
+
+    }
+}

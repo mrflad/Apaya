@@ -1,0 +1,755 @@
+﻿@using System.Globalization;
+@using Microsoft.AspNetCore.Components.Web
+@using System.ComponentModel
+@inject IProjectPlanningServices ProjectPlanningServices
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+
+<style>
+    .table-responsivedata table td {
+        white-space: nowrap;
+    }
+</style>
+
+@page "/ProjectTask/{Id}/{DataPriv}"
+
+<div class="d-flex justify-content-between align-items-center">
+    <h3>Project Header</h3>
+    <button class="btn btn-danger mx-1" @onclick="() => GoBack()">Back</button>
+</div>
+
+<hr />
+@if (alertMessage != null)
+{
+    <div class="alert alert-danger" role="alert">
+        @alertMessage
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <table class="table">
+            <tbody>
+                <tr>
+                    <td><strong>Id Code</strong></td>
+                    <td>:</td>
+                    <td>@FileResult.ProjectHeader.IdCode</td>
+                </tr>
+                <tr>
+                    <td><strong>Project Name</strong></td>
+                    <td>:</td>
+                    <td>@FileResult.ProjectHeader.ProjectName</td>
+                </tr>
+                <tr>
+                    <td><strong>Project Detail</strong></td>
+                    <td>:</td>
+                    <td>@FileResult.ProjectHeader.Description</td>
+                </tr>
+                <tr>
+                    <td><strong>Project Start</strong></td>
+                    <td>:</td>
+                    <td>@FileResult.ProjectHeader.ProjectStart.ToString("dd-MM-yyyy")</td>
+                </tr>
+                <tr>
+                    <td><strong>Project End</strong></td>
+                    <td>:</td>
+                    <td>@FileResult.ProjectHeader.ProjectEnd.ToString("dd-MM-yyyy")</td>
+                </tr>
+                <tr>
+                    <td><strong>Site Name</strong></td>
+                    <td>:</td>
+                    <td>@FileResult.ProjectHeader.SiteName</td>
+                </tr>
+                <tr>
+                    <td><strong>City</strong></td>
+                    <td>:</td>
+                    <td>@FileResult.ProjectHeader.City</td>
+                </tr>
+                <tr>
+                    <td><strong>Created By</strong></td>
+                    <td>:</td>
+                    <td>@FileResult.ProjectHeader.CreatedBy</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<br />
+
+<div class="d-flex flex-row-reverse">
+    <button class="btn btn-warning mx-1 btn-sm" data-toggle="modal" data-target="#incidentAccidentPreviewModalTaskDetail"
+            @onclick="() => GetDataSummary()">
+        Summary
+    </button>
+</div>
+
+<h3>Detail Task</h3>
+<hr />
+<div class="row row-cols-1 row-cols-md-2">
+    @foreach (var data in FileResult.ProjectTask)
+    {
+        <div class="col mb-4" style="margin-bottom:2%;">
+            <div class="card h-100">
+                <div class="card-header bg-transparent">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h5 class="mb-1">@data.TaskName.ToString()</h5>
+                        @if (data.IdStatus == 1)
+                        {
+                            <p class="text-primary"> @data.StatusName.ToString()</p>
+                        }
+                        else if (data.IdStatus == 2)
+                        {
+                            <p class="text-warning"> @data.StatusName.ToString()</p>
+                        }
+                        else if (data.IdStatus == 3)
+                        {
+                            <p class="text-success"> @data.StatusName.ToString()</p>
+                        }
+                        else if (data.IdStatus == 5)
+                        {
+                            <p class="text-danger"> @data.StatusName.ToString()</p>
+                        }
+                    </div>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <tbody>
+                            <tr>
+                                <td>Task Start</td>
+                                <td>:</td>
+                                <td> @data.TaskStart.ToString("dd-MM-yyyy")</td>
+                            </tr>
+                            <tr>
+                                <td>Task End</td>
+                                <td>:</td>
+                                <td>@data.TaskEnd.ToString("dd-MM-yyyy")</td>
+                            </tr>
+                            <tr>
+                                <td>Task Detail</td>
+                                <td>:</td>
+                                <td>@data.Description.ToString()</td>
+                            </tr>
+                            <tr>
+                                <td>Respective PIC</td>
+                                <td>:</td>
+                                <td>@data.RespectivePIC.ToString()</td>
+                            </tr>
+                            <tr>
+                                <td>Assign User</td>
+                                <td>:</td>
+                                <td>@data.TaskAssignUser</td>
+                            </tr>
+                            @if (FileResult.ProjectHeader.IdStatus != 3 && FileResult.ProjectHeader.IdStatus != 5 && data.IdStatus != 3 && data.IdStatus != 5)
+                            {
+                                <tr>
+                                    <td></td>
+                                    <td></td>
+                                    <td>
+                                        @if (data.TaskAssignUser == loginService.activeUser.userName)
+                                        {
+                                            <button class="btn btn-outline-info btn-sm mx-1" data-toggle="modal" data-target="#incidentAccidentPreviewModalUploadData" @onclick="() => GetImportTaskData(data.Id)">
+                                                Upload
+                                            </button>                                            
+                                        }
+                                        <button class="btn btn-outline-dark btn-sm mx-1" data-toggle="modal" data-target="#incidentAccidentPreviewModal" @onclick="() => GetDataDetail(data.IdProjectHeader.ToString(), data.Id.ToString())">
+                                            Detail
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td></td>
+                                    <td></td>
+                                    <td>
+                                        <button class="btn btn-outline-dark btn-sm mx-1" data-toggle="modal" data-target="#incidentAccidentPreviewModal" @onclick="() => GetDataDetail(data.IdProjectHeader.ToString(), data.Id.ToString())">
+                                            Detail
+                                        </button>
+                                    </td>
+                                </tr>
+                                
+                            }
+                  @*          <tr>
+                                <td>Percentage</td>
+                                <td>:</td>
+                                <td>@data.Percentage.ToString() %</td>
+                            </tr>*@
+                            @if (data.IdStatus == 5)
+                            {
+                                <tr>
+                                    <td>Reject Note</td>
+                                    <td>:</td>
+                                    <td>@data.RejectNote</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if (FileResult.ProjectHeader.IdStatus != 3 && FileResult.ProjectHeader.IdStatus != 5 && data.IdStatus != 3 && data.IdStatus != 5)
+                {
+                   
+                        <div class="card-footer bg-transparent">
+                            <div class="d-flex justify-content-end">
+                            @if (userPriv.Contains("CM"))
+                            {
+                                <button class="btn btn-success btn-sm mx-1" @onclick="@(() => CompletedRejectAsync(data.Id,1))">Completed</button>                                
+                            }
+                            @if (userPriv.Contains("CN"))
+                            {
+                                <button class="btn btn-danger btn-sm mx-1" @onclick="@(() => CompletedRejectAsync(data.Id,2))">Reject</button>                                      
+                            }
+                            </div>
+                        </div>                        
+                  
+                }
+            </div>
+        </div>
+    }
+</div>
+
+
+<div id="incidentAccidentPreviewModal" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Detail Data</h5>
+                <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                @foreach (var data in StatusResult.ProjectDetail)
+                {
+                    @if (data.IdStatus == 4)
+                    {
+                        <div class="row">
+                            <div class="col-md-12">
+                                <table class="table">
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>Description</strong></td>
+                                            <td>:</td>
+                                            <td>@data.Description</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Date</strong></td>
+                                            <td>:</td>
+                                            <td>@data.DetailDate.ToString("dd-MM-yyyy")</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Status</strong></td>
+                                            <td>:</td>
+                                            <td class="text-success">@data.StatusName</td>
+                                        </tr>
+                                        @foreach (var datafile in data.DetailFiles)
+                                        {
+                                            <tr>
+                                                <td><strong>File Name</strong></td>
+                                                <td>:</td>
+                                                <td>
+                                                    <a @onclick="() => DownloadFile(datafile.IdFile.ToString())" class="link-primary">@datafile.FileName.ToString()</a>
+                                                </td>
+                                            </tr>
+                                        }
+                                        @if (FileResult.ProjectHeader.IdStatus != 3 && FileResult.ProjectHeader.IdStatus != 5 && data.IdStatus != 3 && data.IdStatus != 5)
+                                        {
+                                            @if (userPriv.Contains("CN"))
+                                            {
+                                                <tr>
+                                                    <td><strong></strong></td>
+                                                    <td></td>
+                                                    <td><button type="button" class="btn btn-danger" @onclick="@(() => RejectDetailAsync(data.Id))">Reject</button></td>
+                                                </tr>                                            
+                                            }                                            
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="row">
+                            <div class="col-md-12">
+                                <table class="table">
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>Description</strong></td>
+                                            <td>:</td>
+                                            <td>@data.Description</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Date</strong></td>
+                                            <td>:</td>
+                                            <td>@data.DetailDate</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Status</strong></td>
+                                            <td>:</td>
+                                            <td class="text-danger">@data.StatusName</td>
+                                        </tr>
+                                        @foreach (var datafile in data.DetailFiles)
+                                        {
+                                            <tr>
+                                                <td><strong>File Name</strong></td>
+                                                <td>:</td>
+                                                <td>
+                                                    <a @onclick="() => DownloadFile(datafile.IdFile.ToString())" class="link-primary">@datafile.FileName.ToString()</a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    }
+                    <br />
+                }
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="incidentAccidentPreviewModalTaskDetail" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-fullscreen  modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Project Timeline</h5>
+                <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                @if (monthsPerYear.Count != 0)
+                {
+                    <Table DataSource="@dataTes" Bordered Size="TableSize.Small" ScrollX="1350" ScrollY="500" HidePagination>
+                        <ColumnDefinitions>
+                            <ColumnDefinition Width="200" Fixed="left" />
+                            <ColumnDefinition Width="100" Fixed="left" />
+                            <ColumnDefinition Width="100" Fixed="left" />
+                                 @if (monthsPerYear.Count != 0)
+                                 {
+                                    foreach (var entryYear in monthsPerYear)
+                                    {
+                                        foreach (var entryMonth in entryYear.Value)
+                                        {
+                                            int numberOfWeeks = entryMonth.Value;
+
+                                            for (int data = 1; data <= numberOfWeeks; data++)
+                                            {
+                                                <ColumnDefinition Width="50" />
+                                            }
+                                        }
+                                    }
+                                 }
+                        </ColumnDefinitions>
+                        <HeaderTemplate>
+                            <TableRow>
+                                <SimpleTableHeader RowSpan="2">Task Name</SimpleTableHeader>
+                                <SimpleTableHeader RowSpan="2">Task Start</SimpleTableHeader>
+                                <SimpleTableHeader RowSpan="2">Task End</SimpleTableHeader>                   
+                                    @foreach (var entryYear in monthsPerYear)
+                                    {
+                                        int year = entryYear.Key;
+
+                                        foreach (var entryMonth in entryYear.Value)
+                                        {
+                                            int month = entryMonth.Key;
+                                            int numberOfWeeks = entryMonth.Value;
+
+                                            <SimpleTableHeader ColSpan="numberOfWeeks">@DateTimeFormatInfo.CurrentInfo.GetMonthName(month) @year</SimpleTableHeader>
+                                        }
+                                    }
+                            </TableRow>
+                            <TableRow>                           
+                                @foreach (var entryYear in monthsPerYear)
+                                {
+                                    int year = entryYear.Key;
+
+                                    foreach (var entryMonth in entryYear.Value)
+                                    {
+                                        int numberOfWeeks = entryMonth.Value;
+                                        for (int data = 1; data <= numberOfWeeks; data++)
+                                        {
+                                            int tmp = data;
+                                            <SimpleTableHeader>@tmp</SimpleTableHeader>
+                                        }
+                                    }
+                                }
+                            </TableRow>
+                        </HeaderTemplate>
+                        <RowTemplate>
+
+                            <TableRow>
+                                <TableCell RowSpan="2">@context.Data.taskname</TableCell>
+                                <TableCell RowSpan="2">@context.Data.taskstart</TableCell>
+                                <TableCell RowSpan="2">@context.Data.taskend</TableCell>
+
+                                @if (@context.Data.StartWeekTask == 0 && Convert.ToDateTime(@context.Data.taskstart).Year == FirstYear)
+                                {
+                                    <TableCell ColSpan="@context.Data.EndWeekTask">
+                                        <div class="progress">
+                                            @if (context.Data.Idstatus == 5)
+                                            {
+                                                <div class="progress-bar bg-danger" role="progressbar" style="width: 100%" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
+                                                    @context.Data.namestatus
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="progress-bar" role="progressbar" style="width: 100%" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+                                            }
+                                        </div>
+                                    </TableCell>
+
+                                    int tmpDatacnt1 = context.Data.taotalweekval - context.Data.EndWeekTask;
+                                    @for(int dataval = 1; dataval <= tmpDatacnt1; dataval++)
+                                    {
+                                        <TableCell></TableCell>
+                                    }
+                                }
+                                else
+                                {
+                                    <TableCell ColSpan="@context.Data.StartWeekTask" style="color:black;text-align:center;font-size:small;vertical-align:middle;"></TableCell>
+                                    <TableCell ColSpan="@context.Data.EndWeekTask">
+                                        <div class="progress">
+                                            @if (context.Data.Idstatus == 5)
+                                            {
+                                                <div class="progress-bar bg-danger" role="progressbar" style="width: 100%" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
+                                                    @context.Data.namestatus
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="progress-bar" role="progressbar" style="width: 100%" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+                                            }
+                                        </div>
+                                    </TableCell>
+
+                                    int tmpDatacnt2 = context.Data.taotalweekval - (context.Data.EndWeekTask + context.Data.StartWeekTask);
+                                    @for (int dataval = 1; dataval <= tmpDatacnt2; dataval++)
+                                    {
+                                        <TableCell></TableCell>
+                                    }
+                                }
+                            </TableRow>
+
+                            <TableRow>
+                                @if (@context.Data.ActualWeek != 0)
+                                {
+                                    @if (@context.Data.StartWeekActual >= 2)
+                                    {
+                                        if (@context.Data.ActualStartWeek >= 1)
+                                        {
+                                            <TableCell ColSpan="@context.Data.ActualStartWeek"></TableCell>
+                                        }
+                                    }
+
+                                    if (context.Data.Idstatus == 5)
+                                    {
+                                        <TableCell ColSpan="@context.Data.ActualEndWeek">
+                                            <div class="progress">
+                                                <div class="progress-bar bg-danger" role="progressbar" style="width: 100%" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" data-bs-toggle="tooltip" data-bs-html="true"
+                                                     title="Max Upload Data : @context.Data.MaxDateUpload">
+                                                    @context.Data.namestatus
+                                                </div>
+                                            </div>
+                                        </TableCell>
+                                    }
+                                    else if (DateTime.ParseExact(context.Data.MaxDateUpload, "dd-MM-yyyy", CultureInfo.InvariantCulture) <= DateTime.ParseExact(context.Data.taskend, "dd-MM-yyyy", CultureInfo.InvariantCulture))
+                                    {
+                                        <TableCell ColSpan="@context.Data.ActualEndWeek">
+                                            <div class="progress">
+                                                <div class="progress-bar bg-success" role="progressbar" style="width: 100%" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" data-bs-toggle="tooltip" data-bs-html="true"
+                                                     title="Max Upload Data : @context.Data.MaxDateUpload">
+                                                    @context.Data.namestatus
+                                                </div>
+                                            </div>
+                                        </TableCell>
+                                    }
+                                    else
+                                    {
+                                        <TableCell ColSpan="@context.Data.ActualEndWeek">
+                                            <div class="progress">
+                                                <div class="progress-bar bg-warning" role="progressbar" style="width: 100%" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" data-bs-toggle="tooltip" data-bs-html="true"
+                                                     title="Max Upload Data : @context.Data.MaxDateUpload">
+                                                    @context.Data.namestatus
+                                                </div>
+                                            </div>
+                                        </TableCell>
+                                    }
+
+
+                                    @if (@context.Data.StartWeekActual >= 2)
+                                    {
+                                        if (@context.Data.ActualStartWeek >= 1)
+                                        {
+                                            int tmpdataCount = context.Data.taotalweekval - (context.Data.ActualEndWeek + context.Data.ActualStartWeek);
+                                            @for (int dataval = 1; dataval <= tmpdataCount; dataval++)
+                                            {
+                                                <TableCell></TableCell>
+                                            }
+                                        }
+                                    }
+                                    else
+                                    {
+                                        int tmpdataCount2 = context.Data.taotalweekval - context.Data.ActualEndWeek;
+                                        @for (int dataval = 1; dataval <= tmpdataCount2; dataval++)
+                                        {
+                                            <TableCell></TableCell>
+                                        } 
+                                    }
+                                }
+                                else
+                                {
+                                    int tmpdataCount3 = context.Data.taotalweekval;
+                                    @for (int dataval = 1; dataval <= tmpdataCount3; dataval++)
+                                    {
+                                        <TableCell></TableCell>
+                                    }      
+                                }
+                            
+                            </TableRow>
+                          
+                        </RowTemplate>
+                    </Table>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="incidentAccidentPreviewModalUploadData" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Upload Data</h5>
+                <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="form-group row mb-3" hidden>
+                        <label for="ItemNo" class="col-sm-2 col-form-label">Project ID</label>
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control" id="ItemNo" @bind="IdProject" disabled />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-3" hidden>
+                        <label for="ItemNo" class="col-sm-2 col-form-label">Task ID</label>
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control" id="ItemNo" @bind="TaskId" disabled />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-3">
+                        <label for="ItemNo" class="col-sm-2 col-form-label">Task Name</label>
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control" id="TaskName" @bind=TaskName disabled />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-3">
+                        <label for="ItemNo" class="col-sm-2 col-form-label">Detail Date</label>
+                        <div class="col-sm-10">
+                            <input type="date" class="form-control" id="datedata" @bind=detailDate />
+                        </div>
+                    </div>
+                    <div class="form-group  row mb-3">
+                        <label for="Description" class="col-sm-2 col-form-label">Description</label>
+                        <div class="col-sm-10">
+                            <textarea class="form-control" id="DescriptionArea" rows="3" @bind=Description></textarea>
+                        </div>
+
+                    </div>
+                    <div class="form-group row mb-3">
+                        <label for="procedureNoInput" class="col-sm-2 col-form-label"> File</label>
+                        <div class="col-sm-10">
+                            <InputFile class="form-control" @key=@(inputFileId) OnChange="@OnInputFileChange" maxFileSize="5242880" multiple />
+                            <p style="margin-top:10px;color: blue;">List File:</p>
+                            <ul>
+                                @foreach (var file in DataFile)
+                                {
+                                    <li style="color: blue;">@file.FileName</li>
+                                }
+                                @if (alertMessageUpload != string.Empty)
+                                {
+                                    <li style="color: blue;">@alertMessageUpload</li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="form-group row mb-2">
+                        <label for="ItemData" class="col-sm-2 col-form-label"></label>
+                        <div class="col-sm-10">
+                            <button type="button" class="btn btn-primary" @onclick="@(() => UploadDataAsync())">Ok</button>
+                            <button type="button" class="btn btn-danger m-1" @onclick="@(() => Clear())">Clear</button>
+                        </div>
+                    </div>
+                </form>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal" @ref="CloseModal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="incidentAccidentPreviewModalEditTask" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Data Task</h5>
+                <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="form-group row mb-3" hidden>
+                        <label for="ItemNo" class="col-sm-2 col-form-label">Project ID</label>
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control" id="ItemNo" @bind="IdProject" disabled />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-3" hidden>
+                        <label for="ItemNo" class="col-sm-2 col-form-label">Task ID</label>
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control" id="ItemNo" @bind="TaskId" disabled />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-3">
+                        <label for="ItemNo" class="col-sm-2 col-form-label">Task Name</label>
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control" id="TaskName" @bind=TaskName disabled />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-3">
+                        <label for="ItemNo" class="col-sm-2 col-form-label">Detail Date</label>
+                        <div class="col-sm-10">
+                            <input type="date" class="form-control" id="datedata" @bind=detailDate />
+                        </div>
+                    </div>
+                    <div class="form-group  row mb-3">
+                        <label for="Description" class="col-sm-2 col-form-label">Description</label>
+                        <div class="col-sm-10">
+                            <textarea class="form-control" id="DescriptionArea" rows="3" @bind=Description></textarea>
+                        </div>
+
+                    </div>
+                    <div class="form-group row mb-3">
+                        <label for="procedureNoInput" class="col-sm-2 col-form-label"> File</label>
+                        <div class="col-sm-10">
+                            <InputFile class="form-control" @key=@(inputFileId) OnChange="@OnInputFileChange" maxFileSize="5242880" multiple />
+                            <p style="margin-top:10px;color: blue;">List File:</p>
+                            <ul>
+                                @foreach (var file in DataFile)
+                                {
+                                    <li style="color: blue;">@file.FileName</li>
+                                }
+                                @if (alertMessageUpload != string.Empty)
+                                {
+                                    <li style="color: blue;">@alertMessageUpload</li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="form-group row mb-2">
+                        <label for="ItemData" class="col-sm-2 col-form-label"></label>
+                        <div class="col-sm-10">
+                            <button type="button" class="btn btn-primary" @onclick="@(() => UploadDataAsync())">Ok</button>
+                            <button type="button" class="btn btn-danger m-1" @onclick="@(() => Clear())">Clear</button>
+                        </div>
+                    </div>
+                </form>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal" @ref="CloseModal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+@if (isModalVisible)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmation</h5>
+                    <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsync(false))"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to proceed?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsync(false))">No</button>
+                    <button type="button" class="btn btn-primary" @onclick="@(() =>  HandleUserChoiceAsync(true))">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (isModalVisible2)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmation</h5>
+                    <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsync2(false, Remark))"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to proceed?</p>
+                    @if(boolReject == true)
+                    {
+                        <textarea rows="4" class="form-control" @bind="Remark"></textarea>
+                        <br />
+                        @if (remarkReject == true)
+                        {
+                            <div class="alert alert-danger" role="alert">
+                                @alertMessageRemark
+                            </div>
+                        }
+                    }
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsync2(false,Remark))">No</button>
+                    <button type="button" class="btn btn-primary" @onclick="@(() =>  HandleUserChoiceAsync2(true,Remark))">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (isModalVisible3)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmation</h5>
+                    <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsync3(false))"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to proceed?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsync3(false))">No</button>
+                    <button type="button" class="btn btn-primary" @onclick="@(() =>  HandleUserChoiceAsync3(true))">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}

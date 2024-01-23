@@ -1,0 +1,392 @@
+﻿@using System.Globalization;
+@using Microsoft.AspNetCore.Components.Web
+@inject IELogBookServices LogBookServices
+@inject ILoginServices loginService
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+
+@page "/OTSLogBookAll"
+
+@if (alertMessage != "" && alertMessage != null)
+{
+    <div class="alert alert-danger" role="alert">
+        @alertMessage
+    </div>
+}
+
+<figure>
+    <blockquote class="blockquote">
+        <h3>All Outstanding LogBook</h3>
+    </blockquote>
+    <figcaption class="blockquote-footer">
+        Loss Prevention
+    </figcaption>
+</figure>
+<hr />
+<br />
+
+<form class="mt-2" style="margin-bottom:2%">
+    @foreach (var advFilter in advanceFilter)
+    {
+        <div class="input-group my-1">
+            <div class="input-group-prepend">
+                <select class="form-select" @bind="advFilter.type">
+                    <option hidden disabled value="">Filter By</option>
+                    <option value="SiteName">Nama Site</option>
+                    <option value="TypeName">Nama Type</option>
+                    <option value="IdCode">Id Pelaporan</option>
+                    <option value="Status">Status</option>
+                    <option value="Created">Created By</option>
+                </select>
+            </div>
+            <input type="text" class="form-control" aria-label="Text input with dropdown button" @bind-value="advFilter.value">
+            <div class="input-group-append">
+                <button class="btn btn-outline-danger fw-bold" type="button" @onclick="@(() => advanceFilter.Remove(advFilter))"><i class="oi oi-x"></i></button>
+            </div>
+        </div>
+    }
+</form>
+<div class="row mt-1 mb-3">
+    <div class="col">
+        <button class="btn btn-outline-info fw-bold m-0" type="button" @onclick="@(() => { if (advanceFilter.Count() < 3) {advanceFilter.Add(new());}})"><i class="oi oi-plus"></i> Add Filter</button>
+        <button class="btn btn-outline-primary fw-bold m-0" type="button" @onclick="fundReturnAdvanceFilter"><i class="oi oi-magnifying-glass"></i> Filter</button>
+        <button class="btn btn-outline-secondary fw-bold m-0" type="button" @onclick="resetFundReturnFilter"><i class="oi oi-reload"></i> Reset</button>
+    </div>
+</div>
+
+<br />
+
+<div class="row row-cols-1 row-cols-md-2">
+    @foreach (var data in DataResult)
+    {
+        <div class="col mb-4" style="margin-bottom:2%;">
+            <div class="card h-100">
+                <h5 class="card-header lead">@data.IdCode</h5>
+                <div class="card-body">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="card-title fw-light"> @data.SiteName</h6>
+                        <p> 
+                            <a href="#" class="link-warning link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover" 
+                            @onclick="() => GetLogBookTracking(data.Id.ToString(), data.IdSite)" data-toggle="modal" data-target="#incidentAccidentPreviewModal">@data.StatusName.ToString()</a>
+                        </p>
+                    </div>
+                    @{
+                        string eventDetail = data.EventDetail;
+                        if (eventDetail.Length > 200)
+                        {
+                            eventDetail = eventDetail.Substring(0, 200) + " ...";
+                        }
+                    }
+                    <p class="fw-light text-justify "><small>@eventDetail</small></p>
+                    <br />
+                    <footer class="blockquote-footer"><cite title="Source Title">Created By : @data.CreatedBy</cite></footer>
+                </div>
+                <div class="card-footer bg-transparent border-success">
+                    <div class="col-12 d-flex justify-content-end">
+                        <button class="btn btn-primary mx-1 btn-sm" data-toggle="modal" data-target="#incidentAccidentPreviewModalProcessData" @onclick="() => GetDataDetail(data.Id, data.IdSite)">Process</button>
+                        <button class="btn btn-danger mx-1 btn-sm" @onclick="@(() => RejectDataAsync(data.Id, data.IdSite))">Reject</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<nav aria-label="Fuel Stock Pagination">
+    <ul class="pagination pagination-sm justify-content-center my-2">
+        @if ((fuelStockPageActive - 2) > 0)
+        {
+            <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+            <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 2)))"><span class="page-link">@(fuelStockPageActive - 2)</span></li>
+            <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+        }
+        else if ((fuelStockPageActive - 1) > 0)
+        {
+            <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+            <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+        }
+        else
+        {
+            <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Previous</span></li>
+            <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+        }
+
+        <li class="page-item active dis-paging-style"><span class="page-link">@fuelStockPageActive</span></li>
+
+        @if ((fuelStockPageActive + 1) < fuelStockNumberofPages)
+        {
+            <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+            <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 2)))"><span class="page-link">@(fuelStockPageActive + 2)</span></li>
+            <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+        }
+        else if (fuelStockPageActive < fuelStockNumberofPages)
+        {
+            <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+            <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+        }
+        else
+        {
+            <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+            <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Next</span></li>
+        }
+    </ul>
+</nav>
+
+<div id="incidentAccidentPreviewModalProcessData" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">LogBook</h5>
+            </div>
+            <div class="modal-body ">
+                <form>
+                    <div class="row row-cols-1 row-cols-md-2">
+                        <div class="col-sm-6" style="margin-bottom:2%;">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title text-center">Detail LogBook</h5>
+                                    <div class="form-group" style="margin-bottom: 1%;">
+                                        <label for="exampleFormControlInput1" class="col-form-label-sm">ID Pelaporan</label>
+                                        <input type="text" class="form-control form-control-sm" id="exampleFormControlInput1" @bind="LogBookDetail.LogBook.IdCode" readonly />
+                                    </div>
+                                    <div class="form-group" style="margin-bottom: 1%;">
+                                        <label for="exampleFormControlInput1" class="col-form-label-sm">Nama Site</label>
+                                        <input type="text" class="form-control form-control-sm" id="exampleFormControlInput1" @bind="LogBookDetail.LogBook.SiteName" readonly />
+                                    </div>
+                                    <div class="form-group" style="margin-bottom: 1%;">
+                                        <label for="exampleFormControlInput1" class="col-form-label-sm">Kronologi</label>
+                                        <textarea class="form-control form-control-sm" id="exampleFormControlTextarea1" rows="8" @bind="LogBookDetail.LogBook.EventDetail" readonly></textarea>
+                                    </div>
+                                    <div class="form-group" style="margin-bottom: 1%;">
+                                        <label for="exampleFormControlInput1" class="col-form-label-sm">Dokumentasi:</label>
+                                        <ul>
+                                            @foreach (var file in LogBookDetail.LogBookFile)
+                                            {
+                                                if (file.FileName != "")
+                                                {
+                                                    <li style="color: blue;">
+                                                        <a @onclick="() => DownloadFile(file.Id.ToString(), LogBookDetail.LogBook.IdSite)" class="link-primary">@file.FileName.ToString()</a>
+                                                    </li>
+                                                }
+                                            }
+                                            @if (alertMessage != null && alertMessage != "")
+                                            {
+                                                <li style="color: blue;">@alertMessage</li>
+                                            }
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6" style="margin-bottom:2%;">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title text-center">Process LogBook</h5>
+                                    <div class="row">
+                                        <div class="col">
+                                            <label for="exampleFormControlInput1" class="col-form-label-sm">Tanggal</label>
+                                            <input type="date" class="form-control form-control-sm" @bind="EventDate" id="exampleFormControlInput1" readonly/>
+                                        </div>
+                                        <div class="col mb-3">
+                                            <label for="exampleFormControlInput1" class="col-form-label-sm">Jam</label>
+                                            <input type="time" class="form-control form-control-sm" @bind="EventTime" id="exampleFormControlInput1" readonly/>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col mb-3">
+                                            <label for="exampleFormControlInput1" class="col-form-label-sm">Lokasi</label>
+                                            <select class="form-select form-select-sm" id="exampleFormControlSelect1" @bind="@IdLocation">
+                                                <option value="0">-- Pilih --</option>
+                                                @foreach (var proc in Location)
+                                                {
+                                                    <option value="@proc.Id">@proc.LocationName</option>
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="exampleFormControlInput1" class="col-form-label-sm">Type</label>
+                                        <select class="form-select form-select-sm" id="exampleFormControlSelect1" @onchange="@((ChangeEventArgs e) => OnChangeType(e))">
+                                            <option value="0">-- Pilih --</option>
+                                            @foreach (var proc in TypeData)
+                                            {
+                                                <option value="@proc.Id">@proc.TypeName</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="exampleFormControlInput1" class="col-form-label-sm">Kategori Header</label>
+                                        <select class="form-select form-select-sm" id="exampleFormControlSelect2" @onchange="@((ChangeEventArgs e) => OnChangeCategoryHeader(e))">
+                                            <option value="0">-- Pilih --</option>
+                                            @foreach (var proc in CategoryHeader)
+                                            {
+                                                <option value="@proc.Id">@proc.CategoryName</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="exampleFormControlInput1" class="col-form-label-sm">Kategori Detail</label>
+                                        <select class="form-select form-select-sm" id="exampleFormControlSelect1" @bind="@IdCategoryDetail">
+                                            <option value="0">-- Pilih --</option>
+                                            @foreach (var proc in CategoryDetail)
+                                            {
+                                                <option value="@proc.Id">@proc.CategoryDetailName</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col mb-3">
+                                            <label for="exampleFormControlInput1" class="col-form-label-sm">Sumber Informasi</label>
+                                            <select class="form-select form-select-sm" id="InformationSource" @bind="@IdInformationSource">
+                                                <option value="0">-- Pilih --</option>
+                                                @foreach (var proc in InformationSource)
+                                                {
+                                                    <option value="@proc.Id">@proc.InformationName</option>
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="col mb-3">
+                                            <label for="exampleFormControlInput1" class="col-form-label-sm">Pilihan Kejadian</label>
+                                            <select class="form-select form-select-sm" id="InformationSource" @onchange="@((ChangeEventArgs e) => OnChangeEventOption(e))">
+                                                <option value="0">-- Pilih --</option>
+                                                @foreach (var proc in EventOption)
+                                                {
+                                                    <option value="@proc.Id">@proc.EventOptionName</option>
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col mb-3">
+                                            <label for="exampleFormControlInput1" class="col-form-label-sm">Jabatan Pelaku</label>
+                                            <select class="form-select form-select-sm" id="exampleFormControlSelect1" @bind="@IdPosition">
+                                                <option value="0">-- Pilih --</option>
+                                                @foreach (var proc in Position)
+                                                {
+                                                    <option value="@proc.Id">@proc.PostionName</option>
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="col mb-3">
+                                            <label for="exampleFormControlInput1" class="col-form-label-sm">Divisi Pelaku</label>
+                                            <select class="form-select form-select-sm" id="exampleFormControlSelect1" @bind="@IdDivision">
+                                                <option value="0">-- Pilih --</option>
+                                                @foreach (var proc in Division)
+                                                {
+                                                    <option value="@proc.Id">@proc.DivisionName</option>
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-container mb-3">
+                                        <button type="button" class="btn btn-success mx-1" @onclick="@(() => SaveDataAsync())">Save</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal" >Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+        <div id="liveToast" class="toast position-fixed top-50 start-50 translate-middle text-white bg-danger border-0" role="alert" aria-live="assertive" 
+        aria-atomic="true" data-bs-delay="5000" style="display: @(showToast ? "block" : "none");">
+            <div class="toast-header">
+
+                <strong class="me-auto">Alert</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close" @onclick="@(() => HideToast())"></button>
+            </div>
+            <div class="toast-body">
+               @alertMessageProcess
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="incidentAccidentPreviewModal" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Tracking Process</h5>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-striped ">
+                        <thead>
+                            <tr class="align-text-top">
+                                <th class="d-none">Id</th>
+                                <th>Id System</th>
+                                <th>Status Name</th>
+                                <th>Process Date</th>
+                                <th>Process By</th>
+                                <th>Remark</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (LogBookTracking != null)
+                            {
+                                foreach (var data in LogBookTracking)
+                                {
+                                    <tr>
+                                        <td class="d-none">@data.Id.ToString()</td>
+                                        <td>@data.IdCode.ToString()</td>
+                                        <td>@data.StatusName.ToString()</td>
+                                        <td>@data.ProcessDate.ToString()</td>
+                                        <td>@data.ProcessBy.ToString()</td>
+                                        <td>@data.remark.ToString()</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (isModalVisible)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmation</h5>
+                    <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsync(false,""))"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to proceed?</p>
+                    <textarea rows="4" class="form-control" @bind="Remark"></textarea>
+                    <br />
+                    @if (remarkReject == true)
+                    {
+                        <div class="alert alert-danger" role="alert">
+                            @alertMessageRemark
+                        </div>
+                    }
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsync(false,""))">No</button>
+                    <button type="button" class="btn btn-primary" @onclick="@(() => HandleUserChoiceAsync(true,Remark))">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}

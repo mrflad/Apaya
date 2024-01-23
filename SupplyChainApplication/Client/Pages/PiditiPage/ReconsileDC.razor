@@ -1,0 +1,421 @@
+﻿@page "/ReconsileDC/{DepartureSite}/{Initial}"
+@inject NavigationManager NavigationManager
+
+
+<style>
+    .reconsile-page .dynamic-modal {
+        max-width: 100%;
+        width: auto;
+    }
+
+    .reconsile-page .notes p {
+        margin: 2px 0;
+        font-style: italic;
+    }
+
+    .modal-body-custom {
+        font-size: 0.9rem; /* Mengatur ukuran font */
+    }
+
+    .info-row {
+        margin-bottom: 10px; /* Spasi antar baris */
+    }
+
+    .info-title {
+        font-weight: bold; /* Membuat judul menjadi bold */
+        display: inline-block;
+        min-width: 120px; /* Lebar minimum untuk judul */
+    }
+
+</style>
+
+<div class="reconsile-page">
+    <h3>Hasil Reconsile Checker</h3>
+    <div style="display: flex; align-items: center;">
+        <span><strong>Initial:</strong> @Initial</span>
+        <!-- Tombol Tambah dengan jarak yang lebih lebar -->
+        <button class="btn btn-primary ml-4" @onclick="() => NavigateToUploadPicklistTambahan(Initial)">Tambah</button>
+
+    </div>
+    <br /><br />
+    <div class="col-md-3 notes info-title ">
+        <p><strong>Note :</strong></p>
+        <p class="text-danger"><strong>Merah :</strong> Belum Di Scan</p>
+        <p class="text-warning"><strong>Kuning :</strong> Masih Ada Selisih Antara Picklist dan Data Scan Checker</p>
+        <p class="text-success"><strong>Putih :</strong> Sudah Sesuai Antara Picklist dan Hasil Scan Checker</p>
+    </div>
+
+    @if (isDataNotFoundVisible)
+    {
+        <div class="modal d-block">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Maaf</h5>
+                        <button type="button" class="close" @onclick="() => isDataNotFoundVisible = false">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Data not found.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-md-4 ms-auto mb-3">
+            <input type="text" class="form-control" placeholder="Search..." @bind="SearchTerm" />
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+            <PiditiApplication.Client.Shared.SplashScreen></PiditiApplication.Client.Shared.SplashScreen>
+        </div>
+    }
+    else
+    {
+       
+        <div class="row">
+            <div class="col-md-12 text-right">
+             
+                <button class="btn btn-info m-3" @onclick="ViewSelectedDetails">View Data Scan</button>
+                <button class="btn btn-success m-3" @onclick="DownloadReconciledDC" disabled="@AllItemsAdjustedQtyPicklistZero()">Download Excel</button>
+                <button class="btn btn-warning m-3" @onclick="GetDataByWaveNumber" disabled="@AllItemsAdjustedQtyPicklistZero()">Download Kertas Koli</button>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered table-hover">
+                <thead>
+                    <tr>
+                        <th></th>
+                      
+                        <th hidden>Id Header Piclist</th>
+                      
+                        <th>Wave Number</th>
+                        <th>To Site Name</th>
+                        <th>Item No</th>
+                        <th>Description</th>
+                        <th>Internal Shipment Number</th>
+                        <th>Total Picklist</th>
+                        <th>Hasil Reconsile</th>
+                        <th>Diferent</th>
+                        <th>Lottable</th>
+                        <th>UOM</th>
+                        <th hidden>STATUSMUA</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in PagedFilteredData)
+                    {
+                        <tr style="@GetRowStyle(item)">
+                            <td>
+                                <input type="checkbox" value="@item.ItemNo"
+                                @onchange="() => HandleCheckboxChange(item)"
+                                       checked="@selectedItems.Contains(item)" />
+                            </td>
+
+                           
+                            <td hidden>@item.IdDetailPicklist</td>
+                           
+                            <td>@item.WaveNumber</td>
+                            <td>@item.ToSiteName</td>
+                            <td>@item.ItemNo</td>
+                            <td>@item.Description</td>
+                            <td>@item.InternalShipmentNumber</td>
+                            <td>
+                                @item.OriginalTotalQtyPicklist
+                                @if (@item.AuditActivity == 'U')
+                                {
+                                    <br> <br>
+
+                                    <br>
+
+
+                                    <button class="btn btn-link" @onclick="() => ShowHistoryEditPicklist(item.IdDetailPicklist)">*History*</button>
+
+
+                                }
+                            </td>
+
+
+                            <td>@item.AdjustedQtyPicklist</td>
+                            <td>@item.Diferent</td>
+                            <td>@item.Lottable2</td>
+                            <td>@item.UOM</td>
+                            <td hidden>@item.IsBalanced</td>
+                            <td>@item.StatusName
+
+                                @if (@item.StatusName == "Cancel DC")
+                                {
+                                    <br><br>
+
+                                    <p style="color:white; cursor:pointer" @onclick="() => ShowHistoryrEJECTPicklist(item.IdDetailPicklist)">*History*</p>
+
+
+                                }
+                            </td>
+                            <td>
+                                @if (item.StatusName != "Cancel DC" && item.AdjustedQtyPicklist == 0)
+                                {
+                                    <button class="btn btn-danger btn-sm" @onclick="(() => OpenEditPopupStatus(item))">Reject</button>
+                                }
+                                @if (item.StatusName != "Cancel DC" && item.StatusName != "Approved Dc")
+                                {
+                                    <button class="btn btn-primary btn-sm" @onclick="() => OpenEditPopup(item)">Edit QTY</button>
+                                }
+                               
+                            </td>
+
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-between mt-3">
+            <button class="btn btn-secondary" @onclick="PrevPage" disabled="@(!CanPrev)">Previous</button>
+            <span>Page @currentPage of @totalPages</span>
+            <button class="btn btn-secondary" @onclick="NextPage" disabled="@(!CanNext)">Next</button>
+        </div>
+
+        @if (IsDetailPopupVisible)
+        {
+            <div class="modal d-block">
+                <div class="modal-dialog modal-lg dynamic-modal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Detail Information</h5>
+                            <button type="button" class="btn-close" @onclick="() => IsDetailPopupVisible = false"></button>
+                        </div>
+                        <div class="modal-body">
+                            @if (DetailData != null)
+                            {
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th hidden>Id</th>
+                                            <th>Item No</th>
+                                            <th>Description</th>
+                                            <th>QTY</th>
+                                            <th>Lottable</th>
+                                            <th>Checker</th>
+                                            <th>Status</th>
+                                            @if (DetailData.Any(d => d.StatusName != "Reject"))
+                                            {
+                                                <th>Action</th>
+                                            }
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var detail in DetailData)
+                                        {
+                                            <tr>
+                                                <td hidden>@detail.IdDetailDataDC </td>
+                                                <td>@detail.ItemNo</td>
+                                                <td>@detail.Description</td>
+                                                <td>@detail.TotalQty</td>
+                                                <td>@detail.Lottable2</td>
+                                                <td>@detail.AuditUsername</td>
+                                                <td>@detail.StatusName</td>
+                                                <td>
+                                                    @if (detail.StatusName != "Reject")
+                                                    {
+                                                        <button class="btn btn-danger btn-sm" @onclick="(() => UpdateSingleDetailData(detail))">Reject</button>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                            else
+                            {
+                                <p>Loading...</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (showMessageModal)
+        {
+            <div class="modal d-block" tabindex="-1" role="dialog">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Message</h5>
+                            <button type="button" class="close" @onclick="() => showMessageModal = false">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <p>@message</p>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (isEditPopupVisible && currentItemForEdit != null)
+        {
+            <div class="modal d-block">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Edit QTY Picklist</h5>
+                            <button type="button" class="close" @onclick="() => isEditPopupVisible = false">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body modal-body-custom">
+                            <div class="info-row"><span class="info-title">Initial:</span> @currentItemForEdit.Initial</div>
+                            <div class="info-row"><span class="info-title">Wave Number:</span> @currentItemForEdit.WaveNumber</div>
+                            <div class="info-row"><span class="info-title">Item No:</span> @currentItemForEdit.ItemNo</div>
+                            <div class="info-row"><span class="info-title">Description:</span> @currentItemForEdit.Description</div>
+                            <input type="text" class="form-control" @bind="editedQty" placeholder="Edit QTY">
+                            <input type="text" class="form-control" @bind="reasonnya" placeholder="Alasan">
+
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" @onclick="SaveEdit">Save Changes</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (isHistoryPopupVisible)
+        {
+            <div class="modal d-block">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">History Edit Picklist</h5>
+                            <button type="button" class="close" @onclick="() => isHistoryPopupVisible = false">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            @if (historyData != null && historyData.Any())
+                            {
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>QTY Lama</th>
+                                            <th>QTY Baru</th>
+                                            <th>Remark</th>
+                                            <th>Edit BY </th>
+                                            <th>Tanggal </th>
+                                            
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in historyData)
+                                        {
+                                            <tr>
+                                                <td>@item.QtyOld</td>
+                                                <td>@item.QtyNew</td>
+                                                <td>@item.Reason</td>
+                                                <td>@item.AuditUsername</td>
+                                                <td>@item.AuditDateTime</td>
+                                               
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                            else
+                            {
+                                <p>No data available.</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        @if (isEditStatusPopupVisible && currentItemForEdit != null)
+        {
+            <div class="modal d-block">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Edit QTY Picklist</h5>
+                            <button type="button" class="close" @onclick="() => isEditStatusPopupVisible = false">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body modal-body-custom">
+                            <div class="info-row"><span class="info-title">Initial:</span> @currentItemForEdit.Initial</div>
+                            <div class="info-row"><span class="info-title">Wave Number:</span> @currentItemForEdit.WaveNumber</div>
+                            <div class="info-row"><span class="info-title">Item No:</span> @currentItemForEdit.ItemNo</div>
+                            <div class="info-row"><span class="info-title">Description:</span> @currentItemForEdit.Description</div>
+                         
+                            <input type="text" class="form-control" @bind="reason" placeholder="Remark">
+
+                        </div>
+                        <div class="modal-footer">
+                           
+                            <button class="btn btn-primary" @onclick="UpdateSingleDetailDataPicklist">Save Changes</button>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        @if (isHistoryRejectPopupVisible)
+        {
+            <div class="modal d-block">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">History Edit Picklist</h5>
+                            <button type="button" class="close" @onclick="() => isHistoryRejectPopupVisible = false">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            @if (historyReject != null && historyReject.Any())
+                            {
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                           
+                                            <th>Remark</th>
+                                            <th>Edit BY </th>
+                                            <th>Tanggal </th>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in historyReject)
+                                        {
+                                            <tr>
+                                                <td>@item.Reason</td>
+                                                <td>@item.AuditUsername</td>
+                                                <td>@item.AuditDateTime</td>
+
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                            else
+                            {
+                                <p>No data available.</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+    }
+</div>

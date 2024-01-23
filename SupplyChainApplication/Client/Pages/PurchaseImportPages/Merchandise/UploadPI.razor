@@ -1,0 +1,563 @@
+﻿@inject IPurchaseImportServices PurchaseImportServices
+@inject NavigationManager navigate
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/UploadPI"
+
+
+@if (userPriv.Contains("VW"))
+{
+    <h3>Upload Proforma Invoice</h3>
+    <br />
+    <table class="table-responsive">
+        <tbody>
+            <tr>
+                <td>Type</td>
+                <td>:</td>
+                <td>
+                    <form>
+                        <div class="form-group">
+                            <select class="form-select" id="exampleFormControlSelect1" @onchange="@OnHeaderTypeChange">
+                                <option value="1">Ceramic</option>
+                                <option value="2">Non Ceramic</option>
+                            </select>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+            <tr>
+                <td>Proforma Invoice</td>
+                <td>:</td>
+                <td>
+                    <InputFile class="form-control" @key=@(inputFileId1) OnChange="@OnInputFileChange" accept=".xlsx" maxFileSize="5242880" />
+                </td>
+            </tr>
+            <div class="mt-3 text-start">
+                @if (userPriv.Contains("UP"))
+                {
+                    <button class="btn btn-primary m-1" @onclick="ApproveHeaderAsync">Save</button>                    
+                }
+                <button class="btn btn-danger" @onclick="Clear">Clear</button>
+            </div>
+        </tbody>
+    </table>
+
+    <br />
+    @if (!string.IsNullOrEmpty(alertMessage))
+    {
+        <div class="alert alert-danger">
+            @alertMessage
+        </div>
+    }
+    <hr />
+    <table class="table-responsive-sm">
+        <tbody>
+            <tr>
+                <td><strong>Vendor</strong></td>
+                <td>:</td>
+                <td>@HeaderImport.ImportHeaders.VendorName</td>
+            </tr>
+            <tr>
+                <td><strong>ID System</strong></td>
+                <td>:</td>
+                <td>@HeaderImport.ImportHeaders.IdCode</td>
+            </tr>
+            <tr>
+                <td><strong>PI Number</strong></td>
+                <td>:</td>
+                <td>@Header.InvoiceNumber</td>
+            </tr>
+            <tr>
+                <td><strong>PI Date</strong></td>
+                <td>:</td>
+                <td>@Header.InvoiceDate.ToString("yyyy-MM-dd")</td>
+            </tr>
+            <tr>
+                <td><strong>Telp</strong></td>
+                <td>:</td>
+                <td>@Header.SellerTelp</td>
+            </tr>
+            <tr>
+                <td><strong>Sales Person</strong></td>
+                <td>:</td>
+                <td>@Header.SellerSalesPerson</td>
+            </tr>
+            @* <tr>
+        <td><strong>Saller Signature</strong></td>
+        <td>:</td>
+        <td>
+        <img src="@GetImageDataUrl(imageData)" alt="Image" style="width: 50px; height: 50px;" />
+        </td>
+        </tr>*@
+        </tbody>
+    </table>
+
+
+    <br />
+    <hr />
+    <div class="table-responsive">
+
+        @if (selectedHeaderType == 1)
+        {
+            <table class="table table-striped">
+                <thead>
+                    <tr class="align-text-top">
+                        <th>Id Item</th>
+                        <th>Item Name</th>
+                        <th>Size</th>
+                        <th>Unit Price</th>
+                        <th>Pcs</th>
+                        <th>Sqm</th>
+                        <th>Boxes</th>
+                        <th>Kg/Box</th>
+                        <th>Net Weight</th>
+                        <th>Total Pcs</th>
+                        <th>Total Sqm</th>
+                        <th>Total Amount</th>
+                        <th>HS Code</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var data in ResultDetail)
+                    {
+                        <tr>
+                            <td>@data.IdItem.ToString()</td>
+                            <td>@data.ItemName</td>
+                            <td>@data.Size.ToString()</td>
+                            <td>@data.UnitPrice.ToString("#.##")</td>
+                            <td>@data.PcsBox.ToString("#.##")</td>
+                            <td>@data.SqmBox.ToString("#.##")</td>
+                            <td>@data.Qty.ToString()</td>
+                            <td>@data.NetWeight.ToString("#.##")</td>
+                            <td>@data.GrossWeight.ToString("#.##")</td>
+                            <td>@data.TotalPcs.ToString("#.##")</td>
+                            <td>@data.TotalSqm.ToString("#.##")</td>
+                            <td>@data.Amount.ToString("#.##")</td>
+                            <td>@data.HSCode.ToString()</td>
+                        </tr>
+
+                    }
+                </tbody>
+                <tbody>
+                    <tr>
+                        <td>Total</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>@Header.TotalBoxes.ToString("#.##")</td>
+                        <td>@Header.TotalNetWeight.ToString("#.##")</td>
+                        <td>@Header.TotalGrossWeight.ToString("#.##")</td>
+                        <td>@Header.TotalPcs.ToString("#.##")</td>
+                        <td>@Header.TotalSqm.ToString("#.##")</td>
+                        <td>@Header.TotalAmount.ToString("#.##")</td>
+                        <td></td>
+                    </tr>
+
+
+                </tbody>
+                <tbody>
+                    <tr>
+                        <td>Freight Cost</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>@Header.FreightCost.ToString("#.##")</td>
+                        <td></td>
+                    </tr>
+                </tbody>
+                <tbody>
+                    <tr>
+                        <td>Insurance Cost</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>@Header.InsuranceCost.ToString("#.##")</td>
+                        <td></td>
+                    </tr>
+                </tbody>
+                <tbody>
+                    <tr>
+                        <td>@Header.RowMD1</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>@Header.RowMD1Value.ToString("#.##")</td>
+                        <td></td>
+                    </tr>
+                </tbody>
+                <tbody>
+                    <tr>
+                        <td>@Header.RowMD2</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>@Header.RowMD2Value.ToString("#.##")</td>
+                        <td></td>
+                    </tr>
+                </tbody>
+                <tbody>
+                    <tr>
+                        <td>@Header.RowMD3</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>@Header.RowMD3Value.ToString("#.##")</td>
+                        <td></td>
+                    </tr>
+                </tbody>
+                <tbody>
+                    <tr>
+                        <td>Grand Total</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>@Header.GrandTotal.ToString("#.##")</td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+
+        }
+        else
+        {
+            <table class="table table-striped">
+                <thead>
+                    <tr class="align-text-top">
+                        <th>Id Item</th>
+                        <th>Item Name</th>
+                        <th>Quantity</th>
+                        <th>Unit Price</th>
+                        <th>UOM</th>
+                        <th>Box</th>
+                        <th>Net Weight</th>
+                        <th>Gross Weight</th>
+                        <th>Total Net Weight</th>
+                        <th>Total Gross Weight</th>
+                        <th>Total Amount</th>
+                        <th>HS Code</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var data in ResultDetail)
+                    {
+                        <tr>
+                            <td>@data.IdItem.ToString()</td>
+                            <td>@data.ItemName</td>
+                            <td>@data.Qty.ToString("#.##")</td>
+                            <td>@data.UnitPrice.ToString("#.##")</td>
+                            <td>@data.UOM.ToString()</td>
+                            <td>@data.CartonBox.ToString("#.##")</td>
+                            <td>@data.NetWeight.ToString("#.##")</td>
+                            <td>@data.GrossWeight.ToString("#.##")</td>
+                            <td>@data.TotalNetWeight.ToString("#.##")</td>
+                            <td>@data.TotalGrossWeight.ToString("#.##")</td>
+                            <td>@data.Amount.ToString("#.##")</td>
+                            <td>@data.HSCode.ToString()</td>
+                        </tr>
+
+                    }
+                </tbody>
+                <tbody>
+                    <tr>
+                        <td>Total</td>
+                        <td></td>
+                        <td>@Header.TotalBoxes.ToString("")</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>@Header.TotalNetWeight.ToString("#.##")</td>
+                        <td>@Header.TotalGrossWeight.ToString("#.##")</td>
+                        <td>@Header.TotalPcs.ToString("#.##")</td>
+                        <td>@Header.TotalSqm.ToString("#.##")</td>
+                        <td>@Header.TotalAmount.ToString("#.##")</td>
+                        <td></td>
+                    </tr>
+
+
+                </tbody>
+                <tbody>
+                    <tr>
+                        <td>Freight Cost</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>@Header.FreightCost.ToString("#.##")</td>
+                        <td></td>
+                    </tr>
+                </tbody>
+                <tbody>
+                    <tr>
+                        <td>Insurance Cost</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>@Header.InsuranceCost.ToString("#.##")</td>
+                        <td></td>
+                    </tr>
+                </tbody>
+                <tbody>
+                    <tr>
+                        <td>@Header.RowMD1</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>@Header.RowMD1Value.ToString("#.##")</td>
+                        <td></td>
+                    </tr>
+                </tbody>
+                <tbody>
+                    <tr>
+                        <td>@Header.RowMD2</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>@Header.RowMD2Value.ToString("#.##")</td>
+                        <td></td>
+                    </tr>
+                </tbody>
+                <tbody>
+                    <tr>
+                        <td>@Header.RowMD3</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>@Header.RowMD3Value.ToString("#.##")</td>
+                        <td></td>
+                    </tr>
+                </tbody>
+                <tbody>
+                    <tr>
+                        <td>Grand Total</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>@Header.GrandTotal.ToString("#.##")</td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+        }
+
+        <hr />
+        <table class="table-responsive-sm">
+            <tbody>
+                <tr>
+                    <td><strong>Remarks </strong></td>
+                </tr>
+                <tr>
+                    <td><strong>Incoterm</strong></td>
+                    <td>:</td>
+                    <td>@Remarks.Incoterm</td>
+                </tr>
+                <tr>
+                    <td><strong>Port Of Loading</strong></td>
+                    <td>:</td>
+                    <td>@Remarks.PortOfLoading</td>
+                </tr>
+                <tr>
+                    <td><strong>Term Of Payment</strong></td>
+                    <td>:</td>
+                    <td>@Remarks.TOP</td>
+                </tr>
+                <tr>
+                    <td><strong>Destination</strong></td>
+                    <td>:</td>
+                    <td>@Remarks.Destination</td>
+                </tr>
+                <tr>
+                    <td><strong>Total Party</strong></td>
+                    <td>:</td>
+                    <td>@Remarks.TotalParty</td>
+                </tr>
+                <tr>
+                    <td><strong>Delivery Time</strong></td>
+                    <td>:</td>
+                    <td>@Remarks.DeliveryTime</td>
+                </tr>
+                <tr>
+                    <td><strong>Partial Shipment</strong></td>
+                    <td>:</td>
+                    <td>@Remarks.PartialShipment</td>
+                </tr>
+                <tr>
+                    <td><strong>Transhipment</strong></td>
+                    <td>:</td>
+                    <td>@Remarks.Transhipment</td>
+                </tr>
+                <tr>
+                    <td><strong>Brand Marks</strong></td>
+                    <td>:</td>
+                    <td>@Remarks.BrandMarks</td>
+                </tr>
+                <tr>
+                    <td><strong>EBS & CIC Cost</strong></td>
+                    <td>:</td>
+                    <td>@Remarks.EBSCIC</td>
+                </tr>
+            </tbody>
+            <hr />
+            <tbody>
+                <tr>
+                    <td><strong>Seller Bank Information </strong></td>
+                </tr>
+                <tr>
+                    <td><strong>Beneficiary</strong></td>
+                    <td>:</td>
+                    <td>@SellerBank.Beneficiary</td>
+                </tr>
+                <tr>
+                    <td><strong>Address</strong></td>
+                    <td>:</td>
+                    <td>@SellerBank.Address</td>
+                </tr>
+                <tr>
+                    <td><strong>Bank</strong></td>
+                    <td>:</td>
+                    <td>@SellerBank.Bank</td>
+                </tr>
+                <tr>
+                    <td><strong>Bank Address</strong></td>
+                    <td>:</td>
+                    <td>@SellerBank.BankAddress</td>
+                </tr>
+                <tr>
+                    <td><strong>Bill To</strong></td>
+                    <td>:</td>
+                    <td>@SellerBank.BillTo</td>
+                </tr>
+                <tr>
+                    <td><strong>Account No</strong></td>
+                    <td>:</td>
+                    <td>@SellerBank.AccountNo</td>
+                </tr>
+                <tr>
+                    <td><strong>Swift Code</strong></td>
+                    <td>:</td>
+                    <td>@SellerBank.SwiftCode</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <h3>User Verification Process...</h3>
+        </div>
+    </div>
+}
+
+
+
+
+
+@if (isModalVisible)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmation</h5>
+                    <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsync(false))"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to proceed?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsync(false))">No</button>
+                    <button type="button" class="btn btn-primary" @onclick="@(() => HandleUserChoiceAsync(true))">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}
+

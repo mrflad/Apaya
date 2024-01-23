@@ -1,0 +1,401 @@
+﻿@using Microsoft.AspNetCore.Components.Web
+@inject IProjectPlanningServices ProjectPlanningServices
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+
+@page "/ProjectDashboard"
+
+@if (userPriv.Contains("VW"))
+{
+    <figure>
+        <blockquote class="blockquote">
+            <h3>Project Dashboard</h3>
+        </blockquote>
+        <figcaption class="blockquote-footer">
+            Project Planning
+        </figcaption>
+    </figure>
+    <hr />
+    <br />
+
+    <form class="mt-2" style="margin-bottom:2%">
+        @foreach (var advFilter in advanceFilter)
+        {
+            <div class="input-group my-1">
+                <div class="input-group-prepend">
+                    <select class="form-select" @bind="advFilter.type">
+                        <option hidden disabled value="">Filter By</option>
+                        <option value="SiteName">Site Name</option>
+                        <option value="City">City</option>
+                        <option value="IdCode">Id System</option>
+                        <option value="Status">Status</option>
+                        <option value="CreatedBy">Created By</option>
+                        <option value="Description">Description</option>
+                    </select>
+                </div>
+                <input type="text" class="form-control" aria-label="Text input with dropdown button" @bind-value="advFilter.value">
+                <div class="input-group-append">
+                    <button class="btn btn-outline-danger fw-bold" type="button" @onclick="@(() => advanceFilter.Remove(advFilter))"><i class="oi oi-x"></i></button>
+                </div>
+            </div>
+        }
+    </form>
+    <div class="row mt-1 mb-3">
+        <div class="col">
+            <button class="btn btn-outline-info fw-bold m-0" type="button" @onclick="@(() => { if (advanceFilter.Count() < 3) {advanceFilter.Add(new());}})"><i class="oi oi-plus"></i> Add Filter</button>
+            <button class="btn btn-outline-primary fw-bold m-0" type="button" @onclick="fundReturnAdvanceFilter"><i class="oi oi-magnifying-glass"></i> Filter</button>
+            <button class="btn btn-outline-secondary fw-bold m-0" type="button" @onclick="resetFundReturnFilter"><i class="oi oi-reload"></i> Reset</button>
+        </div>
+    </div>
+
+    <br />
+
+    @if (alertMessage != null)
+    {
+        <div class="alert alert-danger" role="alert">
+            @alertMessage
+        </div>
+    }
+
+    <div class="row row-cols-1 row-cols-md-2">
+        @foreach (var data in FileResult)
+        {
+            <div class="col mb-4" style="margin-bottom:2%;">
+
+                <div class="card h-100">
+                    @if (data.IdStatus == 1)
+                    {
+                        <div class="card-header custom-header">
+                            @data.ProjectName
+                        </div>
+
+                    }
+                    else if (data.IdStatus == 3)
+                    {
+                        <div class="card-header custom-header2">
+                            @data.ProjectName
+                        </div>
+                    }
+                    else if (data.IdStatus == 5)
+                    {
+                        <div class="card-header custom-header4">
+                            @data.ProjectName
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="card-header custom-header3">
+                            @data.ProjectName
+                        </div>
+                    }
+
+                    <div class="card-body">
+                        <h5 class="card-title">@data.Description</h5>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">@data.IdCode</li>
+                        <li class="list-group-item">Project Start : @data.ProjectStart.ToString("dd-MM-yyyy")</li>
+                        <li class="list-group-item">Project End : @data.ProjectEnd.ToString("dd-MM-yyyy")</li>
+                        <li class="list-group-item">Site Name : @data.SiteName</li>
+                        <li class="list-group-item">City : @data.City</li>
+                        <li class="list-group-item">Created By : @data.CreatedBy</li>
+                        <li class="list-group-item">Status : @data.StatusName</li>
+                        <li class="list-group-item">Percentage : @data.Percentage %</li>
+                        @if (data.IdStatus == 5)
+                        {
+                            <li class="list-group-item">Reject Note : @data.RejectNote</li>
+                        }
+                    </ul>
+                    <div class="card-body">
+                        <button class="btn btn-primary mx-1 btn-sm" @onclick="@(() => GetDetail(data.Id.ToString()))">Detail</button>
+                        @if (data.IdStatus != 3 && data.IdStatus != 5)
+                        {
+                            @if (userPriv.Contains("CM"))
+                            {
+                                <button class="btn btn-success mx-1 btn-sm" @onclick="@(() => CompletedRejectAsync(data.Id,1))">Completed</button>
+                            }
+                            @if (userPriv.Contains("CN"))
+                            {
+                                <button class="btn btn-danger btn-sm" @onclick="@(() => CompletedRejectAsync(data.Id,2))">Reject</button>
+
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <nav aria-label="Fuel Stock Pagination">
+        <ul class="pagination pagination-sm justify-content-center my-2">
+            @if ((fuelStockPageActive - 2) > 0)
+            {
+                <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 2)))"><span class="page-link">@(fuelStockPageActive - 2)</span></li>
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+            }
+            else if ((fuelStockPageActive - 1) > 0)
+            {
+                <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+            }
+            else
+            {
+                <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Previous</span></li>
+                <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+            }
+
+            <li class="page-item active dis-paging-style"><span class="page-link">@fuelStockPageActive</span></li>
+
+            @if ((fuelStockPageActive + 1) < fuelStockNumberofPages)
+            {
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 2)))"><span class="page-link">@(fuelStockPageActive + 2)</span></li>
+                <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+            }
+            else if (fuelStockPageActive < fuelStockNumberofPages)
+            {
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+            }
+            else
+            {
+                <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+                <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Next</span></li>
+            }
+        </ul>
+    </nav>
+}
+else
+{
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <h3>User Verification Process...</h3>
+        </div>
+    </div>
+}
+
+
+
+@if (isModalVisible)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmation</h5>
+                    <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsync(false, Remark))"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to proceed?</p>
+                    @if (boolReject == true)
+                    {
+                        <textarea rows="4" class="form-control" @bind="Remark"></textarea>
+                        <br />
+                        @if (remarkReject == true)
+                        {
+                            <div class="alert alert-danger" role="alert">
+                                @alertMessageRemark
+                            </div>
+                        }
+                    }
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsync(false, Remark))">No</button>
+                    <button type="button" class="btn btn-primary" @onclick="@(() =>  HandleUserChoiceAsync(true, Remark))">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div id="incidentAccidentPreviewModalAddProject" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">New Project</h5>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="form-group row mb-3">
+                        <label for="MasterProject" class="col-sm-2 col-form-label">Master Project</label>
+                        <div class="col-sm-10">
+                            <select class="form-select" aria-label="Default select example" @bind="@idProject">
+                                @foreach (var proc in MasterProject)
+                                {
+                                    <option value="@proc.IdProject">@proc.ProjectName</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group row mb-3">
+                        <label for="MasterProject" class="col-sm-2 col-form-label">Site Name</label>
+                        <div class="col-sm-10">
+                            <select class="form-select" aria-label="Default select example" @bind="@idSite">
+                                @foreach (var proc in MasterSite)
+                                {
+                                    <option value="@proc.IdSite">@proc.SiteName</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group row mb-3">
+                        <label for="ItemNo" class="col-sm-2 col-form-label">City</label>
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control" id="City" @bind="@City" />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-3">
+                        <label for="ItemNo" class="col-sm-2 col-form-label">Project Start</label>
+                        <div class="col-sm-10">
+                            <input type="date" class="form-control" id="datedata" @bind="@projectStart" />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-3">
+                        <label for="ItemNo" class="col-sm-2 col-form-label">Project End</label>
+                        <div class="col-sm-10">
+                            <input type="date" class="form-control" id="datedata" @bind="@projectEnd" />
+                        </div>
+                    </div>
+                    <div class="form-group  row mb-3">
+                        <label for="Description" class="col-sm-2 col-form-label">Description</label>
+                        <div class="col-sm-10">
+                            <textarea class="form-control" id="DescriptionArea" rows="3" @bind="@Description"> </textarea>
+                        </div>
+                    </div>
+                    <div class="form-group row mb-3">
+                        <label for="procedureNoInput" class="col-sm-2 col-form-label">Add Task</label>
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <select class="form-select" id="exampleFormControlSelect1" @bind="@selectedId">
+                                    @foreach (var proc in MasterTask)
+                                    {
+                                        <option value="@proc.IdTask">@proc.TaskName</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group row mb-3">
+                        <label for="procedureNoInput" class="col-sm-2 col-form-label"></label>
+                        <div class="col-sm-10">
+                            <button type="button" class="btn btn-warning " @onclick="addLine">+</button>
+                            <hr />
+                        </div>
+                        
+                    </div>
+                    <div class="form-group row mb-3">
+                        <label for="procedureNoInput" class="col-sm-2 col-form-label"></label>
+                        <div class="col-sm-10">
+                            @if (DetailTask.Any())
+                            {
+                                @foreach (var line in DetailTask)
+                                {
+                                    <div class="mb-3 row">
+                                        <label for="staticEmail" class="col-sm-2 col-form-label">Master Task</label>
+                                        <div class="col-sm-10">
+                                            <input type="text" class="form-control" id="staticEmail" @bind-value=line.TaskName disabled>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label for="inputPassword" class="col-sm-2 col-form-label">Task Start</label>
+                                        <div class="col-sm-10">
+                                            <input type="date" class="form-control" @bind-value=line.TaskStart />
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label for="inputPassword" class="col-sm-2 col-form-label">Task End</label>
+                                        <div class="col-sm-10">
+                                            <input type="date" class="form-control" @bind-value=line.TaskEnd />
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label for="inputPassword" class="col-sm-2 col-form-label">Respective PIC</label>
+                                        <div class="col-sm-10">
+                                            <input type="text" class="form-control" @bind-value=line.RespectivePIC />
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label for="inputPassword" class="col-sm-2 col-form-label">Assign User</label>
+                                        <div class="col-sm-10">
+                                            <input type="text" class="form-control" @bind-value=line.TaskAssignUser />
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label for="inputPassword" class="col-sm-2 col-form-label">Percentage</label>
+                                        <div class="col-sm-2">
+                                            <input type="text" class="form-control" @bind-value=line.Percentage />
+    
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label for="inputPassword" class="col-sm-2 col-form-label">Description</label>
+                                        <div class="col-sm-10">
+                                            <textarea class="form-control" id="DescriptionArea" rows="3" @bind=line.Description></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-sm-10 offset-sm-2">
+                                            <button type="button" class="btn btn-danger float-end" style="margin-top: 10px;" @onclick="(() => deleteTask(line))"><i class="oi oi-delete"></i> Delete</button>
+                                        </div>
+                                    </div>
+                                    <hr />
+                                }
+                            }
+                            else
+                            {
+                                <div class="alert alert-warning fade show" role="alert">
+                                    <strong>Add New Task !</strong>
+                                </div>
+                            }
+                        </div>
+                    </div>
+   
+                    <div class="form-group row mb-2">
+                        <label for="ItemData" class="col-sm-2 col-form-label"></label>
+                        <div class="col-sm-10">
+                            <button type="button" class="btn btn-primary" @onclick="() => AddProjectAsync()">Ok</button>
+                            <button type="button" class="btn btn-danger m-1" @onclick="() => LoadMaster()">Clear</button>
+                        </div>
+                    </div>
+                </form>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (isModalVisible2)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmation</h5>
+                    <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsync2(false))"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to proceed?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsync2(false))">No</button>
+                    <button type="button" class="btn btn-primary" @onclick="@(() =>  HandleUserChoiceAsync2(true))">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}

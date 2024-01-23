@@ -1,0 +1,375 @@
+﻿@inject NavigationManager navigate
+@inject ILoginServices LoginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+<div class="top-row ps-3 navbar navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="Index">SupplyChain Apps <span class="version-number" aria-hidden="true"></span></a>
+        <button title="Navigation menu" class="navbar-toggler" @onclick="(() => ToggleNavMenu(new()))">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+    </div>
+</div>
+
+
+
+<div class="@NavMenuCssClass sidebar main-sidebar">
+    <nav class="flex-column wrapper">
+        <div id="OtherMenu" class="nav-item px-2" @onclick="(() => ToggleNavMenu(new()))">
+            <NavLink class="nav-link" href="index">
+                <span class="oi oi-home" aria-hidden="true"></span> 
+                @if (!@IconMenuActive)
+                {
+                    <label>Home</label>
+                }
+            </NavLink>
+        </div>
+
+
+        <div class="sidebarContentWrap">
+
+            @if (childApplications != null && childApplications.Count != 0)
+            {
+                @foreach (var ca in childApplications.OrderBy(order => order.ChildApplicationId))
+                {
+                    @*<li class="nav-header text-white my-2">@ca.ChildApplicationName</li>*@
+                    <div id="MainModuleMenu" class="nav-item px-2 trigger-button" @onclick="(() => toggleCaMenu(ca))">
+                        <a class="nav-link @((ca.ChildApplicationId.Equals(clickedCaId) && expandCaMenu) ? "active" : null)">
+                            <span class="oi oi-layers" aria-hidden="true"></span> 
+                            @if (!@IconMenuActive)
+                            {
+                                <b>@ca.ChildApplicationName Menu</b>
+                            }
+                        </a>
+                    </div>
+                    @if (userModuleCategories != null)
+                    {
+                        @* Mod *@
+                        var mCatID = userModuleCategories.Where(x => x.ChildApplicationId == ca.ChildApplicationId).GroupBy(x => x.moduleCategoryId).Select(x => x.FirstOrDefault()).OrderBy(x => x.moduleCategoryId).ToList();
+
+                        @if (mCatID != null)
+                        {
+                            if (expandCaMenu && ca.ChildApplicationId == clickedCaId)
+                            {
+                                @foreach (var mc in mCatID)
+                                {
+                                    var mID = module.Where(x => x.childApplicationId == ca.ChildApplicationId && x.moduleCategoryId == mc.moduleCategoryId).OrderBy(x => x.moduleId).ToList();
+
+                                    <div id="CategoryModuleMenu" class="nav-item px-2 py-1 trigger-button">
+                                        <a class="nav-link dropdown-toggle @((mc.moduleCategoryId.Equals(clickedMainMenuId) && expandMainMenu) ? "active" : null)" @onclick="(() => toggleMainMenu(mc))">
+                                            <span class="oi oi-file" aria-hidden="true"></span> 
+                                            @if (!@IconMenuActive)
+                                            {
+                                                <label>@mc.moduleCategoryName</label>
+                                            }
+                                        </a>
+                                    </div>
+
+                                    if (expandMainMenu && mc.moduleCategoryId == clickedMainMenuId)
+                                    {
+                                        @foreach (var um in mID)
+                                        {
+                                            <div id="ModuleItem" class="nav-item px-2" @onclick="(() => ToggleNavMenu(um))">
+                                                <NavLink class="nav-link" href="@um.url">
+                                                    <span class="@um.icon" aria-hidden="true"></span> 
+                                                    @if (!@IconMenuActive)
+                                                    {
+                                                        <label>@um.moduleName</label>
+                                                    }
+                                                </NavLink>
+                                            </div>
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            else
+            {
+                <div id="CategoryModuleMenu" class="nav-item px-2 py-1">
+                    <a class="nav-link">
+                        <span class="oi oi-reload" aria-hidden="true"></span> 
+                        @if (!@IconMenuActive)
+                        {
+                            <label>Reload Page</label>
+                        }
+                    </a>
+                </div>
+            }
+
+        </div>
+        <div id="OtherMenu" class="nav-item px-2 logoutlink trigger-button">
+            <NavLink class="nav-link" @onclick="confirmLogout">
+                <span class="oi oi-account-logout" aria-hidden="true"></span> 
+                @if (!@IconMenuActive)
+                {
+                    <label>Logout</label>
+                }
+            </NavLink>
+        </div>
+
+     @*  Tegar*@
+@*        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="#" Match="NavLinkMatch.All">
+                <span class="oi oi-home" aria-hidden="true"></span> Home
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="UploadPicklist">
+                <span class="oi oi-list-rich" aria-hidden="true"></span> Get Data
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="javascript:void(0)" @onclick="()=>expandSubMenuDC = !expandSubMenuDC">
+                <span class="oi oi-task" aria-hidden="true"></span> Proses DC
+                <span class="@($"{GetArrowClass(expandSubMenuDC)} nav-link-arrow")"></span>
+            </NavLink>
+            @if (expandSubMenuDC)
+            {
+                <ul class="nav flex-column sub-menu">
+                    <li class="nav-item px-3">
+                        <NavLink class="nav-link" href="HeaderPicklist">
+                            <span class="oi oi-clipboard" aria-hidden="true"></span> Reconcile DC
+                        </NavLink>
+                    </li>
+                    <li class="nav-item px-3">
+                        <NavLink class="nav-link" href="scandc">
+                            <span class="oi oi-task" aria-hidden="true"></span> Scan DC
+                        </NavLink>
+                    </li>
+                    <li class="nav-item px-3">
+                        <NavLink class="nav-link" href="SummaryPicklist">
+                            <span class="oi oi-clipboard" aria-hidden="true"></span> Summary Data
+                        </NavLink>
+                    </li>
+                </ul>
+            }
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="javascript:void(0)" @onclick="()=>expandSubMenuToko = !expandSubMenuToko">
+                <span class="oi oi-task" aria-hidden="true"></span>Proses Toko
+                <span class="@($"{GetArrowClass(expandSubMenuToko)} nav-link-arrow")"></span>
+            </NavLink>
+            @if (expandSubMenuToko)
+            {
+                <ul class="nav flex-column sub-menu">
+                    <li class="nav-item px-3">
+                        <NavLink class="nav-link" href="HeaderPicklistToko">
+                            <span class="oi oi-clipboard" aria-hidden="true"></span> Reconcile Toko
+                        </NavLink>
+                    </li>
+                    <li class="nav-item px-3">
+                        <NavLink class="nav-link" href="scantoko">
+                            <span class="oi oi-task" aria-hidden="true"></span> Scan Toko
+                        </NavLink>
+                    </li>
+                </ul>
+            }
+        </div>
+*@
+
+
+
+    </nav>
+</div>
+
+
+
+
+
+
+
+
+
+@*<div class="top-row ps-3 navbar navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="">Supply Chain Apps</a>
+        <button class="navbar-toggler" @onclick="() => ToggleNavMenu(navSubmenu)">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+    </div>
+</div>
+
+<div class="@NavMenuCssClass">
+
+    <ul class="nav flex-column">
+        <li class="nav-item px-2">
+            <NavLink class="nav-link" href="Dashboard" Match="NavLinkMatch.All" @onclick="() => ToggleNavMenu(NavSubmenu.None)">
+                <span class="oi oi-home" aria-hidden="true"></span> Dashboard
+            </NavLink>
+
+        </li>
+        <li class="nav-item px-2">
+            <NavLink class="nav-link" @onclick="() => TogleSubmenu(NavSubmenu.First)">
+                <span class="oi oi-people" aria-hidden="true"></span> Inventory Control
+            </NavLink>
+        </li>
+
+        @if (navSubmenu == NavSubmenu.First)
+        {
+            <li class="nav-item px-4">
+                <NavLink class="nav-link" @onclick="() => ToggleNavMenu()" href="OutstandingTask">
+                    <span class="oi oi-file" aria-hidden="true"></span> Outstanding IC
+                </NavLink>
+            </li>
+            <li class="nav-item px-4">
+                <NavLink class="nav-link" @onclick="() => ToggleNavMenu()" href="UploadPurchase">
+                    <span class="oi oi-plus" aria-hidden="true"></span> Upload File Import
+                </NavLink>
+            </li>
+        }
+
+        <li class="nav-item px-2">
+            <NavLink class="nav-link" @onclick="() => TogleSubmenu(NavSubmenu.Fifth)">
+                <span class="oi oi-people" aria-hidden="true"></span> Manager
+            </NavLink>
+        </li>
+
+        @if (navSubmenu == NavSubmenu.Fifth)
+        {
+            <li class="nav-item px-4">
+                <NavLink class="nav-link" @onclick="() => ToggleNavMenu()" href="OutstandingTaskManager">
+                    <span class="oi oi-file" aria-hidden="true"></span> Outstanding MG
+                </NavLink>
+            </li>
+        }
+
+        <li class="nav-item px-2">
+            <NavLink class="nav-link" @onclick="() => TogleSubmenu(NavSubmenu.Second)">
+                <span class="oi oi-people" aria-hidden="true"></span> Merchandise
+            </NavLink>
+        </li>
+
+        @if (navSubmenu == NavSubmenu.Second)
+        {
+            <li class="nav-item px-4">
+                <NavLink class="nav-link" @onclick="() => ToggleNavMenu()" href="OutstandingMerchandise">
+                    <span class="oi oi-file" aria-hidden="true"></span> Outstanding MD
+                </NavLink>
+            </li>
+            <li class="nav-item px-4">
+                <NavLink class="nav-link" @onclick="() => ToggleNavMenu()" href="VendorSignature">
+                    <span class="oi oi-file" aria-hidden="true"></span> Vendor Signature
+                </NavLink>
+            </li>
+            <li class="nav-item px-4">
+                <NavLink class="nav-link" @onclick="() => ToggleNavMenu()" href="UserSignature">
+                    <span class="oi oi-file" aria-hidden="true"></span> User Signature
+                </NavLink>
+            </li>
+            <li class="nav-item px-4">
+                <NavLink class="nav-link" @onclick="() => ToggleNavMenu()" href="UploadPI">
+                    <span class="oi oi-plus" aria-hidden="true"></span> Upload File PI
+                </NavLink>
+            </li>
+            <li class="nav-item px-4">
+                <NavLink class="nav-link" @onclick="() => ToggleNavMenu()" href="UploadPO">
+                    <span class="oi oi-plus" aria-hidden="true"></span> Upload File PO
+                </NavLink>
+            </li>
+
+        }
+
+        <li class="nav-item px-2">
+            <NavLink class="nav-link" @onclick="() => TogleSubmenu(NavSubmenu.Third)">
+                <span class="oi oi-people" aria-hidden="true"></span> Import
+            </NavLink>
+        </li>
+
+        @if (navSubmenu == NavSubmenu.Third)
+        {
+            <li class="nav-item px-4">
+                <NavLink class="nav-link" @onclick="() => ToggleNavMenu()" href="OutstandingImport">
+                    <span class="oi oi-file" aria-hidden="true"></span> Outstanding Import
+                </NavLink>
+            </li>
+        }
+
+        <li class="nav-item px-2">
+            <NavLink class="nav-link" @onclick="() => TogleSubmenu(NavSubmenu.Fourth)">
+                <span class="oi oi-people" aria-hidden="true"></span> Disribution Center
+            </NavLink>
+        </li>
+
+        @if (navSubmenu == NavSubmenu.Fourth)
+        {
+            <li class="nav-item px-4">
+                <NavLink class="nav-link" @onclick="() => ToggleNavMenu()" href="OutstandingDC">
+                    <span class="oi oi-file" aria-hidden="true"></span> Outstanding DC
+                </NavLink>
+            </li>
+        }
+
+        <li class="nav-item px-2">
+            <NavLink class="nav-link" @onclick="() => ToggleNavMenu()" href="ImportProgress">
+                <span class="oi oi-bookmark" aria-hidden="true"></span> Import Progress
+            </NavLink>
+        </li>
+
+        <li class="nav-item px-2">
+            <NavLink class="nav-link" href="Summary" Match="NavLinkMatch.All" @onclick="() => ToggleNavMenu(NavSubmenu.None)">
+                <span class="oi oi-bookmark" aria-hidden="true"></span> Summary
+            </NavLink>
+
+        </li>
+        <li class="nav-item px-2">
+            <NavLink class="nav-link" @onclick="() => ToggleNavMenu()" href="SummaryPI">
+                <span class="oi oi-bookmark" aria-hidden="true"></span> Summary PI
+            </NavLink>
+        </li>
+        <li class="nav-item px-2">
+            <NavLink class="nav-link" @onclick="() => ToggleNavMenu()" href="SummaryPO">
+                <span class="oi oi-bookmark" aria-hidden="true"></span> Summary PO
+            </NavLink>
+        </li>
+        <li class="nav-item px-2">
+            <NavLink class="nav-link" @onclick="() => ToggleNavMenu()" href="#">
+                <span class="oi oi-bookmark" aria-hidden="true"></span> Logout
+            </NavLink>
+        </li>
+@*        <li class="nav-item px-2">
+            <NavLink class="nav-link" @onclick="() => ToggleNavMenu()" href="Login">
+                <span class="oi oi-bookmark" aria-hidden="true"></span> Login
+            </NavLink>
+        </li>*@
+@*
+    </ul>
+
+</div>*@
+
+
+@*@code {
+
+    private enum NavSubmenu
+    {
+        None,
+        First,
+        Second,
+        Third,
+        Fourth,
+        Fifth
+    }
+
+    private string NavMenuCssClass => collapseNavMenu ? "collapse" : null;
+    private NavSubmenu navSubmenu = NavSubmenu.None;
+    private bool collapseNavMenu = true;
+
+
+    private void ToggleNavMenu(NavSubmenu? submenu = null)
+    {
+        collapseNavMenu = !collapseNavMenu;
+        navSubmenu = NavSubmenu.None;
+    }
+
+    private void TogleSubmenu(NavSubmenu submenu)
+    {
+        if (navSubmenu == submenu)
+            navSubmenu = NavSubmenu.None;
+        else
+            navSubmenu = submenu;
+    }
+
+}
+*@

@@ -1,0 +1,9 @@
+﻿namespace SCDA.Models.PurchaseImport
+{
+    public class ImportMaster
+    {
+        public int Id { get; set; } = 0;
+        public string Type { get; set; } = string.Empty;
+        public string Value { get; set; } = string.Empty;
+    }
+}

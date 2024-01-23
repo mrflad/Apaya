@@ -1,0 +1,98 @@
+﻿@using System.Globalization;
+@using Microsoft.AspNetCore.Components.Web
+@inject IELogBookServices LogBookServices
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/CreateLogBook"
+
+@if (userPriv.Contains("VW"))
+{
+    @if (alertMessage != "")
+    {
+        <div class="alert alert-danger" role="alert">
+            @alertMessage
+        </div>
+    }
+
+    <figure>
+        <blockquote class="blockquote">
+            <h3>Create LogBook</h3>
+        </blockquote>
+        <figcaption class="blockquote-footer">
+            Loss Prevention
+        </figcaption>
+    </figure>
+    <hr />
+    <br />
+
+    <div class="form-container mb-3" hidden>
+        <label for="exampleFormControlInput1" class="form-label">ID Site</label>
+        <input type="email" class="form-control" id="exampleFormControlInput1" @bind="LB.IdSite" readonly />
+    </div>
+    <div class="form-container mb-3">
+        <label for="exampleFormControlInput1" class="form-label">Nama Site</label>
+        <input type="email" class="form-control" id="exampleFormControlInput1" value="@SiteNameData" readonly />
+    </div>
+    <div class="form-container mb-3">
+        <label for="exampleFormControlInput1" class="form-label">Kronologi</label>
+        <textarea class="form-control" id="exampleFormControlTextarea1" rows="5" @bind="LB.EventDetail"></textarea>
+    </div>
+    <div class="form-container mb-3">
+        <label for="exampleFormControlTextarea1" class="form-label">Dokumentasi (Maksimal 5Mb)</label>
+        <InputFile class="form-control" @key=@(inputFileId) OnChange="@OnInputFileChange" maxFileSize="5242880" multiple />
+        <p style="margin-top:5px;color: blue;">List File:</p>
+        <ul>
+            @foreach (var file in DataFile)
+            {
+                <li style="color: blue;">@file.FileName</li>
+            }
+            @if (alertMessage != string.Empty)
+            {
+                <li style="color: blue;">@alertMessage</li>
+            }
+        </ul>
+    </div>
+    <div class="form-container mb-3">
+        <button type="button" class="btn btn-primary mx-1" @onclick="@(() => SaveAsync())">Save</button>
+        <button type="button" class="btn btn-danger mx-1" @onclick="@(() => ClearData())">Clear</button>
+    </div>
+
+    @if (isModalVisible)
+    {
+        <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Konfirmasi</h5>
+                        <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsync(false))"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Apakah anda yakin untuk memproses data ini ?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsync(false))">No</button>
+                        <button type="button" class="btn btn-primary" @onclick="@(() =>  HandleUserChoiceAsync(true))">Yes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <h3>User Verification Process...</h3>
+        </div>
+    </div>
+}
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}

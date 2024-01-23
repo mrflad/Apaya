@@ -1,0 +1,19 @@
+﻿
+namespace SCBR.Models.PurchaseImport
+{
+    public class ImportDetailPOGL
+    {
+        public int Id { get; set; } = 0;
+        public int IdPOHeader { get; set; } = 0;
+        public string Type { get; set; } = string.Empty;
+        public string IdItem { get; set; } = string.Empty;
+        public string ItemName { get; set; } = string.Empty;
+        public decimal Qty { get; set; } = 0;
+        public decimal UnitPrice { get; set; } = 0;
+        public decimal Amount { get; set; } = 0;
+        public decimal DirectUnitCost { get; set; } = 0;
+        public string VAT { get; set; } = string.Empty;
+        public decimal AmountExclVAT { get; set; } = 0;
+
+    }
+}

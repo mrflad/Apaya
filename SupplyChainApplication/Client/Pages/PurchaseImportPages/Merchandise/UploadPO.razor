@@ -1,0 +1,185 @@
+﻿@inject IPurchaseImportServices PurchaseImportServices
+@inject NavigationManager navigate
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/UploadPO"
+
+
+@if (userPriv.Contains("VW"))
+{
+    <h3>Upload Purchase Order</h3>
+
+    <br />
+
+    <table class="table-responsive">
+        <tbody>
+            <tr>
+                <td>Purchase Order</td>
+                <td>:</td>
+                <td>
+                    <InputFile class="form-control" @key=@(inputFileId1) OnChange="@OnInputFileChange" accept=".xlsx" maxFileSize="5242880" />
+                </td>
+            </tr>
+            <tr>
+                <td>Additional Data 1</td>
+                <td>:</td>
+                <td>
+                    <InputFile class="form-control" @key=@(inputFileId2) OnChange="@OnInputFileAdditional1" accept=".pdf" maxFileSize="5242880" />
+                </td>
+            </tr>
+            <tr>
+                <td>Additional Data 2</td>
+                <td>:</td>
+                <td>
+                    <InputFile class="form-control" @key=@(inputFileId3) OnChange="@OnInputFileAdditional2" accept=".pdf" maxFileSize="5242880" />
+                </td>
+            </tr>
+            <div class="mt-3 text-start">
+                @if (userPriv.Contains("UP"))
+                {
+                    <button class="btn btn-primary m-1" @onclick="ApproveHeaderAsync">Save</button>
+                }
+                <button class="btn btn-danger" @onclick="Clear">Clear</button>
+            </div>
+        </tbody>
+    </table>
+
+
+    <br />
+    @if (!string.IsNullOrEmpty(alertMessage))
+    {
+        <div class="alert alert-danger">
+            @alertMessage
+        </div>
+    }
+    <hr />
+
+
+    <div class="row">
+        <div class="col-md-6">
+            <table class="table">
+                <tbody>
+                    <tr>
+                        <td><strong>Vendor</strong></td>
+                        <td>@ResultHeader.VendorName</td>
+                    </tr>
+                    <tr>
+                        <td><strong>ID System</strong></td>
+                        <td>@ResultHeader.IdCode</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Invoice Number</strong></td>
+                        <td>@ResultHeader.InvoiceNumber</td>
+                    </tr>
+                    <tr>
+                        <td><strong>PO Number</strong></td>
+                        <td>@ResultHeader.PONumber</td>
+                    </tr>
+                    <tr>
+                        <td><strong>PO Date</strong></td>
+                        <td>@ResultHeader.PODate.ToString("yyyy-MM-dd")</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Kurs</strong></td>
+                        <td>@ResultHeader.Kurs.ToString()</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+    <br />
+    <hr />
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr class="align-text-top">
+                    <th>Item No</th>
+                    <th>Item Name</th>
+                    <th>Qty</th>
+                    <th>UOM</th>
+                    <th>Unit Price</th>
+                    <th>Amount</th>
+                    <th>Direct Unit Cost</th>
+                    <th>VAT</th>
+                    <th>Amount Excl VAT</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var data in ResultDetail)
+                {
+                    <tr>
+                        <td>@data.IdItem</td>
+                        <td>@data.ItemName</td>
+                        <td>@data.Qty.ToString()</td>
+                        <td>@data.UOM</td>
+                        <td>@data.UnitPrice.ToString()</td>
+                        <td>@data.Amount.ToString()</td>
+                        <td>@data.DirectUnitCost.ToString()</td>
+                        <td>@data.VAT</td>
+                        <td>@data.AmountExclVAT.ToString()</td>
+                    </tr>
+                }
+                @foreach (var data in ResultDetailGL)
+                {
+                    <tr>
+                        <td>@data.IdItem</td>
+                        <td>@data.ItemName</td>
+                        <td>@data.Qty.ToString()</td>
+                        <td></td>
+                        <td>@data.UnitPrice.ToString()</td>
+                        <td>@data.Amount.ToString()</td>
+                        <td>@data.DirectUnitCost.ToString()</td>
+                        <td>@data.VAT</td>
+                        <td>@data.AmountExclVAT.ToString()</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <h3>User Verification Process...</h3>
+        </div>
+    </div>
+}
+
+
+
+
+
+@if (isModalVisible)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmation</h5>
+                    <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsync(false))"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to proceed?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsync(false))">No</button>
+                    <button type="button" class="btn btn-primary" @onclick="@(() => HandleUserChoiceAsync(true))">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<br />
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}
+

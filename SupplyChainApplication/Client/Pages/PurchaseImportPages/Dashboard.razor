@@ -1,0 +1,58 @@
+﻿@inject IPurchaseImportServices PurchaseImportServices
+@inject NavigationManager navigate
+@inject ILoginServices loginService
+
+@page "/Dashboard"
+
+<h3>Dashboard</h3>
+<hr />
+<br />
+
+
+<div class="container">
+    <div class="row justify-content-center align-items-center">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-header bg-primary text-white">
+                    <h3>Total New</h3>
+                </div>
+                <div class="card-body">
+                    <button type="button" class="btn btn-outline-primary btn-lg" @onclick="() => SummaryNew()">@FileResult.TotalNew</button>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-header bg-primary text-white">
+                    <h3>Total Approve</h3>
+                </div>
+                <div class="card-body">
+                    <button type="button" class="btn btn-outline-primary btn-lg" @onclick="() => SummaryApprove()">@FileResult.TotalApprove</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="row justify-content-center align-items-center">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-header bg-primary text-white">
+                    <h3>Total Reject IC</h3>
+                </div>
+                <div class="card-body">
+                    <button type="button" class="btn btn-outline-primary btn-lg" @onclick="() => SummaryReject()">@FileResult.TotalRejectIC</button>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-header bg-primary text-white">
+                    <h3>Total Revisi MD</h3>
+                </div>
+                <div class="card-body">
+                    <button type="button" class="btn btn-outline-primary btn-lg" @onclick="() => SummaryRevise()">@FileResult.TotalReviseMD</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

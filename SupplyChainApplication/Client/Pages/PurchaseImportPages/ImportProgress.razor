@@ -1,0 +1,429 @@
+﻿@inject IPurchaseImportServices PurchaseImportServices
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/ImportProgress"
+
+
+@if (userPriv.Contains("VW"))
+{
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-8">
+                <h3>Import Progress</h3>
+            </div>
+        </div>
+
+        <br />
+
+
+        <form class="mt-2">
+            @foreach (var advFilter in advanceFilter)
+            {
+                <div class="input-group my-1">
+                    <div class="input-group-prepend">
+                        <select class="form-select" @bind="advFilter.type">
+                            <option hidden disabled value="">Filter By</option>
+                            <option value="VendorName">Vendor Name</option>
+                            <option value="CategoryName">Category Name</option>
+                            <option value="IdCode">Id System</option>
+                            <option value="SiteName">Site Name</option>
+                            <option value="InvoiceNumber">PI Number</option>
+                            <option value="PONumber">PO Number</option>
+                            <option value="Status">Status</option>
+                        </select>
+                    </div>
+                    <input type="text" class="form-control" aria-label="Text input with dropdown button" @bind-value="advFilter.value">
+
+                    @*
+            @if (advFilter.type.Equals("TYPE"))
+            {
+            <select class="form-select" @bind="advFilter.value">
+            <option hidden disabled value="">Select Type</option>
+
+            @foreach (var frCat in fundReturnCategories)
+            {
+            <option value="@frCat.">@frCat.FundReturnCategoryDescription</option>
+            }
+            </select>
+            }
+            else
+            {
+            <input type="text" class="form-control" aria-label="Text input with dropdown button" @bind-value="advFilter.value">
+            }*@
+
+                    <div class="input-group-append">
+                        <button class="btn btn-outline-danger fw-bold" type="button" @onclick="@(() => advanceFilter.Remove(advFilter))"><i class="oi oi-x"></i></button>
+                    </div>
+                </div>
+            }
+        </form>
+        <div class="row mt-1 mb-3">
+            <div class="col">
+                <button class="btn btn-outline-info fw-bold" type="button" @onclick="@(() => { if (advanceFilter.Count() < 3) {advanceFilter.Add(new());}})"><i class="oi oi-plus"></i> Add Filter</button>
+                <button type="button" class="btn btn-outline-dark" @onclick="@(() => { if (advanceFilterOperandi.Equals("AND")) { advanceFilterOperandi = "AND"; } else if (advanceFilterOperandi.Equals("AND")) { advanceFilterOperandi = "AND"; } })"><b>@advanceFilterOperandi</b> Filter Operandi</button>
+                <button class="btn btn-outline-primary fw-bold" type="button" @onclick="fundReturnAdvanceFilter"><i class="oi oi-magnifying-glass"></i> Filter</button>
+                <button class="btn btn-outline-secondary fw-bold" type="button" @onclick="resetFundReturnFilter"><i class="oi oi-reload"></i> Reset</button>
+            </div>
+        </div>
+        <br />
+
+        <button class="btn btn-primary" data-toggle="modal" data-target="#incidentAccidentPreviewModalDownload">Download</button>
+        <hr />
+
+        <div class="table-responsive">
+            <table class="table table-striped table-sm ">
+                <thead>
+                    <tr class="align-text-top">
+                        <th class="text-center">Action</th>
+                        <th>Id System</th>
+                        <th>Site Name</th>
+                        <th>Category Name</th>
+                        <th>Vendor Name</th>
+                        <th>PI Number</th>
+                        <th>PO Number</th>
+                        <th>ETD</th>
+                        <th>ETA</th>
+                        <th class="text-center">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var data in TmpFileResult)
+                    {
+                        <tr>
+                            <td class="text-center">
+                                <button class="btn btn-warning" data-toggle="modal" data-target="#incidentAccidentPreviewModalDetail" @onclick="@(() => GetDetail(data.ImportHeaders.Id))">Detail</button>
+                            </td>
+                            <td>@data.ImportHeaders.IdCode.ToString()</td>
+                            <td>@data.ImportHeaders.SiteName.ToString()</td>
+                            <td>@data.ImportHeaders.CategoryName.ToString()</td>
+                            <td>@data.ImportHeaders.VendorName.ToString()</td>
+                            <td>@data.ImportHeadersPI.InvoiceNumber.ToString()</td>
+                            <td>@data.ImportHeadersPO.PONumber.ToString()</td>
+                            @if (data.ImportHeaders.ETD != DateTime.MinValue)
+                            {
+                                <td>@data.ImportHeaders.ETD.ToString("dd-MM-yyyy")</td>
+                                <td>@data.ImportHeaders.ETA.ToString("dd-MM-yyyy")</td>
+                            }
+                            else
+                            {
+                                <td></td>
+                                <td></td>
+                            }
+
+                            <td class="text-center">
+                                <a @onclick="() => GetImportTracking(data.ImportHeaders.Id.ToString())" data-toggle="modal" data-target="#incidentAccidentPreviewModal" class="btn btn-link">@data.ImportHeaders.StatusName.ToString()</a>
+
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <nav aria-label="Fuel Stock Pagination">
+            <ul class="pagination pagination-sm justify-content-center my-2">
+                @if ((fuelStockPageActive - 2) > 0)
+                {
+                    <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+                    <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 2)))"><span class="page-link">@(fuelStockPageActive - 2)</span></li>
+                    <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+                }
+                else if ((fuelStockPageActive - 1) > 0)
+                {
+                    <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+                    <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+                }
+                else
+                {
+                    <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Previous</span></li>
+                    <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+                }
+
+                <li class="page-item active dis-paging-style"><span class="page-link">@fuelStockPageActive</span></li>
+
+                @if ((fuelStockPageActive + 1) < fuelStockNumberofPages)
+                {
+                    <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                    <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 2)))"><span class="page-link">@(fuelStockPageActive + 2)</span></li>
+                    <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+                }
+                else if (fuelStockPageActive < fuelStockNumberofPages)
+                {
+                    <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                    <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+                }
+                else
+                {
+                    <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+                    <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Next</span></li>
+                }
+            </ul>
+        </nav>
+
+        <div id="incidentAccidentPreviewModal" class="modal fade" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Tracking Process</h5>
+                    </div>
+                    <div class="modal-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped ">
+                                <thead>
+                                    <tr class="align-text-top">
+                                        <th class="d-none">Id</th>
+                                        <th>Id System</th>
+                                        <th>Status Name</th>
+                                        <th>Process Date</th>
+                                        <th>Process By</th>
+                                        <th>Remark</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var data in StatusResult)
+                                    {
+                                        <tr>
+                                            <td class="d-none">@data.Id.ToString()</td>
+                                            <td>@data.IdCode.ToString()</td>
+                                            <td>@data.StatusName.ToString()</td>
+                                            <td>@data.ProcessDate.ToString()</td>
+                                            <td>@data.ProcessBy.ToString()</td>
+                                            <td>@data.remark.ToString()</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" data-dismiss="modal" @onclick="HideModal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="incidentAccidentPreviewModalDetail" class="modal fade" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg modal-dialog-centered" role="document" style="max-width:70%">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Import Progress Detail</h5>
+                    </div>
+                    <div class="modal-body">
+                        <div class="table-responsive">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <table class="table">
+                                        <tbody>
+                                            <tr>
+                                                <td><strong>Id Code</strong></td>
+                                                <td>@DetailResult.ImportHeaders.IdCode</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Site Name</strong></td>
+                                                <td>@DetailResult.ImportHeaders.SiteName</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Category Name</strong></td>
+                                                <td>@DetailResult.ImportHeaders.CategoryName</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Vendor Name</strong></td>
+                                                <td>@DetailResult.ImportHeaders.VendorName</td>
+                                            </tr>
+
+                                            <tr>
+                                                <td><strong>PI Number</strong></td>
+                                                <td>@DetailResult.ImportHeadersPI.InvoiceNumber</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>PI Date</strong></td>
+                                                <td>@DetailResult.ImportHeadersPI.InvoiceDate.ToString("yyyy-MM-dd")</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>PO Number</strong></td>
+                                                <td>@DetailResult.ImportHeadersPO.PONumber</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>PO Date</strong></td>
+                                                <td>@DetailResult.ImportHeadersPO.PODate.ToString("yyyy-MM-dd")</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Status Name</strong></td>
+                                                <td>@DetailResult.ImportHeaders.StatusName</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Submit Finance DP</strong></td>
+                                                @if (@DetailResult.ImportHeaders.SumbitFinanceDate != DateTime.MinValue)
+                                                {
+                                                    <td>@DetailResult.ImportHeaders.SumbitFinanceDate.ToString("yyyy-MM-dd")</td>
+                                                }
+                                                else
+                                                {
+                                                    <td></td>
+                                                }
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Submit Finance Balance</strong></td>
+                                                @if (@DetailResult.ImportHeaders.Payment != DateTime.MinValue)
+                                                {
+                                                    <td>@DetailResult.ImportHeaders.Payment.ToString("yyyy-MM-dd")</td>
+                                                }
+                                                else
+                                                {
+                                                    <td></td>
+                                                }
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <table class="table">
+                                        <tbody>
+                                            <tr>
+                                                <td><strong>Incoterm</strong></td>
+                                                <td>@DetailResult.ImportPIRemarks.Incoterm</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Total Party</strong></td>
+                                                <td>@DetailResult.ImportPIRemarks.TotalParty</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Delivery Time</strong></td>
+                                                <td>@DetailResult.ImportPIRemarks.DeliveryTime</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>EBS and CIC cost</strong></td>
+                                                <td>@DetailResult.ImportPIRemarks.EBSCIC</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Term Of Payment</strong></td>
+                                                <td>@DetailResult.ImportPIRemarks.TOP</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Port Of Loading</strong></td>
+                                                <td>@DetailResult.ImportPIRemarks.PortOfLoading</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Destination</strong></td>
+                                                <td>@DetailResult.ImportPIRemarks.Destination</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>ETD</strong></td>
+                                                @if (DetailResult.ImportHeaders.ETD != DateTime.MinValue)
+                                                {
+                                                    <td>@DetailResult.ImportHeaders.ETD.ToString("yyyy-MM-dd")</td>
+                                                }
+                                                else
+                                                {
+                                                    <td></td>
+                                                }
+
+                                            </tr>
+                                            <tr>
+                                                <td><strong>ETA</strong></td>
+                                                @if (DetailResult.ImportHeaders.ETA != DateTime.MinValue)
+                                                {
+                                                    <td>@DetailResult.ImportHeaders.ETA.ToString("yyyy-MM-dd")</td>
+                                                }
+                                                else
+                                                {
+                                                    <td></td>
+                                                }
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Receive DC</strong></td>
+                                                @if (@DetailResult.ReceiveDCDate != DateTime.MinValue)
+                                                {
+                                                    <td>@DetailResult.ReceiveDCDate.ToString("yyyy-MM-dd")</td>
+                                                }
+                                                else
+                                                {
+                                                    <td></td>
+                                                }
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Note</strong></td>
+                                                <td><textarea class="form-control" rows="4" disabled>@DetailResult.ImportHeaders.Note</textarea></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" data-dismiss="modal" @onclick="HideModal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="incidentAccidentPreviewModalDownload" class="modal fade" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Download Import Progress</h5>
+                    </div>
+                    <div class="modal-body">
+                        <form>
+                            <div class="form-group row mb-3">
+                                <label for="ItemData" class="col-sm-3 col-form-label">Category Name</label>
+                                <div class="col-sm-7">
+                                    <div class="form-group">
+                                        <select class="form-select" id="exampleFormControlSelect1" @bind="selectedCategory">
+                                            <option value="0">All</option>
+                                            <option value="01">FLOORING AND WALL</option>
+                                            <option value="02">BATHROOM</option>
+                                            <option value="03">PLUMBING</option>
+                                            <option value="04">PAINT AND SUNDRIES</option>
+                                            <option value="05">BUILDING MATERIAL</option>
+                                            <option value="06">DOORS AND WINDOWS</option>
+                                            <option value="07">ELECTRICAL AND LIGHTING</option>
+                                            <option value="08">HARDWARE</option>
+                                            <option value="09">TOOLS</option>
+                                            <option value="10">HOUSEWARE & HOBBIES</option>
+                                            <option value="11">APPLIANCES</option>
+                                            <option value="13">KITCHEN</option>
+                                            <option value="14">SERVICE</option>
+                                            <option value="15">FURNITURE</option>
+                                            <option value="98">OPERATIONAL ITEM</option>
+                                            <option value="99">MARKETING ITEM</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" data-dismiss="modal" @onclick="@(() => DownloadAsync())"> Download</button>
+                        <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+}
+else
+{
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <h3>User Verification Process...</h3>
+        </div>
+    </div>
+}
+
+
+
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}
+
+

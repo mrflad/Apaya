@@ -1,0 +1,564 @@
+﻿@inject IPurchaseImportServices PurchaseImportServices
+@inject NavigationManager navigate
+@inject ILoginServices loginService
+
+@page "/DetailPI/{Id}"
+
+
+<div class="row">
+    <div class="col-8">
+        <h3>Proforma Invoice Detail</h3>
+    </div>
+    <div class="col-4 d-flex justify-content-end">
+        <button class="btn btn-danger" @onclick="GoBack">Back</button>
+    </div>
+</div>
+<hr />
+<br />
+
+<table class="table-responsive-sm">
+    <tbody>
+        <tr>
+            <td><strong>Vendor</strong></td>
+            <td>:</td>
+            <td>@FileResult.ImportHeadersPI.VendorName</td>
+        </tr>
+        <tr>
+            <td><strong>Vendor Address</strong></td>
+            <td>:</td>
+            <td>@FileResult.ImportHeadersPI.VendorAddress</td>
+        </tr>
+        <tr>
+            <td><strong>ID System</strong></td>
+            <td>:</td>
+            <td>@FileResult.ImportHeadersPI.IdCode</td>
+        </tr>
+
+@*        <tr>
+            <td><strong>Type</strong></td>
+            <td>:</td>
+            @if (FileResult.ImportHeadersPI.Type == 1)
+            {
+                <td>CERAMIC</td> 
+            }
+            else
+            {
+                <td>NON CERAMIC</td>
+            }
+        </tr>*@
+        <tr>
+            <td><strong>PI Number</strong></td>
+            <td>:</td>
+            <td>@FileResult.ImportHeadersPI.InvoiceNumber</td>
+        </tr>
+        <tr>
+            <td><strong>PI Date</strong></td>
+            <td>:</td>
+            <td>@FileResult.ImportHeadersPI.InvoiceDate.ToString("yyyy-MM-dd")</td>
+        </tr>
+        <tr>
+            <td><strong>Telp</strong></td>
+            <td>:</td>
+            <td>@FileResult.ImportHeadersPI.SellerTelp</td>
+        </tr>
+        <tr>
+            <td><strong>Sales Person</strong></td>
+            <td>:</td>
+            <td>@FileResult.ImportHeadersPI.SellerSalesPerson</td>
+        </tr>
+    </tbody>
+</table>
+<br />
+@if (ststusRecon == true)
+{
+    <button class="btn btn-success" data-toggle="modal" data-target="#incidentAccidentPreviewModal">Matched</button>
+}
+else
+{
+    <button class="btn btn-warning" data-toggle="modal" data-target="#incidentAccidentPreviewModal">Not Matched</button>    
+}
+
+
+<br />
+<hr />
+<div class="table-responsive">
+    @if (FileResult.ImportHeadersPI.Type == 1)
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr class="align-text-top">
+                    <th>Id Item</th>
+                    <th>Item Name</th>
+                    <th>Size</th>
+                    <th>Unit Price</th>
+                    <th>Pcs</th>
+                    <th>Sqm</th>
+                    <th>Boxes</th>
+                    @*<th>Boxes IC</th>*@
+                    <th>Kg/Box</th>
+                    <th>Net Weight</th>
+                    <th>Total Pcs</th>
+                    <th>Total Sqm</th>
+                    <th>Total Amount</th>
+                    <th>HS Code</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var data in FileResult.ImportDetailPI)
+                {
+                    <tr>
+                        <td>@data.IdItem.ToString()</td>
+                        <td>@data.ItemName</td>
+                        <td>@data.Size.ToString()</td>
+                        <td>@data.UnitPrice.ToString("#.##")</td>
+                        <td>@data.PcsBox.ToString("#.##")</td>
+                        <td>@data.SqmBox.ToString("#.##")</td>
+                        <td>@data.Qty.ToString("#.##")</td>
+                        <td>@data.NetWeight.ToString("#.##")</td>
+                        <td>@data.GrossWeight.ToString("#.##")</td>
+                        <td>@data.TotalPcs.ToString("#.##")</td>
+                        <td>@data.TotalSqm.ToString("#.##")</td>
+                        <td>@data.Amount.ToString("#.##")</td>
+                        <td>@data.HSCode.ToString()</td>
+                    </tr>
+
+                }
+            </tbody>
+            <tbody>
+                <tr>
+                    <th>Total</th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th>@FileResult.ImportHeadersPI.TotalBoxes.ToString("#.##")</th>
+                    <th>@FileResult.ImportHeadersPI.TotalNetWeight.ToString("#.##")</th>
+                    <th>@FileResult.ImportHeadersPI.TotalGrossWeight.ToString("#.##")</th>
+                    <th>@FileResult.ImportHeadersPI.TotalPcs.ToString("#.##")</th>
+                    <th>@FileResult.ImportHeadersPI.TotalSqm.ToString("#.##")</th>
+                    <th>@FileResult.ImportHeadersPI.TotalAmount.ToString("#.##")</th>
+                    <th></th>
+                </tr>
+
+
+            </tbody>
+            <tbody>
+                <tr>
+                    <th>Freight Cost</th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th>@FileResult.ImportHeadersPI.FreightCost.ToString("#.##")</th>
+                    <th></th>
+                </tr>
+            </tbody>
+            <tbody>
+                <tr>
+                    <th>Insurance Cost</th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th>@FileResult.ImportHeadersPI.InsuranceCost.ToString("#.##")</th>
+                    <th></th>
+                </tr>
+            </tbody>
+            <tbody>
+                <tr>
+                    <th>@FileResult.ImportHeadersPI.RowMD1</th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th>@FileResult.ImportHeadersPI.RowMD1Value.ToString("#.##")</th>
+                    <th></th>
+                </tr>
+            </tbody>
+            <tbody>
+                <tr>
+                    <th>@FileResult.ImportHeadersPI.RowMD2</th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th>@FileResult.ImportHeadersPI.RowMD2Value.ToString("#.##")</th>
+                    <th></th>
+                </tr>
+            </tbody>
+            <tbody>
+                <tr>
+                    <th>@FileResult.ImportHeadersPI.RowMD3</th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th>@FileResult.ImportHeadersPI.RowMD3Value.ToString("#.##")</th>
+                    <th></th>
+                </tr>
+            </tbody>
+            <tbody>
+                <tr>
+                    <th>Grand Total</th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th>@FileResult.ImportHeadersPI.GrandTotal.ToString("#.##")</th>
+                    <th></th>
+                </tr>
+            </tbody>
+        </table>    
+    }
+    else
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr class="align-text-top">
+                    <th>Id Item</th>
+                    <th>Item Name</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>UOM</th>
+                    <th>Box</th>
+                    <th>Net Weight</th>
+                    <th>Gross Weight</th>
+                    <th>Total NetWeight</th>
+                    <th>Total GrossWeight</th>
+                    <th>Total Amount</th>
+                    <th>HS Code</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var data in FileResult.ImportDetailPI)
+                {
+                    <tr>
+                        <td>@data.IdItem.ToString()</td>
+                        <td>@data.ItemName</td>
+                        <td>@data.Qty.ToString("#.##")</td>
+                        <td>@data.UnitPrice.ToString("#.##")</td>
+                        <td>@data.UOM.ToString()</td>
+                        <td>@data.CartonBox.ToString("#.##")</td>
+                        <td>@data.NetWeight.ToString("#.##")</td>
+                        <td>@data.GrossWeight.ToString("#.##")</td>
+                        <td>@data.TotalNetWeight.ToString("#.##")</td>
+                        <td>@data.TotalGrossWeight.ToString("#.##")</td>
+                        <td>@data.Amount.ToString("#.##")</td>
+                        <td>@data.HSCode.ToString()</td>
+                    </tr>
+
+                }
+            </tbody>
+            <tbody>
+                <tr>
+                    <th>Total</th>
+                    <th></th>
+                    <th>@FileResult.ImportHeadersPI.TotalBoxes.ToString("#.##")</th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th>@FileResult.ImportHeadersPI.TotalNetWeight.ToString("#.##")</th>
+                    <th>@FileResult.ImportHeadersPI.TotalGrossWeight.ToString("#.##")</th>
+                    <th>@FileResult.ImportHeadersPI.TotalPcs.ToString("#.##")</th>
+                    <th>@FileResult.ImportHeadersPI.TotalSqm.ToString("#.##")</th>
+                    <th>@FileResult.ImportHeadersPI.TotalAmount.ToString("#.##")</th>
+                    <th></th>
+                </tr>
+
+
+            </tbody>
+            <tbody>
+                <tr>
+                    <th>Freight Cost</th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th>@FileResult.ImportHeadersPI.FreightCost.ToString("#.##")</th>
+                    <th></th>
+                </tr>
+            </tbody>
+            <tbody>
+                <tr>
+                    <th>Insurance Cost</th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th>@FileResult.ImportHeadersPI.InsuranceCost.ToString("#.##")</th>
+                    <th></th>
+                </tr>
+            </tbody>
+            <tbody>
+                <tr>
+                    <th>@FileResult.ImportHeadersPI.RowMD1</th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th>@FileResult.ImportHeadersPI.RowMD1Value.ToString("#.##")</th>
+                    <th></th>
+                </tr>
+            </tbody>
+            <tbody>
+                <tr>
+                    <th>@FileResult.ImportHeadersPI.RowMD2</th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th>@FileResult.ImportHeadersPI.RowMD2Value.ToString("#.##")</th>
+                    <th></th>
+                </tr>
+            </tbody>
+            <tbody>
+                <tr>
+                    <th>@FileResult.ImportHeadersPI.RowMD3</th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th>@FileResult.ImportHeadersPI.RowMD3Value.ToString("#.##")</th>
+                    <th></th>
+                </tr>
+            </tbody>
+            <tbody>
+                <tr>
+                    <th>Grand Total</th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th>@FileResult.ImportHeadersPI.GrandTotal.ToString("#.##")</th>
+                    <th></th>
+                </tr>
+            </tbody>
+        </table>
+    }
+
+    <hr />
+    <table class="table-responsive-sm">
+        <tbody>
+            <tr>
+                <td><strong>Remarks </strong></td>
+            </tr>
+            <tr>
+                <td><strong>Incoterm</strong></td>
+                <td>:</td>
+                <td>@FileResult.ImportPIRemarks.Incoterm</td>
+            </tr>
+            <tr>
+                <td><strong>Port Of Loading</strong></td>
+                <td>:</td>
+                <td>@FileResult.ImportPIRemarks.PortOfLoading</td>
+            </tr>
+            <tr>
+                <td><strong>Term Of Payment</strong></td>
+                <td>:</td>
+                <td>@FileResult.ImportPIRemarks.TOP</td>
+            </tr>
+            <tr>
+                <td><strong>Destination</strong></td>
+                <td>:</td>
+                <td>@FileResult.ImportPIRemarks.Destination</td>
+            </tr>
+            <tr>
+                <td><strong>Total Party</strong></td>
+                <td>:</td>
+                <td>@FileResult.ImportPIRemarks.TotalParty</td>
+            </tr>
+            <tr>
+                <td><strong>Delivery Time</strong></td>
+                <td>:</td>
+                <td>@FileResult.ImportPIRemarks.DeliveryTime</td>
+            </tr>
+            <tr>
+                <td><strong>Partial Shipment</strong></td>
+                <td>:</td>
+                <td>@FileResult.ImportPIRemarks.PartialShipment</td>
+            </tr>
+            <tr>
+                <td><strong>Transhipment</strong></td>
+                <td>:</td>
+                <td>@FileResult.ImportPIRemarks.Transhipment</td>
+            </tr>
+            <tr>
+                <td><strong>Brand Marks</strong></td>
+                <td>:</td>
+                <td>@FileResult.ImportPIRemarks.BrandMarks</td>
+            </tr>
+            <tr>
+                <td><strong>EBS & CIC Cost</strong></td>
+                <td>:</td>
+                <td>@FileResult.ImportPIRemarks.EBSCIC</td>
+            </tr>
+        </tbody>
+        <hr />
+        <tbody>
+            <tr>
+                <td><strong>Seller Bank Information </strong></td>
+            </tr>
+            <tr>
+                <td><strong>Beneficiary</strong></td>
+                <td>:</td>
+                <td>@FileResult.ImportPISellerBank.Beneficiary</td>
+            </tr>
+            <tr>
+                <td><strong>Address</strong></td>
+                <td>:</td>
+                <td>@FileResult.ImportPISellerBank.Address</td>
+            </tr>
+            <tr>
+                <td><strong>Bank</strong></td>
+                <td>:</td>
+                <td>@FileResult.ImportPISellerBank.Bank</td>
+            </tr>
+            <tr>
+                <td><strong>Bank Address</strong></td>
+                <td>:</td>
+                <td>@FileResult.ImportPISellerBank.BankAddress</td>
+            </tr>
+            <tr>
+                <td><strong>Bill To</strong></td>
+                <td>:</td>
+                <td>@FileResult.ImportPISellerBank.BillTo</td>
+            </tr>
+            <tr>
+                <td><strong>Account No</strong></td>
+                <td>:</td>
+                <td>@FileResult.ImportPISellerBank.AccountNo</td>
+            </tr>
+            <tr>
+                <td><strong>Swift Code</strong></td>
+                <td>:</td>
+                <td>@FileResult.ImportPISellerBank.SwiftCode</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+
+<div id="incidentAccidentPreviewModal" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Reconciliation IC VS PI</h5>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-striped ">
+                        <thead>
+                            <tr class="align-text-top">
+                                <th >Id Item</th>
+                                <th>Item Name</th>
+                                <th>Qty PI</th>
+                                <th>Qty IC</th>
+                                <th>Qty Different</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var data in DataReconsiled)
+                            {
+                                <tr>
+                                    <td>@data.IdItem.ToString()</td>
+                                    <td>@data.ItemName.ToString()</td>
+                                    <td>@data.Qty.ToString("0.00")</td>
+                                    <td>@data.QtyIC.ToString("0.00")</td>
+
+                                    @if (@data.Qty == data.QtyIC)
+                                    {
+                                        <td>@((data.Qty - data.QtyIC).ToString("0.00"))</td>
+
+                                    }
+                                    else
+                                    {
+                                        <td class="bg-danger text-white">@((data.Qty - data.QtyIC).ToString("0.00"))</td>
+
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-dismiss="modal" @onclick="HideModal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}

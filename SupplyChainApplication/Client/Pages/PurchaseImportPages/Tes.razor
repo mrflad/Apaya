@@ -1,0 +1,65 @@
+﻿@page "/product-table"
+
+<h3>Product Table</h3>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var product in products)
+        {
+            <tr>
+                @if (product.Id == editProductId)
+                {
+                    <td><input type="text" class="form-control" @bind="@product.Name" /></td>
+                    <td><input type="text" class="form-control" @bind="@product.Price" /></td>
+                    <td><input type="number" class="form-control" @bind="@product.Quantity" /></td>
+                    <td><button class="btn btn-primary" @onclick="SaveChanges">Save</button></td>
+                }
+                else
+                {
+                    <td>@product.Name</td>
+                    <td>@product.Price</td>
+                    <td>@product.Quantity</td>
+                    <td><button class="btn btn-primary" @onclick="(() => EditProduct(product.Id))">Edit</button></td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    List<Product> products = new List<Product>()
+    {
+        new Product { Id = 1, Name = "Product 1", Price = "10.99m", Quantity = 5 },
+        new Product { Id = 2, Name = "Product 2", Price = "19.99m", Quantity = 8 },
+        new Product { Id = 3, Name = "Product 3", Price = "5.99m", Quantity = 2 }
+    };
+
+    int editProductId = 0;
+
+    void EditProduct(int productId)
+    {
+        editProductId = productId;
+    }
+
+    void SaveChanges()
+    {
+        editProductId = 0;
+    }
+
+
+    public class Product
+    {
+        public int Id { get; set; } = 0;
+        public string Name { get; set; } = string.Empty;
+        public string Price { get; set; } = string.Empty;
+        public int Quantity { get; set; } = 0;
+    }
+}

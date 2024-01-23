@@ -1,0 +1,74 @@
+﻿/*.wrapperTaskDetail {
+    overflow-x: auto;
+    overflow-y: hidden;
+    width: 100%;
+    height: inherit;
+    margin: 0;
+    padding: 0;
+}
+
+@media (min-width: 1000px) {
+    .leftTaskIdSetHeight {
+        text-align: left;
+        vertical-align: middle;
+        height: 30px;
+    }
+
+    .centerTaskIdSetHeight {
+        text-align: center;
+        vertical-align: middle;
+        height: 30px;
+    }
+}
+
+@media (min-width: 700px) {
+    .leftTaskIdSetHeight {
+        text-align: left;
+        vertical-align: middle;
+        height: 30px;
+    }
+
+    .centerTaskIdSetHeight {
+        text-align: center;
+        vertical-align: middle;
+        height: 30px;
+    }
+}
+
+@media (min-width: 350px) {
+    .leftTaskIdSetHeight {
+        text-align: left;
+        vertical-align: middle;
+        height: 37px;
+    }
+
+    .centerTaskIdSetHeight {
+        text-align: center;
+        vertical-align: middle;
+        height: 37px;
+    }
+}
+
+@media (min-width: 0px) {
+    .leftTaskIdSetHeight {
+        text-align: left;
+        vertical-align: middle;
+        height: 42px;
+    }
+
+    .centerTaskIdSetHeight {
+        text-align: center;
+        vertical-align: middle;
+        height: 42px;
+    }
+}
+
+.stickyCustomOne {
+    position: sticky;
+    top: 0;
+}
+
+.stickyCustomTwo {
+    position: sticky;
+    top: 75px;
+}*/

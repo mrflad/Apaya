@@ -1,0 +1,138 @@
+﻿@inject IPurchaseImportServices PurchaseImportServices
+@inject NavigationManager navigate
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/UploadPurchase"
+
+
+@if (userPriv.Contains("VW"))
+{
+    <h3>Upload Import Data</h3>
+
+    <br />
+    <table class="table-responsive">
+        <tbody>
+            <tr>
+                <td>Suggest Order</td>
+                <td>:</td>
+                <td>
+                    <InputFile class="form-control" @key=@(inputFileId) OnChange="@OnInputFileChange" accept=".xlsx" maxFileSize="5242880" />
+                </td>
+            </tr>
+            <div class="mt-3 text-start">
+                @if (userPriv.Contains("UP"))
+                {
+                    <button class="btn btn-primary m-1" @onclick="ApproveHeaderAsync">Save</button>
+                }
+                <button class="btn btn-danger" @onclick="Clear">Clear</button>
+            </div>
+        </tbody>
+    </table>
+    <br />
+    <hr />
+    <div class="row">
+        <div class="col-md-12">
+            <table class="table">
+                <tbody>
+                    <tr>
+                        <td><strong>Vendor</strong></td>
+                        <td>@ResultHeader.VendorName</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Site</strong></td>
+                        <td>@ResultHeader.SiteName</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Category</strong></td>
+                        <td>@ResultHeader.CategoryName</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Plan ETA</strong></td>
+                        <td>@ResultHeader.PlanETA</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <br />
+    <hr />
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr class="align-text-top">
+                    <th>Master Brand</th>
+                    <th>Item No</th>
+                    <th>Item Name</th>
+                    <th>UOM</th>
+                    <th>Max Stock</th>
+                    <th>Stock Outstanding</th>
+                    <th>Outstanding PO</th>
+                    <th>Suggest Order</th>
+                    @*<th>Cubage</th>*@
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var data in ResultDetail)
+                {
+                    <tr>
+                        <td>@data.ItemMasterBrand</td>
+                        <td>@data.IdItem</td>
+                        <td>@data.ItemName</td>
+                        <td>@data.UOM</td>
+                        <td>@data.MaxStock.ToString()</td>
+                        <td>@data.StockOnHand.ToString()</td>
+                        <td>@data.OutstandingPO.ToString()</td>
+                        <td>@data.QtyPO.ToString()</td>
+                        @*<td>@string.Format("{0:F2}", Convert.ToDecimal(data.Cubage))</td>*@
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+}
+else
+{
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <h3>User Verification Process...</h3>
+        </div>
+    </div>
+}
+
+
+@if (!string.IsNullOrEmpty(alertMessage))
+{
+    <div class="alert alert-danger">
+        @alertMessage
+    </div>
+}
+
+@if (isModalVisible)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmation</h5>
+                    <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsync(false))"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to proceed?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsync(false))">No</button>
+                    <button type="button" class="btn btn-primary" @onclick="@(() => HandleUserChoiceAsync(true))">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}

@@ -1,0 +1,197 @@
+﻿@using Microsoft.AspNetCore.Components.Web
+@inject IProjectPlanningServices ProjectPlanningServices
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+
+@page "/CreateProject"
+
+@if (userPriv.Contains("VW"))
+{
+    @if (alertMessage != "")
+    {
+        <div class="alert alert-danger" role="alert">
+            @alertMessage
+        </div>
+    }
+
+    <figure>
+        <blockquote class="blockquote">
+            <h3>Create Project</h3>
+        </blockquote>
+        <figcaption class="blockquote-footer">
+            Project Planning
+        </figcaption>
+    </figure>
+    <hr />
+    <br />
+
+    <div class="form-container mb-3">
+        <label for="MasterProject" class="form-label">Master Project</label>
+        <select class="form-select" aria-label="Default select example" @bind="@idProject">
+            @foreach (var proc in MasterProject)
+            {
+                <option value="@proc.IdProject">@proc.ProjectName</option>
+            }
+        </select>
+
+    </div>
+    <div class="form-container mb-3">
+        <label for="MasterProject" class="form-label">Site Name</label>
+        <select class="form-select" aria-label="Default select example" @bind="@idSite">
+            @foreach (var proc in MasterSite)
+            {
+                <option value="@proc.IdSite">@proc.SiteName</option>
+            }
+        </select>
+    </div>
+    <div class="form-container mb-3">
+        <label for="ItemNo" class="form-label">City</label>
+        <input type="text" class="form-control" id="City" @bind="@City" />
+
+    </div>
+    <div class="form-container mb-3">
+        <label for="ItemNo" class="form-label">Project Start</label>
+        <input type="date" class="form-control" id="datedata" @bind="@projectStart" />
+    </div>
+    <div class="form-container mb-3">
+        <label for="ItemNo" class="form-label">Total Days</label>
+        <input type="number" class="form-control" id="TotalDays" @onblur="OnInputBlur" @bind="@TotalDaysHeader" />
+    </div>
+    <div class="form-container mb-3">
+        <label for="ItemNo" class="form-label">Project End</label>
+        <input type="date" class="form-control" id="datedata" @bind="@projectEnd" disabled />
+    </div>
+    <div class="form-container mb-3">
+        <label for="Description" class="form-label">Description</label>
+        <textarea class="form-control" id="DescriptionArea" rows="3" @bind="@Description"> </textarea>
+    </div>
+    <div class="form-container mb-3">
+        <label for="procedureNoInput" class="form-label">Add Task</label>
+       @* <div class="form-group">
+            <select class="form-select" id="exampleFormControlSelect1" @bind="@selectedId">
+                @foreach (var proc in MasterTask)
+                {
+                    <option value="@proc.IdTask">@proc.TaskName</option>
+                }
+            </select>
+        </div>*@
+        <input class="form-control" @bind-value="selectedName" list="UserTask" placeholder="Type to search...">
+        <datalist id="UserTask">
+            @foreach (var proc in MasterTask)
+            {
+                <option value="@proc.TaskName"></option>
+            }
+        </datalist>
+    </div>
+    <div class="form-container mb-3">
+        <label for="procedureNoInput" class="form-label"></label>
+        <button type="button" class="btn btn-warning " @onclick="addLine">+</button>
+        <hr />
+    </div>
+
+    @if (DetailTask.Any())
+    {
+        @foreach (var line in DetailTask)
+        {
+            <div class="form-container mb-3">
+                <label for="staticEmail" class="form-label">Master Task</label>
+                <input type="text" class="form-control" id="staticEmail" @bind-value=line.TaskName disabled>
+            </div>
+            <div class="form-container mb-3">
+                <label for="inputPassword" class="form-label">Task Start</label>
+                <input type="date" class="form-control" @bind-value=line.TaskStart />
+            </div>
+            <div class="form-container mb-3">
+                <label for="ItemNo" class="form-label">Total Days</label>
+                <input type="number" class="form-control" id="TotalDays" @onblur="(() => OnTotalDaysChanged(line))" @bind="@line.TotalDays" />
+            </div>
+            <div class="form-container mb-3">
+                <label for="inputPassword" class="form-label">Task End</label>
+                <input type="date" class="form-control" @bind-value=line.TaskEnd disabled />
+            </div>
+            <div class="form-container mb-3">
+                <label for="inputPassword" class="form-label">Respective PIC</label>
+                <input type="text" class="form-control" @bind-value=line.RespectivePIC />
+            </div>
+            <div class="form-container mb-3">
+                <label for="exampleDataList" class="form-label">Assign User</label>
+                <input class="form-control" @bind-value="line.TaskAssignUser" list="UserList"  placeholder="Type to search...">
+                <datalist id="UserList">
+                    @foreach (var proc in MasterUser)
+                    {
+                        <option value="@proc.Username">@proc.Position</option>
+                    }
+                </datalist>
+            </div>
+            <div class="form-container mb-3">
+                <label for="inputPassword" class="form-label">Description</label>
+                <textarea class="form-control" id="DescriptionArea" rows="3" @bind=line.Description></textarea>
+            </div>
+            <div class="form-container mb-3">
+                <label for="procedureNoInput" class="form-label"></label>
+                <button type="button" class="btn btn-danger" @onclick="(() => deleteTask(line))"><i class="oi oi-delete"></i> Delete</button>
+                <hr />
+            </div>
+        }
+
+        if (valTaskUser == false)
+        {
+            <div class="form-container mb-3">
+                <label for="inputPassword" class="form-label text-danger">TaskAssignUser not found..!</label>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="form-container mb-3 alert alert-warning fade show" role="alert">
+            <strong>Add New Task !</strong>
+        </div>
+    }
+
+    <div class="form-container mb-3 d-flex justify-content-end">
+        <button type="button" class="btn btn-primary m-1" @onclick="() => AddProjectAsync()">Save</button>
+        <button type="button" class="btn btn-danger m-1" @onclick="() => LoadMaster()">Clear</button>
+    </div>
+}
+else
+{
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <h3>User Verification Process...</h3>
+        </div>
+    </div>
+}
+
+
+
+@if (isModalVisible2)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmation</h5>
+                    <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsync2(false))"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to proceed?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsync2(false))">No</button>
+                    <button type="button" class="btn btn-primary" @onclick="@(() =>  HandleUserChoiceAsync2(true))">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}

@@ -1,0 +1,279 @@
+﻿@page "/ReconsileToko/{toSiteId}/{waveNumbers}"
+
+<style>
+    .reconsile-page .dynamic-modal {
+        max-width: 100%;
+        width: auto;
+    }
+
+    .reconsile-page .notes p {
+        margin: 2px 0;
+        font-style: italic;
+    }
+
+    .modal-body-custom {
+        font-size: 0.9rem; /* Mengatur ukuran font */
+    }
+
+    .info-row {
+        margin-bottom: 10px; /* Spasi antar baris */
+    }
+
+    .info-title {
+        font-weight: bold; /* Membuat judul menjadi bold */
+        display: inline-block;
+        min-width: 120px; /* Lebar minimum untuk judul */
+    }
+
+</style>
+
+<div class="reconsile-page">
+    <h3>Hasil Reconsile Checker</h3>
+    <span><strong>Initial:</strong> @WaveNumbers</span>
+    <br /><br />
+    <div class="col-md-3 notes info-title ">
+        <p><strong>Note :</strong></p>
+        <p class="text-danger"><strong>Merah :</strong> Belum Di Scan</p>
+        <p class="text-warning"><strong>Kuning :</strong> Masih Ada Selisih Antara Picklist dan Data Scan Checker</p>
+        <p class="text-success"><strong>Putih :</strong> Sudah Sesuai Antara Picklist dan Hasil Scan Checker</p>
+    </div>
+
+    @if (isDataNotFoundVisible)
+    {
+        <div class="modal d-block">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Maaf</h5>
+                        <button type="button" class="close" @onclick="() => isDataNotFoundVisible = false">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Data not found.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row mb-3">
+        <div class="col-md-4 ms-auto">
+            <input type="text" class="form-control" placeholder="Search..." @bind="SearchTerms" />
+        </div>
+    </div>
+
+
+    @if (isLoading)
+    {
+        <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+            <PiditiApplication.Client.Shared.SplashScreen></PiditiApplication.Client.Shared.SplashScreen>
+        </div>
+    }
+    else
+    {
+
+        <div class="row">
+            <div class="col-md-12 text-right">
+
+                <button class="btn btn-info m-3" @onclick="ViewSelectedDetails">View Data Scan</button>
+
+                <button class="btn btn-warning m-3" @onclick="ToggleModal">Cetak Ulang Kertas Koli</button>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered table-hover">
+                <thead>
+                    <tr>
+                        <th></th>
+
+                        <th hidden>Id Header Piclist</th>
+                        <th>No Koli</th>
+                        <th>Wave Number</th>
+                        <th>Item No</th>
+                        <th>Description</th>
+                        <th>Internal Shipment Number</th>
+                        <th>Total Picklist</th>
+                        <th>Total Barang Rusak</th>
+                        <th>Hasil Reconsile</th>
+                        <th>Diferent</th>
+                        <th>Lottable</th>
+                        <th>UOM</th>
+                    
+                       
+                      
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in PagedFilteredData)
+                    {
+                        <tr style="@GetRowStyle(item)">
+                            <td>
+                                <input type="checkbox" value="@item.ItemNo"
+                                @onchange="() => HandleCheckboxChange(item)"
+                                       checked="@selectedItems.Contains(item)" />
+                            </td>
+
+
+                            <td hidden>@item.IdDetailPicklist</td>
+                            <td>@item.NoKoli</td>
+                            <td>@item.WaveNumber</td>
+                           
+                            <td>@item.ItemNo</td>
+                            <td>@item.Description</td>
+                            <td>@item.InternalShipmentNumber</td>
+                            <td>
+                                @item.OriginalTotalQtyPicklist
+                              
+                            </td>
+
+                            <td>@item.TotalQtyRusak</td>
+                            <td>@item.AdjustedQtyPicklist</td>
+                         
+                            <td>@item.Diferent</td>
+                            <td>@item.Lottable2</td>
+                            <td>@item.UOM</td>
+
+                           
+                        
+                          
+                        
+
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-between mt-3">
+            <button class="btn btn-secondary" @onclick="PrevPage" disabled="@(!CanPrev)">Previous</button>
+            <span>Page @currentPage of @totalPages</span>
+            <button class="btn btn-secondary" @onclick="NextPage" disabled="@(!CanNext)">Next</button>
+        </div>
+
+        @if (IsDetailPopupVisible)
+        {
+            <div class="modal d-block">
+                <div class="modal-dialog modal-md">
+                    <!-- Mengubah ukuran popup -->
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Detail Information</h5>
+                            <button type="button" class="btn-close" @onclick="() => IsDetailPopupVisible = false"></button>
+                        </div>
+                        <div class="modal-body">
+                            @if (DetailData != null && DetailData.Any())
+                            {
+                                var firstDetail = DetailData.First(); // Ambil item pertama
+
+                                <!-- Tampilkan detail item pertama -->
+                                <div>
+                                    <span style="font-size: 14px;">@firstDetail.ItemNo</span><br>
+                                    <span style="font-size: 14px;">@firstDetail.Description</span><br>
+                                    <span style="font-size: 14px;">@firstDetail.StatusName</span><br>
+                                </div>
+
+
+                                <!-- Table for other details -->
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th hidden>Id</th>
+                                            <th>QTY</th>
+                                            <th>Lottable</th>
+                                            <th>Checker</th>
+                                            <th>Status</th>
+
+                                            @if (DetailData.Any(d => d.StatusName != "Reject"))
+                                            {
+                                                <th>Action</th>
+                                            }
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var detail in DetailData)
+                                        {
+                                            <tr>
+                                                <td hidden>@detail.IdHeaderDataToko</td>
+                                                <td>@detail.TotalQty</td>
+                                                <td>@detail.Lottable2</td>
+                                                <td>@detail.AuditUsername</td>
+                                                <td>@detail.StatusName</td>
+                                                <td>
+                                                    @if (detail.StatusName != "Reject")
+                                                    {
+                                                        <button class="btn btn-danger btn-sm" @onclick="(() => UpdateSingleDetailData(detail))">Reject</button>
+                                                    }
+                                                </td>
+
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                            else
+                            {
+                                <p>Loading...</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+
+
+        @if (showMessageModal)
+        {
+            <div class="modal d-block" tabindex="-1" role="dialog">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Message</h5>
+                            <button type="button" class="close" @onclick="() => showMessageModal = false">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <p>@message</p>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        }
+
+
+        @if (showModal)
+        {
+            <div class="modal d-block">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Pilih No Koli</h5>
+                            <button type="button" class="close" @onclick="ToggleModal">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <select class="form-select" id="exampleFormControlSelect1" @onchange="Sitenya" style="width: 200px;">
+                                <option value="0">--Select No Koli--</option>
+                                @foreach (var a in DataNoKoliItems)
+                                {
+                                    <option value="@a.NoKoli">@a.NoKoli</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary small-text" onclick="@(() => ConfirmSelection(SelectedNoKoli))">Search</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+       
+       
+      
+
+    }
+</div>

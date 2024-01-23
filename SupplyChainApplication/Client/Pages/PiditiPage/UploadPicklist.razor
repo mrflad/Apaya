@@ -1,0 +1,90 @@
+﻿@page "/UploadPicklist"
+@using SupplyChainApplication.Shared.MainModel.Piditi
+@inject NavigationManager NavigationManager
+@using System.Globalization
+
+
+<EditForm Model="@this" class="mb-3">
+    <div class="row mb-3">
+        <div class="col">
+            <label for="waveNumberInput" class="form-label">Wave Number</label>
+            @*<InputNumber id="waveNumberInput" class="form-control" @bind-Value="waveNumber" />*@
+            <input type="number" class="form-control" id="exampleFormControlInput1" @bind="waveNumber" />
+        </div>
+    </div>
+
+    @* <div class="row mb-3">
+        <div class="col">
+            <label class="form-label">Initial Data</label>
+            <input type="text" class="form-control" @bind-value="initialDataText" disabled />
+
+        </div>
+    </div> *@
+
+    <div class="row">
+        <div class="col">
+            <button @onclick="LoadAndDisplayData" class="btn btn-primary">Load Data</button>
+            <button @onclick="InsertData" class="btn btn-success">Insert Data</button>
+        </div>
+    </div>
+</EditForm>
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <div class="@messageClass">
+        @message
+    </div>
+}
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <PiditiApplication.Client.Shared.SplashScreen></PiditiApplication.Client.Shared.SplashScreen>
+    </div>
+}
+
+else
+{
+@if (loadedData != null && loadedData.Count > 0)
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Wave Number</th>
+                <th>Internal Shipment Line Number</th>
+                <th>Internal Shipment Number</th>
+                <th>Shipment ID</th>
+                <th>Type TR</th>
+                <th>To Site Name</th>
+                <th>Item</th>
+                <th>Description</th>
+                <th>Qty</th>
+                <th>Lottable</th>
+                <th>Uom</th>
+                <th>Weight</th>
+                <th>Comment</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in loadedData)
+            {
+                <tr>
+                    <td>@item.WaveNumber</td>
+                    <td>@item.InternalShipmentLineNumber</td>
+                    <td>@item.InternalShipmentNumber</td>
+                    <td>@item.ShipmentId</td>
+                    <td>@item.TypeTr</td>
+                    <td>@item.ToSiteName</td>
+                    <td>@item.Item</td>
+                    <td>@item.Description</td>
+                    <td>@Convert.ToDecimal(item.TotalQty).ToString("N0", CultureInfo.InvariantCulture)</td>
+                    <td>@item.Lottable2</td>
+                    <td>@item.Uom</td>
+                    <td>@item.Weight</td>
+                    <td>@item.Comment</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+}
