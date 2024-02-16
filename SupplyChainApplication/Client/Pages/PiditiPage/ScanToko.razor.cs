@@ -11,6 +11,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private string _nokoli;
         private string barcodes;
         private DateTime tanggalPilihan = DateTime.Today;
+        List<string> DataItemErr = new List<string>();
+        public string token;
 
 
 
@@ -41,6 +43,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private List<ItemDetailsToko> itemDetails = new List<ItemDetailsToko>();
 
+        protected override async Task OnInitializedAsync()
+        {
+            token = sessionStorage.GetItem<string>("token");
+        }
+
+
         private async Task HandleInput(ChangeEventArgs e)
         {
             Barcode = e.Value.ToString();
@@ -66,7 +74,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 if (long.TryParse(Barcode, out long barcodeValue))
                 {
-                    var result = await PiditiService.GetItemDetailsToko(barcodeValue, NoKoli);
+                    var result = await PiditiService.GetItemDetailsToko(token, barcodeValue, NoKoli);
                     if (result.isSuccess && result.Data != null)
                     {
                         itemDetails.AddRange(result.Data);
@@ -96,7 +104,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             var header = new InsertHeaderDataToko
             {
                 NoKoli = NoKoli,
-                ToSiteId = 10007,
+                ToSiteId = 10011,
                 Initial = itemDetails.FirstOrDefault()?.Initial
 
 
@@ -136,31 +144,74 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private async Task SubmitData(HeaderDetailDataTokoModelInsert data)
         {
-            var queryModel = new QueryModel<HeaderDetailDataTokoModelInsert> { Data = data };
-            var result = await PiditiService.InsertHeaderAndDetailDataToko(queryModel);
+            // Mengirim data
+            DataItemErr.Clear();
 
-            if (result.isSuccess)
+            QueryModel<HeaderDetailDataTokoModelInsert> acong = new QueryModel<HeaderDetailDataTokoModelInsert>();
+            acong = new QueryModel<HeaderDetailDataTokoModelInsert>();
+            acong.Data = new HeaderDetailDataTokoModelInsert();
+            acong.Data = data;
+            acong.userEmail = loginService.activeUser.userName.ToString();
+
+            var queryModel = acong;
+            var result = await PiditiService.InsertHeaderAndDetailDataToko(token, queryModel);
+            string msg = result.Data.message.ToString();
+
+
+            string[] valuedata = msg.Split(";");
+
+            foreach (var value in valuedata)
             {
-                await JSRuntime.InvokeVoidAsync("alert", "Data successfully inserted.");
+                if (value.Length >= 9)
+                {
+                    string itemNo = value.Replace(" ", "");
+                    itemNo = itemNo.Substring(0, 10);
+
+
+
+                    if (itemDetails.Where(data => data.ItemNo == itemNo).Any() == true)
+                    {
+                        if (DataItemErr.Where(val => val == itemNo).Any() == false)
+                        {
+                            DataItemErr.Add(itemNo);
+                        }
+
+                    }
+
+                }
+            }
+
+            if (DataItemErr.Count() == 0)
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "Behasil Coy Muanteb");
                 itemDetails.Clear();
                 itemQty.Clear();
                 itemLottable2.Clear();
                 NoKoli = string.Empty;
                 Barcode = string.Empty;
-                errorMessage = ""; // Clear any existing error message
             }
             else
             {
-                if (result.ErrorMessage.Contains("QTY Tidak boleh lebih besar dari yang ada di DetailPicklist"))
-                {
-                    errorMessage = "Error validasi TotalQty: " + result.ErrorMessage;
-                }
-                else
-                {
-                    errorMessage = "Error occurred: Qty Tidak Valid";
-                    errorMessage = "";
-                }
+                await JSRuntime.InvokeVoidAsync("alert", msg + " Melebihi QTY Atau Lottable Tidak Sesuai ");
             }
+
+
+
+
+
+            // Menampilkan pesan
+            //await JSRuntime.InvokeVoidAsync("alert", msg);
+
+            //if (msg.Contains("BERHASIL"))
+            //{
+            //    // Jika sukses, bersihkan data dan reset variabel
+            //    itemDetails.Clear();
+            //    itemQty.Clear();
+            //    itemLottable2.Clear();
+            //    Initial = string.Empty;
+            //    Barcode = string.Empty;
+            //}
+
 
             StateHasChanged();
         }

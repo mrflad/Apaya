@@ -56,19 +56,49 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private List<HistoryRejectPicklistModel> historyReject;
         private int selectedIdDetailPicklist;
 
-      
+        public string token;
 
 
         protected override async Task OnInitializedAsync()
         {
+            token = sessionStorage.GetItem<string>("token");
             isLoading = true;
-            var result = await PiditiService.GetReconciledDCHeader(DepartureSite, Initial);
+            GetDataDO(Base64Decode(DepartureSite));
+            var result = await PiditiService.GetReconciledDCHeader(token, DepartureSite, Initial);
             if (result.isSuccess)
             {
                 ReconsileDcs = result.Data;
             }
             isLoading = false;
         }
+
+        internal string Base64Decode(string base64EncodedData)
+        {
+            var base64EncodedBytes = Convert.FromBase64String(base64EncodedData);
+            return System.Text.Encoding.UTF8.GetString(base64EncodedBytes);
+        }
+
+        private void GetDataDO(string dataURL)
+        {
+            try
+            {
+                string[] tmpVal = dataURL.Split(";");
+
+                DepartureSite = tmpVal[0].ToString();
+                Initial = tmpVal[1].ToString();
+
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+            }
+        }
+
+        public bool IsAnyApprovedDcStatus()
+        {
+            return ReconsileDcs?.Any(x => x.StatusName == "Approved Dc" || x.StatusName == "Approved Toko" || x.StatusName == "Cancel DC") ?? false;
+        }
+
 
         private void NextPage() => currentPage = currentPage < totalPages ? currentPage + 1 : currentPage;
         private void PrevPage() => currentPage = currentPage > 1 ? currentPage - 1 : currentPage;
@@ -129,7 +159,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         public async Task<bool> ViewDetail(decimal itemNo, string initials)
         {
-            var result = await PiditiService.GetDetailDataByItemNoAndWaveNumber(itemNo, initials);
+            var result = await PiditiService.GetDetailDataByItemNoAndWaveNumber(token, itemNo, initials);
             if (result.isSuccess && result.Data != null && result.Data.Any())
             {
                 DetailData.AddRange(result.Data);
@@ -142,7 +172,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private async Task DownloadReconciledDC()
         {
-            var result = await PiditiService.GetReconciledDC(DepartureSite, Initial);
+            var result = await PiditiService.GetReconciledDC(token,DepartureSite, Initial);
             if (result.isSuccess && result.Data != null)
             {
                 using (var stream = new MemoryStream(result.Data))
@@ -169,7 +199,20 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private async Task GetDataByWaveNumber()
         {
-            var result = await PiditiService.GetDataByWaveNumber(Initial);
+            var result = await PiditiService.GetDataByWaveNumber(token, Initial);
+            if (result.isSuccess && result.Data != null)
+            {
+                using (var stream = new MemoryStream(result.Data))
+                {
+                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "ReconciledDC.pdf", "application/pdf", stream.ToArray());
+                }
+            }
+            else Console.WriteLine("Error: " + result.ErrorMessage);
+        }
+
+        private async Task GetDataSJKoli()
+        {
+            var result = await PiditiService.GetDataSJKoli(token, Initial);
             if (result.isSuccess && result.Data != null)
             {
                 using (var stream = new MemoryStream(result.Data))
@@ -201,7 +244,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             };
 
             var queryModel = new QueryModel<DetailDataDCStatusUpdateModel> { Data = updateModel };
-            var result = await PiditiService.UpdateDetailDataDCStatus(queryModel);
+            var result = await PiditiService.UpdateDetailDataDCStatus(token, queryModel);
 
             if (result.isSuccess)
             {
@@ -239,7 +282,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             };
 
             var queryModel = new QueryModel<PicklistUpdateModel> { Data = updateModel };
-            var result = await PiditiService.UpdateDetailDataPicklistStatus(queryModel);
+            var result = await PiditiService.UpdateDetailDataPicklistStatus(token, queryModel);
 
             if (result.isSuccess)
             {
@@ -262,7 +305,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private async Task ShowHistoryEditPicklist(int idDetailPicklist)
         {
             selectedIdDetailPicklist = idDetailPicklist;
-            var result = await PiditiService.GetHistoryEditPicklistByDetailId(idDetailPicklist);
+            var result = await PiditiService.GetHistoryEditPicklistByDetailId(token, idDetailPicklist);
             if (result.isSuccess && result.Data != null)
             {
                 historyData = result.Data;
@@ -278,7 +321,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private async Task ShowHistoryrEJECTPicklist(int idDetailPicklist)
         {
             selectedIdDetailPicklist = idDetailPicklist;
-            var result = await PiditiService.GetHistoryRejectPicklistByDetailId(idDetailPicklist);
+            var result = await PiditiService.GetHistoryRejectPicklistByDetailId(token, idDetailPicklist);
             if (result.isSuccess && result.Data != null)
             {
                 historyReject = result.Data;
@@ -317,14 +360,20 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 IdDetailPicklist = currentItemForEdit.IdDetailPicklist, // asumsikan ini ada pada currentItemForEdit
                 NewTotalQty = editedQty, // Mengubah string editedQty menjadi integer
                 Reasonnya = reasonnya, // Mengubah string editedQty menjadi integer
-                AuditUsername = "tegar.wirawan@mitra10.com",
-                AuditActivity = 'U'
+               
+                
 
 
             };
 
+            QueryModel<PicklistDetailUpdateModel> acong = new QueryModel<PicklistDetailUpdateModel>();
+            acong = new QueryModel<PicklistDetailUpdateModel>();
+            acong.Data = new PicklistDetailUpdateModel();
+            acong.Data = updateModel;
+            acong.userEmail = loginService.activeUser.userName.ToString();
+
             // Kirim data ke server melalui PiditiService
-            var result = await PiditiService.UpdateAndLogDetailPicklistTotalQty(new QueryModel<PicklistDetailUpdateModel> { Data = updateModel });
+            var result = await PiditiService.UpdateAndLogDetailPicklistTotalQty(token, acong);
             if (result.isSuccess)
             {
                 // Handle jika sukses

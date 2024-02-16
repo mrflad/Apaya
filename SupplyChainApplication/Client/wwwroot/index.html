@@ -38,6 +38,28 @@
     <script src="_content/AntDesign/js/ant-design-blazor.js"></script>
     <script src="g2plot.min.js"></script>
     <script src="_content/AntDesign.Charts/ant-design-charts-blazor.js"></script>
+
+    <script>
+        window.BlazorDownloadFile = async (filename, contentType, data) => {
+            const file = new Blob([data], { type: contentType });
+            const exportUrl = URL.createObjectURL(file);
+            const a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = exportUrl;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(exportUrl);
+            a.remove();
+        }
+    </script>
+
+
+ 
+
+
+
+
+
 </body>
 
 </html>

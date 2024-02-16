@@ -1,4 +1,5 @@
 ﻿@page "/ReconsileToko/{toSiteId}/{waveNumbers}"
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
 
 <style>
     .reconsile-page .dynamic-modal {
@@ -76,9 +77,10 @@
         <div class="row">
             <div class="col-md-12 text-right">
 
-                <button class="btn btn-info m-3" @onclick="ViewSelectedDetails">View Data Scan</button>
+                <button class="btn btn-info m-3" @onclick="ViewSelectedDetails">View Data Scan Checker Toko</button>
+                <button class="btn btn-success m-3" @onclick="ViewSelectedDetailsDC">View Data Scan Checker DC</button>
 
-                <button class="btn btn-warning m-3" @onclick="ToggleModal">Cetak Ulang Kertas Koli</button>
+               
             </div>
         </div>
         <div class="table-responsive">
@@ -88,18 +90,16 @@
                         <th></th>
 
                         <th hidden>Id Header Piclist</th>
-                        <th>No Koli</th>
                         <th>Wave Number</th>
                         <th>Item No</th>
                         <th>Description</th>
                         <th>Internal Shipment Number</th>
                         <th>Total Picklist</th>
-                        <th>Total Barang Rusak</th>
                         <th>Hasil Reconsile</th>
                         <th>Diferent</th>
                         <th>Lottable</th>
                         <th>UOM</th>
-                    
+                        <th>Action</th>
                        
                       
                     </tr>
@@ -116,7 +116,7 @@
 
 
                             <td hidden>@item.IdDetailPicklist</td>
-                            <td>@item.NoKoli</td>
+                          
                             <td>@item.WaveNumber</td>
                            
                             <td>@item.ItemNo</td>
@@ -127,7 +127,6 @@
                               
                             </td>
 
-                            <td>@item.TotalQtyRusak</td>
                             <td>@item.AdjustedQtyPicklist</td>
                          
                             <td>@item.Diferent</td>
@@ -135,7 +134,12 @@
                             <td>@item.UOM</td>
 
                            
-                        
+                            <td>
+                                @if (item.StatusName != "Cancel DC" && item.AdjustedQtyPicklist == 0 && item.StatusName != "Approved Toko")
+                                {
+                                    <button class="btn btn-danger btn-sm" @onclick="(() => OpenEditPopupStatus(item))">Reject</button>
+                                }
+                            </td>
                           
                         
 
@@ -168,9 +172,11 @@
 
                                 <!-- Tampilkan detail item pertama -->
                                 <div>
-                                    <span style="font-size: 14px;">@firstDetail.ItemNo</span><br>
-                                    <span style="font-size: 14px;">@firstDetail.Description</span><br>
-                                    <span style="font-size: 14px;">@firstDetail.StatusName</span><br>
+                                    <span style="font-size: 14px;"> Item No : </span><br>
+                                    <span style="font-size: 14px;">  @firstDetail.ItemNo</span><br>
+                                    <span style="font-size: 14px;"> Description : </span><br>
+                                    <span style="font-size: 14px;"> @firstDetail.Description</span><br>
+                                   
                                 </div>
 
 
@@ -243,8 +249,94 @@
             </div>
         }
 
+        @if (isEditStatusPopupVisible && currentItemForEdit != null)
+        {
+            <div class="modal d-block">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Edit QTY Picklist</h5>
+                            <button type="button" class="close" @onclick="() => isEditStatusPopupVisible = false">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body modal-body-custom">
+                            <div class="info-row"><span class="info-title">Initial:</span> @currentItemForEdit.Initial</div>
+                            <div class="info-row"><span class="info-title">Wave Number:</span> @currentItemForEdit.WaveNumber</div>
+                            <div class="info-row"><span class="info-title">Item No:</span> @currentItemForEdit.ItemNo</div>
+                            <div class="info-row"><span class="info-title">Description:</span> @currentItemForEdit.Description</div>
 
-        @if (showModal)
+                            <input type="text" class="form-control" @bind="reason" placeholder="Remark">
+
+                        </div>
+                        <div class="modal-footer">
+
+                            <button class="btn btn-primary" @onclick="UpdateSingleDetailDataPicklist">Save Changes</button>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (IsDetailPopupVisibleDC)
+        {
+            <div class="modal d-block">
+                <div class="modal-dialog modal-md">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Detail Information</h5>
+                            <button type="button" class="btn-close" @onclick="() => IsDetailPopupVisibleDC = false"></button>
+                        </div>
+                        <div class="modal-body">
+                            @if (DetailDataDC != null && DetailDataDC.Any())
+                            {
+                                var firstDetail = DetailDataDC.First();
+
+                                <div>
+                                    <span style="font-size: 14px;"><strong>Item No :</strong> </span><br>
+                                    <span style="font-size: 14px;">  @firstDetail.ItemNo</span><br>
+                                    <span style="font-size: 14px;"> <strong>Description :</strong>  </span><br>
+                                    <span style="font-size: 14px;"> @firstDetail.Description</span><br>
+                                </div>
+
+                                <br />
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th hidden>Id</th>
+                                            <th>No Koli</th>
+                                            <th>Lottable</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var detail in DetailDataDC.Where(detail => detail.StatusName != "Reject"))
+                                        {
+                                            <tr>
+                                                <td hidden>@detail.IdDetailDataDC </td>
+                                                <td>@detail.NoKoli</td>
+                                                <td>@detail.Lottable2</td>
+                                                <td>
+                                                    <button class="btn btn-danger btn-sm" @onclick="() => ConfirmSelection(detail.NoKoli)"> Cetak Ulang </button>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                            else
+                            {
+                                <p>Loading...</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+
+     @*    @if (showModal)
         {
             <div class="modal d-block">
                 <div class="modal-dialog">
@@ -270,7 +362,7 @@
                     </div>
                 </div>
             </div>
-        }
+        } *@
        
        
       

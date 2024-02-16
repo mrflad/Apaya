@@ -4,6 +4,7 @@
     {
 
         public string WAVE_NUMBER  { get; set; }
+        public string LINENUMBER { get; set; }
         public string INTERNAL_SHIPMENT_LINE_NUMBER { get; set; }
         public string INTERNAL_SHIPMENT_NUMBER { get; set; }
         public string SHIPMENTID { get; set; }

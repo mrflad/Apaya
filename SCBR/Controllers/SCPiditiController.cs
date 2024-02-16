@@ -291,15 +291,15 @@ namespace SCBR.Controllers
 
             return actionResult;
         }
-        [HttpGet("GetReconciledDC/{departureSite}/{Initial}")]
-        public async Task<IActionResult> GetReconciledDC(string departureSite, string Initial)
+        [HttpGet("GetReconciledDC/{departureSite}/{initials}")]
+        public async Task<IActionResult> GetReconciledDC(string departureSite, string initials)
         {
             ResultModel<byte[]> res = new ResultModel<byte[]>();
             IActionResult actionResult = null;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<ReconciledDC>>>($"api/PiditiDA/GetReconciledDC/{departureSite}/{Initial}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<ReconciledDC>>>($"api/PiditiDA/GetReconciledDC/{departureSite}/{initials}");
 
                 if (result.isSuccess)
                 {
@@ -351,7 +351,7 @@ namespace SCBR.Controllers
             // Mengisi data ke DataTable
             foreach (var item in data)
             {
-                dataTable.Rows.Add(item.WaveNumber, item.ItemNo, item.Description,item.InternalShipmentNumber, item.OriginalTotalQtyPicklist, item.AdjustedQtyPicklist, item.Diferent, item.Lottable2);
+                dataTable.Rows.Add(item.WaveNumber, item.ItemNo, item.Description, item.InternalShipmentNumber, item.OriginalTotalQtyPicklist, item.AdjustedQtyPicklist, item.Diferent, item.Lottable2);
             }
 
             return dataTable;
@@ -887,29 +887,13 @@ namespace SCBR.Controllers
         [HttpPost("InsertHeaderAndDetailDataDC")]
         public async Task<IActionResult> InsertHeaderAndDetailDataDC(QueryModel<HeaderDetailDataDCModel> File)
         {
-            ResultModel<QueryModel<HeaderDetailDataDCModel>> res = new ResultModel<QueryModel<HeaderDetailDataDCModel>>();
             IActionResult actionResult = null;
-
+            ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
             try
             {
                 var result = await _http.PostAsJsonAsync<QueryModel<HeaderDetailDataDCModel>>($"api/PiditiDA/InsertHeaderAndDetailDataDC", File);
 
-                if (!result.IsSuccessStatusCode)
-                {
-                    var errorResponse = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<HeaderDetailDataDCModel>>>();
-                    if (errorResponse.ErrorMessage.Contains("QTY Tidak boleh lebih besar dari yang ada di DetailPicklist"))
-                    {
-                        // Spesifik handling untuk error validasi TotalQty
-                        return BadRequest(new { success = false, message = "Error validasi TotalQty: " + errorResponse.ErrorMessage });
-                    }
-                    else
-                    {
-                        // Handling umum untuk error lainnya
-                        return BadRequest(new { success = false, message = errorResponse.ErrorMessage });
-                    }
-                }
-
-                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<HeaderDetailDataDCModel>>>();
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<ReturnMessageInsertDC>>();
                 res.Data = respBody.Data;
                 res.isSuccess = respBody.isSuccess;
                 res.ErrorCode = respBody.ErrorCode;
@@ -920,18 +904,19 @@ namespace SCBR.Controllers
             catch (Exception ex)
             {
                 res.Data = null;
-                res.isSuccess = false;
-                res.ErrorCode = "99";
-                res.ErrorMessage = ex.Message;
+                res.isSuccess = res.isSuccess;
+                res.ErrorCode = res.ErrorCode;
+                res.ErrorMessage = res.ErrorMessage;
 
                 actionResult = BadRequest(res);
             }
+
             return actionResult;
         }
 
 
 
-      
+
 
         [HttpPost("UpdateDetailDataDCStatus")]
         public async Task<IActionResult> UpdateDetailDataDCStatus(QueryModel<DetailDataDCStatusUpdateModel> data)
@@ -1005,6 +990,37 @@ namespace SCBR.Controllers
             try
             {
                 var result = await _http.PostAsJsonAsync<QueryModel<PicklistUpdateModel>>($"api/PiditiDA/UpdateDetailDataPicklistStatus", data);
+
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<PicklistUpdateModel>>>();
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+
+        [HttpPost("UpdateDetailDataPicklistStatusToko")]
+        public async Task<IActionResult> UpdateDetailDataPicklistStatusToko(QueryModel<PicklistUpdateModel> data)
+        {
+            ResultModel<QueryModel<PicklistUpdateModel>> res = new ResultModel<QueryModel<PicklistUpdateModel>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<PicklistUpdateModel>>($"api/PiditiDA/UpdateDetailDataPicklistStatusToko", data);
 
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<PicklistUpdateModel>>>();
                 res.Data = respBody.Data;
@@ -1240,6 +1256,38 @@ namespace SCBR.Controllers
             }
             return actionResult;
         }
+
+        [HttpPost("UpdateApprovedStatusToko")]
+        public async Task<IActionResult> UpdateApprovedStatusToko(QueryModel<AllApprovedModelcs> File)
+        {
+            ResultModel<QueryModel<AllApprovedModelcs>> res = new ResultModel<QueryModel<AllApprovedModelcs>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<AllApprovedModelcs>>($"api/PiditiDA/UpdateApprovedStatusToko", File);
+
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<AllApprovedModelcs>>>();
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+
         [HttpGet("GetDataNoKoli/{initials}")]
         public async Task<IActionResult> GetHeaderPicklistToko(string initials)
         {
@@ -1284,29 +1332,13 @@ namespace SCBR.Controllers
         [HttpPost("InsertHeaderAndDetailDataToko")]
         public async Task<IActionResult> InsertHeaderAndDetailDataToko(QueryModel<HeaderDetailDataTokoModelInsert> File)
         {
-            ResultModel<QueryModel<HeaderDetailDataTokoModelInsert>> res = new ResultModel<QueryModel<HeaderDetailDataTokoModelInsert>>();
             IActionResult actionResult = null;
-
+            ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
             try
             {
                 var result = await _http.PostAsJsonAsync<QueryModel<HeaderDetailDataTokoModelInsert>>($"api/PiditiDA/InsertHeaderAndDetailDataToko", File);
 
-                if (!result.IsSuccessStatusCode)
-                {
-                    var errorResponse = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<HeaderDetailDataTokoModelInsert>>>();
-                    if (errorResponse.ErrorMessage.Contains("QTY Tidak boleh lebih besar dari yang ada di DetailPicklist"))
-                    {
-                        // Spesifik handling untuk error validasi TotalQty
-                        return BadRequest(new { success = false, message = "Error validasi TotalQty: " + errorResponse.ErrorMessage });
-                    }
-                    else
-                    {
-                        // Handling umum untuk error lainnya
-                        return BadRequest(new { success = false, message = errorResponse.ErrorMessage });
-                    }
-                }
-
-                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<HeaderDetailDataTokoModelInsert>>>();
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<ReturnMessageInsertDC>>();
                 res.Data = respBody.Data;
                 res.isSuccess = respBody.isSuccess;
                 res.ErrorCode = respBody.ErrorCode;
@@ -1317,25 +1349,26 @@ namespace SCBR.Controllers
             catch (Exception ex)
             {
                 res.Data = null;
-                res.isSuccess = false;
-                res.ErrorCode = "99";
-                res.ErrorMessage = ex.Message;
+                res.isSuccess = res.isSuccess;
+                res.ErrorCode = res.ErrorCode;
+                res.ErrorMessage = res.ErrorMessage;
 
                 actionResult = BadRequest(res);
             }
+
             return actionResult;
         }
 
 
-        [HttpGet("GetDataByInitialAndItemNo/{itemNo}/{initials}")]
-        public async Task<IActionResult> GetDataByInitialAndItemNo(decimal itemNo, string initials)
+        [HttpGet("GetDataByInitialAndItemNo/{initials}/{itemNo}/{tosideid}")]
+        public async Task<IActionResult> GetDataByInitialAndItemNo(string initials, string itemNo, string tosideid)
         {
             ResultModel<List<DataByInitialAndItemNo>> res = new ResultModel<List<DataByInitialAndItemNo>>();
             IActionResult actionResult;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<DataByInitialAndItemNo>>>($"api/PiditiDA/GetDataByInitialAndItemNo/{itemNo}/{initials}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<DataByInitialAndItemNo>>>($"api/PiditiDA/GetDataByInitialAndItemNo/{initials}/{itemNo}/{tosideid}");
 
                 if (result.isSuccess)
                 {
@@ -1372,14 +1405,13 @@ namespace SCBR.Controllers
         [HttpPost("InsertHeaderAndDetailPicklistTambahan")]
         public async Task<IActionResult> InsertHeaderAndDetailPicklistTambahan(QueryModel<HeaderDetailPicklistModel> File)
         {
-            ResultModel<QueryModel<HeaderDetailPicklistModel>> res = new ResultModel<QueryModel<HeaderDetailPicklistModel>>();
             IActionResult actionResult = null;
-
+            ResultModel<ReturnMessagePicklist> res = new ResultModel<ReturnMessagePicklist>();
             try
             {
                 var result = await _http.PostAsJsonAsync<QueryModel<HeaderDetailPicklistModel>>($"api/PiditiDA/InsertHeaderAndDetailPicklistTambahan", File);
 
-                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<HeaderDetailPicklistModel>>>();
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<ReturnMessagePicklist>>();
                 res.Data = respBody.Data;
                 res.isSuccess = respBody.isSuccess;
                 res.ErrorCode = respBody.ErrorCode;
@@ -1390,12 +1422,161 @@ namespace SCBR.Controllers
             catch (Exception ex)
             {
                 res.Data = null;
+                res.isSuccess = res.isSuccess;
+                res.ErrorCode = res.ErrorCode;
+                res.ErrorMessage = res.ErrorMessage;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+
+
+        [HttpGet("GetHeaderPicklistPercentage/{departureSite}")]
+        public async Task<IActionResult> GetHeaderPicklistPercentage(decimal departureSite)
+        {
+            ResultModel<List<HeaderPicklistPercentage>> res = new ResultModel<List<HeaderPicklistPercentage>>();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<HeaderPicklistPercentage>>>($"api/PiditiDA/GetHeaderPicklistPercentage/{departureSite}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
                 res.isSuccess = false;
                 res.ErrorCode = "99";
                 res.ErrorMessage = ex.Message;
 
                 actionResult = BadRequest(res);
             }
+
+            return actionResult;
+        }
+
+        [HttpGet("GetDataSJKoli/{initials}")]
+        public async Task<IActionResult> GetDataSJKoli(string initials)
+        {
+            ResultModel<byte[]> res = new ResultModel<byte[]>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<KoliData>>>($"api/PiditiDA/GetDataSJKoli/{initials}");
+
+                if (result.isSuccess)
+                {
+                    byte[] DataStream = await PiditiBRService.ReportSuratJalanKoli(ConvertToDataTablesSJ(result.Data));
+                    res.Data = DataStream;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+
+        private DataTable ConvertToDataTablesSJ(List<KoliData> data)
+        {
+            DataTable dataTable = new DataTable();
+            dataTable.Columns.Add("NoKoli", typeof(string));
+            dataTable.Columns.Add("ToSiteName", typeof(string));
+            dataTable.Columns.Add("Initial", typeof(string));
+            dataTable.Columns.Add("WaveNumber", typeof(string));
+
+
+            foreach (var item in data)
+            {
+                dataTable.Rows.Add(item.NoKoli, item.ToSiteName, item.Initial, item.WaveNumber);
+            }
+
+            return dataTable;
+        }
+
+
+        [HttpGet("GetHistoryInitialWithStatus/{initial}")]
+        public async Task<IActionResult> GetHistoryInitialWithStatus(string initial)
+        {
+            ResultModel<List<HistoryInitialWithStatus>> res = new ResultModel<List<HistoryInitialWithStatus>>();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<HistoryInitialWithStatus>>>($"api/PiditiDA/GetHistoryInitialWithStatus/{initial}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
             return actionResult;
         }
 

@@ -4,6 +4,7 @@
     {
         public int IdDetailDataDC { get; set; }
         public int? IdHeaderDataDc { get; set; }
+        public string NoKoli { get; set; }
         public string ItemNo { get; set; }
         public string StatusName { get; set; }
         public string Description { get; set; }

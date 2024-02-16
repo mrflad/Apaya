@@ -5,6 +5,7 @@ namespace SupplyChainApplication.Shared.MainModel.Piditi
     public class DataByInitialAndItemNo
     {
         public int IdHeaderDataToko { get; set; }
+
         public int IdDetailDataToko { get; set; }
         public string Initial { get; set; }
         public string ItemNo { get; set; }

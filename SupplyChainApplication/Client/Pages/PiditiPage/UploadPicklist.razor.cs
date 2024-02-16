@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using Irony.Parsing;
+using Microsoft.AspNetCore.Components;
 using SupplyChainApplication.Client.Services.PiditiServices;
 // Add the necessary using directive for QueryModel<>
 using SupplyChainApplication.Shared.DbModel; // Adjust this if the namespace is different
@@ -6,6 +7,7 @@ using SupplyChainApplication.Shared.MainModel.Piditi;
 
 namespace SupplyChainApplication.Client.Pages.PiditiPage
 {
+
     public partial class UploadPicklist : ComponentBase
     {
         private decimal waveNumber;
@@ -14,32 +16,43 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private string messageClass = "";
         private bool isLoading = false;
         private string initialDataText;
+       private string selectedToSiteId;
+
+
+
 
         [Inject]
         private IPiditiService PiditiService { get; set; }
-
+        public string token;
 
         protected override async Task OnInitializedAsync()
         {
-            isLoading = true;
-            var initialResult = await PiditiService.GenerateInitial();
-            if (initialResult.isSuccess && initialResult.Data != null)
-            {
-                // Konversi initialResult.Data ke string
-                initialDataText = initialResult.Data.NewInitial;
-            }
-            else
-            {
-                initialDataText = "Failed to load initial data";
-            }
-            isLoading = false;
+
+
+           token = sessionStorage.GetItem<string>("token");
+
+            //    isLoading = true;
+            //    var initialResult = await PiditiService.GenerateInitial();
+            //    if (initialResult.isSuccess && initialResult.Data != null)
+            //    {
+            //        // Konversi initialResult.Data ke string
+            //        initialDataText = initialResult.Data.NewInitial;
+            //    }
+            //    else
+            //    {
+            //        initialDataText = "Failed to load initial data";
+            //    }
+            //    isLoading = false;
         }
+
+       
 
 
         private async Task LoadAndDisplayData()
         {
+           
             isLoading = true;
-            var result = await PiditiService.LoadData(waveNumber.ToString());
+            var result = await PiditiService.LoadData(token, waveNumber.ToString());
 
             // Cek apakah loadedData sudah diinisialisasi
             if (loadedData == null)
@@ -56,27 +69,43 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private async Task InsertData()
         {
             isLoading = true;
+            message = "";
+            messageClass = "alert alert-info";
+
             if (loadedData == null || !loadedData.Any())
             {
                 message = "No data loaded to process.";
+                messageClass = "alert alert-danger";
+                isLoading = false;
                 return;
             }
 
-            var firstItem = loadedData.First();
+            // Filter data berdasarkan selectedToSiteId sebelum proses insert
+            var filteredData = loadedData.Where(x => x.ToSiteId == selectedToSiteId).ToList();
+
+            if (!filteredData.Any())
+            {
+                message = "No data matches the selected site to process.";
+                messageClass = "alert alert-warning";
+                isLoading = false;
+                return;
+            }
+
+            // Menggunakan data yang telah difilter untuk proses insert
+            var firstItem = filteredData.First();
             var header = new GetNewHeaderPicklist
             {
-              
-                Initial = "" // Menambahkan nilai initialDataText ke header
+                Initial = "",
+                ToSiteId = Convert.ToInt32(firstItem.ToSiteId)
             };
 
-            var details = loadedData.Select(item => new DetailPicklist
+            var details = filteredData.Select(item => new DetailPicklist
             {
                 InternalShipmentLineNumber = Convert.ToInt32(item.InternalShipmentLineNumber),
                 InternalShipmentNumber = Convert.ToInt32(item.InternalShipmentNumber),
                 ShipmentId = item.ShipmentId,
                 TypeTr = item.TypeTr,
                 WaveNumber = Convert.ToInt32(item.WaveNumber),
-                ToSiteId = Convert.ToInt32(item.ToSiteId),
                 ToSiteName = item.ToSiteName,
                 ItemNo = item.Item,
                 Description = item.Description.Replace("\"", ""),
@@ -84,7 +113,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 Lottable2 = item.Lottable2,
                 UOM = item.Uom,
                 Weight = Convert.ToDecimal(item.Weight),
-                Comment =item.Comment
+                Comment = item.Comment,
+                LineNumber = Convert.ToInt64(item.LineNumber.Replace(".00000", ""))
             }).ToList();
 
             HeaderDetailPicklistModel model = new HeaderDetailPicklistModel
@@ -93,18 +123,27 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 Details = details
             };
 
-            var result = await PiditiService.InsertHeaderAndDetailPicklist(new QueryModel<HeaderDetailPicklistModel> { Data = model });
+            QueryModel<HeaderDetailPicklistModel> acong = new QueryModel<HeaderDetailPicklistModel>
+            {
+                Data = model,
+                userEmail = loginService.activeUser.userName.ToString(),
+                locationid = Convert.ToInt16(loginService.activeUser.location)
+            };
+
+            var result = await PiditiService.InsertHeaderAndDetailPicklist(token, acong);
 
             if (result.isSuccess)
             {
                 message = "Data successfully inserted.";
-                isLoading = false;
+                messageClass = "alert alert-success";
             }
             else
             {
                 message = "Error occurred: " + result.ErrorMessage;
-                isLoading = false;
+                messageClass = "alert alert-danger";
             }
+            isLoading = false;
         }
+
     }
 }

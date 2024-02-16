@@ -32,7 +32,7 @@ public class PiditiDAController : Controller
     }
 
     [HttpGet("GetReconciledDC/{departureSite}/{initials}")]
-    public async Task<IActionResult> GetReconciledDC(string departureSite,string initials)
+    public async Task<IActionResult> GetReconciledDC(string departureSite, string initials)
     {
         ResultModel<List<ReconciledDC>> res = new ResultModel<List<ReconciledDC>>();
         DataTable dataTable = PiditiDAService.GetReconciledDC(_conString, departureSite, initials);
@@ -45,7 +45,6 @@ public class PiditiDAController : Controller
                 dataList.Add(new ReconciledDC
                 {
                     WaveNumber = row["WaveNumber"].ToString(),
-
                     ItemNo = row["ItemNo"].ToString(),
                     Description = row["Description"].ToString(),
                     InternalShipmentNumber = row["InternalShipmentNumber"].ToString(),
@@ -149,13 +148,10 @@ public class PiditiDAController : Controller
                         IdDetailPicklist = Convert.ToInt32(row["IdDetailPicklist"]),
                         Initial = row["Initial"].ToString(),
                         WaveNumber = row["WaveNumber"].ToString(),
-                        NoKoli = row["NoKoli"].ToString(),
                         ItemNo = row["ItemNo"].ToString(),
                         InternalShipmentNumber = row["InternalShipmentNumber"].ToString(),
                         OriginalTotalQtyPicklist = Convert.ToInt32(row["OriginalTotalQtyPicklist"]),
                         AdjustedQtyPicklist = Convert.ToInt32(row["AdjustedQtyPicklist"]),
-                        TotalQtyRusak = Convert.ToInt32(row["TotalQtyRusak"]),
-
                         Diferent = Convert.ToInt32(row["Diferent"]),
                         Lottable2 = row["Lottable2"].ToString(),
                         Description = row["Description"].ToString(),
@@ -268,7 +264,9 @@ public class PiditiDAController : Controller
         try
         {
             // Memanggil fungsi dengan argumen yang benar
-            PiditiDAService.InsertHeaderAndDetailPicklist(_conString, data.Data.Details);
+            PiditiDAService.InsertHeaderAndDetailPicklist(_conString, data.Data.Header, data.Data.Details, data.userEmail, data.locationid);
+
+
 
             res.Data = data;
             res.isSuccess = true;
@@ -289,36 +287,54 @@ public class PiditiDAController : Controller
     [HttpPost("InsertHeaderAndDetailDataDC")]
     public async Task<IActionResult> InsertHeaderAndDetailDataDC(QueryModel<HeaderDetailDataDCModel> data)
     {
-        ResultModel<QueryModel<HeaderDetailDataDCModel>> res = new ResultModel<QueryModel<HeaderDetailDataDCModel>>();
+        DataTable dataTable = new DataTable();
+        ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
+        ReturnMessageInsertDC dataResult = new ReturnMessageInsertDC();
         IActionResult actionResult = null;
+
         try
         {
-            PiditiDAService.InsertHeaderAndDetailDataDC(_conString, data.Data.Header, data.Data.Details);
+            dataTable = PiditiDAService.InsertHeaderAndDetailDataDC(data.Data.Header, data.Data.Details, _conString, data.userEmail);
 
-            res.Data = data;
-            res.isSuccess = true;
-            res.ErrorCode = "00";
-            res.ErrorMessage = "";
-            actionResult = Ok(res);
-            return actionResult;
+            if (dataTable.Rows.Count > 0)
+            {
+                foreach (DataRow detailRow in dataTable.Rows)
+                {
+                    dataResult.message = detailRow["MESSAGE"].ToString();
+
+                }
+
+                res.Data = dataResult;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
+            }
         }
         catch (SqlException ex)
         {
-            string specificMessage = ex.Message;
-            if (specificMessage.Contains("QTY Tidak boleh lebih besar dari yang ada di DetailPicklist"))
-            {
-                return BadRequest(new { success = false, message = "Error validasi TotalQty: " + specificMessage });
-            }
-            else
-            {
-                return BadRequest(new { success = false, message = ex.Message });
-            }
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "01";
+            res.ErrorMessage = "Error validasi TotalQty: " + ex.Message;
+            actionResult = BadRequest(res);
         }
         catch (Exception ex)
         {
-            return BadRequest(new { success = false, message = ex.Message });
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+            actionResult = BadRequest(res);
         }
+
+        return actionResult;
     }
+
+
+
+
 
 
     [HttpGet("GetHeaderPicklist/{departureSite}")]
@@ -576,6 +592,7 @@ public class PiditiDAController : Controller
                     {
                         IdDetailDataDC = Convert.ToInt32(row["IdDetailDataDC"]),
                         IdHeaderDataDc = Convert.ToInt32(row["IdHeaderDataDc"]),
+                        NoKoli = row["NoKoli"].ToString(),
                         ItemNo = row["ItemNo"].ToString(),
                         StatusName = row["StatusName"].ToString(),
                         Description = row["Description"].ToString(),
@@ -752,6 +769,29 @@ public class PiditiDAController : Controller
         }
     }
 
+    [HttpPost("UpdateDetailDataPicklistStatusToko")]
+    public async Task<IActionResult> UpdateDetailDataPicklistStatusToko(QueryModel<PicklistUpdateModel> data)
+    {
+        ResultModel<QueryModel<PicklistUpdateModel>> res = new ResultModel<QueryModel<PicklistUpdateModel>>();
+        IActionResult actionResult = null;
+        try
+        {
+            // Memanggil fungsi dengan argumen yang benar
+            PiditiDAService.UpdateDetailDataPicklistStatusToko(_conString, data.Data.ItemNo, data.Data.Initial, data.Data.IdDetailPicklists, data.Data.Reasonnya, data.Data.AuditUsername, data.Data.AuditActivity);
+
+            res.Data = data;
+            res.isSuccess = true;
+            res.ErrorCode = "00";
+            res.ErrorMessage = "";
+            actionResult = Ok(res);
+            return actionResult;
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { success = false, message = ex.Message });
+        }
+    }
+
     [HttpGet("GetHeaderPicklistToko/{toSiteId}")]
     public async Task<IActionResult> GetHeaderPicklistToko(decimal toSiteId)
     {
@@ -858,8 +898,8 @@ public class PiditiDAController : Controller
                 data.Data.IdDetailPicklist,
                 data.Data.NewTotalQty,
                 data.Data.Reasonnya,
-                data.Data.AuditUsername,
-                data.Data.AuditActivity
+                data.Data.AuditUsername
+               
             );
 
             res.Data = data;
@@ -953,9 +993,10 @@ public class PiditiDAController : Controller
         {
             PiditiDAService.UpdatePicklistStatus(
                 _conString,
-                data.Data.IdHeaderPicklist,
-                data.Data.AuditUsername,
-                data.Data.Reasonnya
+                
+                data.userEmail,
+                data.Data.Reasonnya,
+                data.Data.Initial
             );
 
             res.Data = data;
@@ -978,9 +1019,11 @@ public class PiditiDAController : Controller
         {
             PiditiDAService.UpdateApprovedStatus(
                 _conString,
-                data.Data.IdHeaderPicklist,
-                data.Data.AuditUsername,
-                data.Data.Reasonnya
+              
+                
+                data.Data.Reasonnya,
+                data.Data.Initial,
+                data.userEmail
             );
 
             res.Data = data;
@@ -994,6 +1037,33 @@ public class PiditiDAController : Controller
             return BadRequest(new { success = false, message = ex.Message });
         }
     }
+
+    [HttpPost("UpdateApprovedStatusToko")]
+    public async Task<IActionResult> UpdateApprovedStatusToko(QueryModel<AllApprovedModelcs> data)
+    {
+        ResultModel<QueryModel<AllApprovedModelcs>> res = new ResultModel<QueryModel<AllApprovedModelcs>>();
+        try
+        {
+            PiditiDAService.UpdateApprovedStatusToko(
+                _conString,
+               
+                data.Data.Reasonnya,
+                data.Data.Initial,
+                data.userEmail
+            );
+
+            res.Data = data;
+            res.isSuccess = true;
+            res.ErrorCode = "00";
+            res.ErrorMessage = "";
+            return Ok(res);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { success = false, message = ex.Message });
+        }
+    }
+
     [HttpGet("GetDataNoKoli/{initials}")]
     public async Task<IActionResult> GetDataNoKoli(string initials)
     {
@@ -1041,44 +1111,60 @@ public class PiditiDAController : Controller
     [HttpPost("InsertHeaderAndDetailDataToko")]
     public async Task<IActionResult> InsertHeaderAndDetailDataToko(QueryModel<HeaderDetailDataTokoModelInsert> data)
     {
-        ResultModel<QueryModel<HeaderDetailDataTokoModelInsert>> res = new ResultModel<QueryModel<HeaderDetailDataTokoModelInsert>>();
+        DataTable dataTable = new DataTable();
+        ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
+        ReturnMessageInsertDC dataResult = new ReturnMessageInsertDC();
         IActionResult actionResult = null;
+
         try
         {
-            PiditiDAService.InsertHeaderAndDetailDataToko(_conString, data.Data.HeaderToko, data.Data.DetailDataToko);
+            dataTable = PiditiDAService.InsertHeaderAndDetailDataToko(data.Data.HeaderToko, data.Data.DetailDataToko, _conString, data.userEmail);
 
-            res.Data = data;
-            res.isSuccess = true;
-            res.ErrorCode = "00";
-            res.ErrorMessage = "";
-            actionResult = Ok(res);
-            return actionResult;
+
+
+            if (dataTable.Rows.Count > 0)
+            {
+                foreach (DataRow detailRow in dataTable.Rows)
+                {
+                    dataResult.message = detailRow["MESSAGE"].ToString();
+
+                }
+
+                res.Data = dataResult;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
+            }
         }
         catch (SqlException ex)
         {
-            string specificMessage = ex.Message;
-            if (specificMessage.Contains("QTY Tidak boleh lebih besar dari yang ada di DetailPicklist"))
-            {
-                return BadRequest(new { success = false, message = "Error validasi TotalQty: " + specificMessage });
-            }
-            else
-            {
-                return BadRequest(new { success = false, message = ex.Message });
-            }
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "01";
+            res.ErrorMessage = "Error validasi TotalQty: " + ex.Message;
+            actionResult = BadRequest(res);
         }
         catch (Exception ex)
         {
-            return BadRequest(new { success = false, message = ex.Message });
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+            actionResult = BadRequest(res);
         }
+
+        return actionResult;
     }
 
-    [HttpGet("GetDataByInitialAndItemNo/{initial}/{itemNo}")]
-    public async Task<IActionResult> GetDataByInitialAndItemNo(string initial, string itemNo)
+    [HttpGet("GetDataByInitialAndItemNo/{initials}/{itemNo}/{tosideid}")]
+    public async Task<IActionResult> GetDataByInitialAndItemNo(string initials, string itemNo, string tosideid)
     {
         ResultModel<List<DataByInitialAndItemNo>> res = new ResultModel<List<DataByInitialAndItemNo>>();
         try
         {
-            DataTable dataTable = PiditiDAService.GetDataByInitialAndItemNo(_conString, initial, itemNo);
+            DataTable dataTable = PiditiDAService.GetDataByInitialAndItemNo(_conString, initials, itemNo, tosideid);
             List<DataByInitialAndItemNo> dataList = new List<DataByInitialAndItemNo>();
 
             if (dataTable.Rows.Count > 0)
@@ -1090,6 +1176,7 @@ public class PiditiDAController : Controller
                         IdHeaderDataToko = Convert.ToInt32(row["IdHeaderDataToko"]),
                         IdDetailDataToko = Convert.ToInt32(row["IdDetailDataToko"]),
                         Initial = row["Initial"].ToString(),
+                       
                         ItemNo = row["ItemNo"].ToString(),
                         StatusName = row["StatusName"].ToString(),
                         Description = row["Description"].ToString(),
@@ -1127,25 +1214,156 @@ public class PiditiDAController : Controller
     [HttpPost("InsertHeaderAndDetailPicklistTambahan")]
     public async Task<IActionResult> InsertHeaderAndDetailPicklistTambahan(QueryModel<HeaderDetailPicklistModel> data)
     {
-        ResultModel<QueryModel<HeaderDetailPicklistModel>> res = new ResultModel<QueryModel<HeaderDetailPicklistModel>>();
+        DataTable dataTable = new DataTable();
+        ResultModel<ReturnMessagePicklist> res = new ResultModel<ReturnMessagePicklist>();
+        ReturnMessagePicklist dataResult = new ReturnMessagePicklist();
         IActionResult actionResult = null;
+
         try
         {
-            // Memanggil fungsi dengan argumen yang benar
-            PiditiDAService.InsertHeaderAndDetailPicklistTambahan(_conString, data.Data.Header, data.Data.Details);
+            dataTable = PiditiDAService.InsertHeaderAndDetailPicklistTambahan(_conString, data.Data.Header, data.Data.Details, data.userEmail, data.locationid);
 
-            res.Data = data;
-            res.isSuccess = true;
-            res.ErrorCode = "00";
-            res.ErrorMessage = "";
-            actionResult = Ok(res);
-            return actionResult;
+            if (dataTable.Rows.Count > 0)
+            {
+                foreach (DataRow detailRow in dataTable.Rows)
+                {
+                    dataResult.message = detailRow["MESSAGE"].ToString();
+
+                }
+
+                res.Data = dataResult;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
+            }
+        }
+        catch (SqlException ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "01";
+            res.ErrorMessage = "Error validasi TotalQty: " + ex.Message;
+            actionResult = BadRequest(res);
         }
         catch (Exception ex)
         {
-            return BadRequest(new { success = false, message = ex.Message });
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+            actionResult = BadRequest(res);
+        }
+
+        return actionResult;
+    }
+
+    [HttpGet("GetHeaderPicklistPercentage/{departureSite}")]
+    public async Task<IActionResult> GetHeaderPicklistPercentage(decimal departureSite)
+    {
+        try
+        {
+            DataTable dataTable = PiditiDAService.GetHeaderPicklistPercentage(_conString, departureSite);
+
+          
+
+            List<HeaderPicklistPercentage> dataList = new List<HeaderPicklistPercentage>();
+
+            if (dataTable.Rows.Count > 0)
+            {
+                foreach (DataRow row in dataTable.Rows)
+                {
+                    dataList.Add(new HeaderPicklistPercentage
+                    {
+                        TotalRecords = Convert.ToInt32(row["TotalRecords"]),
+                        Status3Count = Convert.ToInt32(row["Status3Count"]),
+                        Status3Percentage = Convert.ToInt32(row["Status3Percentage"])
+                    });
+                }
+                return Ok(new ResultModel<List<HeaderPicklistPercentage>> { Data = dataList, isSuccess = true, ErrorCode = "00", ErrorMessage = "" });
+            }
+            else
+            {
+                return Ok(new ResultModel<List<HeaderPicklistPercentage>> { Data = null, isSuccess = true, ErrorCode = "01", ErrorMessage = "Fetch Empty" });
+            }
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new ResultModel<List<HeaderPicklistPercentage>> { Data = null, isSuccess = false, ErrorCode = "99", ErrorMessage = ex.Message });
         }
     }
 
+    [HttpGet("GetDataSJKoli/{initials}")]
+    public async Task<IActionResult> GetDataSJKoli(string initials)
+    {
+        try
+        {
+            DataTable dataTable = PiditiDAService.GetDataSJKoli(_conString, initials);
+            List<KoliData> dataList = new List<KoliData>();
+
+            if (dataTable.Rows.Count > 0)
+            {
+                foreach (DataRow row in dataTable.Rows)
+                {
+                    dataList.Add(new KoliData
+                    {
+                        NoKoli = row["NoKoli"].ToString(),
+                        Initial = row["Initial"].ToString(),
+                        ToSiteName = row["ToSiteName"].ToString(),
+                        WaveNumber = row["WaveNumber"].ToString(),
+
+
+                    });
+                }
+                return Ok(new ResultModel<List<KoliData>> { Data = dataList, isSuccess = true, ErrorCode = "00", ErrorMessage = "" });
+            }
+            else
+            {
+                return Ok(new ResultModel<List<KoliData>> { Data = null, isSuccess = true, ErrorCode = "01", ErrorMessage = "Fetch Empty" });
+            }
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new ResultModel<List<KoliData>> { Data = null, isSuccess = false, ErrorCode = "99", ErrorMessage = ex.Message });
+        }
+    }
+    [HttpGet("GetHistoryInitialWithStatus/{initial}")]
+    public async Task<IActionResult> GetHistoryInitialWithStatus(string initial)
+    {
+        try
+        {
+            DataTable dataTable = PiditiDAService.GetHistoryInitialWithStatus(_conString, initial);
+            List<HistoryInitialWithStatus> dataList = new List<HistoryInitialWithStatus>();
+
+            if (dataTable.Rows.Count > 0)
+            {
+                foreach (DataRow row in dataTable.Rows)
+                {
+                    dataList.Add(new HistoryInitialWithStatus
+                    {
+                        IdHistoryWave = Convert.ToInt32(row["IdHistoryWave"]),
+                        IdStatus = Convert.ToInt32(row["IdStatus"]),
+                        StatusName = row["StatusName"].ToString(),
+                        Initial = row["Initial"].ToString(),
+                        AuditUsername = row["AuditUsername"].ToString(),
+                        AuditDateTime = Convert.ToDateTime(row["AuditDateTime"]),
+                        AuditActivity = Convert.ToString(row["AuditActivity"])[0]
+
+
+                    });
+                }
+                return Ok(new ResultModel<List<HistoryInitialWithStatus>> { Data = dataList, isSuccess = true, ErrorCode = "00", ErrorMessage = "" });
+            }
+            else
+            {
+                return Ok(new ResultModel<List<HistoryInitialWithStatus>> { Data = null, isSuccess = true, ErrorCode = "01", ErrorMessage = "Fetch Empty" });
+            }
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new ResultModel<List<HistoryInitialWithStatus>> { Data = null, isSuccess = false, ErrorCode = "99", ErrorMessage = ex.Message });
+        }
+    }
 
 }

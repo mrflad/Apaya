@@ -38,10 +38,15 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private bool isApprovedPopupVisible = false;
         private string reasonnya;
 
+        private List<HistoryInitialWithStatus> historyData;
+        private bool isHistoryPopupVisible = false;
+        public string token;
+
         protected override async Task OnInitializedAsync()
         {
+            token = sessionStorage.GetItem<string>("token");
             isLoading = true;
-            var result = await PiditiService.GetHeaderPicklistToko(10007);
+            var result = await PiditiService.GetHeaderPicklistToko(token, Convert.ToInt16(loginService.activeUser.location));
             if (result.isSuccess)
             {
                 FileResult = result.Data;
@@ -59,7 +64,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         public void NavigateToReconsileDC(string initial)
         {
-            NavigationManager.NavigateTo($"/ReconsileToko/10007/{initial}");
+            NavigationManager.NavigateTo($"/ReconsileToko/{Convert.ToInt16(loginService.activeUser.location).ToString()}/{initial}");
         }
 
         private bool IsAnySelectedBalanced => FileResult.Any(x => selectedIds.Contains(x.IdHeaderPicklist) && x.IsBalanced);
@@ -100,13 +105,21 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
             var updateModel = new AllApprovedModelcs
             {
-                IdHeaderPicklist = currentItemForApproved.IdHeaderPicklist,
+              
                 Reasonnya = reasonnya,
-                AuditUsername = "tegar.wirawan@mitra10.com"
+                
+                Initial = currentItemForApproved.Initial
             };
 
-            var queryModel = new QueryModel<AllApprovedModelcs> { Data = updateModel };
-            var result = await PiditiService.UpdateApprovedStatus(queryModel);
+            QueryModel<AllApprovedModelcs> acong = new QueryModel<AllApprovedModelcs>();
+            acong = new QueryModel<AllApprovedModelcs>();
+            acong.Data = new AllApprovedModelcs();
+            acong.Data = updateModel;
+            acong.userEmail = loginService.activeUser.userName.ToString();
+
+
+            var queryModel = acong;
+            var result = await PiditiService.UpdateApprovedStatusToko(token, queryModel);
 
             if (result.isSuccess)
             {
@@ -119,6 +132,22 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 message = "Error occurred: " + result.ErrorMessage;
                 showMessageModal = true;
+            }
+        }
+
+        private async Task FetchHistory(string initial)
+        {
+            var result = await PiditiService.GetHistoryInitialWithStatus(token, initial);
+            if (result.isSuccess && result.Data != null)
+            {
+
+                historyData = result.Data;
+                isHistoryPopupVisible = true;
+            }
+            else
+            {
+
+
             }
         }
     }

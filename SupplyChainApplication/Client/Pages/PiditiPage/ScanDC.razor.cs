@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using DocumentFormat.OpenXml.EMMA;
+using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using SupplyChainApplication.Client.Services.PiditiServices;
 using SupplyChainApplication.Shared.DbModel;
@@ -18,6 +19,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private string errorMessage;
         private Dictionary<string, int> itemQty = new Dictionary<string, int>();
         private Dictionary<string, string> itemLottable2 = new Dictionary<string, string>();
+        List<string> DataItemErr = new List<string>();
 
         [Inject]
         private IJSRuntime JSRuntime { get; set; }
@@ -27,6 +29,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private string message = "";
         private string messageClass = "";
+        public string token;
 
 
         public string Barcode
@@ -52,13 +55,18 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             Barcode = string.Empty;
         }
 
-        private async Task RefreshItemDetails()
+        protected override async Task OnInitializedAsync()
+        {
+            token = sessionStorage.GetItem<string>("token");
+        }
+
+            private async Task RefreshItemDetails()
         {
             if (!string.IsNullOrWhiteSpace(Barcode) && !string.IsNullOrWhiteSpace(Initial))
             {
                 if (long.TryParse(Barcode, out long barcodeValue))
                 {
-                    var result = await PiditiService.GetItemDetailsByBarcode(barcodeValue, Initial);
+                    var result = await PiditiService.GetItemDetailsByBarcode(token, barcodeValue, Initial);
                     if (result.isSuccess && result.Data != null)
                     {
                         itemDetails.AddRange(result.Data);
@@ -128,37 +136,83 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
             await SubmitData(data);
         }
-
         private async Task SubmitData(HeaderDetailDataDCModel data)
         {
-            var queryModel = new QueryModel<HeaderDetailDataDCModel> { Data = data };
-            var result = await PiditiService.InsertHeaderAndDetailDataDC(queryModel);
+            // Mengirim data
+            DataItemErr.Clear();
 
-            if (result.isSuccess)
+            QueryModel<HeaderDetailDataDCModel> acong = new QueryModel<HeaderDetailDataDCModel>();
+            acong = new QueryModel<HeaderDetailDataDCModel>();
+            acong.Data = new HeaderDetailDataDCModel();
+            acong.Data = data;
+            acong.userEmail = loginService.activeUser.userName.ToString();
+
+
+            var queryModel = acong;
+            var result = await PiditiService.InsertHeaderAndDetailDataDC(token, queryModel);
+
+
+            string msg = result.Data.message.ToString();
+
+
+            string[] valuedata = msg.Split(";");
+
+            foreach (var value in valuedata)
             {
-                await JSRuntime.InvokeVoidAsync("alert", "Data successfully inserted.");
+                if (value.Length >= 9)
+                {
+                    string itemNo = value.Replace(" ", "");
+                    itemNo = itemNo.Substring(0, 10);
+
+
+
+                    if (itemDetails.Where(data => data.ItemNo == itemNo).Any() == true)
+                    {
+                        if (DataItemErr.Where(val => val == itemNo).Any() == false)
+                        {
+                            DataItemErr.Add(itemNo);
+                        }
+                
+                    }
+
+                }
+            }
+
+            if (DataItemErr.Count() == 0)
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "Behasil Coy Muanteb");
                 itemDetails.Clear();
                 itemQty.Clear();
                 itemLottable2.Clear();
                 Initial = string.Empty;
                 Barcode = string.Empty;
-                errorMessage = ""; // Clear any existing error message
             }
             else
             {
-                if (result.ErrorMessage.Contains("QTY Tidak boleh lebih besar dari yang ada di DetailPicklist"))
-                {
-                    errorMessage = "Error validasi TotalQty: " + result.ErrorMessage;
-                }
-                else
-                {
-                    errorMessage = "Error occurred: Qty Tidak Valid" ;
-                    
-                }
+                await JSRuntime.InvokeVoidAsync("alert", msg + " Melebihi QTY Atau Lottable Tidak Sesuai ");
             }
+
+
+
+
+
+            // Menampilkan pesan
+            //await JSRuntime.InvokeVoidAsync("alert", msg);
+
+            //if (msg.Contains("BERHASIL"))
+            //{
+            //    // Jika sukses, bersihkan data dan reset variabel
+            //    itemDetails.Clear();
+            //    itemQty.Clear();
+            //    itemLottable2.Clear();
+            //    Initial = string.Empty;
+            //    Barcode = string.Empty;
+            //}
+
 
             StateHasChanged();
         }
+
 
 
     }

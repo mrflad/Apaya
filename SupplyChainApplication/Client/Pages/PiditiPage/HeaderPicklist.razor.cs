@@ -7,6 +7,9 @@ using Microsoft.JSInterop;
 using System.IO;
 using System.Linq;
 using SupplyChainApplication.Shared.DbModel;
+using DocumentFormat.OpenXml.EMMA;
+using Microsoft.IdentityModel.Tokens;
+using SupplyChainApplication.Shared.MainModel.Login;
 
 namespace SupplyChainApplication.Client.Pages.PiditiPage
 {
@@ -20,6 +23,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         [Inject]
         public IJSRuntime JSRuntime { get; set; }
+
+        [Parameter]
+        public string Initial { get; set; }
 
         public List<GetHeaderPicklist> FileResult { get; set; }
         private bool isLoading = false;
@@ -39,11 +45,17 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private bool showMessageModal = false;
         private string message = "";
         private List<int> selectedIds = new List<int>();
+        private List<HistoryInitialWithStatus> historyData;
+        private bool isHistoryPopupVisible = false;
+        public string token;
 
         protected override async Task OnInitializedAsync()
         {
+
+            token = sessionStorage.GetItem<string>("token");
+
             isLoading = true;
-            var result = await PiditiService.GetHeaderPicklist(10062);
+            var result = await PiditiService.GetHeaderPicklist(loginService.activeUser.token, Convert.ToInt16(loginService.activeUser.location));
             if (result.isSuccess)
             {
                 FileResult = result.Data;
@@ -71,15 +83,39 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             UpdateGroupedFileResults();
         }
 
-        public void NavigateToReconsileDC(string initial)
+        private async Task FetchHistory(string initial)
         {
-            NavigationManager.NavigateTo($"/ReconsileDC/10062/{initial}");
+            var result = await PiditiService.GetHistoryInitialWithStatus(token, initial);
+            if (result.isSuccess && result.Data != null)
+            {
+               
+                historyData = result.Data;
+                isHistoryPopupVisible = true;
+            }
+            else
+            {
+              
+               
+            }
         }
 
+
+
+        public void NavigateToReconsileDC(string initial)
+        {
+            string tempurl = Base64Encode(loginService.activeUser.location.ToString() + ";" + initial);
+            NavigationManager.NavigateTo($"/ReconsileDC/{tempurl}");
+
+        }
+        private static string Base64Encode(string plainText)
+        {
+            var plainTextBytes = System.Text.Encoding.UTF8.GetBytes(plainText);
+            return Convert.ToBase64String(plainTextBytes);
+        }
         private async Task DownloadInitialQRCode(int idHeaderPicklist)
         {
             isLoading = true;
-            var result = await PiditiService.GetInitialByIdHeaderPicklist(idHeaderPicklist);
+            var result = await PiditiService.GetInitialByIdHeaderPicklist(token, idHeaderPicklist);
             if (result.isSuccess && result.Data != null)
             {
                 using (var stream = new MemoryStream(result.Data))
@@ -135,13 +171,20 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
             var updateModel = new AllUpdateModelcs
             {
-                IdHeaderPicklist = currentItemForReject.IdHeaderPicklist,
+             
                 Reasonnya = reasonnya,
-                AuditUsername = "tegar.wirawan@mitra10.com"
+                Initial = currentItemForReject.Initial
             };
 
-            var queryModel = new QueryModel<AllUpdateModelcs> { Data = updateModel };
-            var result = await PiditiService.UpdatePicklistStatus(queryModel);
+            QueryModel<AllUpdateModelcs> acong = new QueryModel<AllUpdateModelcs>();
+            acong = new QueryModel<AllUpdateModelcs>();
+            acong.Data = new AllUpdateModelcs();
+            acong.Data = updateModel;
+            acong.userEmail = loginService.activeUser.userName.ToString();
+
+
+            
+            var result = await PiditiService.UpdatePicklistStatus(token, acong);
 
             if (result.isSuccess)
             {
@@ -182,13 +225,20 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
             var updateModel = new AllApprovedModelcs
             {
-                IdHeaderPicklist = currentItemForApproved.IdHeaderPicklist,
+                
                 Reasonnya = reasonnya,
-                AuditUsername = "tegar.wirawan@mitra10.com"
+                Initial = currentItemForApproved.Initial
             };
 
-            var queryModel = new QueryModel<AllApprovedModelcs> { Data = updateModel };
-            var result = await PiditiService.UpdateApprovedStatus(queryModel);
+            QueryModel<AllApprovedModelcs> acong = new QueryModel<AllApprovedModelcs>();
+            acong = new QueryModel<AllApprovedModelcs>();
+            acong.Data = new AllApprovedModelcs();
+            acong.Data = updateModel;
+            acong.userEmail = loginService.activeUser.userName.ToString();
+
+
+            
+            var result = await PiditiService.UpdateApprovedStatus(token, acong);
 
             if (result.isSuccess)
             {

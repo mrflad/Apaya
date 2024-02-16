@@ -14,7 +14,6 @@
         public string InternalShipmentNumber { get; set; }
         public int OriginalTotalQtyPicklist { get; set; }
         public int AdjustedQtyPicklist { get; set; } = 0;
-        public int TotalQtyRusak { get; set; }
         public int Diferent { get; set; }
         public string Lottable2 { get; set; }
         public string Description { get; set; }

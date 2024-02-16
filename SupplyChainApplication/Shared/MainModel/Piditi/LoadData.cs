@@ -10,6 +10,10 @@ namespace SupplyChainApplication.Shared.MainModel.Piditi
         [JsonPropertyName("internaL_SHIPMENT_LINE_NUMBER")]
         public string InternalShipmentLineNumber { get; set; }
 
+        [JsonPropertyName("lINENUMBER")]
+        public string LineNumber { get; set; }
+
+
         [JsonPropertyName("internaL_SHIPMENT_NUMBER")]
         public string InternalShipmentNumber { get; set; }
         [JsonPropertyName("shipmentId")]

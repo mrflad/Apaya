@@ -3,7 +3,8 @@
 @using SupplyChainApplication.Client.Services
 @inject IPiditiService IPiditiServices
 @inject NavigationManager navigate
-
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
 
 
 @if (isLoading)
@@ -55,8 +56,8 @@ else
                             <td>@string.Join(", ", group.Select(x => x.DepartureSite))</td>
                            @*  <td>@group.FirstOrDefault()?.ToSiteId</td> *@
 
-                          
-                            <td>@group.FirstOrDefault()?.StatusName</td>
+
+                            <td> <a style="color:cornflowerblue; cursor:pointer" @onclick="() => FetchHistory(group.Key)">@group.FirstOrDefault()?.StatusName</a></td>
                             <td hidden>@group.FirstOrDefault()?.IdStatus</td>
                             <td class="text-center">
                                 <button class="btn btn-warning" @onclick="() => NavigateToReconsileDC(group.Key)">Detail</button>
@@ -79,13 +80,13 @@ else
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Reject Picklist</h5>
+                        <h5 class="modal-title">Approved Outstanding</h5>
                         <button type="button" class="close" @onclick="() => isApprovedPopupVisible = false">
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
                     <div class="modal-body modal-body-custom">
-                        <div class="info-row"><span class="info-title">Initial:</span> @currentItemForApproved.WaveNumber</div>
+                        <div class="info-row"><span class="info-title">Wave Number:</span> @currentItemForApproved.WaveNumber</div>
                         <div class="info-row"><span class="info-title">Initial:</span> @currentItemForApproved.Initial</div>
                         <input type="text" class="form-control" @bind="reasonnya" placeholder="Alasan">
                     </div>
