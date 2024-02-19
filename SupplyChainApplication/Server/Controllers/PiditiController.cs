@@ -785,13 +785,15 @@ namespace SupplyChainApplication.Server.Controllers
         }
 
         [HttpGet("GetReconciledTokoHeader/{toSiteId}/{initials}")]
-        public async Task<IActionResult> GetReconciledTokoHeader(string toSiteId, string initials)
+        public async Task<IActionResult> GetReconciledTokoHeader([FromHeader(Name = "Authorization")] string token, string toSiteId, string initials)
         {
             ResultModel<List<ReconciledTokoHeader>> res = new ResultModel<List<ReconciledTokoHeader>>();
             IActionResult actionResult = null;
 
             try
             {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
                 var result = await _http.GetFromJsonAsync<ResultModel<List<ReconciledTokoHeader>>>($"api/PiditiFACADE/GetReconciledTokoHeader/{toSiteId}/{initials}");
 
                 if (result.isSuccess)

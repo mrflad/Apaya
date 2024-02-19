@@ -104,7 +104,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             var header = new InsertHeaderDataToko
             {
                 NoKoli = NoKoli,
-                ToSiteId = 10011,
+                ToSiteId = Convert.ToInt16(loginService.activeUser.location),
                 Initial = itemDetails.FirstOrDefault()?.Initial
 
 

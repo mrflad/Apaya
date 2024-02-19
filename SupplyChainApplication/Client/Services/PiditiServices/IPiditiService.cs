@@ -36,7 +36,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         Task<ResultModel<List<ReconciledDC>>> GetReconciledDCHeader(string token, string departureSite, string initials);
 
 
-        Task<ResultModel<List<ReconciledTokoHeader>>> GetReconciledTokoHeader(string toSiteId, string waveNumbers);
+        Task<ResultModel<List<ReconciledTokoHeader>>> GetReconciledTokoHeader(string token, string toSiteId, string initials);
 
         Task<ResultModel<byte[]>> GetDataByWaveNumber(string token, string initials);
 

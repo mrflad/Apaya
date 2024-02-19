@@ -64,7 +64,13 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         public void NavigateToReconsileDC(string initial)
         {
-            NavigationManager.NavigateTo($"/ReconsileToko/{Convert.ToInt16(loginService.activeUser.location).ToString()}/{initial}");
+            string tempurl = Base64Encode(loginService.activeUser.location.ToString() + ";" + initial);
+            NavigationManager.NavigateTo($"/ReconsileToko/{tempurl}");
+        }
+        private static string Base64Encode(string plainText)
+        {
+            var plainTextBytes = System.Text.Encoding.UTF8.GetBytes(plainText);
+            return Convert.ToBase64String(plainTextBytes);
         }
 
         private bool IsAnySelectedBalanced => FileResult.Any(x => selectedIds.Contains(x.IdHeaderPicklist) && x.IsBalanced);
@@ -116,6 +122,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.Data = new AllApprovedModelcs();
             acong.Data = updateModel;
             acong.userEmail = loginService.activeUser.userName.ToString();
+            acong.locationid = Convert.ToInt16(loginService.activeUser.location);
 
 
             var queryModel = acong;
@@ -123,7 +130,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
             if (result.isSuccess)
             {
-                isRejectPopupVisible = false;
+                isApprovedPopupVisible = false;
                 message = "Data successfully updated.";
                 showMessageModal = true;
                 await OnInitializedAsync();

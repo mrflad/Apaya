@@ -1,4 +1,5 @@
 ﻿using Irony.Parsing;
+using Newtonsoft.Json.Linq;
 using SupplyChainApplication.Shared.DbModel;
 using SupplyChainApplication.Shared.MainModel;
 using SupplyChainApplication.Shared.MainModel.Piditi;
@@ -657,12 +658,15 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             return res;
         }
 
-        public async Task<ResultModel<List<ReconciledTokoHeader>>> GetReconciledTokoHeader(string toSiteId, String initials)
+        public async Task<ResultModel<List<ReconciledTokoHeader>>> GetReconciledTokoHeader(string token, string toSiteId, String initials)
         {
             ResultModel<List<ReconciledTokoHeader>> res = new ResultModel<List<ReconciledTokoHeader>>();
 
             try
             {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+
                 var result = await _http.GetFromJsonAsync<ResultModel<List<ReconciledTokoHeader>>>($"api/PiditiToFacade/GetReconciledTokoHeader/{toSiteId}/{initials}");
 
                 if (result.isSuccess)

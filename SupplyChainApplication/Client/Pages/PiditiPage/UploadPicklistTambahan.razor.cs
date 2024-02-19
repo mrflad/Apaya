@@ -54,8 +54,27 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         internal string Base64Decode(string base64EncodedData)
         {
-            var base64EncodedBytes = Convert.FromBase64String(base64EncodedData);
-            return System.Text.Encoding.UTF8.GetString(base64EncodedBytes);
+            if (string.IsNullOrEmpty(base64EncodedData))
+            {
+                Console.WriteLine("Base64 string is null or empty.");
+                return string.Empty; // atau handle sesuai kebutuhan
+            }
+
+            // Bersihkan string dari karakter yang mungkin menyebabkan masalah saat dekode
+            string cleanBase64String = base64EncodedData.Trim() // Menghapus spasi di awal dan akhir
+                                             .Replace(" ", "+"); // Ganti spasi dengan +, karena spasi bisa jadi hasil dari encoding URL
+
+            // Coba dekode, dan tangani kesalahan yang mungkin terjadi
+            try
+            {
+                var base64EncodedBytes = Convert.FromBase64String(cleanBase64String);
+                return System.Text.Encoding.UTF8.GetString(base64EncodedBytes);
+            }
+            catch (FormatException ex)
+            {
+                Console.WriteLine($"Error decoding Base64 string: {ex.Message}");
+                return null; // Atau kembalikan nilai default yang sesuai
+            }
         }
         private void GetDataDO(string dataURL)
         {

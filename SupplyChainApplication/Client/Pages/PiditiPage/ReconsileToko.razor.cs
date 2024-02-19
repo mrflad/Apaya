@@ -59,12 +59,15 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         {
             token = sessionStorage.GetItem<string>("token");
             isLoading = true;
-            var result = await PiditiService.GetReconciledTokoHeader(ToSiteId, WaveNumbers);
+
+            GetDataDO(Base64Decode(ToSiteId));
+           
+            var result = await PiditiService.GetReconciledTokoHeader(token,ToSiteId, Initial);
             if (result.isSuccess)
             {
                 ReconciledTokoHeaders = result.Data;
             }
-            var noKoliResult = await PiditiService.GetDataNoKoli(WaveNumbers);
+            var noKoliResult = await PiditiService.GetDataNoKoli(Initial);
             if (noKoliResult.isSuccess)
             {
                 DataNoKoliItems = noKoliResult.Data;
@@ -100,13 +103,50 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             StateHasChanged();
         }
 
-       
-
-       
 
 
 
-       
+        internal string Base64Decode(string base64EncodedData)
+        {
+            if (string.IsNullOrEmpty(base64EncodedData))
+            {
+                Console.WriteLine("Base64 string is null or empty.");
+                return string.Empty; // atau handle sesuai kebutuhan
+            }
+
+            // Bersihkan string dari karakter yang mungkin menyebabkan masalah saat dekode
+            string cleanBase64String = base64EncodedData.Trim() // Menghapus spasi di awal dan akhir
+                                             .Replace(" ", "+"); // Ganti spasi dengan +, karena spasi bisa jadi hasil dari encoding URL
+
+            // Coba dekode, dan tangani kesalahan yang mungkin terjadi
+            try
+            {
+                var base64EncodedBytes = Convert.FromBase64String(cleanBase64String);
+                return System.Text.Encoding.UTF8.GetString(base64EncodedBytes);
+            }
+            catch (FormatException ex)
+            {
+                Console.WriteLine($"Error decoding Base64 string: {ex.Message}");
+                return null; // Atau kembalikan nilai default yang sesuai
+            }
+        }
+        private void GetDataDO(string dataURL)
+        {
+            try
+            {
+                string[] tmpVal = dataURL.Split(";");
+
+                ToSiteId = tmpVal[0].ToString();
+                Initial = tmpVal[1].ToString();
+
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+            }
+        }
+
+
         private IEnumerable<ReconciledTokoHeader> FilteredData => ReconciledTokoHeaders?
    .Where(item =>
        item.WaveNumber?.Contains(SearchTerms, StringComparison.OrdinalIgnoreCase) == true
@@ -302,12 +342,20 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 Initial = currentItemForEdit.Initial,
                 ItemNo = currentItemForEdit.ItemNo,
                 Reasonnya = reason,
-                AuditUsername = "tegar.wirawan@mitra10.com",
+                AuditUsername = loginService.activeUser.userName.ToString(),
                 AuditActivity = 'U'
             };
 
-            var queryModel = new QueryModel<PicklistUpdateModel> { Data = updateModel };
-            var result = await PiditiService.UpdateDetailDataPicklistStatusToko(token, queryModel);
+            QueryModel<PicklistUpdateModel> acong = new QueryModel<PicklistUpdateModel>();
+            acong = new QueryModel<PicklistUpdateModel>();
+            acong.Data = new PicklistUpdateModel();
+            acong.Data = updateModel;
+           
+            acong.locationid = Convert.ToInt16(loginService.activeUser.location);
+
+          
+
+            var result = await PiditiService.UpdateDetailDataPicklistStatusToko(token, acong);
 
             if (result.isSuccess)
             {

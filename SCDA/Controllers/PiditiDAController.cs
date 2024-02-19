@@ -294,7 +294,7 @@ public class PiditiDAController : Controller
 
         try
         {
-            dataTable = PiditiDAService.InsertHeaderAndDetailDataDC(data.Data.Header, data.Data.Details, _conString, data.userEmail);
+            dataTable = PiditiDAService.InsertHeaderAndDetailDataDC(data.Data.Header, data.Data.Details, _conString, data.userEmail,data.locationid);
 
             if (dataTable.Rows.Count > 0)
             {
@@ -356,6 +356,7 @@ public class PiditiDAController : Controller
                         StatusName = row["StatusName"].ToString(),
                         Initial = row["Initial"].ToString(),
                         DepartureSite = Convert.ToInt16(row["DepartureSite"]),
+                        ToSiteId = Convert.ToInt32(row["ToSiteId"]),
                         AuditUsername = row["AuditUsername"].ToString(),
                         AuditDateTime = Convert.ToDateTime(row["AuditDateTime"]),
                         AuditActivity = Convert.ToString(row["AuditActivity"])[0], // Konversi ke char
@@ -754,7 +755,7 @@ public class PiditiDAController : Controller
         try
         {
             // Memanggil fungsi dengan argumen yang benar
-            PiditiDAService.UpdateDetailDataPicklistStatus(_conString, data.Data.ItemNo, data.Data.Initial, data.Data.IdDetailPicklists, data.Data.Reasonnya, data.Data.AuditUsername, data.Data.AuditActivity);
+            PiditiDAService.UpdateDetailDataPicklistStatus(_conString, data.Data.ItemNo, data.Data.Initial, data.Data.IdDetailPicklists, data.Data.Reasonnya, data.userEmail, data.Data.AuditActivity);
 
             res.Data = data;
             res.isSuccess = true;
@@ -777,7 +778,7 @@ public class PiditiDAController : Controller
         try
         {
             // Memanggil fungsi dengan argumen yang benar
-            PiditiDAService.UpdateDetailDataPicklistStatusToko(_conString, data.Data.ItemNo, data.Data.Initial, data.Data.IdDetailPicklists, data.Data.Reasonnya, data.Data.AuditUsername, data.Data.AuditActivity);
+            PiditiDAService.UpdateDetailDataPicklistStatusToko(_conString, data.Data.ItemNo, data.Data.Initial, data.Data.IdDetailPicklists, data.Data.Reasonnya, data.Data.AuditUsername, data.Data.AuditActivity, data.locationid);
 
             res.Data = data;
             res.isSuccess = true;
@@ -996,7 +997,8 @@ public class PiditiDAController : Controller
                 
                 data.userEmail,
                 data.Data.Reasonnya,
-                data.Data.Initial
+                data.Data.Initial,
+                data.locationid
             );
 
             res.Data = data;
@@ -1023,7 +1025,8 @@ public class PiditiDAController : Controller
                 
                 data.Data.Reasonnya,
                 data.Data.Initial,
-                data.userEmail
+                data.userEmail,
+                data.locationid
             );
 
             res.Data = data;
@@ -1049,7 +1052,8 @@ public class PiditiDAController : Controller
                
                 data.Data.Reasonnya,
                 data.Data.Initial,
-                data.userEmail
+                data.userEmail,
+                data.locationid
             );
 
             res.Data = data;

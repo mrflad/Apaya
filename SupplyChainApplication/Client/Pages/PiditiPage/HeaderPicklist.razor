@@ -63,6 +63,7 @@
                         <th></th>
                         <th scope="col">Initial</th>
                         <th scope="col">Wave Number</th>
+                        <th scope="col">To Side ID </th>
                         <th scope="col">Status</th>
                         <th scope="col">Status Picking</th>
                         <th hidden scope="col">IdStatus</th>
@@ -78,6 +79,7 @@
                                 <td><input type="checkbox" value="@group.FirstOrDefault()?.IdHeaderPicklist" @onchange="() => SelectRow(group.FirstOrDefault())" /></td>
                                 <td>@group.Key</td>
                                 <td>@string.Join(", ", group.Select(x => x.WaveNumber))</td>
+                                <td>@group.FirstOrDefault()?.ToSiteId</td>
                                 <td> <a style="color:cornflowerblue; cursor:pointer" @onclick="() => FetchHistory(group.Key)">@group.FirstOrDefault()?.StatusName</a></td>
 
                                 <td>

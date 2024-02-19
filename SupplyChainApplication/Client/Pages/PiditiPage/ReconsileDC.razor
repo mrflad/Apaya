@@ -163,7 +163,7 @@
                             <td hidden>@item.IsBalanced</td>
                             <td>@item.StatusName
 
-                                @if (@item.StatusName == "Cancel DC")
+                                @if (@item.StatusName == "Cancel DC" || @item.StatusName == "Cancel Toko")
                                 {
                                     <br><br>
 
@@ -173,11 +173,12 @@
                                 }
                             </td>
                             <td>
-                                @if (item.StatusName != "Cancel DC" && item.AdjustedQtyPicklist == 0 && item.StatusName != "Approved Toko")
+                                @if (item.StatusName != "Cancel DC" && item.AdjustedQtyPicklist == 0 && item.StatusName != "Approved Toko"
+                               && item.StatusName != "Cancel Toko")
                                 {
                                     <button class="btn btn-danger btn-sm" @onclick="(() => OpenEditPopupStatus(item))">Reject</button>
                                 }
-                                @if (item.StatusName != "Cancel DC" && item.StatusName != "Approved Dc" && item.StatusName != "Approved Toko")
+                                @if (item.StatusName != "Cancel DC" && item.StatusName != "Approved Dc" && item.StatusName != "Approved Toko" && item.StatusName != "Cancel Toko")
                                 {
                                     <button class="btn btn-primary btn-sm" @onclick="() => OpenEditPopup(item)">Edit QTY</button>
                                 }
@@ -218,7 +219,7 @@
                                             <th>Lottable</th>
                                             <th>Checker</th>
                                             <th>Status</th>
-                                            @if (DetailData.Any(d => d.StatusName != "Reject" && d.StatusName != "Approved Toko" && d.StatusName != "Approved Dc" && d.StatusName != "Cancel DC"))
+                                            @if (DetailData.Any(d => d.StatusName != "Reject" && d.StatusName != "Approved Toko" && d.StatusName != "Approved Dc" && d.StatusName != "Cancel DC" && d.StatusName != "Cancel Toko"))
                                             {
                                                 <th>Action</th>
                                             }
@@ -236,7 +237,7 @@
                                                 <td>@detail.AuditUsername</td>
                                                 <td>@detail.StatusName</td>
                                                 <td>
-                                                    @if (detail.StatusName != "Reject" && detail.StatusName != "Approved Toko" && detail.StatusName != "Approved Dc" && detail.StatusName != "Cancel DC")
+                                                    @if (detail.StatusName != "Reject" && detail.StatusName != "Approved Toko" && detail.StatusName != "Approved Dc" && detail.StatusName != "Cancel DC" && detail.StatusName != "Cancel Toko")
                                                     {
                                                         <button class="btn btn-danger btn-sm" @onclick="(() => UpdateSingleDetailData(detail))">Reject</button>
                                                     }

@@ -74,9 +74,29 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         internal string Base64Decode(string base64EncodedData)
         {
-            var base64EncodedBytes = Convert.FromBase64String(base64EncodedData);
-            return System.Text.Encoding.UTF8.GetString(base64EncodedBytes);
+            if (string.IsNullOrEmpty(base64EncodedData))
+            {
+                Console.WriteLine("Base64 string is null or empty.");
+                return string.Empty; // atau handle sesuai kebutuhan
+            }
+
+            // Bersihkan string dari karakter yang mungkin menyebabkan masalah saat dekode
+            string cleanBase64String = base64EncodedData.Trim() // Menghapus spasi di awal dan akhir
+                                             .Replace(" ", "+"); // Ganti spasi dengan +, karena spasi bisa jadi hasil dari encoding URL
+
+            // Coba dekode, dan tangani kesalahan yang mungkin terjadi
+            try
+            {
+                var base64EncodedBytes = Convert.FromBase64String(cleanBase64String);
+                return System.Text.Encoding.UTF8.GetString(base64EncodedBytes);
+            }
+            catch (FormatException ex)
+            {
+                Console.WriteLine($"Error decoding Base64 string: {ex.Message}");
+                return null; // Atau kembalikan nilai default yang sesuai
+            }
         }
+
 
         private void GetDataDO(string dataURL)
         {
@@ -96,7 +116,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         public bool IsAnyApprovedDcStatus()
         {
-            return ReconsileDcs?.Any(x => x.StatusName == "Approved Dc" || x.StatusName == "Approved Toko" || x.StatusName == "Cancel DC") ?? false;
+            return ReconsileDcs?.Any(x => x.StatusName == "Approved Dc" || x.StatusName == "Approved Toko" || x.StatusName == "Cancel DC" || x.StatusName == "Cancel Toko") ?? false;
         }
 
 
@@ -108,7 +128,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private string GetRowStyle(ReconciledDC item)
         {
             if (item.Diferent < 0) return "background-color: #ffeb3b;";
-            if (item.StatusName == "Cancel DC") 
+            if (item.StatusName == "Cancel DC" || item.StatusName == "Cancel Toko") 
             {
                 return "background-color: #964B00; color: white;";
             }else if (item.AdjustedQtyPicklist == 0 || item.Diferent < 0) 
@@ -281,8 +301,18 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 AuditActivity = 'U'
             };
 
-            var queryModel = new QueryModel<PicklistUpdateModel> { Data = updateModel };
-            var result = await PiditiService.UpdateDetailDataPicklistStatus(token, queryModel);
+
+            QueryModel<PicklistUpdateModel> acong = new QueryModel<PicklistUpdateModel>();
+            acong = new QueryModel<PicklistUpdateModel>();
+            acong.Data = new PicklistUpdateModel();
+            acong.Data = updateModel;
+            acong.userEmail = loginService.activeUser.userName.ToString();
+            acong.locationid = Convert.ToInt16(loginService.activeUser.location);
+
+
+
+
+            var result = await PiditiService.UpdateDetailDataPicklistStatus(token, acong);
 
             if (result.isSuccess)
             {
@@ -394,8 +424,14 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         }
         private void NavigateToUploadPicklistTambahan(string initial)
         {
-            NavigationManager.NavigateTo($"/UploadPicklistTambahan/{initial}");
+            string tempurl = Base64Encode(loginService.activeUser.location.ToString() + ";" + initial);
+            NavigationManager.NavigateTo($"/UploadPicklistTambahan/{tempurl}");
         }
 
+        private static string Base64Encode(string plainText)
+        {
+            var plainTextBytes = System.Text.Encoding.UTF8.GetBytes(plainText);
+            return Convert.ToBase64String(plainTextBytes);
+        }
     }
 }

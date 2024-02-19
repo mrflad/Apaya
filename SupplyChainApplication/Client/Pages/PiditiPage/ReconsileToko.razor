@@ -1,5 +1,8 @@
-﻿@page "/ReconsileToko/{toSiteId}/{waveNumbers}"
+﻿@page "/ReconsileToko/{toSiteId}"
 @inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@inject ILoginServices loginService
+
 
 <style>
     .reconsile-page .dynamic-modal {
@@ -135,7 +138,7 @@
 
                            
                             <td>
-                                @if (item.StatusName != "Cancel DC" && item.AdjustedQtyPicklist == 0 && item.StatusName != "Approved Toko")
+                                @if (item.StatusName != "Cancel DC" && item.AdjustedQtyPicklist == 0 && item.StatusName != "Approved Toko" && item.StatusName != "Cancel Toko")
                                 {
                                     <button class="btn btn-danger btn-sm" @onclick="(() => OpenEditPopupStatus(item))">Reject</button>
                                 }
@@ -190,7 +193,7 @@
                                             <th>Checker</th>
                                             <th>Status</th>
 
-                                            @if (DetailData.Any(d => d.StatusName != "Reject"))
+                                            @if (DetailData.Any(d => d.StatusName != "Reject" && d.StatusName != "Cancel Toko" && d.StatusName != "Approved Toko"))
                                             {
                                                 <th>Action</th>
                                             }
@@ -206,7 +209,7 @@
                                                 <td>@detail.AuditUsername</td>
                                                 <td>@detail.StatusName</td>
                                                 <td>
-                                                    @if (detail.StatusName != "Reject")
+                                                    @if (detail.StatusName != "Reject" && detail.StatusName != "Approved Toko" && detail.StatusName != "Cancel Toko")
                                                     {
                                                         <button class="btn btn-danger btn-sm" @onclick="(() => UpdateSingleDetailData(detail))">Reject</button>
                                                     }

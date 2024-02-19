@@ -202,7 +202,7 @@ namespace SCDA.Services
             return dt;
         }
 
-        internal DataTable InsertHeaderAndDetailDataDC(HeaderDataDC header, List<DetailDataDC> details, string _conString, string UserEmail)
+        internal DataTable InsertHeaderAndDetailDataDC(HeaderDataDC header, List<DetailDataDC> details, string _conString, string UserEmail, int Locationid)
         {
             lock (_lockObject)
             {
@@ -221,6 +221,7 @@ namespace SCDA.Services
                         command.Parameters.Clear();
                         command.Parameters.Add(new SqlParameter("@Initial", SqlDbType.NVarChar) { Value = header.Initial });
                         command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = UserEmail });
+                        command.Parameters.Add(new SqlParameter("@DepartureSite", SqlDbType.Int) { Value = Locationid });
 
                         DataTable dtDetails = new DataTable();
                         dtDetails.Columns.Add("ItemNo", typeof(string));
@@ -566,7 +567,7 @@ namespace SCDA.Services
         }
 
 
-        internal void UpdateDetailDataPicklistStatusToko(string _conString, string itemNo, string initials, int idDetailPicklists, string reasonnya, string auditUsername, char auditActivity)
+        internal void UpdateDetailDataPicklistStatusToko(string _conString, string itemNo, string initials, int idDetailPicklists, string reasonnya, string auditUsername, char auditActivity, int toSideId)
         {
             using (SqlConnection con = new SqlConnection(_conString))
             {
@@ -583,6 +584,7 @@ namespace SCDA.Services
 
                 command.Parameters.AddWithValue("@Reasonnya", reasonnya);
                 command.Parameters.AddWithValue("@AuditUsername", auditUsername);
+                command.Parameters.AddWithValue("@ToSiteId", toSideId);
                 //command.Parameters.AddWithValue("@AuditActivity", auditActivity);
                 try
                 {
@@ -716,7 +718,7 @@ namespace SCDA.Services
             return data;
         }
 
-        internal void UpdatePicklistStatus(string _conString, string auditUsername, string reasonnya, string initial)
+        internal void UpdatePicklistStatus(string _conString, string auditUsername, string reasonnya, string initial, int locationid)
         {
             using (SqlConnection con = new SqlConnection(_conString))
             {
@@ -731,6 +733,7 @@ namespace SCDA.Services
                 command.Parameters.AddWithValue("@AuditUsername", auditUsername);
                 command.Parameters.AddWithValue("@Reasonnya", reasonnya);
                 command.Parameters.AddWithValue("@InitialValue", initial);
+                command.Parameters.AddWithValue("@DepartureSite", locationid);
 
                 try
                 {
@@ -747,7 +750,7 @@ namespace SCDA.Services
             }
         }
 
-        internal void UpdateApprovedStatus(string _conString, string reasonnya, string initial, string UserEmail)
+        internal void UpdateApprovedStatus(string _conString, string reasonnya, string initial, string UserEmail, int locationid)
         {
             using (SqlConnection con = new SqlConnection(_conString))
             {
@@ -762,8 +765,9 @@ namespace SCDA.Services
                 command.Parameters.AddWithValue("@AuditUsername", UserEmail);
                 command.Parameters.AddWithValue("@Reasonnya", reasonnya);
                 command.Parameters.AddWithValue("@InitialValue", initial);
-                
-                
+                command.Parameters.AddWithValue("@DepartureSite", locationid);
+
+
                 try
                 {
                     command.ExecuteNonQuery();
@@ -779,7 +783,7 @@ namespace SCDA.Services
             }
         }
 
-        internal void UpdateApprovedStatusToko(string _conString, string reasonnya, string initial, string UserEmail)
+        internal void UpdateApprovedStatusToko(string _conString, string reasonnya, string initial, string UserEmail, int toSideId)
         {
             using (SqlConnection con = new SqlConnection(_conString))
             {
@@ -795,6 +799,7 @@ namespace SCDA.Services
                 command.Parameters.AddWithValue("@Reasonnya", reasonnya);
                 command.Parameters.AddWithValue("@InitialValue", initial);
                 command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = UserEmail });
+                command.Parameters.Add(new SqlParameter("@ToSiteId", SqlDbType.Int) { Value = toSideId });
 
 
                 try

@@ -146,6 +146,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.Data = new HeaderDetailDataDCModel();
             acong.Data = data;
             acong.userEmail = loginService.activeUser.userName.ToString();
+            acong.locationid = Convert.ToInt16(loginService.activeUser.location);
+
+
 
 
             var queryModel = acong;

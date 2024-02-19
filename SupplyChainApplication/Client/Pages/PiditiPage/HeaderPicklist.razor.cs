@@ -103,7 +103,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         public void NavigateToReconsileDC(string initial)
         {
-            string tempurl = Base64Encode(loginService.activeUser.location.ToString() + ";" + initial);
+            string tempurl = Base64Encode(loginService.activeUser.location.ToString() + ";"+ initial);
             NavigationManager.NavigateTo($"/ReconsileDC/{tempurl}");
 
         }
@@ -181,9 +181,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.Data = new AllUpdateModelcs();
             acong.Data = updateModel;
             acong.userEmail = loginService.activeUser.userName.ToString();
+            acong.locationid = Convert.ToInt16(loginService.activeUser.location);
 
 
-            
             var result = await PiditiService.UpdatePicklistStatus(token, acong);
 
             if (result.isSuccess)
@@ -235,14 +235,15 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.Data = new AllApprovedModelcs();
             acong.Data = updateModel;
             acong.userEmail = loginService.activeUser.userName.ToString();
+            acong.locationid = Convert.ToInt16(loginService.activeUser.location);
 
 
-            
+
             var result = await PiditiService.UpdateApprovedStatus(token, acong);
 
             if (result.isSuccess)
             {
-                isRejectPopupVisible = false;
+                isApprovedPopupVisible = false;
                 message = "Data successfully updated.";
                 showMessageModal = true;
                 await OnInitializedAsync();
@@ -252,6 +253,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 message = "Error occurred: " + result.ErrorMessage;
                 showMessageModal = true;
             }
+
+
+
         }
 
     }
