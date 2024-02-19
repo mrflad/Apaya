@@ -9,6 +9,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         Task<ResultModel<QueryModel<HeaderDetailPicklistModel>>> InsertHeaderAndDetailPicklist(string token, QueryModel<HeaderDetailPicklistModel> File);
 
         Task<ResultModel<ReturnMessagePicklist>> InsertHeaderAndDetailPicklistTambahan(string token, QueryModel<HeaderDetailPicklistModel> File);
+        Task<ResultModel<ReturnMessagePicklist>> InsertMasterItem(string token, QueryModel<MasterItemModel> File);
         Task<ResultModel<ReturnMessageInsertDC>> InsertHeaderAndDetailDataDC(string token, QueryModel<HeaderDetailDataDCModel> File);
         Task<ResultModel<List<GetDetailDataDC>>> GetDetailPicklist(int idHeaderPicklist);
         Task<ResultModel<List<GetHeaderPicklist>>> GetHeaderPicklist(string token, Int16 departureSite);

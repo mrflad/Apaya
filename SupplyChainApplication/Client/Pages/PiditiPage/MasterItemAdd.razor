@@ -1,0 +1,72 @@
+﻿@page "/AddMasterItem"
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+
+<div class="reconsile-page">
+    <h3>Scan Checker DC</h3>
+
+        <div class="container mt-3">
+            <div class="mb-3">
+                <label for="itemNo" class="form-label">Item No:</label>
+                <input type="text" class="form-control" id="itemNo" @bind="ItemNo" />
+            </div>
+
+            <div class="mb-3">
+                <label for="itemName" class="form-label">Item Name:</label>
+                <input type="text" class="form-control" id="itemName" @bind="ItemName" />
+            </div>
+
+            <div class="mb-3">
+                <label for="barcode" class="form-label">Barcode</label>
+                <input type="text" class="form-control" id="barcode" @bind="Barcode" />
+            </div>
+
+        </div>
+    <div class="row">
+        <div class="col">
+            <button @onclick="LoadAndDisplayData" class="btn btn-primary">Load Data</button>
+           
+        </div>
+    </div>
+
+</div>
+<br /><br />
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <PiditiApplication.Client.Shared.SplashScreen></PiditiApplication.Client.Shared.SplashScreen>
+    </div>
+}
+else
+{
+    
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Item No</th>
+                    <th>Item Name</th>
+                    <th>Barcode</th>
+                    
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in loadedData)
+                {
+                    <tr>
+                        <td>@item.ItemNo</td>
+                        <td>@item.ItemName</td>
+                        <td>@item.Barcode</td>
+                       
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <div class="row">
+            <div class="col text-end">
+                <!-- Menggunakan text-end untuk align ke kanan -->
+                <button @onclick="InsertData" class="btn btn-success">Insert Data</button>
+            </div>
+        </div>
+        <br />
+}

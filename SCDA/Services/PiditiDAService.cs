@@ -1075,6 +1075,66 @@ namespace SCDA.Services
             }
             return data;
         }
+        internal DataTable InsertMasterItem(string _conString, List<MasterItem> items, string auditUsername)
+        {
+            lock (_lockObject)
+            {
+                DataTable data = new DataTable();
+                using (SqlConnection con = new SqlConnection(_conString))
+                {
+                    con.Open();
+                    SqlCommand command = new SqlCommand();
+                    try
+                    {
+                        command.Connection = con;
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.CommandText = "[Piditi].[InsertMasterItem]";
+                        command.CommandTimeout = 1000;
+
+                        command.Parameters.Clear();
+
+                        command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = auditUsername });
+
+
+                        DataTable dtDetails = new DataTable();
+                        dtDetails.Columns.Add("ItemNo", typeof(string));
+                        dtDetails.Columns.Add("ItemName", typeof(string));
+                        dtDetails.Columns.Add("Barcode", typeof(string));
+
+                        foreach (var detail in items)
+                        {
+                            dtDetails.Rows.Add(
+                            detail.ItemNo,
+                            detail.ItemName,
+                            detail.Barcode);
+                        }
+
+                        SqlParameter paramDetails = new SqlParameter("@DataMasterItem", SqlDbType.Structured)
+
+
+                        {
+                            TypeName = "[Piditi].MasterItem",
+                            Value = dtDetails
+                        };
+                        command.Parameters.Add(paramDetails);
+
+                        SqlDataAdapter da = new SqlDataAdapter();
+                        da.SelectCommand = command;
+                        da.Fill(data);
+                    }
+                    catch (SqlException ex)
+                    {
+                        throw ex;
+                    }
+                    finally
+                    {
+                        con.Close();
+                    }
+                }
+                return data;
+            }
+        }
+
 
     }
 

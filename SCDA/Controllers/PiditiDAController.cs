@@ -1369,5 +1369,55 @@ public class PiditiDAController : Controller
             return BadRequest(new ResultModel<List<HistoryInitialWithStatus>> { Data = null, isSuccess = false, ErrorCode = "99", ErrorMessage = ex.Message });
         }
     }
+    [HttpPost("InsertMasterItem")]
+    public async Task<IActionResult> InsertMasterItem(QueryModel<MasterItemModel> data)
+    {
+        DataTable dataTable = new DataTable();
+        ResultModel<ReturnMessagePicklist> res = new ResultModel<ReturnMessagePicklist>();
+        ReturnMessagePicklist dataResult = new ReturnMessagePicklist();
+        IActionResult actionResult = null;
+
+        try
+        {
+            dataTable = PiditiDAService.InsertMasterItem(_conString, data.Data.DataMasterItem, data.userEmail);
+
+
+
+
+            if (dataTable.Rows.Count > 0)
+            {
+                foreach (DataRow detailRow in dataTable.Rows)
+                {
+                    dataResult.message = detailRow["MESSAGE"].ToString();
+
+                }
+
+                res.Data = dataResult;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
+            }
+        }
+        catch (SqlException ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "01";
+            res.ErrorMessage = "Error validasi TotalQty: " + ex.Message;
+            actionResult = BadRequest(res);
+        }
+        catch (Exception ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+            actionResult = BadRequest(res);
+        }
+
+        return actionResult;
+    }
 
 }

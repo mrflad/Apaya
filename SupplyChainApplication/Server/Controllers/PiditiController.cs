@@ -1615,5 +1615,51 @@ namespace SupplyChainApplication.Server.Controllers
             }
             return actionResult;
         }
+
+        [HttpPost("InsertMasterItem")]
+        public async Task<IActionResult> InsertMasterItem([FromHeader(Name = "Authorization")] string token, QueryModel<MasterItemModel> File)
+        {
+            ResultModel<ReturnMessagePicklist> res = new ResultModel<ReturnMessagePicklist>();
+
+            IActionResult actionResult = null;
+            bool dataError = false;
+            object lockObject = new object();
+            ReturnMessageInsertDC dataresult = new ReturnMessageInsertDC();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+
+                var resault = await _http.PostAsJsonAsync<QueryModel<MasterItemModel>>("api/PiditiFACADE/InsertMasterItem", File);
+
+                var result = await resault.Content.ReadFromJsonAsync<ResultModel<ReturnMessagePicklist>>();
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = "Bad request ToFacade Controller";
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
     }
 }

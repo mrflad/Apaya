@@ -1340,6 +1340,32 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             }
             return res;
         }
+        public async Task<ResultModel<ReturnMessagePicklist>> InsertMasterItem(string token, QueryModel<MasterItemModel> File)
+        {
+            ResultModel<ReturnMessagePicklist> res = new ResultModel<ReturnMessagePicklist>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+
+                var resault = await _http.PostAsJsonAsync<QueryModel<MasterItemModel>>("api/PiditiToFacade/InsertMasterItem", File);
+                var result = await resault.Content.ReadFromJsonAsync<ResultModel<ReturnMessagePicklist>>();
+
+                res.Data = result.Data;
+                res.isSuccess = result.isSuccess;
+                res.ErrorCode = result.ErrorCode;
+                res.ErrorMessage = result.ErrorMessage;
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+            return res;
+        }
 
     }
 }

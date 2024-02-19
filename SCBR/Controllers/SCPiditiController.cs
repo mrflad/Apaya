@@ -1580,6 +1580,36 @@ namespace SCBR.Controllers
             return actionResult;
         }
 
+        [HttpPost("InsertMasterItem")]
+        public async Task<IActionResult> InsertMasterItem(QueryModel<MasterItemModel> File)
+        {
+            IActionResult actionResult = null;
+            ResultModel<ReturnMessagePicklist> res = new ResultModel<ReturnMessagePicklist>();
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<MasterItemModel>>($"api/PiditiDA/InsertMasterItem", File);
+
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<ReturnMessagePicklist>>();
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = res.isSuccess;
+                res.ErrorCode = res.ErrorCode;
+                res.ErrorMessage = res.ErrorMessage;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+
     }
 
 }

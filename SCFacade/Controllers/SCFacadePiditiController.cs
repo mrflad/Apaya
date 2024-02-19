@@ -1524,5 +1524,47 @@ namespace SCFacade.Controllers
 
             return actionResult;
         }
+        [HttpPost("InsertMasterItem")]
+        public async Task<IActionResult> InsertMasterItem([FromHeader(Name = "Authorization")] string token, QueryModel<MasterItemModel> File)
+        {
+            IActionResult actionResult = null;
+            ResultModel<ReturnMessagePicklist> res = new ResultModel<ReturnMessagePicklist>();
+
+            try
+            {
+
+                var re = await _http.PostAsJsonAsync<QueryModel<MasterItemModel>>("api/PiditiBR/InsertMasterItem", File);
+                var result = await re.Content.ReadFromJsonAsync<ResultModel<ReturnMessagePicklist>>();
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+            }
+
+
+            return actionResult;
+        }
     }
 }
