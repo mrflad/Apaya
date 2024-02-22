@@ -44,10 +44,14 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private string reasonnya;
         private bool showMessageModal = false;
         private string message = "";
-        private List<int> selectedIds = new List<int>();
+     
         private List<HistoryInitialWithStatus> historyData;
         private bool isHistoryPopupVisible = false;
         public string token;
+        private List<GetHeaderPicklist> selectedItems = new List<GetHeaderPicklist>();
+
+        private List<int> selectedIds = new List<int>(); // Contoh inisialisasi
+
 
         protected override async Task OnInitializedAsync()
         {
@@ -134,16 +138,18 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         }
 
 
+       
+
+
+
+       
+
         private void SelectRow(GetHeaderPicklist item)
         {
+            selectedIds.Clear(); // Kosongkan list
             if (item != null)
             {
-                if (selectedIds.Contains(item.IdHeaderPicklist))
-                    selectedIds.Remove(item.IdHeaderPicklist);
-                else
-                    selectedIds.Add(item.IdHeaderPicklist);
-
-                StateHasChanged();
+                selectedIds.Add(item.IdHeaderPicklist); // Tambahkan item baru ke list
             }
         }
 
@@ -218,15 +224,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         public async Task SaveEditApproved()
         {
-            if (string.IsNullOrWhiteSpace(reasonnya))
-            {
-                await JSRuntime.InvokeVoidAsync("alert", "Alasan harus diisi.");
-                return;
-            }
             var updateModel = new AllApprovedModelcs
             {
                 
-                Reasonnya = reasonnya,
+               
                 Initial = currentItemForApproved.Initial
             };
 

@@ -15,7 +15,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         Task<ResultModel<List<GetHeaderPicklist>>> GetHeaderPicklist(string token, Int16 departureSite);
 
         Task<ResultModel<List<HistoryInitialWithStatus>>> GetHistoryInitialWithStatus(string token, string initial);
-        Task<ResultModel<List<GetHeaderPicklistToko>>> GetHeaderPicklistToko(string token, decimal toSiteId);
+        Task<ResultModel<List<GetHeaderPicklistToko>>> GetHeaderPicklistToko(string idstatus, string toSiteId, string token);
         Task<ResultModel<List<GetHeaderDataDC>>> GetHeaderDataDC(decimal departureSite);
 
      
@@ -39,12 +39,12 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
         Task<ResultModel<List<ReconciledTokoHeader>>> GetReconciledTokoHeader(string token, string toSiteId, string initials);
 
-        Task<ResultModel<byte[]>> GetDataByWaveNumber(string token, string initials);
+        Task<ResultModel<byte[]>> GetDataByWaveNumber(string token, int toSideId, string initials);
 
         Task<ResultModel<byte[]>> GetDataSJKoli(string token, string initials);
 
 
-        Task<ResultModel<byte[]>> GetDataByWaveNumbertoko(string token, string initials, string noKolis);
+        Task<ResultModel<byte[]>> GetDataByWaveNumbertoko(string token, int toSideId, string initials, string noKolis);
 
         Task<ResultModel<byte[]>> GetInitialByIdHeaderPicklist(string token, int idHeaderPicklist);
 
@@ -81,5 +81,8 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
       
         Task<ResultModel<ReturnMessageInsertDC>> InsertHeaderAndDetailDataToko(string token, QueryModel<HeaderDetailDataTokoModelInsert> File);
+
+        Task<ResultModel<List<Item>>> GetItemByItemNoMasterItem(string token, string itemNo);
+
     }
 }

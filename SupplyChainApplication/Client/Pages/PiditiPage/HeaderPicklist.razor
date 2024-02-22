@@ -76,7 +76,18 @@
                         @foreach (var group in groupedFileResults)
                         {
                             <tr>
-                                <td><input type="checkbox" value="@group.FirstOrDefault()?.IdHeaderPicklist" @onchange="() => SelectRow(group.FirstOrDefault())" /></td>
+
+
+                                <td>
+                                    <input type="checkbox" value="@group.FirstOrDefault()?.IdHeaderPicklist"
+                                    @onchange="() => SelectRow(group.FirstOrDefault())"
+                                           checked="@selectedIds.Contains(group.FirstOrDefault()?.IdHeaderPicklist ?? -1)" />
+                                </td>
+
+
+                                
+
+
                                 <td>@group.Key</td>
                                 <td>@string.Join(", ", group.Select(x => x.WaveNumber))</td>
                                 <td>@group.FirstOrDefault()?.ToSiteId</td>
@@ -139,7 +150,7 @@
                         <div class="modal-body modal-body-custom">
                             <div class="info-row"><span class="info-title">Wave Number:</span> @currentItemForApproved.WaveNumber</div>
                             <div class="info-row"><span class="info-title">Initial: </span> @currentItemForApproved.Initial </div>
-                            <input type="text" class="form-control" @bind="reasonnya" placeholder="Alasan">
+                           
                         </div>
                         <div class="modal-footer">
                             <button class="btn btn-primary" @onclick="SaveEditApproved">Save Changes</button>

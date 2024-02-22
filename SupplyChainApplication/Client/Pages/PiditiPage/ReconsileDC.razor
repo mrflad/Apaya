@@ -32,14 +32,21 @@
 
 <div class="reconsile-page">
     <h3>Hasil Reconsile Checker</h3>
-    <div style="display: flex; align-items: center;">
+    <div style="display: flex; flex-direction: column; align-items: flex-start;">
         <span><strong>Initial:</strong> @Initial</span>
-        <!-- Tombol Tambah dengan jarak yang lebih lebar -->
-        @if (!IsAnyApprovedDcStatus())
+        <!-- Pastikan ReconsileDcs tidak null dan memiliki item sebelum mengakses ToSiteName -->
+        <br>
+        @if (ReconsileDcs != null && ReconsileDcs.Any())
         {
-            <button class="btn btn-primary ml-4" @onclick="() => NavigateToUploadPicklistTambahan(Initial)">Tambah</button>
+            <span><strong>Site Name:</strong> @ReconsileDcs.First().ToSiteName</span>
         }
-
+        @if (!IsAnyApprovedDcStatus() && ReconsileDcs != null && ReconsileDcs.Any())
+        {
+            <button class="btn btn-primary" style="margin-top: 10px;"
+            @onclick="() => NavigateToUploadPicklistTambahan(Initial, ReconsileDcs.First().ToSiteName)">
+                Tambah
+            </button>
+        }
     </div>
     <br /><br />
     <div class="col-md-3 notes info-title ">
@@ -108,6 +115,7 @@
                         <th hidden>Id Header Piclist</th>
                       
                         <th>Wave Number</th>
+                        <th> To Side Id </th>
                         <th>To Site Name</th>
                         <th>Item No</th>
                         <th>Description</th>
@@ -136,6 +144,7 @@
                             <td hidden>@item.IdDetailPicklist</td>
                            
                             <td>@item.WaveNumber</td>
+                            <td>@item.ToSiteId</td>
                             <td>@item.ToSiteName</td>
                             <td>@item.ItemNo</td>
                             <td>@item.Description</td>

@@ -33,6 +33,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private bool isLoading = true;
         private bool isEditStatusPopupVisible = false;
+        private List<HistoryRejectPicklistModel> historyReject;
         public List<ReconciledTokoHeader> ReconciledTokoHeaders { get; set; }
         private string SearchTerms { get; set; } = "";
         private int currentPage = 1;
@@ -40,12 +41,15 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private int totalItems => FilteredData.Count();
         private int totalPages => (int)Math.Ceiling((decimal)totalItems / pageSize);
         public bool IsDetailPopupVisible { get; set; } = false;
+        private int selectedIdDetailPicklist;
         private List<DataByInitialAndItemNo> DetailData { get; set; } = new List<DataByInitialAndItemNo>();
 
         public List<DetailData> DetailDataDC { get; set; } = new List<DetailData>();
         private List<ReconciledTokoHeader> selectedItems = new List<ReconciledTokoHeader>();
         private ReconciledTokoHeader currentItemForEdit;
         private bool showMessageModal = false;
+        private bool isHistoryRejectPopupVisible = false;
+
         private string message = "";
         private bool isDataNotFoundVisible = false;
 
@@ -96,11 +100,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             return "background-color: transparent;";
         }
 
-        private void HandleCheckboxChange(ReconciledTokoHeader item)
+       private void HandleCheckboxChange(ReconciledTokoHeader item)
         {
-            if (selectedItems.Contains(item)) selectedItems.Remove(item);
-            else selectedItems.Add(item);
-            StateHasChanged();
+            selectedItems.Clear(); // Kosongkan list
+            selectedItems.Add(item); // Tambahkan item baru ke list
         }
 
 
@@ -178,8 +181,15 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 ItemNo = detailData.ItemNo.ToString(),
             };
 
-            var queryModel = new QueryModel<UpdateRejectDetailDataTokoStatus> { Data = updateModel };
-            var result = await PiditiService.UpdateRejectDetailDataTokoStatus(token, queryModel);
+            QueryModel<UpdateRejectDetailDataTokoStatus> acong = new QueryModel<UpdateRejectDetailDataTokoStatus>();
+            acong = new QueryModel<UpdateRejectDetailDataTokoStatus>();
+            acong.Data = new UpdateRejectDetailDataTokoStatus();
+            acong.Data = updateModel;
+            acong.userEmail = loginService.activeUser.userName.ToString();
+            acong.locationid = Convert.ToInt16(loginService.activeUser.location);
+
+
+            var result = await PiditiService.UpdateRejectDetailDataTokoStatus(token, acong);
 
             if (result.isSuccess)
             {
@@ -273,18 +283,18 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             return false;
         }
 
-        private async Task GetDataByWaveNumber()
-        {
-            var result = await PiditiService.GetDataByWaveNumber(token,Initial);
-            if (result.isSuccess && result.Data != null)
-            {
-                using (var stream = new MemoryStream(result.Data))
-                {
-                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "ReconciledDC.pdf", "application/pdf", stream.ToArray());
-                }
-            }
-            else Console.WriteLine("Error: " + result.ErrorMessage);
-        }
+        //private async Task GetDataByWaveNumber()
+        //{
+        //    var result = await PiditiService.GetDataByWaveNumber(token,Initial);
+        //    if (result.isSuccess && result.Data != null)
+        //    {
+        //        using (var stream = new MemoryStream(result.Data))
+        //        {
+        //            await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "ReconciledDC.pdf", "application/pdf", stream.ToArray());
+        //        }
+        //    }
+        //    else Console.WriteLine("Error: " + result.ErrorMessage);
+        //}
 
         private bool showModal = false;
 
@@ -307,8 +317,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private async Task ConfirmSelection(string noKoli)
         {
             isLoading = true;
+
+
             // Gunakan noKoli sebagai parameter
-            var result = await PiditiService.GetDataByWaveNumbertoko(token, WaveNumbers, noKoli);
+            var result = await PiditiService.GetDataByWaveNumbertoko(token, Convert.ToInt16(loginService.activeUser.location), Initial, noKoli);
             if (result.isSuccess && result.Data != null)
             {
                 // Handle the response
@@ -328,6 +340,21 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             isEditStatusPopupVisible = true;
         }
 
+        private async Task ShowHistoryrEJECTPicklist(int idDetailPicklist)
+        {
+            selectedIdDetailPicklist = idDetailPicklist;
+            var result = await PiditiService.GetHistoryRejectPicklistByDetailId(token, idDetailPicklist);
+            if (result.isSuccess && result.Data != null)
+            {
+                historyReject = result.Data;
+                isHistoryRejectPopupVisible = true;
+            }
+            else
+            {
+                // Handle error atau tampilkan pesan tidak ada data
+            }
+
+        }
         public async Task UpdateSingleDetailDataPicklist()
         {
             if (string.IsNullOrWhiteSpace(reason))
@@ -350,7 +377,6 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong = new QueryModel<PicklistUpdateModel>();
             acong.Data = new PicklistUpdateModel();
             acong.Data = updateModel;
-           
             acong.locationid = Convert.ToInt16(loginService.activeUser.location);
 
           

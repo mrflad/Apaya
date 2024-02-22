@@ -152,6 +152,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.Data = new HeaderDetailDataTokoModelInsert();
             acong.Data = data;
             acong.userEmail = loginService.activeUser.userName.ToString();
+            acong.locationid = Convert.ToInt16(loginService.activeUser.location);
+
 
             var queryModel = acong;
             var result = await PiditiService.InsertHeaderAndDetailDataToko(token, queryModel);

@@ -85,15 +85,15 @@ namespace SCFacade.Controllers
 
        
 
-        [HttpGet("GetHeaderPicklistToko/{toSiteId}")]
-        public async Task<IActionResult> GetHeaderPicklistToko([FromHeader(Name = "Authorization")] string token, decimal toSiteId)
+        [HttpGet("GetHeaderPicklistToko/{idstatus}/{toSiteId}")]
+        public async Task<IActionResult> GetHeaderPicklistToko(string idstatus, string toSiteId, [FromHeader(Name = "Authorization")] string token)
         {
             ResultModel<List<GetHeaderPicklistToko>> res = new ResultModel<List<GetHeaderPicklistToko>>();
             IActionResult actionResult;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<GetHeaderPicklistToko>>>($"api/PiditiBR/GetHeaderPicklistToko/{toSiteId}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<GetHeaderPicklistToko>>>($"api/PiditiBR/GetHeaderPicklistToko/{idstatus}/{toSiteId}");
 
                 if (result.isSuccess)
                 {
@@ -501,15 +501,15 @@ namespace SCFacade.Controllers
             return actionResult;
         }
 
-        [HttpGet("GetDataByWaveNumber/{initials}")]
-        public async Task<IActionResult> GetDataByWaveNumber([FromHeader(Name = "Authorization")] string token, string initials)
+        [HttpGet("GetDataByWaveNumber/{toSideId}/{initials}")]
+        public async Task<IActionResult> GetDataByWaveNumber([FromHeader(Name = "Authorization")] string token, int toSideId, string initials)
         {
             ResultModel<byte[]> res = new ResultModel<byte[]>();
             IActionResult actionResult = null;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiBR/GetDataByWaveNumber/{initials}");
+                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiBR/GetDataByWaveNumber/{toSideId}/{initials}");
 
                 if (result.isSuccess)
                 {
@@ -545,15 +545,15 @@ namespace SCFacade.Controllers
             return actionResult;
         }
 
-        [HttpGet("GetDataByWaveNumbertoko/{initials}/{noKolis}")]
-        public async Task<IActionResult> GetDataByWaveNumbertoko([FromHeader(Name = "Authorization")] string token, string initials, string noKolis)
+        [HttpGet("GetDataByWaveNumbertoko/{toSideId}/{initials}/{noKolis}")]
+        public async Task<IActionResult> GetDataByWaveNumbertoko([FromHeader(Name = "Authorization")] string token, int toSideId, string initials, string noKolis)
         {
             ResultModel<byte[]> res = new ResultModel<byte[]>();
             IActionResult actionResult = null;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiBR/GetDataByWaveNumbertoko/{initials}/{noKolis}");
+                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiBR/GetDataByWaveNumbertoko/{toSideId}/{initials}/{noKolis}");
 
                 if (result.isSuccess)
                 {
@@ -754,7 +754,7 @@ namespace SCFacade.Controllers
         [HttpGet("LoadData/{waveNumber}")]
         public async Task<IActionResult> LoadData([FromHeader(Name = "Authorization")] string token, string waveNumber)
         {
-            string url = $"http://reportservice.mitra10.com/ReportServer/Pages/ReportViewer.aspx?%2fILS%2fManagement%2fRP36_PACKING_REPORT&WAREHOUSE=10062&WAVE_NUMBER={waveNumber}&TRAILING_STS=&rs:Format=Pipe";
+            string url = $"http://reportservice.mitra10.com/ReportServer/Pages/ReportViewer.aspx?%2fILS%2fManagementTR%2fRP36_PACKING_REPORT&WAREHOUSE=10062&WAVE_NUMBER={waveNumber}&TRAILING_STS=&rs:Format=Pipe";
             DataTable TempDataTable = new DataTable();
             List<LoadData> ddList = new List<LoadData>();
 
@@ -1563,6 +1563,48 @@ namespace SCFacade.Controllers
                 res.Data = null;
             }
 
+
+            return actionResult;
+        }
+
+        [HttpGet("GetItemByItemNoMasterItem/{itemNo}")]
+        public async Task<IActionResult> GetItemByItemNoMasterItem([FromHeader(Name = "Authorization")] string token, string itemNo)
+        {
+            ResultModel<List<Item>> res = new ResultModel<List<Item>>();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<Item>>>($"api/PiditiBR/GetItemByItemNoMasterItem/{itemNo}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
 
             return actionResult;
         }

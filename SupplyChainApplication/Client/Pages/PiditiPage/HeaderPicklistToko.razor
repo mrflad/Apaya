@@ -50,7 +50,11 @@ else
                     @foreach (var group in groupedFileResults)
                     {
                         <tr>
-                            <td><input type="checkbox" value="@group.FirstOrDefault()?.IdHeaderPicklist" @onchange="() => SelectRow(group.FirstOrDefault())" /></td>
+                            <td>
+                                    <input type="checkbox" value="@group.FirstOrDefault()?.IdHeaderPicklist"
+                                    @onchange="() => SelectRow(group.FirstOrDefault())"
+                                           checked="@selectedIds.Contains(group.FirstOrDefault()?.IdHeaderPicklist ?? -1)" />
+                                </td>
                             <td>@group.Key</td>
                             <td>@string.Join(", ", group.Select(x => x.WaveNumber))</td>
                             <td>@string.Join(", ", group.Select(x => x.DepartureSite))</td>

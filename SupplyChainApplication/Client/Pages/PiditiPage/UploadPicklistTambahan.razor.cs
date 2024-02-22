@@ -12,7 +12,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
     public partial class UploadPicklistTambahan : ComponentBase
     {
         private decimal waveNumber;
-        private List<LoadData> loadedData;
+        private List<LoadData> loadedData = new List<LoadData>();
         private string message = "";
 
         private string errorMessage;
@@ -30,6 +30,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         [Parameter]
         public string Initial { get; set; }
         public int ToSideId { get; set; }
+        public string ToSiteName { get; set; }
+
 
         protected override async Task OnInitializedAsync()
         {
@@ -80,31 +82,49 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         {
             try
             {
-                string[] tmpVal = dataURL.Split(";");
-                Initial = tmpVal[1].ToString();
-
+                string[] tmpVal = dataURL.Split(';');
+                if (tmpVal.Length >= 3) // Memastikan ada cukup bagian dalam data yang didekode
+                {
+                    // Asumsikan urutannya adalah location;initial;toSiteName
+                    Initial = tmpVal[1];
+                    ToSiteName = tmpVal[2]; // Menyimpan nama situs ke property
+                }
             }
             catch (Exception ex)
             {
-                ex.Message.ToString();
+                errorMessage = $"Error parsing data: {ex.Message}";
             }
         }
+
+
         private async Task LoadAndDisplayData()
         {
             isLoading = true;
-            var result = await PiditiService.LoadData(token, waveNumber.ToString());
-
-            // Cek apakah loadedData sudah diinisialisasi
-            if (loadedData == null)
+            loadedData.Clear();
+            try
             {
-                loadedData = new List<LoadData>();
+
+                var result = await PiditiService.LoadData(token, waveNumber.ToString());
+
+                if (result.Count != 0)
+                {
+                    foreach (var valuedata in result)
+                    {
+                        if (valuedata.WaveNumber == waveNumber.ToString())
+                        {
+                            loadedData.Add(valuedata);
+                        }
+                    }
+                }
             }
-
-            // Tambahkan hasil baru ke daftar yang ada
-            loadedData.AddRange(result);
-
+            catch (Exception ex)
+            {
+                ex.ToString();
+            }
             isLoading = false;
+
         }
+
 
         private async Task ClearData()
         {
@@ -178,7 +198,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.locationid = Convert.ToInt16(loginService.activeUser.location);
 
             var result = await PiditiService.InsertHeaderAndDetailPicklistTambahan(token, acong);
-            loginService.activeUser.userName.ToString();
+            
 
             string msg = result.Data.message.ToString();
             

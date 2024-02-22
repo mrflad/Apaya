@@ -18,6 +18,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         public string Initial { get; set; }
 
 
+
+
         [Parameter]
         public string DepartureSite { get; set; }
 
@@ -219,7 +221,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private async Task GetDataByWaveNumber()
         {
-            var result = await PiditiService.GetDataByWaveNumber(token, Initial);
+            var result = await PiditiService.GetDataByWaveNumber(token, Convert.ToInt16(loginService.activeUser.location), Initial);
             if (result.isSuccess && result.Data != null)
             {
                 using (var stream = new MemoryStream(result.Data))
@@ -263,8 +265,18 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 ItemNo = detailData.ItemNo.ToString(),
             };
 
-            var queryModel = new QueryModel<DetailDataDCStatusUpdateModel> { Data = updateModel };
-            var result = await PiditiService.UpdateDetailDataDCStatus(token, queryModel);
+
+            QueryModel<DetailDataDCStatusUpdateModel> acong = new QueryModel<DetailDataDCStatusUpdateModel>();
+            acong = new QueryModel<DetailDataDCStatusUpdateModel>();
+            acong.Data = new DetailDataDCStatusUpdateModel();
+            acong.Data = updateModel;
+            acong.userEmail = loginService.activeUser.userName.ToString();
+            acong.locationid = Convert.ToInt16(loginService.activeUser.location);
+
+
+            var result = await PiditiService.UpdateDetailDataDCStatus(token, acong);
+
+         
 
             if (result.isSuccess)
             {
@@ -401,6 +413,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.Data = new PicklistDetailUpdateModel();
             acong.Data = updateModel;
             acong.userEmail = loginService.activeUser.userName.ToString();
+            acong.locationid = Convert.ToInt16(loginService.activeUser.location);
 
             // Kirim data ke server melalui PiditiService
             var result = await PiditiService.UpdateAndLogDetailPicklistTotalQty(token, acong);
@@ -422,11 +435,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
             isEditPopupVisible = false;
         }
-        private void NavigateToUploadPicklistTambahan(string initial)
+        private void NavigateToUploadPicklistTambahan(string initial, string toSiteName)
         {
-            string tempurl = Base64Encode(loginService.activeUser.location.ToString() + ";" + initial);
+            string tempurl = Base64Encode($"{loginService.activeUser.location};{initial};{toSiteName}");
             NavigationManager.NavigateTo($"/UploadPicklistTambahan/{tempurl}");
         }
+
 
         private static string Base64Encode(string plainText)
         {

@@ -2,10 +2,12 @@
 @inject ILoginServices loginService
 @inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
 
-
 <div class="reconsile-page">
-    <h3>Scan Checker DC</h3>
+    
 
+    @if (!showSearchResults)
+    {
+        <h3>Add Master Item Piditi </h3>
         <div class="container mt-3">
             <div class="mb-3">
                 <label for="itemNo" class="form-label">Item No:</label>
@@ -18,19 +20,48 @@
             </div>
 
             <div class="mb-3">
-                <label for="barcode" class="form-label">Barcode</label>
+                <label for="barcode" class="form-label">Barcode:</label>
                 <input type="text" class="form-control" id="barcode" @bind="Barcode" />
             </div>
-
         </div>
+    }
+
+    @if (showSearchResults)
+    {
+        <h3>Search & Edit Master Item Piditi </h3>
+
+        <div class="row">
+            <div class="col text-end">
+                <button @onclick="AddData" class="btn btn-primary">Back To Add Data</button>
+            </div>
+        </div>
+      
+        <div class="container mt-3">
+            <div class="mb-3">
+                <label for="itemNoSearch" class="form-label">Item No:</label>
+                <input type="text" class="form-control" id="itemNoSearch" @bind="ItemNoSeacrh" />
+            </div>
+        </div>
+    }
     <div class="row">
-        <div class="col">
-            <button @onclick="LoadAndDisplayData" class="btn btn-primary">Load Data</button>
-           
-        </div>
+        @if (!showSearchResults)
+        {
+            <div class="col">
+                <button @onclick="LoadAndDisplayData" class="btn btn-primary">Add Data</button>
+                <button @onclick="SearchDataMasterItem" class="btn btn-primary">Search Data</button>
+            </div>
+        }
+        else
+        {
+            <div class="col">
+                
+                <button @onclick="SearchData" class="btn btn-primary">Search Data</button>
+            </div>
+        }
+       
     </div>
-
 </div>
+
 <br /><br />
 @if (isLoading)
 {
@@ -38,35 +69,65 @@
         <PiditiApplication.Client.Shared.SplashScreen></PiditiApplication.Client.Shared.SplashScreen>
     </div>
 }
-else
+else if (dataLoaded)
 {
-    
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Item No</th>
+                <th>Item Name</th>
+                <th>Barcode</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in loadedData)
+            {
+                <tr>
+                    <td>@item.ItemNo</td>
+                    <td>@item.ItemName</td>
+                    <td>@item.Barcode</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <div class="row">
+        <div class="col text-end">
+            <button @onclick="InsertData" class="btn btn-success">Insert Data</button>
+        </div>
+    </div>
+    <br />
+}
+
+
+@if (searchResultsLoaded && loadedDataSearch.Any())
+{
+    <div class="container mt-3">
         <table class="table">
             <thead>
                 <tr>
+                    <th> Id Item </th>
                     <th>Item No</th>
                     <th>Item Name</th>
                     <th>Barcode</th>
-                    
                 </tr>
             </thead>
             <tbody>
-                @foreach (var item in loadedData)
+                @foreach (var item in loadedDataSearch)
                 {
                     <tr>
+                        <td>@item.IdItem</td>
                         <td>@item.ItemNo</td>
                         <td>@item.ItemName</td>
                         <td>@item.Barcode</td>
-                       
                     </tr>
                 }
             </tbody>
         </table>
-        <div class="row">
-            <div class="col text-end">
-                <!-- Menggunakan text-end untuk align ke kanan -->
-                <button @onclick="InsertData" class="btn btn-success">Insert Data</button>
-            </div>
-        </div>
-        <br />
+    </div>
+}
+else if (searchResultsLoaded && !loadedDataSearch.Any())
+{
+    <div class="alert alert-warning" role="alert">
+        No data found for the given search criteria.
+    </div>
 }

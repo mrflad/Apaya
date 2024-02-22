@@ -152,8 +152,8 @@ namespace SupplyChainApplication.Server.Controllers
             return actionResult;
         }
 
-        [HttpGet("GetHeaderPicklistToko/{toSiteId}")]
-        public async Task<IActionResult> GetHeaderPicklistToko([FromHeader(Name = "Authorization")] string token, decimal toSiteId)
+        [HttpGet("GetHeaderPicklistToko/{idstatus}/{toSiteId}")]
+        public async Task<IActionResult> GetHeaderPicklistToko(string idstatus, string toSiteId, [FromHeader(Name = "Authorization")] string token)
         {
             ResultModel<List<GetHeaderPicklistToko>> res = new ResultModel<List<GetHeaderPicklistToko>>();
             IActionResult actionResult = null;
@@ -163,7 +163,7 @@ namespace SupplyChainApplication.Server.Controllers
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<GetHeaderPicklistToko>>>($"api/PiditiFACADE/GetHeaderPicklistToko/{toSiteId}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<GetHeaderPicklistToko>>>($"api/PiditiFACADE/GetHeaderPicklistToko/{idstatus}/{toSiteId}");
 
                 if (result.isSuccess)
                 {
@@ -597,8 +597,8 @@ namespace SupplyChainApplication.Server.Controllers
             return actionResult;
         }
 
-        [HttpGet("GetDataByWaveNumber/{initials}")]
-        public async Task<IActionResult> GetDataByWaveNumber([FromHeader(Name = "Authorization")] string token, string initials)
+        [HttpGet("GetDataByWaveNumber/{toSideId}/{initials}")]
+        public async Task<IActionResult> GetDataByWaveNumber([FromHeader(Name = "Authorization")] string token, int toSideId, string initials)
         {
             ResultModel<byte[]> res = new ResultModel<byte[]>();
             IActionResult actionResult = null;
@@ -608,7 +608,7 @@ namespace SupplyChainApplication.Server.Controllers
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
 
-                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiFACADE/GetDataByWaveNumber/{initials}");
+                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiFACADE/GetDataByWaveNumber/{toSideId}/{initials}");
 
                 if (result.isSuccess)
                 {
@@ -645,8 +645,8 @@ namespace SupplyChainApplication.Server.Controllers
         }
 
 
-        [HttpGet("GetDataByWaveNumbertoko/{initials}/{noKolis}")]
-        public async Task<IActionResult> GetDataByWaveNumbertoko([FromHeader(Name = "Authorization")] string token, string initials, string noKolis)
+        [HttpGet("GetDataByWaveNumbertoko/{toSideId}/{initials}/{noKolis}")]
+        public async Task<IActionResult> GetDataByWaveNumbertoko([FromHeader(Name = "Authorization")] string token, int toSideId, string initials, string noKolis)
         {
             ResultModel<byte[]> res = new ResultModel<byte[]>();
             IActionResult actionResult = null;
@@ -656,7 +656,7 @@ namespace SupplyChainApplication.Server.Controllers
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
 
-                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiFACADE/GetDataByWaveNumbertoko/{initials}/{noKolis}");
+                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiFACADE/GetDataByWaveNumbertoko/{toSideId}/{initials}/{noKolis}");
 
                 if (result.isSuccess)
                 {
@@ -1657,6 +1657,52 @@ namespace SupplyChainApplication.Server.Controllers
                 res.isSuccess = false;
                 res.ErrorCode = "99";
                 res.ErrorMessage = "Bad request ToFacade Controller";
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+        [HttpGet("GetItemByItemNoMasterItem/{itemNo}")]
+        public async Task<IActionResult> GetItemByItemNoMasterItem([FromHeader(Name = "Authorization")] string token, string itemNo)
+        {
+            ResultModel<List<Item>> res = new ResultModel<List<Item>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+
+                var result = await _http.GetFromJsonAsync<ResultModel<List<Item>>>($"api/PiditiFACADE/GetItemByItemNoMasterItem/{itemNo}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
                 actionResult = BadRequest(res);
             }
             return actionResult;

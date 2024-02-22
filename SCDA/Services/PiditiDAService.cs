@@ -262,8 +262,10 @@ namespace SCDA.Services
 
       
 
-        internal DataTable GetHeaderPicklistToko(string _conString, decimal toSiteId)
+        internal DataTable GetHeaderPicklistToko(string idstatus, string toSiteId, string _conString )
         {
+            string tes = idstatus.ToString();
+            tes = tes.Replace("Rahasia", "");
             DataTable data = new DataTable();
             using (SqlConnection con = new SqlConnection(_conString))
             {
@@ -272,6 +274,7 @@ namespace SCDA.Services
                 command.CommandType = CommandType.StoredProcedure;
                 command.CommandTimeout = 1000;
                 command.Parameters.AddWithValue("@ToSiteId", toSiteId);
+                command.Parameters.AddWithValue("@IdStatus", tes);
 
                 SqlDataAdapter da = new SqlDataAdapter();
                 da.SelectCommand = command;
@@ -409,7 +412,7 @@ namespace SCDA.Services
             }
             return data;
         }
-        internal DataTable GetDataByWaveNumber(string _conString, string initials)
+        internal DataTable GetDataByWaveNumber(string _conString, int toSideId, string initials)
         {
             DataTable data = new DataTable();
             using (SqlConnection con = new SqlConnection(_conString))
@@ -419,6 +422,7 @@ namespace SCDA.Services
                 command.CommandType = CommandType.StoredProcedure;
                 command.CommandTimeout = 1000; // Atur sesuai kebutuhan
                 command.Parameters.AddWithValue("@Initials", initials);
+                command.Parameters.AddWithValue("@DepartureSite", toSideId);
 
                 SqlDataAdapter da = new SqlDataAdapter();
                 da.SelectCommand = command;
@@ -428,7 +432,7 @@ namespace SCDA.Services
             return data;
         }
 
-        internal DataTable GetDataByWaveNumbertoko(string _conString, string initials, string noKolis)
+        internal DataTable GetDataByWaveNumbertoko(string _conString, int toSideId, string initials, string noKolis)
         {
             DataTable data = new DataTable();
             using (SqlConnection con = new SqlConnection(_conString))
@@ -437,6 +441,7 @@ namespace SCDA.Services
                 SqlCommand command = new SqlCommand("[Piditi].[GetDataByWaveNumbertoko]", con);
                 command.CommandType = CommandType.StoredProcedure;
                 command.CommandTimeout = 1000;  // Atur timeout sesuai kebutuhan
+                command.Parameters.AddWithValue("@ToSiteId", toSideId);
                 command.Parameters.AddWithValue("@Initials", initials);
                 command.Parameters.AddWithValue("@NoKolis", noKolis);
 
@@ -450,7 +455,7 @@ namespace SCDA.Services
 
 
 
-        internal void UpdateDetailDataDCStatus(string _conString, string itemNo, string initials, int idDetailDataDC)
+        internal void UpdateDetailDataDCStatus(string _conString, string itemNo, string initials, int idDetailDataDC, string username, int departuresite)
         {
             using (SqlConnection con = new SqlConnection(_conString))
             {
@@ -464,6 +469,9 @@ namespace SCDA.Services
                 command.Parameters.AddWithValue("@ItemNo", itemNo);
                 command.Parameters.AddWithValue("@Initials", initials);
                 command.Parameters.AddWithValue("@IdDetailDataDCs", idDetailDataDC);
+                command.Parameters.AddWithValue("@DepartureSite", departuresite);
+                command.Parameters.AddWithValue("@AuditUsername", username);
+
 
                 try
                 {
@@ -481,7 +489,7 @@ namespace SCDA.Services
         }
 
 
-        internal void UpdateRejectDetailDataTokoStatus(string _conString, string itemNo, string initials, int idDetailDataToko)
+        internal void UpdateRejectDetailDataTokoStatus(string _conString, string itemNo, string initials, int idDetailDataToko, string email, int tosideid)
         {
             using (SqlConnection con = new SqlConnection(_conString))
             {
@@ -495,6 +503,8 @@ namespace SCDA.Services
                 command.Parameters.AddWithValue("@ItemNo", itemNo);
                 command.Parameters.AddWithValue("@Initials", initials);
                 command.Parameters.AddWithValue("@IdDetailDataToko", idDetailDataToko);
+                command.Parameters.AddWithValue("@AuditUsername", email);
+                command.Parameters.AddWithValue("@ToSiteId", tosideid);
 
                 try
                 {
@@ -648,7 +658,7 @@ namespace SCDA.Services
             return data;
         }
 
-        internal void UpdateAndLogDetailPicklistTotalQty(string _conString, int IdDetailPicklist, decimal newTotalQty, string reasonnya, string UserEmail)
+        internal void UpdateAndLogDetailPicklistTotalQty(string _conString, int IdDetailPicklist, decimal newTotalQty, string reasonnya, string UserEmail, int toSideId)
         {
             using (SqlConnection con = new SqlConnection(_conString))
             {
@@ -663,7 +673,8 @@ namespace SCDA.Services
                 command.Parameters.AddWithValue("@NewTotalQty", newTotalQty);
                 command.Parameters.AddWithValue("@Reasonnya", reasonnya);
                 command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = UserEmail });
-               
+
+                command.Parameters.Add(new SqlParameter("@DepartureSite", SqlDbType.NVarChar) { Value = toSideId });
 
                 try
                 {
@@ -750,7 +761,7 @@ namespace SCDA.Services
             }
         }
 
-        internal void UpdateApprovedStatus(string _conString, string reasonnya, string initial, string UserEmail, int locationid)
+        internal void UpdateApprovedStatus(string _conString, string initial, string UserEmail, int locationid)
         {
             using (SqlConnection con = new SqlConnection(_conString))
             {
@@ -760,10 +771,9 @@ namespace SCDA.Services
                     CommandType = CommandType.StoredProcedure
                 };
 
-                // Adding the required parameters for the stored procedure
+                
 
                 command.Parameters.AddWithValue("@AuditUsername", UserEmail);
-                command.Parameters.AddWithValue("@Reasonnya", reasonnya);
                 command.Parameters.AddWithValue("@InitialValue", initial);
                 command.Parameters.AddWithValue("@DepartureSite", locationid);
 
@@ -783,7 +793,7 @@ namespace SCDA.Services
             }
         }
 
-        internal void UpdateApprovedStatusToko(string _conString, string reasonnya, string initial, string UserEmail, int toSideId)
+        internal void UpdateApprovedStatusToko(string _conString, string initial, string UserEmail, int toSideId)
         {
             using (SqlConnection con = new SqlConnection(_conString))
             {
@@ -796,7 +806,7 @@ namespace SCDA.Services
                 // Adding the required parameters for the stored procedure
                
                 
-                command.Parameters.AddWithValue("@Reasonnya", reasonnya);
+                
                 command.Parameters.AddWithValue("@InitialValue", initial);
                 command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = UserEmail });
                 command.Parameters.Add(new SqlParameter("@ToSiteId", SqlDbType.Int) { Value = toSideId });
@@ -837,7 +847,7 @@ namespace SCDA.Services
             return data;
         }
 
-        internal DataTable InsertHeaderAndDetailDataToko(InsertHeaderDataToko header, List<InsertDetailDataTokoItem> details, string _conString, string UserEmail)
+        internal DataTable InsertHeaderAndDetailDataToko(InsertHeaderDataToko header, List<InsertDetailDataTokoItem> details, string _conString, string UserEmail, int toSideId)
         {
             lock (_lockObject)
             {
@@ -855,7 +865,7 @@ namespace SCDA.Services
 
                         command.Parameters.Clear();
                         command.Parameters.Add(new SqlParameter("@NoKoli", SqlDbType.NVarChar) { Value = header.NoKoli });
-                        command.Parameters.Add(new SqlParameter("@ToSiteId", SqlDbType.NVarChar) { Value = header.ToSiteId });
+                        command.Parameters.Add(new SqlParameter("@ToSiteId", SqlDbType.NVarChar) { Value = toSideId });
                         command.Parameters.Add(new SqlParameter("@Initial", SqlDbType.NVarChar) { Value = header.Initial });
                         command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = UserEmail });
 
@@ -946,11 +956,11 @@ namespace SCDA.Services
                         command.CommandTimeout = 1000;
 
                         command.Parameters.Clear();
+                        command.Parameters.Add(new SqlParameter("@ToSiteID", SqlDbType.Int) { Value = header.ToSiteId });
                         command.Parameters.Add(new SqlParameter("@Initial", SqlDbType.NVarChar) { Value = header.Initial });
-
                         command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = UserEmail });
                         command.Parameters.Add(new SqlParameter("@DepartureSite", SqlDbType.Int) { Value = locationid });
-                        command.Parameters.Add(new SqlParameter("@ToSiteID", SqlDbType.Int) { Value = header.ToSiteId });
+                      
 
                         DataTable dtDetails = new DataTable();
                         dtDetails.Columns.Add("InternalShipmentLineNumber", typeof(int));
@@ -1134,7 +1144,23 @@ namespace SCDA.Services
                 return data;
             }
         }
+        internal DataTable GetItemByItemNoMasterItem(string _conString, string itemNo)
+        {
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetItemByItemNoMasterItem]", con);
+                command.CommandType = CommandType.StoredProcedure;
+                command.Parameters.AddWithValue("@ItemNo", itemNo);
 
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
 
     }
 

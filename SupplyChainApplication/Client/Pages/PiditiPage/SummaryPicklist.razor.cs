@@ -193,7 +193,6 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             var updateModel = new AllApprovedModelcs
             {
                 
-                Reasonnya = reasonnya,
                
                 Initial = currentItemForApproved.Initial,
             };

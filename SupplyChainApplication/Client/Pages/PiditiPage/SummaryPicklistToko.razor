@@ -24,7 +24,12 @@ else
         </div>
     </div>
 
-   
+    <div class="row mb-3">
+        <div class="col">
+
+            <button class="btn btn-success" @onclick="ConfirmSelected" disabled="@(!IsAnySelectedBalanced)">Confirm Selected</button>
+        </div>
+    </div>
     <div class="table-responsive">
         <table class="table table-striped table-hover align-middle">
             <thead>

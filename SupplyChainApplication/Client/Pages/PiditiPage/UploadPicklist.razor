@@ -22,9 +22,10 @@
                 
                 @if (loadedData != null)
                 {
+                    <option value="">Pilih site</option>
                     foreach (var item in loadedData.Select(x => new { x.ToSiteId, x.ToSiteName }).Distinct())
                     {
-                        <option value="">Pilih site</option>
+                        
                         <option value="@item.ToSiteId">@item.ToSiteName</option>
                     }
                 }

@@ -46,7 +46,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         {
             token = sessionStorage.GetItem<string>("token");
             isLoading = true;
-            var result = await PiditiService.GetHeaderPicklistToko(token, Convert.ToInt16(loginService.activeUser.location));
+            var result = await PiditiService.GetHeaderPicklistToko("0", loginService.activeUser.location, token);
             if (result.isSuccess)
             {
                 FileResult = result.Data;
@@ -58,7 +58,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private void UpdateGroupedFileResults()
         {
             groupedFileResults = FileResult
-                .Where(item => item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true && item.IdStatus == 2)
+                .Where(item => item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true && item.IdStatus != 1)
                 .GroupBy(x => x.Initial);
         }
 
@@ -112,7 +112,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             var updateModel = new AllApprovedModelcs
             {
 
-                Reasonnya = reasonnya,
+                
 
                 Initial = currentItemForApproved.Initial
             };

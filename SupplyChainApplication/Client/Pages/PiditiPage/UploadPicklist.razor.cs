@@ -1,4 +1,5 @@
-﻿using Irony.Parsing;
+﻿using AntDesign;
+using Irony.Parsing;
 using Microsoft.AspNetCore.Components;
 using SupplyChainApplication.Client.Services.PiditiServices;
 // Add the necessary using directive for QueryModel<>
@@ -11,7 +12,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
     public partial class UploadPicklist : ComponentBase
     {
         private decimal waveNumber;
-        private List<LoadData> loadedData;
+        private List<LoadData> loadedData = new List<LoadData>();
         private string message = "";
         private string messageClass = "";
         private bool isLoading = false;
@@ -45,25 +46,35 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             //    isLoading = false;
         }
 
-       
+
 
 
         private async Task LoadAndDisplayData()
         {
-           
             isLoading = true;
-            var result = await PiditiService.LoadData(token, waveNumber.ToString());
-
-            // Cek apakah loadedData sudah diinisialisasi
-            if (loadedData == null)
+            loadedData.Clear();
+            try
             {
-                loadedData = new List<LoadData>();
+
+                var result = await PiditiService.LoadData(token, waveNumber.ToString());
+
+                if (result.Count != 0)
+                {
+                    foreach (var valuedata in result)
+                    {
+                        if (valuedata.WaveNumber == waveNumber.ToString())
+                        {
+                            loadedData.Add(valuedata);
+                        }
+                    }
+                }
             }
-
-            // Tambahkan hasil baru ke daftar yang ada
-            loadedData.AddRange(result);
-
+            catch (Exception ex)
+            {
+                ex.ToString();
+            }
             isLoading = false;
+
         }
 
         private async Task InsertData()

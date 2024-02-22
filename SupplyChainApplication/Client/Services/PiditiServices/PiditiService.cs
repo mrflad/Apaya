@@ -100,7 +100,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             return res;
         }
 
-        public async Task<ResultModel<List<GetHeaderPicklistToko>>> GetHeaderPicklistToko(string token, decimal toSiteId)
+        public async Task<ResultModel<List<GetHeaderPicklistToko>>> GetHeaderPicklistToko(string idstatus, string toSiteId, string token)
         {
             ResultModel<List<GetHeaderPicklistToko>> res = new ResultModel<List<GetHeaderPicklistToko>>();
 
@@ -110,7 +110,11 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<GetHeaderPicklistToko>>>($"api/PiditiToFacade/GetHeaderPicklistToko/{toSiteId}");
+
+                idstatus = string.Concat("Rahasia" + idstatus);
+
+
+                var result = await _http.GetFromJsonAsync<ResultModel<List<GetHeaderPicklistToko>>>($"api/PiditiToFacade/GetHeaderPicklistToko/{idstatus}/{toSiteId}");
 
                 if (result.isSuccess)
                 {
@@ -446,7 +450,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         }
 
 
-        public async Task<ResultModel<byte[]>> GetDataByWaveNumber(string token, string initials)
+        public async Task<ResultModel<byte[]>> GetDataByWaveNumber(string token, int toSideId, string initials)
         {
             ResultModel<byte[]> res = new ResultModel<byte[]>();
 
@@ -455,7 +459,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
 
-                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiToFacade/GetDataByWaveNumber/{initials}");
+                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiToFacade/GetDataByWaveNumber/{toSideId}/{initials}");
 
                 if (result.isSuccess)
                 {
@@ -485,7 +489,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             return res;
         }
 
-        public async Task<ResultModel<byte[]>> GetDataByWaveNumbertoko(string token, string initials, string noKolis)
+        public async Task<ResultModel<byte[]>> GetDataByWaveNumbertoko(string token, int toSideId, string initials, string noKolis)
         {
             ResultModel<byte[]> res = new ResultModel<byte[]>();
 
@@ -494,7 +498,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
 
-                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiToFacade/GetDataByWaveNumbertoko/{initials}/{noKolis}");
+                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiToFacade/GetDataByWaveNumbertoko/{toSideId}/{initials}/{noKolis}");
 
                 if (result.isSuccess)
                 {
@@ -1367,5 +1371,45 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             return res;
         }
 
+        public async Task<ResultModel<List<Item>>> GetItemByItemNoMasterItem(string token, string itemNo)
+        {
+            ResultModel<List<Item>> res = new ResultModel<List<Item>>();
+
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+
+                var result = await _http.GetFromJsonAsync<ResultModel<List<Item>>>($"api/PiditiToFacade/GetItemByItemNoMasterItem/{itemNo}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+            }
+            return res;
+        }
     }
 }

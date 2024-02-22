@@ -35,18 +35,22 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private string message = "";
 
+        private string iDStatus = "2";
+
         private bool isApprovedPopupVisible = false;
         private string reasonnya;
 
         private List<HistoryInitialWithStatus> historyData;
         private bool isHistoryPopupVisible = false;
         public string token;
+        private List<GetHeaderPicklistToko> selectedItems = new List<GetHeaderPicklistToko>();
 
         protected override async Task OnInitializedAsync()
         {
             token = sessionStorage.GetItem<string>("token");
             isLoading = true;
-            var result = await PiditiService.GetHeaderPicklistToko(token, Convert.ToInt16(loginService.activeUser.location));
+            string tempurl = Base64Encode(iDStatus);
+            var result = await PiditiService.GetHeaderPicklistToko(iDStatus, loginService.activeUser.location, token);
             if (result.isSuccess)
             {
                 FileResult = result.Data;
@@ -54,6 +58,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
             isLoading = false;
         }
+
+      
 
         private void UpdateGroupedFileResults()
         {
@@ -85,16 +91,13 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private void SelectRow(GetHeaderPicklistToko item)
         {
+            selectedIds.Clear(); // Kosongkan list
             if (item != null)
             {
-                if (selectedIds.Contains(item.IdHeaderPicklist))
-                    selectedIds.Remove(item.IdHeaderPicklist);
-                else
-                    selectedIds.Add(item.IdHeaderPicklist);
-
-                StateHasChanged();
+                selectedIds.Add(item.IdHeaderPicklist); // Tambahkan item baru ke list
             }
         }
+
 
         private void OpenApprovedPopup(GetHeaderPicklistToko item)
         {
@@ -104,16 +107,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         public async Task SaveEditApproved()
         {
-            if (string.IsNullOrWhiteSpace(reasonnya))
-            {
-                await JSRuntime.InvokeVoidAsync("alert", "Alasan harus diisi.");
-                return;
-            }
+           
             var updateModel = new AllApprovedModelcs
             {
               
-                Reasonnya = reasonnya,
-                
+               
+      
                 Initial = currentItemForApproved.Initial
             };
 

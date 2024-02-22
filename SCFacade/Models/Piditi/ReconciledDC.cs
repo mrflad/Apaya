@@ -6,6 +6,7 @@
         public int IdDetailPicklist { get; set; }
         public string Initial { get; set; }
         public string WaveNumber { get; set; }
+        public int ToSiteId { get; set; }
         public string ToSiteName { get; set; }
         public string ItemNo { get; set; }
         public string InternalShipmentNumber { get; set; }

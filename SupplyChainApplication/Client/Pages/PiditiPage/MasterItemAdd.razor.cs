@@ -16,7 +16,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private string _itemno;
         private string _itemname;
         private string _barcode;
+        private string _ItemNoSeacrhnya;
         private List<MasterItem> loadedData = new List<MasterItem>(); // Pastikan list ini diinisialisasi
+
+        private List<Item> loadedDataSearch = new List<Item>(); // Pastikan list ini diinisialisasi
         private bool isLoading = false;
 
         private string message = "";
@@ -30,11 +33,21 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         [Inject]
         private IJSRuntime JSRuntime { get; set; }
 
+        private bool dataLoaded = false; // Penanda apakah data sudah dimuat
+        private bool showSearchResults = false;
+
+
 
         public string ItemNo
         {
             get => _itemno;
             set => _itemno = value;
+        }
+
+        public string ItemNoSeacrh
+        {
+            get => _ItemNoSeacrhnya;
+            set => _ItemNoSeacrhnya = value;
         }
 
         public string ItemName
@@ -49,6 +62,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             set => _barcode = value;
         }
         private string token;
+
+        private bool searchResultsLoaded = false;
 
         protected override async Task OnInitializedAsync()
         {
@@ -70,6 +85,56 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             //    }
             //    isLoading = false;
         }
+
+        private async Task SearchDataMasterItem()
+        {
+           
+            showSearchResults = true;
+            StateHasChanged();
+        }
+
+
+        private async Task SearchData()
+        {
+            isLoading = true;
+            StateHasChanged();
+            // Asumsi fungsi ini hanya membutuhkan ItemNo sebagai parameter.
+            var searchResults = await PiditiService.GetItemByItemNoMasterItem(token, ItemNoSeacrh);
+            isLoading = false;
+
+            if (searchResults.isSuccess && searchResults.Data != null)
+            {
+                loadedDataSearch = searchResults.Data.Select(item => new Item
+                {
+                    IdItem = item.IdItem,
+                    ItemNo = item.ItemNo,
+                    ItemName = item.ItemName,
+                    Barcode = item.Barcode
+                }).ToList();
+                searchResultsLoaded = true;
+            }
+            else
+            {
+                loadedDataSearch.Clear();
+                searchResultsLoaded = true; // Ini diubah menjadi true untuk menunjukkan pencarian selesai tapi tidak menemukan data
+            }
+            StateHasChanged();
+        }
+
+
+
+
+        private async Task AddData()
+        {
+
+          
+            showSearchResults = false;
+            searchResultsLoaded = false;
+            ItemNoSeacrh = string.Empty;
+            StateHasChanged();
+
+        }
+
         private async Task LoadAndDisplayData()
         {
             isLoading = true;
@@ -86,9 +151,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             // Menambahkan item baru ke dalam list
             loadedData.Add(newItem);
 
+            dataLoaded = true; // Setelah data berhasil dimuat
+
             isLoading = false;
             StateHasChanged(); // Memaksa UI untuk diupdate lagi setelah data dimuat
         }
+
 
         private async Task InsertData()
         {
@@ -151,6 +219,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 await JSRuntime.InvokeVoidAsync("alert", msg);
                 loadedData.Clear();
+
+                ItemNo = string.Empty;
+                ItemName = string.Empty;
+                Barcode = string.Empty;
 
 
             }
