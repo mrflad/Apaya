@@ -1294,12 +1294,12 @@ public class PiditiDAController : Controller
         }
     }
 
-    [HttpGet("GetDataSJKoli/{initials}")]
-    public async Task<IActionResult> GetDataSJKoli(string initials)
+    [HttpGet("GetDataSJKoli/{initials}/{departurSite}")]
+    public async Task<IActionResult> GetDataSJKoli(string initials, int departurSite)
     {
         try
         {
-            DataTable dataTable = PiditiDAService.GetDataSJKoli(_conString, initials);
+            DataTable dataTable = PiditiDAService.GetDataSJKoli(_conString, initials, departurSite);
             List<KoliData> dataList = new List<KoliData>();
 
             if (dataTable.Rows.Count > 0)
@@ -1328,6 +1328,7 @@ public class PiditiDAController : Controller
             return BadRequest(new ResultModel<List<KoliData>> { Data = null, isSuccess = false, ErrorCode = "99", ErrorMessage = ex.Message });
         }
     }
+
     [HttpGet("GetHistoryInitialWithStatus/{initial}")]
     public async Task<IActionResult> GetHistoryInitialWithStatus(string initial)
     {
@@ -1452,6 +1453,120 @@ public class PiditiDAController : Controller
         {
             return BadRequest(new ResultModel<List<Item>> { Data = null, isSuccess = false, ErrorCode = "99", ErrorMessage = ex.Message });
         }
+    }
+
+    [HttpPost("GetDetailDataDCScale")]
+    public async Task<IActionResult> GetDetailDataDCScale(QueryModel<DataScale> Data)
+    {
+        ResultModel<List<DataScale>> res = new ResultModel<List<DataScale>>();
+        try
+        {
+            DataTable dataTable = PiditiDAService.GetDetailDataDCScale(_conString, Data);
+            List<DataScale> dataList = new List<DataScale>();
+
+            if (dataTable.Rows.Count > 0)
+            {
+                foreach (DataRow row in dataTable.Rows)
+                {
+                    dataList.Add(new DataScale
+                    {
+                        IdHeaderPiclist = Convert.ToInt32(row["IdHeaderPiclist"]),
+                        IdDetailPicklist = Convert.ToInt32(row["IdDetailPicklist"]),
+                        Initial = row["Initial"].ToString(),
+                        WaveNumber = Convert.ToInt32(row["WaveNumber"]),
+                        LineNumber = Convert.ToInt32(row["LineNumber"]),
+                        ToSiteName = row["ToSiteName"].ToString(),
+                        ItemNo = row["ItemNo"].ToString(),
+                        InternalShipmentLineNumber = Convert.ToInt32(row["InternalShipmentLineNumber"]),
+                        InternalShipmentNumber = Convert.ToInt32(row["InternalShipmentNumber"]),
+                        NoKoli = row["NoKoli"].ToString(),
+                        OriginalTotalQtyPicklist = Convert.ToInt32(row["OriginalTotalQtyPicklist"]),
+                        AdjustedQtyPicklist = Convert.ToInt32(row["AdjustedQtyPicklist"]),
+                        Diferent = Convert.ToInt32(row["Diferent"]),
+                        Lottable2 = (row["Lottable2"] != DBNull.Value) ? row["Lottable2"].ToString() : string.Empty,
+                        Description = row["Description"].ToString(),
+                        UOM = row["UOM"].ToString(),
+                        IdStatus = Convert.ToInt32(row["IdStatus"]),
+                        StatusName = row["StatusName"].ToString(),
+                        Remark = row["Remark"].ToString()
+                    });
+                }
+
+                res.Data = dataList;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+            }
+            else
+            {
+                res.Data = null;
+                res.isSuccess = true;
+                res.ErrorCode = "01";
+                res.ErrorMessage = "Fetch Empty";
+            }
+        }
+        catch (Exception ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+        }
+
+        return Ok(res);
+    }
+
+    [HttpPost("InsertDataRekonsileDCScale")]
+    public async Task<IActionResult> InsertDataRekonsileDCScale(QueryModel<DataScale> Data)
+    {
+        ResultModel<bool> res = new ResultModel<bool>();
+        try
+        {
+            bool dataTable = PiditiDAService.InsertDataRekonsileDCScale(Data, _conString);
+
+            res.Data = dataTable;
+            res.isSuccess = true;
+            res.ErrorCode = "00";
+            res.ErrorMessage = "";
+
+        }
+        catch (Exception ex)
+        {
+            res.Data = false;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+        }
+
+        return Ok(res);
+    }
+
+
+    [HttpPost("UpdateDetailDataDCScale")]
+    public async Task<IActionResult> UpdateDetailDataDCScale(QueryModel<List<DataScale>> Data)
+    {
+        ResultModel<bool> res = new ResultModel<bool>();
+        try
+        {
+            DataTable DataList = PiditiDAService.ListToDataTable<DataScale>(Data.Data, Data.userEmail, Data.userAction, Data.userActionDate, "");
+            int site = Data.Data.FirstOrDefault()?.DepartureSite ?? 10062;
+
+            bool dataTable = PiditiDAService.UpdateDetailDataDCScale(site, Data.userEmail, DataList, _conString);
+            res.Data = dataTable;
+            res.isSuccess = true;
+            res.ErrorCode = "00";
+            res.ErrorMessage = "";
+
+        }
+        catch (Exception ex)
+        {
+            res.Data = false;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+        }
+
+        return Ok(res);
     }
 
 

@@ -41,7 +41,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
         Task<ResultModel<byte[]>> GetDataByWaveNumber(string token, int toSideId, string initials);
 
-        Task<ResultModel<byte[]>> GetDataSJKoli(string token, string initials);
+        Task<ResultModel<byte[]>> GetDataSJKoli(string token, string initials, int departurSite);
 
 
         Task<ResultModel<byte[]>> GetDataByWaveNumbertoko(string token, int toSideId, string initials, string noKolis);
@@ -83,6 +83,14 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         Task<ResultModel<ReturnMessageInsertDC>> InsertHeaderAndDetailDataToko(string token, QueryModel<HeaderDetailDataTokoModelInsert> File);
 
         Task<ResultModel<List<Item>>> GetItemByItemNoMasterItem(string token, string itemNo);
+
+        Task<ResultModel<List<DataScale>>> GetDetailDataDCScale(QueryModel<DataScale> File, string token);
+
+        Task<ResultModel<bool>> InsertDataRekonsileDCScale(QueryModel<DataScale> File, string token);
+
+        Task<ResultModel<bool>> SentDataScale(QueryModel<List<DataScale>> File, string token);
+
+        Task<ResultModel<bool>> UpdateDetailDataDCScale(QueryModel<List<DataScale>> File, string token);
 
     }
 }

@@ -3,6 +3,7 @@ using System.Data;
 using System.Reflection;
 using System.Reflection.PortableExecutable;
 using Microsoft.Data.SqlClient;
+using SCDA.Models.DbModel;
 using SCDA.Models.Piditi;
 
 namespace SCDA.Services
@@ -11,6 +12,30 @@ namespace SCDA.Services
     public class PiditiDAService
     {
         private static object _lockObject = new object();
+
+        public DataTable ListToDataTable<T>(List<T> list, string auditUser, string auditAction, DateTime auditDate, string _tableName)
+        {
+            DataTable dt = new DataTable(_tableName);
+
+            foreach (PropertyInfo info in typeof(T).GetProperties())
+            {
+                dt.Columns.Add(new DataColumn(info.Name, Nullable.GetUnderlyingType(info.PropertyType) ?? info.PropertyType));
+            }
+
+            foreach (T t in list)
+            {
+                DataRow row = dt.NewRow();
+
+                foreach (PropertyInfo info in typeof(T).GetProperties())
+                {
+                    row[info.Name] = info.GetValue(t, null) ?? DBNull.Value;
+                }
+
+                dt.Rows.Add(row);
+            }
+            return dt;
+
+        }
 
         internal string Base64Decode(string base64EncodedData)
         {
@@ -41,7 +66,6 @@ namespace SCDA.Services
             }
             return data;
         }
-
 
         internal DataTable GetReconciledDCHeader(string _conString, string departureSite, string initials)
         {
@@ -1049,7 +1073,7 @@ namespace SCDA.Services
         }
 
 
-        internal DataTable GetDataSJKoli(string _conString, string initials)
+        internal DataTable GetDataSJKoli(string _conString, string initials, int departurSite)
         {
             DataTable data = new DataTable();
             using (SqlConnection con = new SqlConnection(_conString))
@@ -1059,6 +1083,7 @@ namespace SCDA.Services
                 command.CommandType = CommandType.StoredProcedure;
                 command.CommandTimeout = 1000; // Atur sesuai kebutuhan
                 command.Parameters.AddWithValue("@Initials", initials);
+                command.Parameters.AddWithValue("@DepartureSite", departurSite);
 
                 SqlDataAdapter da = new SqlDataAdapter();
                 da.SelectCommand = command;
@@ -1161,6 +1186,115 @@ namespace SCDA.Services
             }
             return data;
         }
+
+        internal DataTable GetDetailDataDCScale(string _conString, QueryModel<DataScale> Data)
+        {
+            DataTable data = new DataTable();
+            try
+            {
+                using (SqlConnection con = new SqlConnection(_conString))
+                {
+                    con.Open();
+                    SqlCommand command = new SqlCommand("[Piditi].[GetDetailDataDCScale]", con);
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandTimeout = 1000;
+                    command.Parameters.AddWithValue("@IdHeaderPicklist", Data.Data.IdHeaderPiclist);
+                    command.Parameters.AddWithValue("@DepartureSite", Data.Data.DepartureSite);
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(data);
+                    con.Close();
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.ToString();
+                throw;
+            }
+            return data;
+        }
+
+        internal bool InsertDataRekonsileDCScale(QueryModel<DataScale> data, string _conString)
+        {
+            lock (_lockObject)
+            {
+                bool conBool = false;
+                using (SqlConnection con = new SqlConnection(_conString))
+                {
+                    con.Open();
+                    SqlCommand command = new SqlCommand();
+
+                    try
+                    {
+                        command.Connection = con;
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.CommandText = "[Piditi].[InsertDataRekonsileDCScale]";
+                        command.CommandTimeout = 1000;
+
+                        command.Parameters.Clear();
+                        command.Parameters.AddWithValue("@Initial", data.Data.Initial);
+                        command.Parameters.AddWithValue("@DepartureSite", data.Data.DepartureSite);
+                        command.Parameters.AddWithValue("@AuditUsername", data.userEmail);
+
+                        int ret = command.ExecuteNonQuery();
+
+                        if (ret >= 0)
+                            conBool = true;
+                    }
+                    catch (SqlException ex)
+                    {
+                        throw ex;
+                    }
+                    finally
+                    {
+                        con.Close();
+                    }
+                }
+                return conBool;
+            }
+        }
+
+        internal bool UpdateDetailDataDCScale(int DepartureSite, string UserEmail, DataTable Data, string _conString)
+        {
+            lock (_lockObject)
+            {
+                bool conBool = false;
+                using (SqlConnection con = new SqlConnection(_conString))
+                {
+                    con.Open();
+                    SqlCommand command = new SqlCommand();
+
+                    try
+                    {
+                        command.Connection = con;
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.CommandText = "[Piditi].[UpdateDetailDataDCScale]";
+                        command.CommandTimeout = 1000;
+
+                        command.Parameters.Clear();
+                        command.Parameters.AddWithValue("@Data", Data);
+                        command.Parameters.AddWithValue("@DepartureSite", DepartureSite);
+                        command.Parameters.AddWithValue("@AuditUsername", "randy.kautsar");
+
+                        int ret = command.ExecuteNonQuery();
+
+                        if (ret >= 0)
+                            conBool = true;
+                    }
+                    catch (SqlException ex)
+                    {
+                        throw ex;
+                    }
+                    finally
+                    {
+                        con.Close();
+                    }
+                }
+                return conBool;
+            }
+        }
+
 
     }
 

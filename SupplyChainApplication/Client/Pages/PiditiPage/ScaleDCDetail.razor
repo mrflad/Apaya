@@ -1,0 +1,204 @@
+﻿@using Microsoft.AspNetCore.Components.Web
+@inject IPiditiService PiditiServices
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/ScaleDCDetail/{IdHeaderPicklist}"
+
+
+
+<h3>Scale DC Detail</h3>
+
+<br />
+@if (alertMessage != null)
+{
+    <div class="alert alert-danger" role="alert">
+        @alertMessage
+    </div>
+}
+
+<div class="d-flex">
+    <button type="button" class="btn btn-success me-2" @onclick="@(() => ApproveHeaderAsync(1))">Sent</button>
+</div>
+
+<br />
+<br />
+<div class="row">
+    <div class="col-md-12">
+        <table class="table">
+            <tbody>
+                <tr>
+                    <td><strong>Initial</strong></td>
+                    <td>:</td>
+                    @if (FileResult.Any())
+                    {
+                        <td>@FileResult.FirstOrDefault().Initial</td>
+                    }
+                </tr>
+                <tr>
+                    <td><strong>To Site Name</strong></td>
+                    <td>:</td>
+                    @if (FileResult.Any())
+                    {
+                        <td>@FileResult.FirstOrDefault().ToSiteName</td>
+                    }
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (isModalVisible)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmation</h5>
+                    <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsync(false))"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to proceed?</p>
+                    <br />
+                    @if (remarkReject == true)
+                    {
+                        <div class="alert alert-danger" role="alert">
+                            @alertMessageRemark
+                        </div>
+                    }
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsync(false))">No</button>
+                    <button type="button" class="btn btn-primary" @onclick="@(() => HandleUserChoiceAsync(true))">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+<br />
+
+<hr />
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr class="align-text-top">
+                <th class="d-none">Id</th>
+                <th>Wave Number</th>
+                <th>No Koli</th>
+                <th>Line Number</th>
+
+                <th>Shipment Line Number</th>
+                <th>Shipment Number</th>
+                <th>Item No</th>
+                <th>Item Name</th>
+                <th>Qty</th>
+                <th>Status</th>
+                <th>Remark</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var data in FileResult)
+            {
+                <tr>
+                    <td class="d-none">@data.IdDetailPicklist.ToString()</td>
+                    <td>@data.WaveNumber.ToString()</td>
+                    <td>@data.NoKoli</td>
+                    <td>@data.LineNumber</td>
+                    <td>@data.InternalShipmentLineNumber</td>
+                    <td>@data.InternalShipmentNumber</td>
+                    <td>@data.ItemNo</td>
+                    <td>@data.Description</td>
+                    <td>@data.AdjustedQtyPicklist</td>
+                    <td>@data.StatusName</td>
+                    <td>@data.Remark</td>
+                    <td>
+                        <button class="btn btn-warning m-1" @onclick="() => EditStatus(data.IdDetailPicklist,data.NoKoli, data.LineNumber, data.InternalShipmentLineNumber,data.IdStatus, data.Remark, data.ItemNo, data.Description)" 
+                            data-toggle="modal" data-target="#incidentAccidentPreviewModalStataus">Edit</button>
+                    </td>
+                </tr>
+            }
+
+        </tbody>
+    </table>
+
+</div>
+
+
+<div id="incidentAccidentPreviewModalStataus" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Update Status</h5>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="form-group row mb-2" hidden>
+                        <label for="ItemNo" class="col-sm-4 col-form-label">Id</label>
+                        <div class="col-sm-6">
+                            <input type="text" class="form-control" id="ItemNo" disabled="disabled" placeholder="@idDetailPicklistEdit" @bind="@idDetailPicklistEdit" />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-2">
+                        <label for="ItemNo" class="col-sm-4 col-form-label">No Koli</label>
+                        <div class="col-sm-8">
+                            <input type="text" class="form-control" id="ItemNo" disabled="disabled" placeholder="@NoKoliEdit" @bind="@NoKoliEdit" />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-2">
+                        <label for="ItemNo" class="col-sm-4 col-form-label"> Line Number</label>
+                        <div class="col-sm-8">
+                            <input type="text" class="form-control" id="ItemNo" disabled="disabled" placeholder="@LineNumberEdit" @bind="@LineNumberEdit" />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-2">
+                        <label for="ItemNo" class="col-sm-4 col-form-label">Internal Shipment Line Number</label>
+                        <div class="col-sm-8">
+                            <input type="text" class="form-control" id="ItemNo" disabled="disabled" placeholder="@InternalShipmentLineNumberEdit" @bind="@InternalShipmentLineNumberEdit" />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-2">
+                        <label for="ItemNo" class="col-sm-4 col-form-label">Id Item</label>
+                        <div class="col-sm-8">
+                            <input type="text" class="form-control" id="ItemNo" disabled="disabled" placeholder="@idItemEdit" @bind="@idItemEdit" />
+                        </div>
+                     </div>
+                    <div class="form-group row mb-2">
+                        <label for="ItemNo" class="col-sm-4 col-form-label">Item Name</label>
+                        <div class="col-sm-8">
+                            <input type="text" class="form-control" id="ItemNo" disabled="disabled" placeholder="@ItemNameEdit" @bind="@ItemNameEdit" />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-2">
+                        <label for="ItemData" class="col-sm-4 col-form-label">Status</label>
+                        <div class="col-sm-8">
+                            <select class="form-select" id="exampleFormControlSelect1" @bind="IdStatusEdit">
+                                <option value="11">Send</option>
+                                <option value="12">Not Send</option>
+                                <option value="13">Closed</option>
+                                <option value="14">Not Closed</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-dismiss="modal" @onclick="@(() => ApproveHeaderAsync(2))">Ok</button>
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}

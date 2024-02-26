@@ -31,11 +31,10 @@
 </style>
 
 <div class="reconsile-page">
-    <h3>Hasil Reconsile Checker</h3>
+    <h3>Hasil Reconsile Checker <Icon Type="reload" Theme="outline" OnClick="OnInitializedAsync" /></h3>
+    <br>
     <div style="display: flex; flex-direction: column; align-items: flex-start;">
         <span><strong>Initial:</strong> @Initial</span>
-        <!-- Pastikan ReconsileDcs tidak null dan memiliki item sebelum mengakses ToSiteName -->
-        <br>
         @if (ReconsileDcs != null && ReconsileDcs.Any())
         {
             <span><strong>Site Name:</strong> @ReconsileDcs.First().ToSiteName</span>
@@ -116,7 +115,6 @@
                       
                         <th>Wave Number</th>
                         <th> To Side Id </th>
-                        <th>To Site Name</th>
                         <th>Item No</th>
                         <th>Description</th>
                         <th>Internal Shipment Number</th>
@@ -145,7 +143,6 @@
                            
                             <td>@item.WaveNumber</td>
                             <td>@item.ToSiteId</td>
-                            <td>@item.ToSiteName</td>
                             <td>@item.ItemNo</td>
                             <td>@item.Description</td>
                             <td>@item.InternalShipmentNumber</td>

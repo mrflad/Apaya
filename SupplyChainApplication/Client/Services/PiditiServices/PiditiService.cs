@@ -1265,7 +1265,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         }
 
 
-        public async Task<ResultModel<byte[]>> GetDataSJKoli(string token, string initials)
+        public async Task<ResultModel<byte[]>> GetDataSJKoli(string token, string initials, int departurSite)
         {
             ResultModel<byte[]> res = new ResultModel<byte[]>();
 
@@ -1275,7 +1275,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
 
-                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiToFacade/GetDataSJKoli/{initials}");
+                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiToFacade/GetDataSJKoli/{initials}/{departurSite}");
 
                 if (result.isSuccess)
                 {
@@ -1409,6 +1409,114 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
                 res.ErrorMessage = ex.Message;
 
             }
+            return res;
+        }
+
+        public async Task<ResultModel<List<DataScale>>> GetDetailDataDCScale(QueryModel<DataScale> Data, string token)
+        {
+            ResultModel<List<DataScale>> res = new ResultModel<List<DataScale>>();
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<DataScale>>("api/PiditiToFacade/GetDetailDataDCScale", Data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<DataScale>>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+
+            return res;
+        }
+
+        public async Task<ResultModel<bool>> InsertDataRekonsileDCScale(QueryModel<DataScale> Data, string token)
+        {
+            ResultModel<bool> res = new ResultModel<bool>();
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<DataScale>>("api/PiditiToFacade/InsertDataRekonsileDCScale", Data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<bool>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = false;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+
+            return res;
+        }
+
+        public async Task<ResultModel<bool>> SentDataScale(QueryModel<List<DataScale>> Data, string token)
+        {
+            ResultModel<bool> res = new ResultModel<bool>();
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<List<DataScale>>>("api/PiditiToFacade/SentDataScale", Data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<bool>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = false;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+
+            return res;
+        }
+
+        public async Task<ResultModel<bool>> UpdateDetailDataDCScale(QueryModel<List<DataScale>> Data, string token)
+        {
+            ResultModel<bool> res = new ResultModel<bool>();
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<List<DataScale>>>("api/PiditiToFacade/UpdateDetailDataDCScale", Data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<bool>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = false;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+
             return res;
         }
     }

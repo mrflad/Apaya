@@ -22,7 +22,15 @@ namespace SCFacade.Controllers
         private List<string[]> ParsedData = new List<string[]>();
         private DataTable TempDataTable = new DataTable();
         private int numberOfColumns = 9;
-       
+        PiditiService PiditiService = new PiditiService();
+        private string client_id = string.Empty;
+        private string client_secret = string.Empty;
+        private string resource = string.Empty;
+        private string url = string.Empty;
+        private string urlpacking_container = string.Empty;
+        private string urlclose_container = string.Empty;
+        private string ReportServiceWave = string.Empty;
+
 
 
         public SCFacadePiditiController(HttpClient http, IConfiguration config)
@@ -30,11 +38,18 @@ namespace SCFacade.Controllers
             var handler = new HttpClientHandler
             {
                 UseDefaultCredentials = true,
-                Credentials = new NetworkCredential("tegar.wirawan", "honeywell1")
+                Credentials = new NetworkCredential(config.GetValue<string>("Auth:UserReportService"), config.GetValue<string>("Auth:PassReportService"))
 
             };
             _http = new HttpClient(handler) { BaseAddress = new Uri(config.GetValue<string>("BaseUri:SCBR")) };
-           
+            client_id = config.GetValue<string>("ScaleAuth:client_id");
+            client_secret = config.GetValue<string>("ScaleAuth:client_secret");
+            resource = config.GetValue<string>("ScaleAuth:resource");
+            url = config.GetValue<string>("ScaleAuth:url");
+            urlpacking_container = config.GetValue<string>("ScaleAuth:urlpacking_container");
+            urlclose_container = config.GetValue<string>("ScaleAuth:urlclose_container");
+            ReportServiceWave = config.GetValue<string>("BaseUri:ReportServiceWave");
+
         }
 
 
@@ -682,7 +697,6 @@ namespace SCFacade.Controllers
 
             try
             {
-
                 var re = await _http.PostAsJsonAsync<QueryModel<HeaderDetailDataDCModel>>("api/PiditiBR/InsertHeaderAndDetailDataDC", File);
                 var result = await re.Content.ReadFromJsonAsync<ResultModel<ReturnMessageInsertDC>>();
 
@@ -754,7 +768,8 @@ namespace SCFacade.Controllers
         [HttpGet("LoadData/{waveNumber}")]
         public async Task<IActionResult> LoadData([FromHeader(Name = "Authorization")] string token, string waveNumber)
         {
-            string url = $"http://reportservice.mitra10.com/ReportServer/Pages/ReportViewer.aspx?%2fILS%2fManagementTR%2fRP36_PACKING_REPORT&WAREHOUSE=10062&WAVE_NUMBER={waveNumber}&TRAILING_STS=&rs:Format=Pipe";
+            //string url = $"http://reportservice.mitra10.com/ReportServer/Pages/ReportViewer.aspx?%2fILS%2fManagementTR%2fRP36_PACKING_REPORT&WAREHOUSE=10062&WAVE_NUMBER={waveNumber}&TRAILING_STS=&rs:Format=Pipe";
+            string url = ReportServiceWave + waveNumber + "&TRAILING_STS=&rs:Format=Pipe";
             DataTable TempDataTable = new DataTable();
             List<LoadData> ddList = new List<LoadData>();
 
@@ -769,7 +784,7 @@ namespace SCFacade.Controllers
                         while (!reader.EndOfStream)
                         {
                             var line = await reader.ReadLineAsync();
-                            if (!line.Contains("PACKING REPORT (SCALE)") && !line.Contains("Printed By : MITRA10HO\\tegar.wirawan") && !line.Contains("ReportTitle") && !line.Contains("WAVE_NUMBER") && !line.Contains("INTERNAL_SHIPMENT_NUMBER") && !line.Contains("TO_SITE_ID") && !line.Contains("TO_SITE_NAME") && !line.Contains("ITEM") && !line.Contains("DESCRIPTION") && !line.Contains("LOTTABLE_2") && !line.Contains("TOTAL_QTY") && line.Trim() != "")
+                            if (!line.Contains("PACKING REPORT (SCALE)") && !line.Contains("Printed By : MITRA10HO") && !line.Contains("ReportTitle") && !line.Contains("WAVE_NUMBER") && !line.Contains("INTERNAL_SHIPMENT_NUMBER") && !line.Contains("TO_SITE_ID") && !line.Contains("TO_SITE_NAME") && !line.Contains("ITEM") && !line.Contains("DESCRIPTION") && !line.Contains("LOTTABLE_2") && !line.Contains("TOTAL_QTY") && line.Trim() != "")
                             {
                                 string[] ct = line.Split('|');
                                 LoadData dd = new LoadData();
@@ -1440,15 +1455,16 @@ namespace SCFacade.Controllers
 
             return actionResult;
         }
-        [HttpGet("GetDataSJKoli/{initials}")]
-        public async Task<IActionResult> GetDataSJKoli([FromHeader(Name = "Authorization")] string token, string initials)
+
+        [HttpGet("GetDataSJKoli/{initials}/{departurSite}")]
+        public async Task<IActionResult> GetDataSJKoli([FromHeader(Name = "Authorization")] string token, string initials, int departurSite)
         {
             ResultModel<byte[]> res = new ResultModel<byte[]>();
             IActionResult actionResult = null;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiBR/GetDataSJKoli/{initials}");
+                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiBR/GetDataSJKoli/{initials}/{departurSite}");
 
                 if (result.isSuccess)
                 {
@@ -1483,6 +1499,7 @@ namespace SCFacade.Controllers
             }
             return actionResult;
         }
+
         [HttpGet("GetHistoryInitialWithStatus/{initial}")]
         public async Task<IActionResult> GetHistoryInitialWithStatus([FromHeader(Name = "Authorization")] string token, string initial)
         {
@@ -1606,6 +1623,199 @@ namespace SCFacade.Controllers
                 actionResult = BadRequest(res);
             }
 
+            return actionResult;
+        }
+
+        [HttpPost("GetDetailDataDCScale")]
+        public async Task<IActionResult> GetDetailDataDCScale(QueryModel<DataScale> Data)
+        {
+            ResultModel<List<DataScale>> res = new ResultModel<List<DataScale>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<DataScale>>($"api/PiditiBR/GetDetailDataDCScale", Data);
+
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<DataScale>>>();
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("InsertDataRekonsileDCScale")]
+        public async Task<IActionResult> InsertDataRekonsileDCScale(QueryModel<DataScale> Data)
+        {
+            ResultModel<bool> res = new ResultModel<bool>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<DataScale>>($"api/PiditiBR/InsertDataRekonsileDCScale", Data);
+
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<bool>>();
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = false;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("SentDataScale")]
+        public async Task<IActionResult> SentDataScale(QueryModel<List<DataScale>> Data)
+        {
+            ResultModel<bool> res = new ResultModel<bool>();
+            IActionResult actionResult = null;
+            List<Task<DataScaleContainer>> tasks = new List<Task<DataScaleContainer>>();
+            List<Task<DataScaleContainerClose>> tasksClose = new List<Task<DataScaleContainerClose>>();
+
+            try
+            {
+                string token = PiditiService.GetToken(url, client_id, client_secret, resource);
+                if (token != string.Empty && token != null)
+                {
+
+                    List<DataScaleContainer> DataScale = await PiditiService.ProcessDataScale(_http, Data.Data);
+                    int warehouse = Data.Data.Select(item => item.DepartureSite).FirstOrDefault();
+
+                    if (DataScale.Count != 0)
+                    {
+                        foreach (var val in DataScale)
+                        {
+                            Task<DataScaleContainer> task = PiditiService.SentDataScale(urlpacking_container, val, token, warehouse.ToString());
+                            tasks.Add(task);
+                        }
+                        await Task.WhenAll(tasks);
+                    }
+
+                    if (tasks.Count != 0)
+                    {
+                        foreach (var valData in Data.Data)
+                        {
+                            var PartialError = tasks.Where(data => data.Result.ContainerId == valData.NoKoli + valData.LineNumber.ToString() + valData.InternalShipmentLineNumber.ToString()).FirstOrDefault().Result.PartialError;
+
+                            if (PartialError == "")
+                            {
+                                valData.IdStatus = 11;
+                            }
+                            else
+                            {
+                                valData.IdStatus = 12;
+                                valData.Remark = PartialError;
+                            }
+                        }
+
+                        await _http.PostAsJsonAsync<QueryModel<List<DataScale>>>($"api/PiditiBR/UpdateDetailDataDCScale", Data);
+                    }
+
+
+
+
+                    List<DataScaleContainerClose> DataScaleClose = await PiditiService.ProcessCloseDataScale(_http, Data.Data);
+
+                    if (DataScaleClose.Count != 0)
+                    {
+                        foreach (var val in DataScaleClose)
+                        {
+                            Task<DataScaleContainerClose> task = PiditiService.CloseDataScale(urlclose_container, val, token, warehouse.ToString());
+                            tasksClose.Add(task);
+                        }
+                        await Task.WhenAll(tasksClose);
+                    }
+
+
+
+                    if (tasksClose.Count != 0)
+                    {
+                        foreach (var valData in Data.Data)
+                        {
+                            var PartialError = tasksClose.FirstOrDefault(data => data.Result.ContainerId == valData.NoKoli + valData.LineNumber.ToString() + valData.InternalShipmentLineNumber.ToString());
+                            string partialErrorMessage = PartialError?.Result?.Message;
+                            if (partialErrorMessage != null)
+                            {
+                                if (partialErrorMessage.Contains("MSG"))
+                                {
+                                    valData.IdStatus = 13;
+                                    valData.Remark = "Closed";
+                                }
+                                else
+                                {
+                                    valData.IdStatus = 14;
+                                    valData.Remark = partialErrorMessage;
+                                }
+                            }
+                        }
+
+                        await _http.PostAsJsonAsync<QueryModel<List<DataScale>>>($"api/PiditiBR/UpdateDetailDataDCScale", Data);
+                    }
+                }
+
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = false;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("UpdateDetailDataDCScale")]
+        public async Task<IActionResult> UpdateDetailDataDCScale(QueryModel<List<DataScale>> Data)
+        {
+            ResultModel<bool> res = new ResultModel<bool>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<List<DataScale>>>($"api/PiditiBR/UpdateDetailDataDCScale", Data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<bool>>();
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = false;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
             return actionResult;
         }
     }

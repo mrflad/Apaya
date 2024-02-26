@@ -1475,15 +1475,15 @@ namespace SCBR.Controllers
             return actionResult;
         }
 
-        [HttpGet("GetDataSJKoli/{initials}")]
-        public async Task<IActionResult> GetDataSJKoli(string initials)
+        [HttpGet("GetDataSJKoli/{initials}/{departurSite}")]
+        public async Task<IActionResult> GetDataSJKoli(string initials, int departurSite)
         {
             ResultModel<byte[]> res = new ResultModel<byte[]>();
             IActionResult actionResult = null;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<KoliData>>>($"api/PiditiDA/GetDataSJKoli/{initials}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<KoliData>>>($"api/PiditiDA/GetDataSJKoli/{initials}/{departurSite}");
 
                 if (result.isSuccess)
                 {
@@ -1649,6 +1649,97 @@ namespace SCBR.Controllers
                 actionResult = BadRequest(res);
             }
 
+            return actionResult;
+        }
+
+
+        [HttpPost("GetDetailDataDCScale")]
+        public async Task<IActionResult> GetDetailDataDCScale(QueryModel<DataScale> Data)
+        {
+            ResultModel<List<DataScale>> res = new ResultModel<List<DataScale>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<DataScale>>($"api/PiditiDA/GetDetailDataDCScale", Data);
+
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<DataScale>>>();
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("InsertDataRekonsileDCScale")]
+        public async Task<IActionResult> InsertDataRekonsileDCScale(QueryModel<DataScale> Data)
+        {
+            ResultModel<bool> res = new ResultModel<bool>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<DataScale>>($"api/PiditiDA/InsertDataRekonsileDCScale", Data);
+
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<bool>>();
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = false;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("UpdateDetailDataDCScale")]
+        public async Task<IActionResult> UpdateDetailDataDCScale(QueryModel<List<DataScale>> Data)
+        {
+            ResultModel<bool> res = new ResultModel<bool>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<List<DataScale>>>($"api/PiditiDA/UpdateDetailDataDCScale", Data);
+
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<bool>>();
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = false;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
             return actionResult;
         }
 

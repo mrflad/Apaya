@@ -63,13 +63,22 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         protected override async Task OnInitializedAsync()
         {
-            token = sessionStorage.GetItem<string>("token");
             isLoading = true;
-            GetDataDO(Base64Decode(DepartureSite));
-            var result = await PiditiService.GetReconciledDCHeader(token, DepartureSite, Initial);
-            if (result.isSuccess)
+            try
             {
-                ReconsileDcs = result.Data;
+                token = sessionStorage.GetItem<string>("token");
+
+                GetDataDO(Base64Decode(DepartureSite));
+                var result = await PiditiService.GetReconciledDCHeader(token, DepartureSite, Initial);
+                if (result.isSuccess)
+                {
+                    ReconsileDcs = result.Data;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                await JSRuntime.InvokeVoidAsync("alert", ex.Message);
             }
             isLoading = false;
         }
@@ -234,7 +243,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private async Task GetDataSJKoli()
         {
-            var result = await PiditiService.GetDataSJKoli(token, Initial);
+            var result = await PiditiService.GetDataSJKoli(token, Initial, Convert.ToInt16(loginService.activeUser.location));
             if (result.isSuccess && result.Data != null)
             {
                 using (var stream = new MemoryStream(result.Data))

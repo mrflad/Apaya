@@ -1,0 +1,136 @@
+﻿@page "/ScaleDC"
+@using Microsoft.AspNetCore.Components.Web
+@using SupplyChainApplication.Client.Services
+@inject IPiditiService PiditiServices
+@inject NavigationManager navigate
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+<style>
+    .reconsile-page .dynamic-modal {
+        max-width: 100%;
+        width: auto;
+    }
+
+    .reconsile-page .notes p {
+        margin: 2px 0;
+        font-style: italic;
+    }
+
+    .modal-body-custom {
+        font-size: 0.9rem;
+    }
+
+    .info-row {
+        margin-bottom: 10px;
+    }
+
+    .info-title {
+        font-weight: bold;
+        display: inline-block;
+        min-width: 120px;
+    }
+</style>
+
+<div class="reconsile-page">
+    @if (isLoading)
+    {
+        <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+            <PiditiApplication.Client.Shared.SplashScreen></PiditiApplication.Client.Shared.SplashScreen>
+        </div>
+    }
+    else
+    {
+        <h3>Scale Data</h3>
+        <div class="row">
+            <div class="col-md-4 ms-auto mb-3">
+                <input type="text" class="form-control" placeholder="Search..." @bind="SearchTerm" @bind:event="oninput" />
+            </div>
+        </div>
+        <br>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Initial</th>
+                        <th scope="col">Wave Number</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Status Picking</th>
+                        <th hidden scope="col">IdStatus</th>
+                        <th scope="col" class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (groupedFileResults != null && groupedFileResults.Any())
+                    {
+                        @foreach (var group in groupedFileResults)
+                        {
+                            <tr>
+                                <td>@FileResult.Where(initial => initial.IdHeaderPicklist == Convert.ToInt32(group.Key)).FirstOrDefault().Initial </td>
+                                <td>@string.Join(", ", group.Select(x => x.WaveNumber))</td>
+                                <td>@group.FirstOrDefault()?.StatusName</td>
+                               
+                                <td>@(group.FirstOrDefault()?.IsBalanced == true ? "Selesai" : "Proses")</td>
+                                <td hidden>@group.FirstOrDefault()?.IdStatus</td>
+                                <td class="text-center">
+                                    <button class="btn btn-warning" @onclick="() => NavigateToReconsileDC(group.Key)">Detail</button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="6" class="text-center">Tidak ada data</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (isRejectPopupVisible && currentItemForReject != null)
+        {
+            <div class="modal d-block">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Reject Picklist</h5>
+                            <button type="button" class="close" @onclick="() => isRejectPopupVisible = false">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body modal-body-custom">
+                            <div class="info-row"><span class="info-title">Initial:</span> @currentItemForReject.WaveNumber</div>
+                            <div class="info-row"><span class="info-title">Initial:</span> @currentItemForReject.Initial</div>
+                            <input type="text" class="form-control" @bind="reasonnya" placeholder="Alasan">
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" @onclick="SaveEdit">Save Changes</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        @if (isApprovedPopupVisible && currentItemForApproved != null)
+        {
+            <div class="modal d-block">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Reject Picklist</h5>
+                            <button type="button" class="close" @onclick="() => isApprovedPopupVisible = false">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body modal-body-custom">
+                            <div class="info-row"><span class="info-title">Initial:</span> @currentItemForApproved.WaveNumber</div>
+                            <div class="info-row"><span class="info-title">Initial:</span> @currentItemForApproved.Initial</div>
+                            <input type="text" class="form-control" @bind="reasonnya" placeholder="Alasan">
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" @onclick="SaveEditApproved">Save Changes</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>
