@@ -128,6 +128,18 @@
                                 <td>@data.TaskEnd.ToString("dd-MM-yyyy")</td>
                             </tr>
                             <tr>
+                                <td>Task End (Actual)</td>
+                                <td>:</td>
+                                @if(@data.MaxDateUpload != DateTime.MinValue)
+                                {
+                                    <td>@data.MaxDateUpload.ToString("dd-MM-yyyy")</td>
+                                }
+                                else
+                                {
+                                    <td></td>
+                                }
+                            </tr>
+                            <tr>
                                 <td>Task Detail</td>
                                 <td>:</td>
                                 <td>@data.Description.ToString()</td>
