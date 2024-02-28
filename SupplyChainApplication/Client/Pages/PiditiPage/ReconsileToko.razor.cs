@@ -87,7 +87,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private string GetRowStyle(ReconciledTokoHeader item)
         {
             if (item.Diferent < 0) return "background-color: #ffeb3b;";
-            if (item.StatusName == "Cancel Toko")
+            if (item.StatusName == "Cancel Toko" || item.StatusName == "Cancel DC")
             {
                 return "background-color: #964B00; color: white;";
             }

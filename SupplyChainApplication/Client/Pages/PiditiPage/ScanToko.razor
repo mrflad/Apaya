@@ -5,53 +5,98 @@
 <div class="container mt-3">
     <div class="mb-3">
         <label for="waveNumber" class="form-label">No Koli:</label>
-        <input type="text" class="form-control" id="waveNumber" @bind="NoKoli" />
+        <input type="text" class="form-control" id="waveNumber" @bind="NoKoli" @oninput="HandleInputNoKoli" />
     </div>
 
-    <div class="mb-3">
-        <label for="barcode" class="form-label">Barcode:</label>
-        <div class="input-group">
-            <input type="text" class="form-control" id="barcode" @bind="Barcode" @oninput="HandleInput" />
-            <button class="btn btn-danger" @onclick="ClearBarcode">Delete</button>
-        </div>
-    </div>
+    
 
-    @if (itemDetails != null && itemDetails.Count > 0)
-    {
-        <ul class="list-group">
-            @foreach (var item in itemDetails)
-            {
-                <li class="list-group-item">
-                    <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center">
-                        <div class="flex-grow-1 mb-2 mb-lg-0">
-                            @{
-                                if (DataItemErr.Where(data => data == item.ItemNo).Any() == false)
-                                {
-                                    <div><strong>Item No:</strong> @item.ItemNo</div>
-                                    <div><strong>Item Name:</strong> @item.Description</div>
-                                    <div><strong>Initial:</strong> @item.Initial</div>
-                                
-                                }else{
-                                    <div style="color:red"><strong>Item No:</strong> @item.ItemNo</div>
-                                    <div style="color:red"><strong>Item Name:</strong> @item.Description</div>
-                                    <div style="color:red"><strong>Item Name:</strong> @item.Initial</div>
-                                }
-                              }
-                            <div class="d-flex flex-column flex-lg-row">
-                                <input type="number" class="form-control mb-2 mb-lg-0 me-lg-2" @bind-value="@item.Qty" placeholder="Qty" style="width: 100px;" />
-                                <input type="text" class="form-control mb-2 mb-lg-0" @bind-value="@item.Lottable2" placeholder="Lottable2" style="width: 150px;" />
+	<ul class="nav nav-tabs" id="myTab" role="tablist">
+		<li class="nav-item" role="presentation">
+			<button class="nav-link active" id="list-koli-tab" data-bs-toggle="tab" data-bs-target="#list-koli" type="button" role="tab" aria-controls="list-koli" aria-selected="false">LIST KOLI</button>
+		</li>
+		<li class="nav-item" role="presentation">
+			<button class="nav-link" id="scan-item-tab" data-bs-toggle="tab" data-bs-target="#scan-item" type="button" role="tab" aria-controls="scan-item" aria-selected="true">SCAN ITEM</button>
+		</li>
 
-                                <input type="date" class="form-control" id="tanggalPilih" placeholder="Kadaluarsa" @bind="tanggalPilihan" style="width: 150px;" />
-                              @*   <input type="text" class="form-control mb-2 mb-lg-0" @bind-value="@item.Lottable2" placeholder="Lottable2" style="width: 150px;" /> *@
-                            </div>
-                        </div>
-                        <button class="btn btn-danger btn-sm" @onclick="() => DeleteItem(item)">Delete</button>
-                    </div>
-                </li>
-            }
-        </ul>
-        <button class="btn btn-primary mt-3" @onclick="PrepareAndSubmitData">Submit</button>
-    }
+	</ul>
+
+
+	<div class="tab-content" id="myTabContent">
+		<div class="tab-pane fade" id="scan-item" role="tabpanel" aria-labelledby="scan-item-tab">
+			<div class="mb-3">
+				<br />
+				<label for="barcode" class="form-label">Barcode:</label>
+				<div class="input-group">
+					<input type="text" class="form-control" id="barcode" @bind="Barcode" @oninput="HandleInput" />
+					<button class="btn btn-danger" @onclick="ClearBarcode">Delete</button>
+				</div>
+			</div>
+			@if (itemDetails != null && itemDetails.Count > 0)
+			{
+				<ul class="list-group">
+					@foreach (var item in itemDetails)
+					{
+						<li class="list-group-item">
+							<div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center">
+								<div class="flex-grow-1 mb-2 mb-lg-0">
+									@{
+										if (DataItemErr.Where(data => data == item.ItemNo).Any() == false)
+										{
+											<div><strong>Item No:</strong> @item.ItemNo</div>
+											<div><strong>Item Name:</strong> @item.Description</div>
+											<div><strong>Initial:</strong> @item.Initial</div>
+
+										}
+										else
+										{
+											<div style="color:red"><strong>Item No:</strong> @item.ItemNo</div>
+											<div style="color:red"><strong>Item Name:</strong> @item.Description</div>
+											<div style="color:red"><strong>Item Name:</strong> @item.Initial</div>
+										}
+									}
+									<div class="d-flex flex-column flex-lg-row">
+										<input type="number" class="form-control mb-2 mb-lg-0 me-lg-2" @bind-value="@item.Qty" placeholder="Qty" style="width: 100px;" />
+										<input type="text" class="form-control mb-2 mb-lg-0" @bind-value="@item.Lottable2" placeholder="Lottable2" style="width: 150px;" />
+
+										<input type="date" class="form-control" id="tanggalPilih" placeholder="Kadaluarsa" @bind="tanggalPilihan" style="width: 150px;" />
+										@*   <input type="text" class="form-control mb-2 mb-lg-0" @bind-value="@item.Lottable2" placeholder="Lottable2" style="width: 150px;" /> *@
+									</div>
+								</div>
+								<button class="btn btn-danger btn-sm" @onclick="() => DeleteItem(item)">Delete</button>
+							</div>
+						</li>
+					}
+				</ul>
+				<button class="btn btn-primary mt-3" @onclick="PrepareAndSubmitData">Submit</button>
+			}
+		</div>
+		<div class="tab-pane fade show active" id="list-koli" role="tabpanel" aria-labelledby="list-koli-tab">
+			@* <button class="btn btn-info mb-3" @onclick="ToggleAllItems">
+				@(areItemsExpanded ? "Collapse All" : "Expand All")
+			</button> *@
+
+			@if (getDataByNoKoli != null && getDataByNoKoli.Count > 0)
+			{
+				<ul class="list-group">
+					@foreach (var item in getDataByNoKoli)
+					{
+						<li class="list-group-item">
+							
+							<div class="@(!areItemsExpanded ? "collapse" : "")">
+								<div><strong>Item No:</strong> @item.ItemNo</div>
+								<div><strong>Item Name:</strong> @item.Description</div>
+								<div><strong>Lottable2:</strong> @item.Lottable2</div>
+								<div><strong>UOM:</strong> @item.UOM</div>
+								<div><strong>Comment:</strong> @item.Comment</div>
+							</div>
+						</li>
+					}
+				</ul>
+			}
+		</div>
+	</div>
+
+    
 
     @if (!string.IsNullOrEmpty(errorMessage))
     {

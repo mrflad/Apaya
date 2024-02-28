@@ -7,12 +7,15 @@ using System.Data;
 using System.Drawing;
 using System.IO;
 
+
 namespace SCBR.Services
 {
     public class PiditiBRService
     {
-        // Metode untuk menghasilkan file Excel dari data
-        public async Task<byte[]> ExportProgress(DataTable data)
+		// Metode untuk menghasilkan file Excel dari data
+	
+
+		public async Task<byte[]> ExportProgress(DataTable data)
         {
             byte[]? result = null;
             int row = 1;
@@ -144,47 +147,52 @@ namespace SCBR.Services
         }
 
 
-        public async Task<byte[]> CreateQRInitial(DataTable data)
+        public async Task<byte[]> CreateQRInitialWavenumber(DataTable data)
         {
             byte[]? result = null;
             PdfDocument document = new PdfDocument();
             XFont font = new XFont("Arial", 10, XFontStyle.Regular);
 
-            var groupedData = data.AsEnumerable().GroupBy(row => row.Field<string>("Initial"));
+            PdfPage page = document.AddPage();
+            page.Width = XUnit.FromMillimeter(50); // Misalnya, 50mm untuk lebar
+            page.Height = XUnit.FromMillimeter(70); // Misalnya, 70mm untuk tinggi
+            page.Orientation = PageOrientation.Portrait; // Menggunakan orientasi portrait
+            XGraphics gfx = XGraphics.FromPdfPage(page);
 
-            foreach (var group in groupedData)
+            int x = 20; // Margin kiri
+            int y = 20; // Margin atas
+            int qrCodeSize = 100; // Ukuran QR Code
+
+            // Ambil nilai "Initial" dan "Wavenumber" dari baris pertama karena semua ditampilkan dalam satu halaman
+            string initial = data.Rows[0]["Initial"].ToString();
+            string wavenumber = data.Rows[0]["WaveNumber"].ToString();
+
+            using (QRCodeGenerator qrGenerator = new QRCodeGenerator())
             {
-                PdfPage page = document.AddPage();
-                page.Width = XUnit.FromMillimeter(50); // Misalnya, 50mm untuk lebar
-                page.Height = XUnit.FromMillimeter(50); // Misalnya, 50mm untuk tinggi
-                page.Orientation = PageOrientation.Portrait; // Menggunakan orientasi potrait
-                XGraphics gfx = XGraphics.FromPdfPage(page);
-
-                int x = 0; // Koordinat x dimulai dari 0 karena ingin QR code menempati seluruh halaman
-                int y = 0; // Koordinat y dimulai dari 0 karena ingin QR code menempati seluruh halaman
-                int qrCodeSize = (int)page.Width; // Ukuran QR code sesuai dengan lebar halaman
-
-                string noKoli = group.Key;
-                using (QRCodeGenerator qrGenerator = new QRCodeGenerator())
+                using (QRCodeData qrCodeData = qrGenerator.CreateQrCode(initial, QRCodeGenerator.ECCLevel.Q))
                 {
-                    using (QRCodeData qrCodeData = qrGenerator.CreateQrCode(noKoli, QRCodeGenerator.ECCLevel.Q))
+                    using (QRCode qrCode = new QRCode(qrCodeData))
                     {
-                        using (QRCode qrCode = new QRCode(qrCodeData))
+                        using (Bitmap qrCodeImage = qrCode.GetGraphic(20))
                         {
-                            using (Bitmap qrCodeImage = qrCode.GetGraphic(20))
+                            using (MemoryStream ms = new MemoryStream())
                             {
-                                using (MemoryStream ms = new MemoryStream())
-                                {
-                                    qrCodeImage.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
-                                    ms.Position = 0;
-                                    XImage xImage = XImage.FromStream(() => new MemoryStream(ms.ToArray()));
-                                    gfx.DrawImage(xImage, x, y, qrCodeSize, qrCodeSize);
-                                }
+                                qrCodeImage.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
+                                ms.Position = 0;
+                                XImage xImage = XImage.FromStream(() => new MemoryStream(ms.ToArray()));
+                                gfx.DrawImage(xImage, x, y, qrCodeSize, qrCodeSize);
                             }
                         }
                     }
                 }
             }
+
+            // Menampilkan Wavenumber dan Initial di bawah QR Code
+            string displayText = "Wave Number: " + wavenumber;
+            string displayText1 = "Initial : " +initial;
+
+            gfx.DrawString(displayText, font, XBrushes.Black, new XRect(x, y + qrCodeSize + 10, page.Width.Point, 0), XStringFormats.TopLeft);
+            gfx.DrawString(displayText1, font, XBrushes.Black, new XRect(x, y + qrCodeSize + 30, page.Width.Point, 0), XStringFormats.TopLeft);
 
             using (MemoryStream stream = new MemoryStream())
             {
@@ -194,6 +202,8 @@ namespace SCBR.Services
 
             return result;
         }
+
+
 
         public bool CalculateBalance(DataTable data)
         {
@@ -308,6 +318,13 @@ namespace SCBR.Services
             return result;
         }
 
+        public string GenerateNoKoli(int idSite)
+        {
+            var timestamp = DateTime.Now.ToString("HHmmssfff");
+            
+            // Menggabungkan idSiteString dengan timestamp
+            return $"{timestamp}";
+        }
 
 
 

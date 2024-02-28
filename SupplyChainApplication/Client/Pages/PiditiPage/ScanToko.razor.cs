@@ -13,6 +13,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private DateTime tanggalPilihan = DateTime.Today;
         List<string> DataItemErr = new List<string>();
         public string token;
+        private bool areItemsExpanded = true;
+
 
 
 
@@ -43,9 +45,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private List<ItemDetailsToko> itemDetails = new List<ItemDetailsToko>();
 
+        private List<NoKoliData> getDataByNoKoli = new List<NoKoliData>();
+
         protected override async Task OnInitializedAsync()
         {
             token = sessionStorage.GetItem<string>("token");
+           
         }
 
 
@@ -53,6 +58,11 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         {
             Barcode = e.Value.ToString();
             await RefreshItemDetails();
+        }
+        private async Task HandleInputNoKoli(ChangeEventArgs e)
+        {
+            NoKoli = e.Value.ToString();
+            await RefreshNoKoli();
         }
 
         private void ClearBarcode()
@@ -96,6 +106,31 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
             StateHasChanged();
         }
+
+        private async Task RefreshNoKoli()
+        {
+            if (!string.IsNullOrWhiteSpace(NoKoli))
+            {
+                // Directly use NoKoli since GetDataByNoKoli expects a string
+                var result = await PiditiService.GetDataByNoKoli(token, NoKoli);
+                if (result.isSuccess && result.Data != null)
+                {
+                    
+                    getDataByNoKoli.AddRange(result.Data); 
+                    
+                }
+                else
+                {
+                    errorMessage = "Data tidak ditemukan: " + result.ErrorMessage;
+                }
+            }
+            else
+            {
+                errorMessage = "Barcode atau Wave Number tidak valid.";
+            }
+            StateHasChanged();
+        }
+
 
 
 
@@ -187,6 +222,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 await JSRuntime.InvokeVoidAsync("alert", "Behasil Coy Muanteb");
                 itemDetails.Clear();
+                getDataByNoKoli.Clear();
                 itemQty.Clear();
                 itemLottable2.Clear();
                 NoKoli = string.Empty;
@@ -217,5 +253,13 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
             StateHasChanged();
         }
+        private void ToggleAllItems()
+        {
+            areItemsExpanded = !areItemsExpanded;
+            StateHasChanged();
+        }
+
+
+
     }
 }

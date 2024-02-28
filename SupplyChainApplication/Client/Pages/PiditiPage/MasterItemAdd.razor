@@ -105,10 +105,11 @@ else if (dataLoaded)
         <table class="table">
             <thead>
                 <tr>
-                    <th> Id Item </th>
+                    <th>Id Item</th>
                     <th>Item No</th>
                     <th>Item Name</th>
                     <th>Barcode</th>
+                    <th>Actions</th> <!-- Tambahkan header kolom untuk actions -->
                 </tr>
             </thead>
             <tbody>
@@ -117,14 +118,33 @@ else if (dataLoaded)
                     <tr>
                         <td>@item.IdItem</td>
                         <td>@item.ItemNo</td>
-                        <td>@item.ItemName</td>
+                        <td>
+                            @if (EditStatus.ContainsKey(item.IdItem.ToString()) && EditStatus[item.IdItem.ToString()])
+                            {
+                                <input type="text" class="form-control" value="@ItemEditValues.GetValueOrDefault(item.IdItem, string.Empty)"
+                                @oninput="@(e => HandleInputChange(item.IdItem, e.Value.ToString()))" placeholder=@item.ItemName />
+
+                                <button @onclick="() => SaveEdit(item.IdItem.ToString())" class="btn btn-success">Save</button>
+                                <button @onclick="() => CancelEdit(item.IdItem.ToString())" class="btn btn-secondary">Cancel</button>
+                            }
+                            else
+                            {
+                                @item.ItemName <button @onclick="() => EnableEdit(item.IdItem.ToString())" class="btn btn-primary">Edit</button>
+                            }
+                        </td>
                         <td>@item.Barcode</td>
+                        <td>
+                            <!-- Tempat untuk button lain jika diperlukan -->
+                        </td>
                     </tr>
                 }
+
+
             </tbody>
         </table>
     </div>
 }
+
 else if (searchResultsLoaded && !loadedDataSearch.Any())
 {
     <div class="alert alert-warning" role="alert">

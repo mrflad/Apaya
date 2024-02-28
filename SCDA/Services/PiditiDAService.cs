@@ -246,6 +246,7 @@ namespace SCDA.Services
                         command.Parameters.Add(new SqlParameter("@Initial", SqlDbType.NVarChar) { Value = header.Initial });
                         command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = UserEmail });
                         command.Parameters.Add(new SqlParameter("@DepartureSite", SqlDbType.Int) { Value = Locationid });
+                        command.Parameters.Add(new SqlParameter("@NoKoli", SqlDbType.NVarChar) { Value = header.NoKoli });
 
                         DataTable dtDetails = new DataTable();
                         dtDetails.Columns.Add("ItemNo", typeof(string));
@@ -1293,6 +1294,60 @@ namespace SCDA.Services
                 }
                 return conBool;
             }
+        }
+        internal bool UpdateItemName(string _conString, int idItem, string newItemName, string auditUsername)
+        {
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[UpdateItemName]", con)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
+
+                // Adding the required parameters for the stored procedure
+                command.Parameters.AddWithValue("@IdItem", idItem);
+                command.Parameters.AddWithValue("@NewItemName", newItemName);
+                command.Parameters.AddWithValue("@AuditUsername", auditUsername);
+
+                try
+                {
+                    command.ExecuteNonQuery();
+                    return true; // Operation was successful
+                }
+                catch (Exception ex)
+                {
+
+                    Console.WriteLine(ex.Message);
+                    return false;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+        }
+        internal DataTable GetDataByNoKoli(string _conString, string noKoli)
+        {
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetDataByNoKoli]", con)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
+
+                // Adding the required parameters for the stored procedure
+                command.Parameters.AddWithValue("@NoKoli", noKoli);
+              
+
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
         }
 
 

@@ -11,6 +11,7 @@ using SCDA.Models.Piditi;
 using SCDA.Models.DbModel;
 using System.Xml.Linq;
 using Microsoft.Data.SqlClient;
+using static Azure.Core.HttpHeader;
 
 [Route("api/PiditiDA")]
 [ApiController]
@@ -101,7 +102,8 @@ public class PiditiDAController : Controller
                         Description = row["Description"].ToString(),
                         UOM = row["UOM"].ToString(),
                         StatusName = row["StatusName"].ToString(),
-                        AuditActivity = Convert.ToString(row["AuditActivity"])[0]
+                        AuditActivity = Convert.ToString(row["AuditActivity"])[0],
+                        ShipmentId = row["ShipmentId"].ToString(),
                     });
                 }
 
@@ -117,14 +119,15 @@ public class PiditiDAController : Controller
                 res.ErrorCode = "01";
                 res.ErrorMessage = "";
             }
-        }catch (Exception ex)
+        }
+        catch (Exception ex)
         {
             res.Data = null;
             res.isSuccess = true;
             res.ErrorCode = "01";
             res.ErrorMessage = ex.Message;
         }
-       
+
 
         return Ok(res);
     }
@@ -157,7 +160,8 @@ public class PiditiDAController : Controller
                         Lottable2 = row["Lottable2"].ToString(),
                         Description = row["Description"].ToString(),
                         UOM = row["UOM"].ToString(),
-                        StatusName = row["StatusName"].ToString()
+                        StatusName = row["StatusName"].ToString(),
+                        ShipmentId = row["ShipmentId"].ToString(),
                     });
                 }
 
@@ -166,11 +170,11 @@ public class PiditiDAController : Controller
                 res.ErrorCode = "00";
                 res.ErrorMessage = "";
             }
-            catch(Exception x)
+            catch (Exception x)
             {
                 x.Message.ToString();
             }
-            
+
         }
         else
         {
@@ -186,8 +190,8 @@ public class PiditiDAController : Controller
 
 
 
-    [HttpGet("GetItemDetailsByBarcode/{barcode}/{initials}")]
-    public async Task<IActionResult> GetItemDetailsByBarcode(Int64 barcode, string initials)
+    [HttpGet("GetItemDetailsByBarcode/{barcode}/{initials}/{IdSite}")]
+    public async Task<IActionResult> GetItemDetailsByBarcode(Int64 barcode, string initials, Int16 IdSite)
     {
         ResultModel<List<ItemDetails>> res = new ResultModel<List<ItemDetails>>();
         DataTable dataTable = PiditiDAService.GetItemDetailsByBarcode(_conString, barcode, initials);
@@ -295,7 +299,7 @@ public class PiditiDAController : Controller
 
         try
         {
-            dataTable = PiditiDAService.InsertHeaderAndDetailDataDC(data.Data.Header, data.Data.Details, _conString, data.userEmail,data.locationid);
+            dataTable = PiditiDAService.InsertHeaderAndDetailDataDC(data.Data.Header, data.Data.Details, _conString, data.userEmail, data.locationid);
 
             if (dataTable.Rows.Count > 0)
             {
@@ -361,7 +365,7 @@ public class PiditiDAController : Controller
                         AuditUsername = row["AuditUsername"].ToString(),
                         AuditDateTime = Convert.ToDateTime(row["AuditDateTime"]),
                         AuditActivity = Convert.ToString(row["AuditActivity"])[0], // Konversi ke char
-                         WaveNumber = Convert.ToInt32(row["WaveNumber"]),
+                        WaveNumber = Convert.ToInt32(row["WaveNumber"]),
 
                     });
                 }
@@ -379,7 +383,7 @@ public class PiditiDAController : Controller
     }
 
 
-    
+
     [HttpGet("GetDetailPicklist/{idHeaderPicklist}")]
     public async Task<IActionResult> GetDetailPicklist(int idHeaderPicklist)
     {
@@ -494,7 +498,7 @@ public class PiditiDAController : Controller
             return BadRequest(new ResultModel<List<GetDetailDataDC>> { Data = null, isSuccess = false, ErrorCode = "99", ErrorMessage = ex.Message });
         }
 
-       
+
 
     }
     [HttpGet("GetHeaderDataToko/{departureSite}")]
@@ -603,7 +607,7 @@ public class PiditiDAController : Controller
                         AuditUsername = row["AuditUsername"].ToString(),
                         AuditDateTime = row["AuditDateTime"] as DateTime?,
                         AuditActivity = row["AuditActivity"].ToString(),
-                       
+
                         Initial = row["Initial"].ToString()
                     });
                 }
@@ -634,7 +638,7 @@ public class PiditiDAController : Controller
                     dataList.Add(new DataByWaveNumber
                     {
                         NoKoli = row["NoKoli"].ToString(),
-                       
+
                         Initial = row["Initial"].ToString(),
                         DepartureSite = Convert.ToDecimal(row["DepartureSite"]),
                         ItemNo = row["ItemNo"].ToString(),
@@ -874,6 +878,7 @@ public class PiditiDAController : Controller
 
 
                         Initial = row["Initial"].ToString(),
+                        WaveNumber = row["WaveNumber"].ToString(),
                     });
                 }
                 return Ok(new ResultModel<List<HeaderPicklistModel>> { Data = dataList, isSuccess = true, ErrorCode = "00", ErrorMessage = "" });
@@ -903,7 +908,7 @@ public class PiditiDAController : Controller
                 data.userEmail,
                 data.locationid
 
-               
+
             );
 
             res.Data = data;
@@ -997,7 +1002,7 @@ public class PiditiDAController : Controller
         {
             PiditiDAService.UpdatePicklistStatus(
                 _conString,
-                
+
                 data.userEmail,
                 data.Data.Reasonnya,
                 data.Data.Initial,
@@ -1024,9 +1029,9 @@ public class PiditiDAController : Controller
         {
             PiditiDAService.UpdateApprovedStatus(
                 _conString,
-              
-                
-               
+
+
+
                 data.Data.Initial,
                 data.userEmail,
                 data.locationid
@@ -1052,8 +1057,8 @@ public class PiditiDAController : Controller
         {
             PiditiDAService.UpdateApprovedStatusToko(
                 _conString,
-               
-               
+
+
                 data.Data.Initial,
                 data.userEmail,
                 data.locationid
@@ -1087,7 +1092,7 @@ public class PiditiDAController : Controller
                     dataList.Add(new DataNoKoli
                     {
                         NoKoli = row["NoKoli"].ToString()
-                      
+
                     });
                 }
 
@@ -1183,7 +1188,7 @@ public class PiditiDAController : Controller
                         IdHeaderDataToko = Convert.ToInt32(row["IdHeaderDataToko"]),
                         IdDetailDataToko = Convert.ToInt32(row["IdDetailDataToko"]),
                         Initial = row["Initial"].ToString(),
-                       
+
                         ItemNo = row["ItemNo"].ToString(),
                         StatusName = row["StatusName"].ToString(),
                         Description = row["Description"].ToString(),
@@ -1246,7 +1251,7 @@ public class PiditiDAController : Controller
                 actionResult = Ok(res);
             }
         }
-        
+
         catch (Exception ex)
         {
             res.Data = null;
@@ -1266,7 +1271,7 @@ public class PiditiDAController : Controller
         {
             DataTable dataTable = PiditiDAService.GetHeaderPicklistPercentage(_conString, departureSite);
 
-          
+
 
             List<HeaderPicklistPercentage> dataList = new List<HeaderPicklistPercentage>();
 
@@ -1568,6 +1573,63 @@ public class PiditiDAController : Controller
 
         return Ok(res);
     }
+    [HttpPost("UpdateItemName")]
+    public async Task<IActionResult> UpdateItemName(QueryModel<EditItemName> data)
+    {
+        ResultModel<QueryModel<EditItemName>> res = new ResultModel<QueryModel<EditItemName>>();
+        IActionResult actionResult = null;
+        try
+        {
+            // Memanggil fungsi dengan argumen yang benar
+            PiditiDAService.UpdateItemName(_conString, data.Data.IdItem, data.Data.NewItemName, data.Data.AuditUsername);
 
+            res.Data = data;
+            res.isSuccess = true;
+            res.ErrorCode = "00";
+            res.ErrorMessage = "";
+            actionResult = Ok(res);
+            return actionResult;
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { success = false, message = ex.Message });
+        }
+       
+    }
+    [HttpGet("GetDataByNoKoli/{noKoli}")]
+    public async Task<IActionResult> GetDataByNoKoli(string noKoli)
+    {
+        ResultModel<List<NoKoliData>> res = new ResultModel<List<NoKoliData>>();
+        DataTable dataTable = PiditiDAService.GetDataByNoKoli(_conString, noKoli);
+        List<NoKoliData> dataList = new List<NoKoliData>();
 
+        if (dataTable.Rows.Count > 0)
+        {
+            foreach (DataRow row in dataTable.Rows)
+            {
+                dataList.Add(new NoKoliData
+                {
+                    ItemNo = row["ItemNo"].ToString(),
+                    Description = row["Description"].ToString(),
+                    Lottable2 = row["Lottable2"].ToString(),
+                    UOM = row["UOM"].ToString(),
+                    Comment = row["Comment"].ToString(),
+                });
+            }
+
+            res.Data = dataList;
+            res.isSuccess = true;
+            res.ErrorCode = "00";
+            res.ErrorMessage = "";
+        }
+        else
+        {
+            res.Data = null;
+            res.isSuccess = true;
+            res.ErrorCode = "01";
+            res.ErrorMessage = "Fetch Empty";
+        }
+
+        return Ok(res);
+    }
 }

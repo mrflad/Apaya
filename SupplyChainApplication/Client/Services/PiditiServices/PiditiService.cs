@@ -370,7 +370,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             return res;
         }
 
-        public async Task<ResultModel<List<ItemDetails>>> GetItemDetailsByBarcode(string token, Int64 barcode, string initials)
+        public async Task<ResultModel<List<ItemDetails>>> GetItemDetailsByBarcode(string token, Int64 barcode, string initials, Int16 IdSite)
         {
             ResultModel<List<ItemDetails>> res = new ResultModel<List<ItemDetails>>();
 
@@ -379,7 +379,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<ItemDetails>>>($"api/PiditiToFacade/GetItemDetailsByBarcode/{barcode}/{initials}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<ItemDetails>>>($"api/PiditiToFacade/GetItemDetailsByBarcode/{barcode}/{initials}/{IdSite}");
 
                 if (result.isSuccess)
                 {
@@ -410,7 +410,47 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             return res;
         }
 
-        public async Task<ResultModel<byte[]>> GetReconciledDC(string token, string departureSite, String initials)
+		public async Task<ResultModel<List<ItemDetails>>> GetItemDetailsByBarcodess(string token, Int16 IdSite)
+		{
+			ResultModel<List<ItemDetails>> res = new ResultModel<List<ItemDetails>>();
+
+			try
+			{
+				_http.DefaultRequestHeaders.Clear();
+				_http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+
+				var result = await _http.GetFromJsonAsync<ResultModel<List<ItemDetails>>>($"api/PiditiToFacade/GetItemDetailsByBarcodess/{IdSite}");
+
+				if (result.isSuccess)
+				{
+					res.Data = result.Data;
+
+					res.isSuccess = result.isSuccess;
+					res.ErrorCode = result.ErrorCode;
+					res.ErrorMessage = result.ErrorMessage;
+
+				}
+				else
+				{
+					res.Data = null;
+					res.isSuccess = result.isSuccess;
+					res.ErrorCode = result.ErrorCode;
+					res.ErrorMessage = result.ErrorMessage;
+				}
+
+			}
+			catch (Exception ex)
+			{
+				res.Data = null;
+				res.isSuccess = false;
+				res.ErrorCode = "99";
+				res.ErrorMessage = ex.Message;
+
+			}
+			return res;
+		}
+
+		public async Task<ResultModel<byte[]>> GetReconciledDC(string token, string departureSite, String initials)
         {
             ResultModel<byte[]> res = new ResultModel<byte[]>();
 
@@ -701,7 +741,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             }
             return res;
         }
-        public async Task <List<LoadData>> LoadData(string token, string waveNumber)
+        public async Task <List<LoadData>> LoadData(string token, string waveNumber, int toSideId)
         {
             List<LoadData> res = new List<LoadData>();
 
@@ -710,7 +750,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
 
-                var result = await _http.GetFromJsonAsync<List<LoadData>>($"api/PiditiToFacade/LoadData/{waveNumber}");
+                var result = await _http.GetFromJsonAsync<List<LoadData>>($"api/PiditiToFacade/LoadData/{waveNumber}/{toSideId}");
 
                 //if (result.isSuccess)
                 //{
@@ -1517,6 +1557,73 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
                 res.ErrorMessage = ex.Message;
             }
 
+            return res;
+        }
+        public async Task<ResultModel<QueryModel<EditItemName>>> UpdateItemName(string token, QueryModel<EditItemName> data)
+        {
+            ResultModel<QueryModel<EditItemName>> res = new ResultModel<QueryModel<EditItemName>>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+
+                var result = await _http.PostAsJsonAsync<QueryModel<EditItemName>>("api/PiditiToFacade/UpdateItemName", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<EditItemName>>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+
+            return res;
+        }
+        public async Task<ResultModel<List<NoKoliData>>> GetDataByNoKoli(string token, string noKoli)
+        {
+            ResultModel<List<NoKoliData>> res = new ResultModel<List<NoKoliData>>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+
+                var result = await _http.GetFromJsonAsync<ResultModel<List<NoKoliData>>>($"api/PiditiToFacade/GetDataByNoKoli/{noKoli}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+            }
             return res;
         }
     }

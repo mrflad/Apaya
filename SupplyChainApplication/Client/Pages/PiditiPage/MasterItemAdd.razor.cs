@@ -20,6 +20,13 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private List<MasterItem> loadedData = new List<MasterItem>(); // Pastikan list ini diinisialisasi
 
         private List<Item> loadedDataSearch = new List<Item>(); // Pastikan list ini diinisialisasi
+                                                                // Inisialisasi dictionary untuk menyimpan status edit
+        public Dictionary<string, bool> EditStatus { get; set; } = new Dictionary<string, bool>();
+        public Dictionary<int, string> ItemEditValues { get; set; } = new Dictionary<int, string>();
+
+
+        [Inject]
+        private IPiditiService piditiService { get; set; }
         private bool isLoading = false;
 
         private string message = "";
@@ -70,7 +77,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
             token = sessionStorage.GetItem<string>("token");
-         
+
 
             //    isLoading = true;
             //    var initialResult = await PiditiService.GenerateInitial();
@@ -88,7 +95,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private async Task SearchDataMasterItem()
         {
-           
+
             showSearchResults = true;
             StateHasChanged();
         }
@@ -127,7 +134,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private async Task AddData()
         {
 
-          
+
             showSearchResults = false;
             searchResultsLoaded = false;
             ItemNoSeacrh = string.Empty;
@@ -168,7 +175,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
 
             var firstItem = loadedData.First();
-           
+
 
             var filteredData = loadedData.ToList();
 
@@ -187,7 +194,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 ItemNo = item.ItemNo,
                 ItemName = item.ItemName,
                 Barcode = item.Barcode
-               
+
                ,
             }).ToList();
 
@@ -202,10 +209,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.Data = new MasterItemModel();
             acong.Data = model;
             acong.userEmail = loginService.activeUser.userName.ToString();
-         
+
 
             var result = await PiditiService.InsertMasterItem(token, acong);
-           
+
 
             string msg = result.Data.message.ToString();
 
@@ -213,6 +220,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             if (!result.isSuccess)
             {
                 await JSRuntime.InvokeVoidAsync("alert", msg);
+
 
             }
             else
@@ -229,5 +237,91 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             isLoading = false; // Ini dipindahkan ke luar blok if-else untuk menghindari redundansi
 
         }
+        void EnableEdit(string idItem)
+        {
+            if (EditStatus.ContainsKey(idItem))
+            {
+                EditStatus[idItem] = true;
+            }
+            else
+            {
+                EditStatus.Add(idItem, true);
+            }
+            StateHasChanged(); // Untuk memicu UI update
+        }
+
+        void HandleInputChange(int idItem, string newValue)
+        {
+            if (ItemEditValues.ContainsKey(idItem))
+            {
+                ItemEditValues[idItem] = newValue;
+            }
+            else
+            {
+                ItemEditValues.Add(idItem, newValue);
+            }
+        }
+
+
+        async void SaveEdit(string idItem)
+        {
+
+
+            if (!int.TryParse(idItem, out int itemId))
+            {
+                // Handle konversi idItem gagal
+                return;
+            }
+
+            if (!ItemEditValues.TryGetValue(itemId, out var newItemName))
+            {
+                // Handle tidak ada nilai baru
+                return;
+            }
+
+            var editItemData = new EditItemName
+            {
+                IdItem = itemId,
+                NewItemName = newItemName,
+                AuditUsername = loginService.activeUser.userName.ToString() // Sesuaikan pengambilan auditUsername
+            };
+
+            var queryData = new QueryModel<EditItemName>
+            {
+                Data = editItemData
+            };
+
+            // Dapatkan token dari sesi atau storage
+
+
+            var result = await piditiService.UpdateItemName(token, queryData);
+
+            if (result.isSuccess)
+            {
+                // Proses berhasil, update UI atau tampilkan pesan sukses
+                EditStatus[idItem] = false;
+                await SearchData();
+            }
+            else
+            {
+
+            }
+
+            //await OnInitializedAsync();
+        }
+
+
+
+        void CancelEdit(string idItem)
+        {
+            if (EditStatus.ContainsKey(idItem))
+            {
+                EditStatus[idItem] = false;
+            }
+            StateHasChanged(); // Untuk memicu UI update
+        }
+
+
+
     }
 }

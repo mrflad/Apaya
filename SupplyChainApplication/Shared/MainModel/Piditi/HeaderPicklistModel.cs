@@ -3,6 +3,7 @@
     public class HeaderPicklistModel
     {
         public string Initial { get; set; }
+        public string WaveNumber { get; set; }
     }
 
 }

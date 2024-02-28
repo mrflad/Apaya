@@ -98,3 +98,53 @@ else
         </div>
     }
 }
+@if (isHistoryPopupVisible)
+{
+    <div class="modal d-block">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">History WaveNumber</h5>
+                    <button type="button" class="close" @onclick="() => isHistoryPopupVisible = false">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    @if (historyData != null && historyData.Any())
+                    {
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Initial</th>
+                                    <th>Status</th>
+                                    <th>User</th>
+
+                                    <th>Tanggal </th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in historyData)
+                                {
+                                    <tr>
+                                        <td>@item.Initial</td>
+                                        <td>@item.StatusName</td>
+                                        <td>@item.AuditUsername</td>
+                                        <td>@item.AuditDateTime</td>
+
+
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <p>No data available.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+

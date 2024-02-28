@@ -458,8 +458,8 @@ namespace SupplyChainApplication.Server.Controllers
             return actionResult;
         }
 
-        [HttpGet("GetItemDetailsByBarcode/{barcode}/{initials}")]
-        public async Task<IActionResult> GetItemDetailsByBarcode([FromHeader(Name = "Authorization")] string token, Int64 barcode, string initials)
+        [HttpGet("GetItemDetailsByBarcode/{barcode}/{initials}/{IdSite}")]
+        public async Task<IActionResult> GetItemDetailsByBarcode([FromHeader(Name = "Authorization")] string token, Int64 barcode, string initials, Int16 IdSite)
         {
             ResultModel<List<ItemDetails>> res = new ResultModel<List<ItemDetails>>();
             IActionResult actionResult = null;
@@ -469,7 +469,7 @@ namespace SupplyChainApplication.Server.Controllers
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<ItemDetails>>>($"api/PiditiFACADE/GetItemDetailsByBarcode/{barcode}/{initials}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<ItemDetails>>>($"api/PiditiFACADE/GetItemDetailsByBarcode/{barcode}/{initials}/{IdSite}");
 
                 if (result.isSuccess)
                 {
@@ -504,7 +504,55 @@ namespace SupplyChainApplication.Server.Controllers
             }
             return actionResult;
         }
-        [HttpGet("GetItemDetailsToko/{barcode}/{noKoli}")]
+
+		[HttpGet("GetItemDetailsByBarcodess/{IdSite}")]
+		public async Task<IActionResult> GetItemDetailsByBarcodess([FromHeader(Name = "Authorization")] string token, Int16 IdSite)
+		{
+			ResultModel<List<ItemDetails>> res = new ResultModel<List<ItemDetails>>();
+			IActionResult actionResult = null;
+
+			try
+			{
+				_http.DefaultRequestHeaders.Clear();
+				_http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+
+				var result = await _http.GetFromJsonAsync<ResultModel<List<ItemDetails>>>($"api/PiditiFACADE/GetItemDetailsByBarcodess/{IdSite}");
+
+				if (result.isSuccess)
+				{
+					res.Data = result.Data;
+
+					res.isSuccess = result.isSuccess;
+					res.ErrorCode = result.ErrorCode;
+					res.ErrorMessage = result.ErrorMessage;
+
+					actionResult = Ok(res);
+				}
+				else
+				{
+					res.Data = null;
+
+					res.isSuccess = result.isSuccess;
+					res.ErrorCode = result.ErrorCode;
+					res.ErrorMessage = result.ErrorMessage;
+
+					actionResult = Ok(res);
+				}
+
+			}
+			catch (Exception ex)
+			{
+				res.Data = null;
+				res.isSuccess = false;
+				res.ErrorCode = "99";
+				res.ErrorMessage = ex.Message;
+
+				actionResult = BadRequest(res);
+			}
+			return actionResult;
+		}
+
+		[HttpGet("GetItemDetailsToko/{barcode}/{noKoli}")]
         public async Task<IActionResult> GetItemDetailsToko([FromHeader(Name = "Authorization")] string token, Int64 barcode, string noKoli)
         {
             ResultModel<List<ItemDetailsToko>> res = new ResultModel<List<ItemDetailsToko>>();
@@ -832,8 +880,8 @@ namespace SupplyChainApplication.Server.Controllers
 
 
 
-        [HttpGet("LoadData/{waveNumber}")]
-        public async Task<IActionResult> LoadData([FromHeader(Name = "Authorization")] string token, string waveNumber)
+        [HttpGet("LoadData/{waveNumber}/{toSideId}")]
+        public async Task<IActionResult> LoadData([FromHeader(Name = "Authorization")] string token, string waveNumber, int toSideId)
         {
             List<LoadData> res = new List<LoadData>();
             IActionResult actionResult = null;
@@ -842,7 +890,7 @@ namespace SupplyChainApplication.Server.Controllers
             {
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
-                var result = await _http.GetFromJsonAsync<List<LoadData>>($"api/PiditiFACADE/LoadData/{waveNumber}");
+                var result = await _http.GetFromJsonAsync<List<LoadData>>($"api/PiditiFACADE/LoadData/{waveNumber}/{toSideId}");
 
                 //if (result.isSuccess)
                 //{
@@ -1838,7 +1886,85 @@ namespace SupplyChainApplication.Server.Controllers
             return actionResult;
         }
 
+        [HttpPost("UpdateItemName")]
+        public async Task<IActionResult> UpdateItemName([FromHeader(Name = "Authorization")] string token, QueryModel<EditItemName> data)
+        {
+
+            ResultModel<QueryModel<EditItemName>> res = new ResultModel<QueryModel<EditItemName>>();
+            IActionResult actionResult = null;
 
 
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+
+                var result = await _http.PostAsJsonAsync<QueryModel<EditItemName>>("api/PiditiFACADE/UpdateItemName", data);
+
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<EditItemName>>>();
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+                actionResult = Ok(res);
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+        [HttpGet("GetDataByNoKoli/{noKoli}")]
+        public async Task<IActionResult> GetDataByNoKoli([FromHeader(Name = "Authorization")] string token, string noKoli)
+        {
+            ResultModel<List<NoKoliData>> res = new ResultModel<List<NoKoliData>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+
+                var result = await _http.GetFromJsonAsync<ResultModel<List<NoKoliData>>>($"api/PiditiFACADE/GetDataByNoKoli/{noKoli}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
     }
 }

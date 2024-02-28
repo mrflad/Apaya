@@ -30,9 +30,10 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
         Task<ResultModel<List<DataByInitialAndItemNo>>> GetDataByInitialAndItemNo(string token, string initials, string itemNo, string tosideid);
 
-        Task<ResultModel<List<ItemDetails>>> GetItemDetailsByBarcode(string token, Int64 barcode, string initials);
+        Task<ResultModel<List<ItemDetails>>> GetItemDetailsByBarcode(string token, Int64 barcode, string initials, Int16 IdSite);
+		Task<ResultModel<List<ItemDetails>>> GetItemDetailsByBarcodess(string token, Int16 IdSite);
 
-        Task<ResultModel<byte[]>> GetReconciledDC(string token, string departureSite, string initials);
+		Task<ResultModel<byte[]>> GetReconciledDC(string token, string departureSite, string initials);
 
         Task<ResultModel<List<ReconciledDC>>> GetReconciledDCHeader(string token, string departureSite, string initials);
 
@@ -49,7 +50,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         Task<ResultModel<byte[]>> GetInitialByIdHeaderPicklist(string token, int idHeaderPicklist);
 
 
-        Task<List<LoadData>> LoadData(string token, string waveNumber);
+        Task<List<LoadData>> LoadData(string token, string waveNumber, int toSideId);
 
 
         Task<ResultModel<QueryModel<DetailDataDCStatusUpdateModel>>> UpdateDetailDataDCStatus(string token, QueryModel<DetailDataDCStatusUpdateModel> data);
@@ -91,6 +92,8 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         Task<ResultModel<bool>> SentDataScale(QueryModel<List<DataScale>> File, string token);
 
         Task<ResultModel<bool>> UpdateDetailDataDCScale(QueryModel<List<DataScale>> File, string token);
+        Task<ResultModel<QueryModel<EditItemName>>> UpdateItemName(string token, QueryModel<EditItemName> data);
+        Task<ResultModel<List<NoKoliData>>> GetDataByNoKoli(string token, string noKoli);
 
     }
 }

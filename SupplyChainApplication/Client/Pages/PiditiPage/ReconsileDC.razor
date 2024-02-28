@@ -118,6 +118,7 @@
                         <th>Item No</th>
                         <th>Description</th>
                         <th>Internal Shipment Number</th>
+                        <th>Shipment ID </th>
                         <th>Total Picklist</th>
                         <th>Hasil Reconsile</th>
                         <th>Diferent</th>
@@ -146,6 +147,7 @@
                             <td>@item.ItemNo</td>
                             <td>@item.Description</td>
                             <td>@item.InternalShipmentNumber</td>
+                            <td>@item.ShipmentId</td>
                             <td>
                                 @item.OriginalTotalQtyPicklist
                                 @if (@item.AuditActivity == 'U')
@@ -206,21 +208,33 @@
         @if (IsDetailPopupVisible)
         {
             <div class="modal d-block">
-                <div class="modal-dialog modal-lg dynamic-modal">
+                <div class="modal-dialog modal-md">
                     <div class="modal-content">
                         <div class="modal-header">
                             <h5 class="modal-title">Detail Information</h5>
                             <button type="button" class="btn-close" @onclick="() => IsDetailPopupVisible = false"></button>
                         </div>
                         <div class="modal-body">
-                            @if (DetailData != null)
+                            @if (DetailData != null && DetailData.Any())
                             {
+                                var firstDetail = DetailData.First();
+
+                                <div>
+                                    <span style="font-size: 14px;"><strong>No Koli :</strong> </span><br>
+                                    <span style="font-size: 14px;">  @firstDetail.NoKoli</span><br>
+                                    <span style="font-size: 14px;"><strong>Item No :</strong> </span><br>
+                                    <span style="font-size: 14px;">  @firstDetail.ItemNo</span><br>
+                                    <span style="font-size: 14px;"> <strong>Description :</strong>  </span><br>
+                                    <span style="font-size: 14px;"> @firstDetail.Description</span><br>
+                                </div>
+
+                                <br />
                                 <table class="table table-striped">
                                     <thead>
                                         <tr>
                                             <th hidden>Id</th>
-                                            <th>Item No</th>
-                                            <th>Description</th>
+
+
                                             <th>QTY</th>
                                             <th>Lottable</th>
                                             <th>Checker</th>
@@ -232,12 +246,12 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @foreach (var detail in DetailData)
+                                        @foreach (var detail in DetailData.Where(detail => detail.StatusName != "Reject"))
                                         {
                                             <tr>
                                                 <td hidden>@detail.IdDetailDataDC </td>
-                                                <td>@detail.ItemNo</td>
-                                                <td>@detail.Description</td>
+
+
                                                 <td>@detail.TotalQty</td>
                                                 <td>@detail.Lottable2</td>
                                                 <td>@detail.AuditUsername</td>

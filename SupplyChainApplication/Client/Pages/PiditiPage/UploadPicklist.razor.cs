@@ -56,7 +56,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             try
             {
 
-                var result = await PiditiService.LoadData(token, waveNumber.ToString());
+                var result = await PiditiService.LoadData(token, waveNumber.ToString(), Convert.ToInt16(loginService.activeUser.location));
 
                 if (result.Count != 0)
                 {

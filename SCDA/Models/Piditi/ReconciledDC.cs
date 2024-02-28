@@ -18,6 +18,7 @@
         public string UOM { get; set; }
         public string StatusName { get; set; }
         public Char AuditActivity { get; set; }
+        public string ShipmentId { get; set; }
         public bool IsBalanced { get; set; }
 
     }

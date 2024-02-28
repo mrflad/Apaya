@@ -4,7 +4,7 @@
     {
 
         public string Initial { get; set; }
-
+        public string NoKoli { get; set; }
 
     }
 

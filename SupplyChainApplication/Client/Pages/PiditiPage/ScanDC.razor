@@ -33,6 +33,12 @@
     <h3>Scan Checker DC</h3>
 
 <div class="container mt-3">
+        <div class="row mb-3">
+            <div class="col">
+                <label class="form-label">No Koli</label>
+                <input type="text" class="form-control" value="@noKolis" disabled />
+            </div>
+        </div>
     <div class="mb-3">
         <label for="waveNumber" class="form-label">Initial:</label>
         <input type="text" class="form-control" id="waveNumber" @bind="Initial" />
@@ -45,7 +51,9 @@
             <button class="btn btn-danger" @onclick="ClearBarcode">Delete</button>
         </div>
     </div>
+       
 
+       
     @if (itemDetails != null && itemDetails.Count > 0)
     {
         <ul class="list-group">

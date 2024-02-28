@@ -20,6 +20,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private Dictionary<string, int> itemQty = new Dictionary<string, int>();
         private Dictionary<string, string> itemLottable2 = new Dictionary<string, string>();
         List<string> DataItemErr = new List<string>();
+        private string noKolis;
+
 
         [Inject]
         private IJSRuntime JSRuntime { get; set; }
@@ -58,6 +60,11 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         protected override async Task OnInitializedAsync()
         {
             token = sessionStorage.GetItem<string>("token");
+			var noKoliss = await PiditiService.GetItemDetailsByBarcodess(token, Convert.ToInt16(loginService.activeUser.location));
+            foreach (var item in noKoliss.Data)
+            {
+                noKolis = item.NoKoli.ToString();
+            }
         }
 
             private async Task RefreshItemDetails()
@@ -66,7 +73,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 if (long.TryParse(Barcode, out long barcodeValue))
                 {
-                    var result = await PiditiService.GetItemDetailsByBarcode(token, barcodeValue, Initial);
+                    var result = await PiditiService.GetItemDetailsByBarcode(token, barcodeValue, Initial, Convert.ToInt16(loginService.activeUser.location));
                     if (result.isSuccess && result.Data != null)
                     {
                         itemDetails.AddRange(result.Data);
@@ -102,7 +109,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         {
             var header = new HeaderDataDC
             {
-                Initial = Initial
+                Initial = Initial,
+                NoKoli = noKolis,
+                
+
             };
 
             //var details = itemDetails.Select(item => new DetailDataDC
