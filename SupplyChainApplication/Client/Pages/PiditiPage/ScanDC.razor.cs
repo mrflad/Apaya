@@ -165,6 +165,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             var result = await PiditiService.InsertHeaderAndDetailDataDC(token, queryModel);
 
 
+
             string msg = result.Data.message.ToString();
 
 
