@@ -811,8 +811,10 @@ namespace SCFacade.Controllers
         [HttpGet("LoadData/{waveNumber}/{toSideId}")]
         public async Task<IActionResult> LoadData([FromHeader(Name = "Authorization")] string token, string waveNumber, int toSideId)
         {
+
             //string url = $"http://reportservice.mitra10.com/ReportServer/Pages/ReportViewer.aspx?%2fILS%2fManagementTR%2fRP36_PACKING_REPORT&WAREHOUSE=10062&WAVE_NUMBER={waveNumber}";
             string url = ReportServiceWave + toSideId+"&WAVE_NUMBER="+waveNumber + "&rs:Format=Pipe";
+
             DataTable TempDataTable = new DataTable();
             List<LoadData> ddList = new List<LoadData>();
 
