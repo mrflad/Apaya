@@ -1484,6 +1484,7 @@ public class PiditiDAController : Controller
                         ItemNo = row["ItemNo"].ToString(),
                         InternalShipmentLineNumber = Convert.ToInt32(row["InternalShipmentLineNumber"]),
                         InternalShipmentNumber = Convert.ToInt32(row["InternalShipmentNumber"]),
+                        ShipmentId = row["ShipmentId"].ToString(),
                         NoKoli = row["NoKoli"].ToString(),
                         OriginalTotalQtyPicklist = Convert.ToInt32(row["OriginalTotalQtyPicklist"]),
                         AdjustedQtyPicklist = Convert.ToInt32(row["AdjustedQtyPicklist"]),
