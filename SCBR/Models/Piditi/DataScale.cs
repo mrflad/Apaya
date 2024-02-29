@@ -12,6 +12,7 @@
         public string ItemNo { get; set; } = string.Empty;
         public int InternalShipmentLineNumber { get; set; } = 0;
         public int InternalShipmentNumber { get; set; } = 0;
+        public string ShipmentId { get; set; } = string.Empty;
         public string NoKoli { get; set; } = string.Empty;
         public int OriginalTotalQtyPicklist { get; set; } = 0;
         public int AdjustedQtyPicklist { get; set; } = 0;
