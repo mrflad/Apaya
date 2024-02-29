@@ -326,7 +326,51 @@ namespace SCBR.Services
             return $"{timestamp}";
         }
 
+        public async Task<byte[]> DownloadHistoryInitial(DataTable data)
+        {
+            byte[]? result = null;
+            int row = 1;
+            try
+            {
+                using (XLWorkbook wb = new XLWorkbook())
+                {
+                    var worksheet = wb.Worksheets.Add("History Progress");
 
+
+
+                    worksheet.Cell(row, 1).Value = "Status Name";
+                    worksheet.Cell(row, 2).Value = "Initial";
+                    worksheet.Cell(row, 3).Value = "AuditUsername";
+                    worksheet.Cell(row, 4).Value = "AuditDateTime";
+
+
+                    foreach (DataRow item in data.Rows)
+                    {
+                        row++;
+                        worksheet.Cell(row, 1).Value = item["StatusName"].ToString();
+                        worksheet.Cell(row, 2).Value = item["Initial"].ToString();
+                        worksheet.Cell(row, 3).Value = item["AuditUsername"].ToString();
+                        worksheet.Cell(row, 4).Value = item["AuditDateTime"].ToString();
+
+                    }
+
+                    worksheet.Columns().AdjustToContents();
+
+                    using (MemoryStream stream = new MemoryStream())
+                    {
+                        wb.SaveAs(stream);
+                        stream.Position = 0;
+                        result = stream.ToArray();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+                throw;
+            }
+            return result;
+        }
 
 
     }

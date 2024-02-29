@@ -1349,7 +1349,24 @@ namespace SCDA.Services
             }
             return data;
         }
+        internal DataTable GetHistoryInitialWithStatusDownload(string _conString, string initial)
+        {
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetHistoryInitialWithStatusDownload]", con);
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 1000;
+                command.Parameters.AddWithValue("@Initial", initial);
 
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
 
     }
 

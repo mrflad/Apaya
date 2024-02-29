@@ -1632,4 +1632,42 @@ public class PiditiDAController : Controller
 
         return Ok(res);
     }
+    [HttpGet("GetHistoryInitialWithStatusDownload/{initial}")]
+    public async Task<IActionResult> GetHistoryInitialWithStatusDownload(string initial)
+    {
+        ResultModel<List<HistoryInitialWithStatusDownload>> res = new ResultModel<List<HistoryInitialWithStatusDownload>>();
+        DataTable dataTable = PiditiDAService.GetHistoryInitialWithStatusDownload(_conString, initial);
+        List<HistoryInitialWithStatusDownload> dataList = new List<HistoryInitialWithStatusDownload>();
+
+        if (dataTable.Rows.Count > 0)
+        {
+            foreach (DataRow row in dataTable.Rows)
+            {
+                dataList.Add(new HistoryInitialWithStatusDownload
+                {
+                    IdHistoryWave = Convert.ToInt32(row["IdHistoryWave"]),
+                    IdStatus = Convert.ToInt32(row["IdStatus"]),
+                    StatusName = row["StatusName"].ToString(),
+                    Initial = row["Initial"].ToString(),
+                    AuditUsername = row["AuditUsername"].ToString(),
+                    AuditDateTime = Convert.ToDateTime(row["AuditDateTime"]),
+                    AuditActivity = Convert.ToString(row["AuditActivity"])[0]
+                });
+            }
+
+            res.Data = dataList;
+            res.isSuccess = true;
+            res.ErrorCode = "00";
+            res.ErrorMessage = "";
+        }
+        else
+        {
+            res.Data = null;
+            res.isSuccess = true;
+            res.ErrorCode = "01";
+            res.ErrorMessage = "Fetch Empty";
+        }
+
+        return Ok(res);
+    }
 }

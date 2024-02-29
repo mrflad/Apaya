@@ -1898,6 +1898,69 @@ namespace SCBR.Controllers
 
             return actionResult;
         }
+        [HttpGet("GetHistoryInitialWithStatusDownload/{initial}")]
+        public async Task<IActionResult> GetHistoryInitialWithStatusDownload(string initial)
+        {
+            ResultModel<byte[]> res = new ResultModel<byte[]>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<HistoryInitialWithStatusDownload>>>($"api/PiditiDA/GetHistoryInitialWithStatusDownload/{initial}");
+
+                if (result.isSuccess)
+                {
+                    byte[] DataStream = await PiditiBRService.DownloadHistoryInitial(ConvertToDataTable(result.Data));
+                    res.Data = DataStream;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        private DataTable ConvertToDataTable(List<HistoryInitialWithStatusDownload> data)
+        {
+            DataTable dataTable = new DataTable();
+
+
+            dataTable.Columns.Add("StatusName", typeof(string));
+            dataTable.Columns.Add("Initial", typeof(string));
+            dataTable.Columns.Add("AuditUsername", typeof(string));
+            dataTable.Columns.Add("AuditDateTime", typeof(string));
+
+
+            // Mengisi data ke DataTable
+            foreach (var item in data)
+            {
+                dataTable.Rows.Add(item.StatusName, item.StatusName, item.Initial, item.AuditUsername, item.AuditDateTime);
+            }
+
+            return dataTable;
+        }
 
     }
 
