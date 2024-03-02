@@ -52,7 +52,8 @@ public class PiditiDAController : Controller
                     OriginalTotalQtyPicklist = Convert.ToInt32(row["OriginalTotalQtyPicklist"]),
                     AdjustedQtyPicklist = Convert.ToInt32(row["AdjustedQtyPicklist"]),
                     Diferent = Convert.ToInt32(row["Diferent"]),
-                    Lottable2 = row["Lottable2"].ToString()
+                    Lottable2 = row["Lottable2"].ToString(),
+                    ShipmentId = row["ShipmentId"].ToString()
                 });
             }
 
@@ -264,30 +265,43 @@ public class PiditiDAController : Controller
     [HttpPost("InsertHeaderAndDetailPicklist")]
     public async Task<IActionResult> InsertHeaderAndDetailPicklist(QueryModel<HeaderDetailPicklistModel> data)
     {
-        ResultModel<QueryModel<HeaderDetailPicklistModel>> res = new ResultModel<QueryModel<HeaderDetailPicklistModel>>();
+        DataTable dataTable = new DataTable();
+        ResultModel<ReturnMessagePicklist> res = new ResultModel<ReturnMessagePicklist>();
+        ReturnMessagePicklist dataResult = new ReturnMessagePicklist();
         IActionResult actionResult = null;
+
         try
         {
-            // Memanggil fungsi dengan argumen yang benar
-            PiditiDAService.InsertHeaderAndDetailPicklist(_conString, data.Data.Header, data.Data.Details, data.userEmail, data.locationid);
+            dataTable = PiditiDAService.InsertHeaderAndDetailPicklist(_conString, data.Data.Header, data.Data.Details, data.userEmail, data.locationid);
 
+            if (dataTable.Rows.Count > 0)
+            {
+                foreach (DataRow detailRow in dataTable.Rows)
+                {
+                    dataResult.message = detailRow["MESSAGE"].ToString();
 
+                }
 
-            res.Data = data;
-            res.isSuccess = true;
-            res.ErrorCode = "00";
-            res.ErrorMessage = "";
-            actionResult = Ok(res);
-            return actionResult;
+                res.Data = dataResult;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
+            }
         }
+
         catch (Exception ex)
         {
-            return BadRequest(new { success = false, message = ex.Message });
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+            actionResult = BadRequest(res);
         }
+
+        return actionResult;
     }
-
-
-
 
     [HttpPost("InsertHeaderAndDetailDataDC")]
     public async Task<IActionResult> InsertHeaderAndDetailDataDC(QueryModel<HeaderDetailDataDCModel> data)
@@ -582,12 +596,12 @@ public class PiditiDAController : Controller
 
         return Ok(res);
     }
-    [HttpGet("GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}")]
-    public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumber(decimal itemNo, string initials)
+    [HttpGet("GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}/{IdSite}")]
+    public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumber(decimal itemNo, string initials, Int16 IdSite)
     {
         try
         {
-            DataTable dataTable = PiditiDAService.GetDetailDataByItemNoAndWaveNumber(_conString, itemNo, initials);
+            DataTable dataTable = PiditiDAService.GetDetailDataByItemNoAndWaveNumber(_conString, itemNo, initials, IdSite);
             List<DetailData> dataList = new List<DetailData>();
 
             if (dataTable.Rows.Count > 0)
@@ -861,12 +875,12 @@ public class PiditiDAController : Controller
         }
     }
 
-    [HttpGet("GetInitialByIdHeaderPicklist/{idHeaderPicklist}")]
-    public async Task<IActionResult> GetInitialByIdHeaderPicklist(int idHeaderPicklist)
+    [HttpGet("GetInitialByIdHeaderPicklist/{initial}/{toSideId}")]
+    public async Task<IActionResult> GetInitialByIdHeaderPicklist(string initial, int toSideId)
     {
         try
         {
-            DataTable dataTable = PiditiDAService.GetInitialByIdHeaderPicklist(_conString, idHeaderPicklist);
+            DataTable dataTable = PiditiDAService.GetInitialByIdHeaderPicklist(_conString, initial, toSideId);
             List<HeaderPicklistModel> dataList = new List<HeaderPicklistModel>();
 
             if (dataTable.Rows.Count > 0)

@@ -254,7 +254,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 string waveNumberDecimal = item.Initial.ToString();
 
-                var dataFound = await ViewDetailDC(decimal.Parse(item.ItemNo), waveNumberDecimal);
+                var dataFound = await ViewDetailDC(decimal.Parse(item.ItemNo), waveNumberDecimal, Convert.ToInt16(loginService.activeUser.location));
                 if (dataFound)
                 {
                     isDataFound = true;
@@ -272,9 +272,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             isLoading = false;
         }
 
-        public async Task<bool> ViewDetailDC(decimal itemNo, string initials)
+        public async Task<bool> ViewDetailDC(decimal itemNo, string initials, Int16 IdSite)
         {
-            var result = await PiditiService.GetDetailDataByItemNoAndWaveNumber(token, itemNo, initials);
+            var result = await PiditiService.GetDetailDataByItemNoAndWaveNumber(token, itemNo, initials, IdSite);
             if (result.isSuccess && result.Data != null && result.Data.Any())
             {
                 DetailDataDC.AddRange(result.Data);

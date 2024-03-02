@@ -127,80 +127,95 @@ namespace SCDA.Services
             return data;
         }
 
-        internal void InsertHeaderAndDetailPicklist(string _conString, GetNewHeaderPicklist header,List<DetailPicklist> details, string UserEmail, int locationid)
+        internal DataTable InsertHeaderAndDetailPicklist(string _conString, GetNewHeaderPicklist header, List<DetailPicklist> details, string UserEmail, int locationid)
         {
-            using (SqlConnection con = new SqlConnection(_conString))
+            lock (_lockObject)
             {
-                con.Open();
-                SqlCommand command = new SqlCommand("[Piditi].[InsertHeaderAndDetailPicklist]", con);
-                command.CommandType = CommandType.StoredProcedure;
-
-                command.Parameters.Clear();
-                command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = UserEmail });
-                command.Parameters.Add(new SqlParameter("@DepartureSite", SqlDbType.Int) { Value = locationid });
-                command.Parameters.Add(new SqlParameter("@ToSiteID", SqlDbType.Int) { Value = header.ToSiteId });
-
-
-                //command.Parameters.Add(new SqlParameter("@Initial", SqlDbType.NVarChar) { Value = header.Initial });
-                DataTable dtDetails = new DataTable();
-
-                dtDetails.Columns.Add("InternalShipmentLineNumber", typeof(int));
-                dtDetails.Columns.Add("InternalShipmentNumber", typeof(int));
-                dtDetails.Columns.Add("ShipmentId", typeof(string));
-                dtDetails.Columns.Add("TypeTr", typeof(string));
-                dtDetails.Columns.Add("WaveNumber", typeof(int));
-               
-                dtDetails.Columns.Add("ToSiteName", typeof(string));
-                dtDetails.Columns.Add("ItemNo", typeof(string));
-                dtDetails.Columns.Add("Description", typeof(string));
-                dtDetails.Columns.Add("Lottable2", typeof(string));
-                dtDetails.Columns.Add("TotalQty", typeof(decimal));
-                dtDetails.Columns.Add("UOM", typeof(string));
-                dtDetails.Columns.Add("Weight", typeof(decimal));
-                dtDetails.Columns.Add("Comment", typeof(string));
-                dtDetails.Columns.Add("LineNumber", typeof(string));
-
-                foreach (var detail in details)
+                DataTable data = new DataTable();
+                using (SqlConnection con = new SqlConnection(_conString))
                 {
-                    dtDetails.Rows.Add(
+                    con.Open();
+                    SqlCommand command = new SqlCommand();
+                    try
+                    {
+                        command.Connection = con;
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.CommandText = "[Piditi].[InsertHeaderAndDetailPicklist]";
+                        command.CommandTimeout = 1000;
 
-                        detail.InternalShipmentLineNumber,
-                        detail.InternalShipmentNumber,
-                        detail.ShipmentId,
-                        detail.TypeTr,
-                        detail.WaveNumber,
-                        
-                        detail.ToSiteName,
-                        detail.ItemNo,
-                        detail.Description.Replace("/", "-"),
-                        detail.Lottable2,
-                        detail.TotalQty,
-                        detail.UOM,
-                        detail.Weight,
-                        detail.Comment.Replace("/","-"),
-                         detail.LineNumber);
+                        command.Parameters.Clear();
+                        command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = UserEmail });
+                        command.Parameters.Add(new SqlParameter("@DepartureSite", SqlDbType.Int) { Value = locationid });
+                        command.Parameters.Add(new SqlParameter("@ToSiteID", SqlDbType.Int) { Value = header.ToSiteId });
+
+
+                        DataTable dtDetails = new DataTable();
+                        dtDetails.Columns.Add("InternalShipmentLineNumber", typeof(int));
+                        dtDetails.Columns.Add("InternalShipmentNumber", typeof(int));
+                        dtDetails.Columns.Add("ShipmentId", typeof(string));
+                        dtDetails.Columns.Add("TypeTr", typeof(string));
+                        dtDetails.Columns.Add("WaveNumber", typeof(int));
+
+                        dtDetails.Columns.Add("ToSiteName", typeof(string));
+                        dtDetails.Columns.Add("ItemNo", typeof(string));
+                        dtDetails.Columns.Add("Description", typeof(string));
+                        dtDetails.Columns.Add("Lottable2", typeof(string));
+                        dtDetails.Columns.Add("TotalQty", typeof(decimal));
+                        dtDetails.Columns.Add("UOM", typeof(string));
+                        dtDetails.Columns.Add("Weight", typeof(decimal));
+                        dtDetails.Columns.Add("Comment", typeof(string));
+                        dtDetails.Columns.Add("LineNumber", typeof(string));
+
+
+
+
+
+                        foreach (var detail in details)
+                        {
+                            dtDetails.Rows.Add(
+                                detail.InternalShipmentLineNumber,
+                                detail.InternalShipmentNumber,
+                                detail.ShipmentId,
+                                detail.TypeTr,
+                                detail.WaveNumber,
+
+                                detail.ToSiteName,
+                                detail.ItemNo,
+                                detail.Description.Replace("/", "-"),
+                                detail.Lottable2,
+                                detail.TotalQty,
+                                detail.UOM,
+                                detail.Weight,
+                                detail.Comment.Replace("/", "-"),
+                                detail.LineNumber);
+
+
+
+                        }
+
+                        SqlParameter paramDetails = new SqlParameter("@DataDetailPicklist", SqlDbType.Structured)
+
+
+                        {
+                            TypeName = "[Piditi].DetailPicklist",
+                            Value = dtDetails
+                        };
+                        command.Parameters.Add(paramDetails);
+
+                        SqlDataAdapter da = new SqlDataAdapter();
+                        da.SelectCommand = command;
+                        da.Fill(data);
+                    }
+                    catch (SqlException ex)
+                    {
+                        throw ex;
+                    }
+                    finally
+                    {
+                        con.Close();
+                    }
                 }
-
-                SqlParameter paramDetails = new SqlParameter("@DataDetailPicklist", SqlDbType.Structured)
-                {
-                    TypeName = "Piditi.DetailPicklist",
-                    Value = dtDetails
-                };
-                command.Parameters.Add(paramDetails);
-
-
-                try
-                {
-                    command.ExecuteNonQuery();
-                }
-                catch (Exception ex)
-                {
-                    throw ex; // Atau penanganan eksepsi yang lebih spesifik
-                }
-                finally
-                {
-                    con.Close();
-                }
+                return data;
             }
         }
 
@@ -418,7 +433,7 @@ namespace SCDA.Services
             }
             return data;
         }
-        internal DataTable GetDetailDataByItemNoAndWaveNumber(string _conString, decimal itemNo, string initials)
+        internal DataTable GetDetailDataByItemNoAndWaveNumber(string _conString, decimal itemNo, string initials, Int16 IdSite)
         {
             DataTable data = new DataTable();
             using (SqlConnection con = new SqlConnection(_conString))
@@ -429,6 +444,7 @@ namespace SCDA.Services
                 command.CommandTimeout = 1000;
                 command.Parameters.AddWithValue("@ItemNo", itemNo);
                 command.Parameters.AddWithValue("@Initials", initials);
+                command.Parameters.AddWithValue("@DepartureSite", IdSite);
 
                 SqlDataAdapter da = new SqlDataAdapter();
                 da.SelectCommand = command;
@@ -664,7 +680,7 @@ namespace SCDA.Services
             }
         }
 
-        internal DataTable GetInitialByIdHeaderPicklist(string _conString, int idHeaderPicklist)
+        internal DataTable GetInitialByIdHeaderPicklist(string _conString, string initial, int toSideId)
         {
             DataTable data = new DataTable();
             using (SqlConnection con = new SqlConnection(_conString))
@@ -673,7 +689,8 @@ namespace SCDA.Services
                 SqlCommand command = new SqlCommand("[Piditi].[GetInitialByIdHeaderPicklist]", con);
                 command.CommandType = CommandType.StoredProcedure;
                 command.CommandTimeout = 1000;
-                command.Parameters.AddWithValue("@IdHeaderPicklist", idHeaderPicklist);
+                command.Parameters.AddWithValue("@Initial", initial);
+                command.Parameters.AddWithValue("@DepartureSite", toSideId);
 
                 SqlDataAdapter da = new SqlDataAdapter();
                 da.SelectCommand = command;

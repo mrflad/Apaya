@@ -27,6 +27,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         [Parameter]
         public string Initial { get; set; }
 
+        private string selectedInitial;
+
+
         public List<GetHeaderPicklist> FileResult { get; set; }
         private bool isLoading = false;
 
@@ -92,16 +95,16 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             var result = await PiditiService.GetHistoryInitialWithStatus(token, initial);
             if (result.isSuccess && result.Data != null)
             {
-               
                 historyData = result.Data;
                 isHistoryPopupVisible = true;
+                selectedInitial = initial; // Set selected initial here
             }
             else
             {
-              
-               
+                // Handle error
             }
         }
+
 
 
 
@@ -116,15 +119,17 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             var plainTextBytes = System.Text.Encoding.UTF8.GetBytes(plainText);
             return Convert.ToBase64String(plainTextBytes);
         }
-        private async Task DownloadInitialQRCode(int idHeaderPicklist)
+        private async Task DownloadInitialQRCode(string initial)
         {
+
+            
             isLoading = true;
-            var result = await PiditiService.GetInitialByIdHeaderPicklist(token, idHeaderPicklist);
+            var result = await PiditiService.GetInitialByIdHeaderPicklist(token, initial, Convert.ToInt16(loginService.activeUser.location));
             if (result.isSuccess && result.Data != null)
             {
                 using (var stream = new MemoryStream(result.Data))
                 {
-                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", $"QRCode-{idHeaderPicklist}.pdf", "application/pdf", stream.ToArray());
+                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", $"QRCode-{initial}.pdf", "application/pdf", stream.ToArray());
                 }
             }
             isLoading = false;
@@ -257,6 +262,21 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
+        }
+
+        private async Task downloadexcel()
+        {
+
+           
+            var result = await PiditiService.GetHistoryInitialWithStatusDownload(token, selectedInitial);
+            if (result.isSuccess && result.Data != null)
+            {
+                using (var stream = new MemoryStream(result.Data))
+                {
+                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "HistoryInitial.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", stream.ToArray());
+                }
+            }
+            else Console.WriteLine("Error: " + result.ErrorMessage);
         }
 
     }

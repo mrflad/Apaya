@@ -291,7 +291,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         }
         //s
 
-        public async Task<ResultModel<List<DetailData>>> GetDetailDataByItemNoAndWaveNumber(string token, decimal itemNo, string initials)
+        public async Task<ResultModel<List<DetailData>>> GetDetailDataByItemNoAndWaveNumber(string token, decimal itemNo, string initials, Int16 IdSite)
         {
             ResultModel<List<DetailData>> res = new ResultModel<List<DetailData>>();
 
@@ -300,7 +300,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailData>>>($"api/PiditiToFacade/GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailData>>>($"api/PiditiToFacade/GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}/{IdSite}");
 
                 if (result.isSuccess)
                 {
@@ -604,23 +604,22 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             }
             return res;
         }
-        public async Task<ResultModel<QueryModel<HeaderDetailPicklistModel>>> InsertHeaderAndDetailPicklist(string token, QueryModel<HeaderDetailPicklistModel> File)
+        public async Task<ResultModel<ReturnMessagePicklist>> InsertHeaderAndDetailPicklist(string token, QueryModel<HeaderDetailPicklistModel> File)
         {
-            ResultModel<QueryModel<HeaderDetailPicklistModel>> res = new ResultModel<QueryModel<HeaderDetailPicklistModel>>();
+            ResultModel<ReturnMessagePicklist> res = new ResultModel<ReturnMessagePicklist>();
 
             try
             {
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
 
-                var result = await _http.PostAsJsonAsync<QueryModel<HeaderDetailPicklistModel>>("api/PiditiToFacade/InsertHeaderAndDetailPicklist", File);
-                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<HeaderDetailPicklistModel>>>();
+                var resault = await _http.PostAsJsonAsync<QueryModel<HeaderDetailPicklistModel>>("api/PiditiToFacade/InsertHeaderAndDetailPicklist", File);
+                var result = await resault.Content.ReadFromJsonAsync<ResultModel<ReturnMessagePicklist>>();
 
-                res.Data = respBody.Data;
-                res.isSuccess = respBody.isSuccess;
-                res.ErrorCode = respBody.ErrorCode;
-                res.ErrorMessage = respBody.ErrorMessage;
-
+                res.Data = result.Data;
+                res.isSuccess = result.isSuccess;
+                res.ErrorCode = result.ErrorCode;
+                res.ErrorMessage = result.ErrorMessage;
             }
             catch (Exception ex)
             {
@@ -629,7 +628,6 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
                 res.ErrorCode = "99";
                 res.ErrorMessage = ex.Message;
             }
-
             return res;
         }
 
@@ -934,7 +932,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             }
             return res;
         }
-        public async Task<ResultModel<byte[]>> GetInitialByIdHeaderPicklist(string token, int idHeaderPicklist)
+        public async Task<ResultModel<byte[]>> GetInitialByIdHeaderPicklist(string token, string initial, int toSideId)
         {
             ResultModel<byte[]> res = new ResultModel<byte[]>();
 
@@ -943,7 +941,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
 
-                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiToFacade/GetInitialByIdHeaderPicklist/{idHeaderPicklist}");
+                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiToFacade/GetInitialByIdHeaderPicklist/{initial}/{toSideId}");
 
                 if (result.isSuccess)
                 {
@@ -1606,6 +1604,44 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
                     res.ErrorCode = result.ErrorCode;
                     res.ErrorMessage = result.ErrorMessage;
 
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+            }
+            return res;
+        }
+        public async Task<ResultModel<byte[]>> GetHistoryInitialWithStatusDownload(string token, String initial)
+        {
+            ResultModel<byte[]> res = new ResultModel<byte[]>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+
+                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiToFacade/GetHistoryInitialWithStatusDownload/{initial}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
                 }
                 else
                 {

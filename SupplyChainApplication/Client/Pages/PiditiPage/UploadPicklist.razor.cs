@@ -1,6 +1,7 @@
 ﻿using AntDesign;
 using Irony.Parsing;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 using SupplyChainApplication.Client.Services.PiditiServices;
 // Add the necessary using directive for QueryModel<>
 using SupplyChainApplication.Shared.DbModel; // Adjust this if the namespace is different
@@ -26,6 +27,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private IPiditiService PiditiService { get; set; }
         public string token;
 
+        [Inject]
+        private IJSRuntime JSRuntime { get; set; }
         protected override async Task OnInitializedAsync()
         {
 
@@ -143,15 +146,20 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
             var result = await PiditiService.InsertHeaderAndDetailPicklist(token, acong);
 
-            if (result.isSuccess)
+            string msg = result.Data.message.ToString();
+
+
+            if (!result.isSuccess)
             {
-                message = "Data successfully inserted.";
-                messageClass = "alert alert-success";
+                await JSRuntime.InvokeVoidAsync("alert", msg);
+
             }
             else
             {
-                message = "Error occurred: " + result.ErrorMessage;
-                messageClass = "alert alert-danger";
+                await JSRuntime.InvokeVoidAsync("alert", msg);
+                loadedData.Clear();
+
+
             }
             isLoading = false;
         }

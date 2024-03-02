@@ -101,7 +101,11 @@
                                 <td hidden>@group.FirstOrDefault()?.IdStatus</td>
                                 <td class="text-center">
                                     <button class="btn btn-warning" @onclick="() => NavigateToReconsileDC(group.Key)">Detail</button>
-                                    <button class="btn btn-primary" @onclick="() => DownloadInitialQRCode(group.FirstOrDefault()?.IdHeaderPicklist ?? 0)">Print Initial</button>
+                                    <button class="btn btn-primary" @onclick="(() => DownloadInitialQRCode(group.FirstOrDefault()?.Initial ?? string.Empty))">Print Initial</button>
+
+
+                                    
+
                                 </td>
                             </tr>
                         }
@@ -199,6 +203,8 @@
                                         }
                                     </tbody>
                                 </table>
+                                <button class="btn btn-primary" @onclick="downloadexcel">Download File</button>
+
                             }
                             else
                             {

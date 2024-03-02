@@ -340,6 +340,7 @@ namespace SCBR.Controllers
             DataTable dataTable = new DataTable();
             // Menambahkan kolom ke DataTable berdasarkan model ReconciledDC
             dataTable.Columns.Add("WaveNumber", typeof(string));
+            dataTable.Columns.Add("ShipmentId", typeof(string));
             dataTable.Columns.Add("ItemNo", typeof(string));
             dataTable.Columns.Add("Description", typeof(string));
             dataTable.Columns.Add("InternalShipmentNumber", typeof(string));
@@ -351,21 +352,21 @@ namespace SCBR.Controllers
             // Mengisi data ke DataTable
             foreach (var item in data)
             {
-                dataTable.Rows.Add(item.WaveNumber, item.ItemNo, item.Description, item.InternalShipmentNumber, item.OriginalTotalQtyPicklist, item.AdjustedQtyPicklist, item.Diferent, item.Lottable2);
+                dataTable.Rows.Add(item.WaveNumber, item.ShipmentId, item.ItemNo, item.Description, item.InternalShipmentNumber, item.OriginalTotalQtyPicklist, item.AdjustedQtyPicklist, item.Diferent, item.Lottable2);
             }
 
             return dataTable;
         }
 
-        [HttpGet("GetInitialByIdHeaderPicklist/{idHeaderPicklist}")]
-        public async Task<IActionResult> GetInitialByIdHeaderPicklist(int idHeaderPicklist)
+        [HttpGet("GetInitialByIdHeaderPicklist/{initial}/{toSideId}")]
+        public async Task<IActionResult> GetInitialByIdHeaderPicklist(string initial, int toSideId)
         {
             ResultModel<byte[]> res = new ResultModel<byte[]>();
             IActionResult actionResult = null;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<HeaderPicklistModel>>>($"api/PiditiDA/GetInitialByIdHeaderPicklist/{idHeaderPicklist}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<HeaderPicklistModel>>>($"api/PiditiDA/GetInitialByIdHeaderPicklist/{initial}/{toSideId}");
 
                 if (result.isSuccess)
                 {
@@ -710,15 +711,15 @@ namespace SCBR.Controllers
         }
 
         //TES
-        [HttpGet("GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}")]
-        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumber(decimal itemNo, string initials)
+        [HttpGet("GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}/{IdSite}")]
+        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumber(decimal itemNo, string initials, Int16 IdSite)
         {
             ResultModel<List<DetailData>> res = new ResultModel<List<DetailData>>();
             IActionResult actionResult;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailData>>>($"api/PiditiDA/GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailData>>>($"api/PiditiDA/GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}/{IdSite}");
 
                 if (result.isSuccess)
                 {
@@ -944,14 +945,13 @@ namespace SCBR.Controllers
         [HttpPost("InsertHeaderAndDetailPicklist")]
         public async Task<IActionResult> InsertHeaderAndDetailPicklist(QueryModel<HeaderDetailPicklistModel> File)
         {
-            ResultModel<QueryModel<HeaderDetailPicklistModel>> res = new ResultModel<QueryModel<HeaderDetailPicklistModel>>();
             IActionResult actionResult = null;
-
+            ResultModel<ReturnMessagePicklist> res = new ResultModel<ReturnMessagePicklist>();
             try
             {
                 var result = await _http.PostAsJsonAsync<QueryModel<HeaderDetailPicklistModel>>($"api/PiditiDA/InsertHeaderAndDetailPicklist", File);
 
-                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<HeaderDetailPicklistModel>>>();
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<ReturnMessagePicklist>>();
                 res.Data = respBody.Data;
                 res.isSuccess = respBody.isSuccess;
                 res.ErrorCode = respBody.ErrorCode;
@@ -962,12 +962,13 @@ namespace SCBR.Controllers
             catch (Exception ex)
             {
                 res.Data = null;
-                res.isSuccess = false;
-                res.ErrorCode = "99";
-                res.ErrorMessage = ex.Message;
+                res.isSuccess = res.isSuccess;
+                res.ErrorCode = res.ErrorCode;
+                res.ErrorMessage = res.ErrorMessage;
 
                 actionResult = BadRequest(res);
             }
+
             return actionResult;
         }
         [HttpPost("InsertHeaderAndDetailDataDC")]
@@ -1956,7 +1957,7 @@ namespace SCBR.Controllers
             // Mengisi data ke DataTable
             foreach (var item in data)
             {
-                dataTable.Rows.Add(item.StatusName, item.StatusName, item.Initial, item.AuditUsername, item.AuditDateTime);
+                dataTable.Rows.Add(item.StatusName, item.Initial, item.AuditUsername, item.AuditDateTime);
             }
 
             return dataTable;

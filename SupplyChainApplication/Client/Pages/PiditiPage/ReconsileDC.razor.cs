@@ -190,7 +190,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         public async Task<bool> ViewDetail(decimal itemNo, string initials)
         {
-            var result = await PiditiService.GetDetailDataByItemNoAndWaveNumber(token, itemNo, initials);
+            var result = await PiditiService.GetDetailDataByItemNoAndWaveNumber(token, itemNo, initials, Convert.ToInt16(loginService.activeUser.location));
             if (result.isSuccess && result.Data != null && result.Data.Any())
             {
                 DetailData.AddRange(result.Data);

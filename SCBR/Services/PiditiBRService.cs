@@ -5,6 +5,7 @@ using PdfSharpCore.Pdf;
 using QRCoder;
 using System.Data;
 using System.Drawing;
+using System.Drawing.Imaging;
 using System.IO;
 
 
@@ -28,13 +29,14 @@ namespace SCBR.Services
 
 
                     worksheet.Cell(row, 1).Value = "Wave Number";
-                    worksheet.Cell(row, 2).Value = "Item No";
-                    worksheet.Cell(row, 3).Value = "Description";
-                    worksheet.Cell(row, 4).Value = "Internal Shipment Number";
-                    worksheet.Cell(row, 5).Value = "Original Total Qty Picklist";
-                    worksheet.Cell(row, 6).Value = "Adjusted QtyPicklist";
-                    worksheet.Cell(row, 7).Value = "Diferent";
-                    worksheet.Cell(row, 8).Value = "Lottable2";
+                    worksheet.Cell(row, 2).Value = "ShipmentId";
+                    worksheet.Cell(row, 3).Value = "Item No";
+                    worksheet.Cell(row, 4).Value = "Description";
+                    worksheet.Cell(row, 5).Value = "Internal Shipment Number";
+                    worksheet.Cell(row, 6).Value = "Original Total Qty Picklist";
+                    worksheet.Cell(row, 7).Value = "Adjusted QtyPicklist";
+                    worksheet.Cell(row, 8).Value = "Diferent";
+                    worksheet.Cell(row, 9).Value = "Lottable2";
 
 
 
@@ -43,13 +45,14 @@ namespace SCBR.Services
                     {
                         row++;
                         worksheet.Cell(row, 1).Value = item["WaveNumber"].ToString();
-                        worksheet.Cell(row, 2).Value = item["ItemNo"].ToString();
-                        worksheet.Cell(row, 3).Value = item["Description"].ToString();
-                        worksheet.Cell(row, 4).Value = item["InternalShipmentNumber"].ToString();
-                        worksheet.Cell(row, 5).Value = Convert.ToInt32(item["OriginalTotalQtyPicklist"]);
-                        worksheet.Cell(row, 6).Value = Convert.ToInt32(item["AdjustedQtyPicklist"]);
-                        worksheet.Cell(row, 7).Value = Convert.ToInt32(item["Diferent"]);
-                        worksheet.Cell(row, 8).Value = item["Lottable2"].ToString();
+                        worksheet.Cell(row, 2).Value = item["ShipmentId"].ToString();
+                        worksheet.Cell(row, 3).Value = item["ItemNo"].ToString();
+                        worksheet.Cell(row, 4).Value = item["Description"].ToString();
+                        worksheet.Cell(row, 5).Value = item["InternalShipmentNumber"].ToString();
+                        worksheet.Cell(row, 6).Value = Convert.ToInt32(item["OriginalTotalQtyPicklist"]);
+                        worksheet.Cell(row, 7).Value = Convert.ToInt32(item["AdjustedQtyPicklist"]);
+                        worksheet.Cell(row, 8).Value = Convert.ToInt32(item["Diferent"]);
+                        worksheet.Cell(row, 9).Value = item["Lottable2"].ToString();
                     }
 
                     worksheet.Columns().AdjustToContents();
@@ -154,22 +157,22 @@ namespace SCBR.Services
             XFont font = new XFont("Arial", 10, XFontStyle.Regular);
 
             PdfPage page = document.AddPage();
-            page.Width = XUnit.FromMillimeter(50); // Misalnya, 50mm untuk lebar
-            page.Height = XUnit.FromMillimeter(70); // Misalnya, 70mm untuk tinggi
-            page.Orientation = PageOrientation.Portrait; // Menggunakan orientasi portrait
+            page.Width = XUnit.FromMillimeter(50);
+            page.Height = XUnit.FromMillimeter(70);
             XGraphics gfx = XGraphics.FromPdfPage(page);
 
-            int x = 20; // Margin kiri
-            int y = 20; // Margin atas
-            int qrCodeSize = 100; // Ukuran QR Code
+            int x = 20;
+            int y = 20;
+            int qrCodeSize = 100;
+            int lineSpacing = 15;
 
-            // Ambil nilai "Initial" dan "Wavenumber" dari baris pertama karena semua ditampilkan dalam satu halaman
             string initial = data.Rows[0]["Initial"].ToString();
-            string wavenumber = data.Rows[0]["WaveNumber"].ToString();
+            var waveNumbers = data.AsEnumerable().Select(row => row["WaveNumber"].ToString()).Distinct();
+            string combinedWaveNumbers = string.Join(", ", waveNumbers);
 
             using (QRCodeGenerator qrGenerator = new QRCodeGenerator())
             {
-                using (QRCodeData qrCodeData = qrGenerator.CreateQrCode(initial, QRCodeGenerator.ECCLevel.Q))
+                using (QRCodeData qrCodeData = qrGenerator.CreateQrCode($"Initial: {initial}, WaveNumbers: {combinedWaveNumbers}", QRCodeGenerator.ECCLevel.Q))
                 {
                     using (QRCode qrCode = new QRCode(qrCodeData))
                     {
@@ -177,7 +180,7 @@ namespace SCBR.Services
                         {
                             using (MemoryStream ms = new MemoryStream())
                             {
-                                qrCodeImage.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
+                                qrCodeImage.Save(ms, ImageFormat.Png);
                                 ms.Position = 0;
                                 XImage xImage = XImage.FromStream(() => new MemoryStream(ms.ToArray()));
                                 gfx.DrawImage(xImage, x, y, qrCodeSize, qrCodeSize);
@@ -187,12 +190,17 @@ namespace SCBR.Services
                 }
             }
 
-            // Menampilkan Wavenumber dan Initial di bawah QR Code
-            string displayText = "Wave Number: " + wavenumber;
-            string displayText1 = "Initial : " +initial;
+            gfx.DrawString("Initial: " + initial, font, XBrushes.Black, new XRect(x, y + qrCodeSize + 10, page.Width.Point, 0), XStringFormats.TopLeft);
+            y += qrCodeSize + 25;
 
-            gfx.DrawString(displayText, font, XBrushes.Black, new XRect(x, y + qrCodeSize + 10, page.Width.Point, 0), XStringFormats.TopLeft);
-            gfx.DrawString(displayText1, font, XBrushes.Black, new XRect(x, y + qrCodeSize + 30, page.Width.Point, 0), XStringFormats.TopLeft);
+            XStringFormat centerFormat = new XStringFormat
+            {
+                Alignment = XStringAlignment.Center
+            };
+            gfx.DrawString("Wave Numbers:", font, XBrushes.Black, new XRect(0, y, page.Width, 0), centerFormat);
+
+            y += lineSpacing;
+            DrawStringInLines(combinedWaveNumbers, gfx, font, XBrushes.Black, new XRect(0, y, page.Width, 0), lineSpacing, centerFormat);
 
             using (MemoryStream stream = new MemoryStream())
             {
@@ -202,6 +210,33 @@ namespace SCBR.Services
 
             return result;
         }
+
+        private void DrawStringInLines(string text, XGraphics graphics, XFont font, XBrush brush, XRect rect, int lineSpacing, XStringFormat format)
+        {
+            var words = text.Split(new[] { ", " }, StringSplitOptions.None);
+            var line = string.Empty;
+            int y = (int)rect.Y;
+            foreach (var word in words)
+            {
+                if (graphics.MeasureString(line + word, font).Width > rect.Width)
+                {
+                    graphics.DrawString(line.TrimEnd(','), font, brush, new XRect(rect.X, y, rect.Width, 0), format);
+                    line = word + ", ";
+                    y += lineSpacing;
+                }
+                else
+                {
+                    line += word + ", ";
+                }
+            }
+
+            if (!string.IsNullOrEmpty(line))
+            {
+                graphics.DrawString(line.TrimEnd(','), font, brush, new XRect(rect.X, y, rect.Width, 0), format);
+            }
+        }
+
+
 
 
 

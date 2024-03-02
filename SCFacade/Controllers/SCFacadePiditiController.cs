@@ -144,15 +144,15 @@ namespace SCFacade.Controllers
 
         //tes
 
-        [HttpGet("GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}")]
-        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumber([FromHeader(Name = "Authorization")] string token, decimal itemNo, string initials)
+        [HttpGet("GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}/{IdSite}")]
+        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumber([FromHeader(Name = "Authorization")] string token, decimal itemNo, string initials, Int16 IdSite)
         {
             ResultModel<List<DetailData>> res = new ResultModel<List<DetailData>>();
             IActionResult actionResult;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailData>>>($"api/PiditiBR/GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailData>>>($"api/PiditiBR/GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}/{IdSite}");
 
                 if (result.isSuccess)
                 {
@@ -778,36 +778,47 @@ namespace SCFacade.Controllers
         [HttpPost("InsertHeaderAndDetailPicklist")]
         public async Task<IActionResult> InsertHeaderAndDetailPicklist([FromHeader(Name = "Authorization")] string token, QueryModel<HeaderDetailPicklistModel> File)
         {
-
-            ResultModel<QueryModel<HeaderDetailPicklistModel>> res = new ResultModel<QueryModel<HeaderDetailPicklistModel>>();
             IActionResult actionResult = null;
-
+            ResultModel<ReturnMessagePicklist> res = new ResultModel<ReturnMessagePicklist>();
 
             try
             {
-                var result = await _http.PostAsJsonAsync<QueryModel<HeaderDetailPicklistModel>>("api/PiditiBR/InsertHeaderAndDetailPicklist", File);
 
-                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<HeaderDetailPicklistModel>>>();
-                res.Data = respBody.Data;
-                res.isSuccess = respBody.isSuccess;
-                res.ErrorCode = respBody.ErrorCode;
-                res.ErrorMessage = respBody.ErrorMessage;
-                actionResult = Ok(res);
+                var re = await _http.PostAsJsonAsync<QueryModel<HeaderDetailPicklistModel>>("api/PiditiBR/InsertHeaderAndDetailPicklist", File);
+                var result = await re.Content.ReadFromJsonAsync<ResultModel<ReturnMessagePicklist>>();
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
 
             }
             catch (Exception ex)
             {
                 res.Data = null;
-                res.isSuccess = false;
-                res.ErrorCode = "99";
-                res.ErrorMessage = ex.Message;
-
-                actionResult = BadRequest(res);
             }
+
+
             return actionResult;
         }
-      
-      
+
+
         [HttpGet("LoadData/{waveNumber}/{toSideId}")]
         public async Task<IActionResult> LoadData([FromHeader(Name = "Authorization")] string token, string waveNumber, int toSideId)
         {
@@ -1036,15 +1047,15 @@ namespace SCFacade.Controllers
             return actionResult;
         }
 
-        [HttpGet("GetInitialByIdHeaderPicklist/{idHeaderPicklist}")]
-        public async Task<IActionResult> GetInitialByIdHeaderPicklist([FromHeader(Name = "Authorization")] string token, int idHeaderPicklist)
+        [HttpGet("GetInitialByIdHeaderPicklist/{initial}/{toSideId}")]
+        public async Task<IActionResult> GetInitialByIdHeaderPicklist([FromHeader(Name = "Authorization")] string token, string initial, int toSideId)
         {
             ResultModel<byte[]> res = new ResultModel<byte[]>();
             IActionResult actionResult = null;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiBR/GetInitialByIdHeaderPicklist/{idHeaderPicklist}");
+                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiBR/GetInitialByIdHeaderPicklist/{initial}/{toSideId}");
 
                 if (result.isSuccess)
                 {

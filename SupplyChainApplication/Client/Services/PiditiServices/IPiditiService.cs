@@ -6,7 +6,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 {
     public interface IPiditiService
     {
-        Task<ResultModel<QueryModel<HeaderDetailPicklistModel>>> InsertHeaderAndDetailPicklist(string token, QueryModel<HeaderDetailPicklistModel> File);
+        Task<ResultModel<ReturnMessagePicklist>> InsertHeaderAndDetailPicklist(string token, QueryModel<HeaderDetailPicklistModel> File);
 
         Task<ResultModel<ReturnMessagePicklist>> InsertHeaderAndDetailPicklistTambahan(string token, QueryModel<HeaderDetailPicklistModel> File);
         Task<ResultModel<ReturnMessagePicklist>> InsertMasterItem(string token, QueryModel<MasterItemModel> File);
@@ -26,7 +26,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
         Task<ResultModel<List<ItemDetailsToko>>> GetItemDetailsToko(string token, Int64 barcode, string noKoli);
 
-        Task<ResultModel<List<DetailData>>> GetDetailDataByItemNoAndWaveNumber(string token, decimal itemNo, string initials);
+        Task<ResultModel<List<DetailData>>> GetDetailDataByItemNoAndWaveNumber(string token, decimal itemNo, string initials, Int16 IdSite);
 
         Task<ResultModel<List<DataByInitialAndItemNo>>> GetDataByInitialAndItemNo(string token, string initials, string itemNo, string tosideid);
 
@@ -47,7 +47,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
         Task<ResultModel<byte[]>> GetDataByWaveNumbertoko(string token, int toSideId, string initials, string noKolis);
 
-        Task<ResultModel<byte[]>> GetInitialByIdHeaderPicklist(string token, int idHeaderPicklist);
+        Task<ResultModel<byte[]>> GetInitialByIdHeaderPicklist(string token, string initial, int toSideId);
 
 
         Task<List<LoadData>> LoadData(string token, string waveNumber, int toSideId);
@@ -94,6 +94,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         Task<ResultModel<bool>> UpdateDetailDataDCScale(QueryModel<List<DataScale>> File, string token);
         Task<ResultModel<QueryModel<EditItemName>>> UpdateItemName(string token, QueryModel<EditItemName> data);
         Task<ResultModel<List<NoKoliData>>> GetDataByNoKoli(string token, string noKoli);
+        Task<ResultModel<byte[]>> GetHistoryInitialWithStatusDownload(string token, string initials);
 
     }
 }

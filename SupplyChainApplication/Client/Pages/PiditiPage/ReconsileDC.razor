@@ -208,50 +208,49 @@
         @if (IsDetailPopupVisible)
         {
             <div class="modal d-block">
-                <div class="modal-dialog modal-md">
+                <div class="modal-dialog modal-lg">
+                    <!-- Ubah ukuran modal sesuai kebutuhan -->
                     <div class="modal-content">
                         <div class="modal-header">
                             <h5 class="modal-title">Detail Information</h5>
                             <button type="button" class="btn-close" @onclick="() => IsDetailPopupVisible = false"></button>
                         </div>
-                        <div class="modal-body">
+                        <div class="modal-body" style="overflow-y: auto;">
+                            <!-- Tambahkan scroll pada modal body -->
                             @if (DetailData != null && DetailData.Any())
                             {
-                                var firstDetail = DetailData.First();
+                                var firstDetail = DetailData.First(); // Ambil item pertama
 
                                 <div>
-                                    <span style="font-size: 14px;"><strong>No Koli :</strong> </span><br>
-                                    <span style="font-size: 14px;">  @firstDetail.NoKoli</span><br>
-                                    <span style="font-size: 14px;"><strong>Item No :</strong> </span><br>
+                                    <span style="font-size: 14px;"> Item No : </span><br>
                                     <span style="font-size: 14px;">  @firstDetail.ItemNo</span><br>
-                                    <span style="font-size: 14px;"> <strong>Description :</strong>  </span><br>
+                                    <span style="font-size: 14px;"> Description : </span><br>
                                     <span style="font-size: 14px;"> @firstDetail.Description</span><br>
                                 </div>
 
-                                <br />
-                                <table class="table table-striped">
+                                <table class="table table-striped table-responsive">
+                                    <!-- Tambahkan kelas responsif pada tabel -->
                                     <thead>
                                         <tr>
                                             <th hidden>Id</th>
-
-
+                                            <th> No Koli</th>
                                             <th>QTY</th>
                                             <th>Lottable</th>
                                             <th>Checker</th>
                                             <th>Status</th>
-                                            @if (DetailData.Any(d => d.StatusName != "Reject" && d.StatusName != "Approved Toko" && d.StatusName != "Approved Dc" && d.StatusName != "Cancel DC" && d.StatusName != "Cancel Toko"))
+
+                                            @if (DetailData.Any(d => d.StatusName != "Reject" && d.StatusName != "Cancel Toko" && d.StatusName != "Approved Toko"))
                                             {
                                                 <th>Action</th>
                                             }
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @foreach (var detail in DetailData.Where(detail => detail.StatusName != "Reject"))
+                                        @foreach (var detail in DetailData)
                                         {
                                             <tr>
-                                                <td hidden>@detail.IdDetailDataDC </td>
-
-
+                                                <td hidden>@detail.IdHeaderDataDc</td>
+                                                <td>@detail.NoKoli</td>
                                                 <td>@detail.TotalQty</td>
                                                 <td>@detail.Lottable2</td>
                                                 <td>@detail.AuditUsername</td>
@@ -276,6 +275,7 @@
                 </div>
             </div>
         }
+
 
         @if (showMessageModal)
         {
