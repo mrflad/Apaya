@@ -19,6 +19,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         public IJSRuntime JSRuntime { get; set; }
 
         List<GetHeaderPicklist> FileResult = new List<GetHeaderPicklist>();
+        List<GetHeaderPicklist> TmpFileResult = new List<GetHeaderPicklist>();
         private bool isLoading = false;
 
         IEnumerable<IGrouping<string, GetHeaderPicklist>> groupedFileResults  ;
@@ -38,6 +39,16 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private List<int> selectedIds = new List<int>();
         private string token;
 
+        public string Filter { get; set; }
+        private int CurrentPage { get; set; } = 1;
+        private int PageSize { get; set; } = 10;
+        private int TotalPages = 0;
+        private bool IsFirstPage => CurrentPage == 1;
+        private bool IsLastPage => CurrentPage == TotalPages;
+
+        Dictionary<int, List<int>> waveNumbersByHeaderPicklist = new Dictionary<int, List<int>>();
+        int lastIdHeaderPicklist = 0;
+
         protected override async Task OnInitializedAsync()
         {
             isLoading = true;
@@ -48,15 +59,24 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 var result = await PiditiService.GetHeaderPicklist(loginService.activeUser.token, Convert.ToInt16(loginService.activeUser.location));
                 if (result.isSuccess)
                 {
-                    foreach (var data in result.Data)
+                    foreach (var data in result.Data.OrderByDescending(data => data.Initial))
                     {
                         if (data.IdStatus == 2)
                         {
+                            if (!waveNumbersByHeaderPicklist.ContainsKey(data.IdHeaderPicklist))
+                            {
+                                waveNumbersByHeaderPicklist[data.IdHeaderPicklist] = new List<int>();
+                            }
+
+                            waveNumbersByHeaderPicklist[data.IdHeaderPicklist].Add(data.WaveNumber);
+
+
                             FileResult.Add(data);
-                            GetHeaderPicklists.Add(data);
+                            TmpFileResult.Add(data);
                         }
                     }
-                    UpdateGroupedFileResults();
+                    TotalPages = (int)Math.Ceiling((double)TmpFileResult.Count() / PageSize);
+                    TmpFileResult = GetPagedData();
                 }
             }
             catch (Exception ex)
@@ -68,23 +88,74 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             StateHasChanged();
         }
 
-        private void OnSearchTermChanged(string newTerm)
+        private List<GetHeaderPicklist> GetPagedData()
         {
-            SearchTerm = newTerm;
-            UpdateGroupedFileResults();
+            int startIndex = (CurrentPage - 1) * PageSize;
+            return FileResult.Skip(startIndex).Take(PageSize).ToList();
         }
 
-        private void OnPageChanged(int newPage)
+        private void ChangePage(int pageNumber)
         {
-            currentPage = newPage;
-            UpdateGroupedFileResults();
+            CurrentPage = pageNumber;
+            TmpFileResult = GetPagedData();
+            StateHasChanged();
         }
 
-        private void OnPageSizeChanged(int newSize)
+        private void PreviousPage()
         {
-            pageSize = newSize;
-            UpdateGroupedFileResults();
+            if (!IsFirstPage)
+            {
+                CurrentPage--;
+                TmpFileResult = GetPagedData();
+                StateHasChanged();
+            }
         }
+
+        private void NextPage()
+        {
+            if (!IsLastPage)
+            {
+                CurrentPage++;
+                TmpFileResult = GetPagedData();
+                StateHasChanged();
+            }
+        }
+
+        public bool IsVisible(GetHeaderPicklist item)
+        {
+            if (string.IsNullOrEmpty(Filter))
+                return true;
+
+            if (item.Initial.ToString().Contains(Filter, StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            if (item.WaveNumber.ToString().StartsWith(Filter) || item.WaveNumber.ToString().StartsWith(Filter))
+                return true;
+
+            return false;
+        }
+
+
+
+
+
+        //private void OnSearchTermChanged(string newTerm)
+        //{
+        //    SearchTerm = newTerm;
+        //    UpdateGroupedFileResults();
+        //}
+
+        //private void OnPageChanged(int newPage)
+        //{
+        //    currentPage = newPage;
+        //    UpdateGroupedFileResults();
+        //}
+
+        //private void OnPageSizeChanged(int newSize)
+        //{
+        //    pageSize = newSize;
+        //    UpdateGroupedFileResults();
+        //}
 
         public async void NavigateToReconsileDC(string IdHeaderPicklist)
         {
@@ -119,14 +190,14 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             //isLoading = false;
         }
 
-        private void UpdateGroupedFileResults()
-        {
-            groupedFileResults = GetHeaderPicklists
-                .Where(item => item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true && item.IdStatus == 2)
-                .GroupBy(x => x.IdHeaderPicklist.ToString());
+        //private void UpdateGroupedFileResults()
+        //{
+        //    groupedFileResults = GetHeaderPicklists
+        //        .Where(item => item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true && item.IdStatus == 2)
+        //        .GroupBy(x => x.IdHeaderPicklist.ToString());
 
-            StateHasChanged();
-        }
+        //    StateHasChanged();
+        //}
 
 
         private void SelectRow(GetHeaderPicklist item)
