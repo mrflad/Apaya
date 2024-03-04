@@ -200,6 +200,15 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 itemLottable2.Clear();
                 Initial = string.Empty;
                 Barcode = string.Empty;
+
+
+                var noKoliss = await PiditiService.GetItemDetailsByBarcodess(token, Convert.ToInt16(loginService.activeUser.location));
+                foreach (var item in noKoliss.Data)
+                {
+                    noKolis = item.NoKoli.ToString();
+                }
+
+
             }
             else
             {

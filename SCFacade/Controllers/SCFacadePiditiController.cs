@@ -1748,6 +1748,7 @@ namespace SCFacade.Controllers
             ResultModel<bool> res = new ResultModel<bool>();
             IActionResult actionResult = null;
             List<Task<DataScaleContainer>> tasks = new List<Task<DataScaleContainer>>();
+            List<Task<DataScaleContainerLot>> tasksLot = new List<Task<DataScaleContainerLot>>();
             List<Task<DataScaleContainerClose>> tasksClose = new List<Task<DataScaleContainerClose>>();
 
             try
@@ -1757,6 +1758,8 @@ namespace SCFacade.Controllers
                 {
 
                     List<DataScaleContainer> DataScale = await PiditiService.ProcessDataScale(_http, Data.Data);
+                    List<DataScaleContainerLot> DataScaleLot = await PiditiService.ProcessDataScaleLot(_http, Data.Data);
+
                     int warehouse = Data.Data.Select(item => item.DepartureSite).FirstOrDefault();
 
                     if (DataScale.Count != 0)
@@ -1769,27 +1772,64 @@ namespace SCFacade.Controllers
                         await Task.WhenAll(tasks);
                     }
 
+                    if (DataScaleLot.Count != 0)
+                    {
+                        foreach (var val in DataScaleLot)
+                        {
+                            Task<DataScaleContainerLot> taskLot = PiditiService.SentDataScaleLot(urlpacking_container, val, token, warehouse.ToString());
+                            tasksLot.Add(taskLot);
+                        }
+                        await Task.WhenAll(tasksLot);
+                    }
+
+
+
                     if (tasks.Count != 0)
                     {
                         foreach (var valData in Data.Data)
                         {
-                            var PartialError = tasks.Where(data => data.Result.ContainerId == valData.NoKoli + valData.LineNumber.ToString() + valData.InternalShipmentLineNumber.ToString()).FirstOrDefault().Result.PartialError;
+                            var result = tasks.Where(data => data.Result.ContainerId == valData.NoKoli + valData.LineNumber.ToString() + valData.InternalShipmentLineNumber.ToString()).FirstOrDefault();
 
-                            if (PartialError == "")
+                            if (result != null && result.Result != null)
                             {
-                                valData.IdStatus = 11;
+                                if (result.Result.PartialError == "")
+                                {
+                                    valData.IdStatus = 11;
+                                }
+                                else 
+                                {
+                                    valData.IdStatus = 12;
+                                    valData.Remark = result.Result.PartialError;
+                                }
+
                             }
-                            else
-                            {
-                                valData.IdStatus = 12;
-                                valData.Remark = PartialError;
-                            }
+
                         }
-
-                        await _http.PostAsJsonAsync<QueryModel<List<DataScale>>>($"api/PiditiBR/UpdateDetailDataDCScale", Data);
                     }
 
+                    if (tasksLot.Count != 0)
+                    {
+                        foreach (var valData in Data.Data)
+                        {
+                            var result = tasksLot.Where(data => data.Result.ContainerId == valData.NoKoli + valData.LineNumber.ToString() + valData.InternalShipmentLineNumber.ToString()).FirstOrDefault();
 
+                            if (result != null && result.Result != null)
+                            {
+                                if (result.Result.PartialError == "")
+                                {
+                                    valData.IdStatus = 11;
+                                }
+                                else
+                                {
+                                    valData.IdStatus = 12;
+                                    valData.Remark = result.Result.PartialError;
+                                }
+
+                            }
+                        }
+                    }
+
+                    await _http.PostAsJsonAsync<QueryModel<List<DataScale>>>($"api/PiditiBR/UpdateDetailDataDCScale", Data);
 
 
                     List<DataScaleContainerClose> DataScaleClose = await PiditiService.ProcessCloseDataScale(_http, Data.Data);

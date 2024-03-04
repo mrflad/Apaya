@@ -208,7 +208,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 using (var stream = new MemoryStream(result.Data))
                 {
-                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "ReconciledDC.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", stream.ToArray());
+                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "ReconciledDC_"+ Initial + ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", stream.ToArray());
                 }
             }
             else Console.WriteLine("Error: " + result.ErrorMessage);
@@ -235,7 +235,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 using (var stream = new MemoryStream(result.Data))
                 {
-                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "ReconciledDC.pdf", "application/pdf", stream.ToArray());
+                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "KertasKoli_" + Initial + ".pdf", "application/pdf", stream.ToArray());
                 }
             }
             else Console.WriteLine("Error: " + result.ErrorMessage);
@@ -248,7 +248,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 using (var stream = new MemoryStream(result.Data))
                 {
-                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "ReconciledDC.pdf", "application/pdf", stream.ToArray());
+                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "SJKoli_" + Initial + ".pdf", "application/pdf", stream.ToArray());
                 }
             }
             else Console.WriteLine("Error: " + result.ErrorMessage);

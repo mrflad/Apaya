@@ -44,7 +44,6 @@ namespace SCFacade.Services
             return res;
         }
 
-
         public async Task<List<DataScaleContainer>> ProcessDataScale(HttpClient _http, List<DataScale> Data)
         {
             List<DataScale> FileResult = new List<DataScale>();
@@ -67,28 +66,90 @@ namespace SCFacade.Services
                 {
                     if (ValueData.IdStatus != 11 && ValueData.IdStatus != 13 && ValueData.IdStatus != 14)
                     {
-                        DataScaleContainerDetail containerDetail = new DataScaleContainerDetail();
+                        if (ValueData.Lottable2 == "" && ValueData.Lottable2 == string.Empty)
+                        {
+                            DataScaleContainerDetail containerDetail = new DataScaleContainerDetail();
 
-                        containerDetail.InternalLineNum = ValueData.InternalShipmentLineNumber;
-                        containerDetail.InternalShipmentNum = ValueData.InternalShipmentNumber;
-                        containerDetail.QuantityToPack = ValueData.AdjustedQtyPicklist;
-                        containerDetail.EnteredItem = ValueData.ItemNo;
-                        containerDetail.EnteredWeight = 0;
-                        containerDetail.OverPackReasonCode = string.Empty;
-                        containerDetail.OverPackQty = 0;
-                        containerDetail.Error = string.Empty;
+                            containerDetail.InternalLineNum = ValueData.InternalShipmentLineNumber;
+                            containerDetail.InternalShipmentNum = ValueData.InternalShipmentNumber;
+                            containerDetail.QuantityToPack = ValueData.AdjustedQtyPicklist;
+                            containerDetail.EnteredItem = ValueData.ItemNo;
+                            containerDetail.EnteredWeight = 0;
+                            containerDetail.OverPackReasonCode = string.Empty;
+                            containerDetail.OverPackQty = 0;
+                            containerDetail.Error = string.Empty;
 
-                        DataScaleContainer container = new DataScaleContainer();
+                            DataScaleContainer container = new DataScaleContainer();
 
-                        container.ContainerId = ValueData.NoKoli + ValueData.LineNumber.ToString() + ValueData.InternalShipmentLineNumber.ToString();
-                        container.ContainerType = "Standard";
-                        container.IsNewContainer = true;
-                        container.PackingDetails.Add(containerDetail);
-                        container.NewContainerCreated = true;
-                        container.InternalContainerNum = 0;
-                        container.PartialError = string.Empty;
-                        DataScale.Add(container);
+                            container.ContainerId = ValueData.NoKoli + ValueData.LineNumber.ToString() + ValueData.InternalShipmentLineNumber.ToString();
+                            container.ContainerType = "Standard";
+                            container.IsNewContainer = true;
+                            container.PackingDetails.Add(containerDetail);
+                            container.NewContainerCreated = true;
+                            container.InternalContainerNum = 0;
+                            container.PartialError = string.Empty;
+                            DataScale.Add(container);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.ToString();
+            }
+            return DataScale;
 
+        }
+
+        public async Task<List<DataScaleContainerLot>> ProcessDataScaleLot(HttpClient _http, List<DataScale> Data)
+        {
+            List<DataScale> FileResult = new List<DataScale>();
+            List<DataScaleContainerLot> DataScale = new List<DataScaleContainerLot>();
+
+            try
+            {
+                QueryModel<DataScale> scaleDC = new QueryModel<DataScale>();
+                scaleDC.Data = new DataScale();
+                scaleDC.Data.IdHeaderPiclist = Data.Select(item => item.IdHeaderPiclist).FirstOrDefault();
+                scaleDC.Data.DepartureSite = Data.Select(item => item.DepartureSite).FirstOrDefault();
+
+                var data = await GetDataScale(_http, scaleDC);
+                if (data.Data != null)
+                {
+                    FileResult = data.Data;
+                }
+
+                foreach (var ValueData in FileResult)
+                {
+                    if (ValueData.IdStatus != 11 && ValueData.IdStatus != 13 && ValueData.IdStatus != 14)
+                    {
+                        if (ValueData.Lottable2 != "" && ValueData.Lottable2 != string.Empty)
+                        {
+                            DataScaleContainerDetailLotData containerDetailLot = new DataScaleContainerDetailLotData();
+                            containerDetailLot.Lot = ValueData.Lottable2;
+                            containerDetailLot.Quantity = ValueData.AdjustedQtyPicklist;
+
+                            DataScaleContainerDetailLot containerDetail = new DataScaleContainerDetailLot();
+                            containerDetail.InternalLineNum = ValueData.InternalShipmentLineNumber;
+                            containerDetail.InternalShipmentNum = ValueData.InternalShipmentNumber;
+                            containerDetail.QuantityToPack = ValueData.AdjustedQtyPicklist;
+                            containerDetail.EnteredItem = ValueData.ItemNo;
+                            containerDetail.EnteredWeight = 0;
+                            containerDetail.OverPackReasonCode = string.Empty;
+                            containerDetail.OverPackQty = 0;
+                            containerDetail.Error = string.Empty;
+                            containerDetail.Lots.Add(containerDetailLot);
+
+                            DataScaleContainerLot container = new DataScaleContainerLot();
+                            container.ContainerId = ValueData.NoKoli + ValueData.LineNumber.ToString() + ValueData.InternalShipmentLineNumber.ToString();
+                            container.ContainerType = "Standard";
+                            container.IsNewContainer = true;
+                            container.PackingDetails.Add(containerDetail);
+                            container.NewContainerCreated = true;
+                            container.InternalContainerNum = 0;
+                            container.PartialError = string.Empty;
+                            DataScale.Add(container);
+                        }
                     }
                 }
             }
@@ -140,7 +201,6 @@ namespace SCFacade.Services
 
         }
 
-
         public async Task<DataScaleContainer> SentDataScale(string url, DataScaleContainer data, string token, string Warehouse)
         {
             try
@@ -178,6 +238,42 @@ namespace SCFacade.Services
             return data;
         }
 
+        public async Task<DataScaleContainerLot> SentDataScaleLot(string url, DataScaleContainerLot data, string token, string Warehouse)
+        {
+            try
+            {
+                var client = new RestClient(url);
+                RestRequest request = new RestRequest();
+                request.Method = Method.Post;
+                request.AddHeader("Content-Type", "application/json");
+                request.AddHeader("Accept", "application/json");
+                request.AddHeader("Warehouse", Warehouse);
+                request.AddHeader("Authorization", "Bearer " + token);
+
+                request.AddJsonBody(data);
+
+                RestResponse response = client.Execute(request);
+                if (response.Content.Contains("ErrorType") || response.Content == "")
+                {
+                    DataScaleError? Response = JsonConvert.DeserializeObject<DataScaleError>(response.Content);
+                    data.PartialError = Response.Message;
+                }
+                else
+                {
+                    DataScaleResponse? Response = JsonConvert.DeserializeObject<DataScaleResponse>(response.Content);
+                    if (Response.PartialError != "" && Response.PartialError != string.Empty)
+                    {
+                        data.PartialError = Response.PartialError;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+            }
+
+            return data;
+        }
 
         public async Task<DataScaleContainerClose> CloseDataScale(string url, DataScaleContainerClose data, string token, string Warehouse)
         {
@@ -216,8 +312,6 @@ namespace SCFacade.Services
 
             return data;
         }
-
-
 
         public string GetToken(string url, string client_id, string client_secret, string resource)
         {
