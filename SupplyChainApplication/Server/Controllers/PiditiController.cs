@@ -1402,15 +1402,15 @@ namespace SupplyChainApplication.Server.Controllers
         }
 
 
-        [HttpGet("GetDataNoKoli/{initials}")]
-        public async Task<IActionResult> GetDataNoKoli(string initials)
+        [HttpGet("GetDataNoKoli/{initials}/{toSideId}")]
+        public async Task<IActionResult> GetDataNoKoli(string initials, Int16 toSideId)
         {
             ResultModel<List<DataNoKoli>> res = new ResultModel<List<DataNoKoli>>();
             IActionResult actionResult = null;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<DataNoKoli>>>($"api/PiditiFACADE/GetDataNoKoli/{initials}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<DataNoKoli>>>($"api/PiditiFACADE/GetDataNoKoli/{initials}/{toSideId}");
 
                 if (result.isSuccess)
                 {

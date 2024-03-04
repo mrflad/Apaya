@@ -1375,15 +1375,15 @@ namespace SCBR.Controllers
         }
 
 
-        [HttpGet("GetDataNoKoli/{initials}")]
-        public async Task<IActionResult> GetHeaderPicklistToko(string initials)
+        [HttpGet("GetDataNoKoli/{initials}/{toSideId}")]
+        public async Task<IActionResult> GetHeaderPicklistToko(string initials, Int16 toSideId)
         {
             ResultModel<List<DataNoKoli>> res = new ResultModel<List<DataNoKoli>>();
             IActionResult actionResult;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<DataNoKoli>>>($"api/PiditiDA/GetDataNoKoli/{initials}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<DataNoKoli>>>($"api/PiditiDA/GetDataNoKoli/{initials}/{toSideId}");
 
                 if (result.isSuccess)
                 {

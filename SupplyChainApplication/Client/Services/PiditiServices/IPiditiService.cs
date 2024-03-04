@@ -79,7 +79,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
         Task<ResultModel<QueryModel<AllApprovedModelcs>>> UpdateApprovedStatusToko(string token, QueryModel<AllApprovedModelcs> data);
 
-        Task<ResultModel<List<DataNoKoli>>> GetDataNoKoli(string initials);
+        Task<ResultModel<List<DataNoKoli>>> GetDataNoKoli(string initials, Int16 toSideId);
 
 
       

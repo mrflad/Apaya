@@ -1168,14 +1168,14 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             return res;
         }
 
-        public async Task<ResultModel<List<DataNoKoli>>> GetDataNoKoli(string initials)
+        public async Task<ResultModel<List<DataNoKoli>>> GetDataNoKoli(string initials, Int16 toSideId)
         {
             ResultModel<List<DataNoKoli>> res = new ResultModel<List<DataNoKoli>>();
 
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<DataNoKoli>>>($"api/PiditiToFacade/GetDataNoKoli/{initials}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<DataNoKoli>>>($"api/PiditiToFacade/GetDataNoKoli/{initials}/{toSideId}");
 
                 if (result.isSuccess)
                 {

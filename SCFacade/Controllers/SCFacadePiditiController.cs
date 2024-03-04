@@ -1301,15 +1301,15 @@ namespace SCFacade.Controllers
             return actionResult;
         }
 
-        [HttpGet("GetDataNoKoli/{initials}")]
-        public async Task<IActionResult> GetDataNoKoli(string initials)
+        [HttpGet("GetDataNoKoli/{initials}/{toSideId}")]
+        public async Task<IActionResult> GetDataNoKoli(string initials, Int16 toSideId)
         {
             ResultModel<List<DataNoKoli>> res = new ResultModel<List<DataNoKoli>>();
             IActionResult actionResult;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<DataNoKoli>>>($"api/PiditiBR/GetDataNoKoli/{initials}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<DataNoKoli>>>($"api/PiditiBR/GetDataNoKoli/{initials}/{toSideId}");
 
                 if (result.isSuccess)
                 {

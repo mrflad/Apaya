@@ -71,7 +71,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 ReconciledTokoHeaders = result.Data;
             }
-            var noKoliResult = await PiditiService.GetDataNoKoli(Initial);
+            var noKoliResult = await PiditiService.GetDataNoKoli(Initial, Convert.ToInt16(loginService.activeUser.location));
             if (noKoliResult.isSuccess)
             {
                 DataNoKoliItems = noKoliResult.Data;

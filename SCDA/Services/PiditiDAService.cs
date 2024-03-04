@@ -878,7 +878,7 @@ namespace SCDA.Services
         }
 
 
-        internal DataTable GetDataNoKoli(string _conString, string initials)
+        internal DataTable GetDataNoKoli(string _conString, string initials, Int16 toSideId)
         {
             DataTable data = new DataTable();
             using (SqlConnection con = new SqlConnection(_conString))
@@ -888,6 +888,7 @@ namespace SCDA.Services
                 command.CommandType = CommandType.StoredProcedure;
                 command.CommandTimeout = 1000;  // Adjust timeout as per your requirement
                 command.Parameters.AddWithValue("@Initials", initials);
+                command.Parameters.AddWithValue("@DepartureSite", toSideId);
 
                 SqlDataAdapter da = new SqlDataAdapter();
                 da.SelectCommand = command;

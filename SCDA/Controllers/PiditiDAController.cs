@@ -1090,13 +1090,13 @@ public class PiditiDAController : Controller
         }
     }
 
-    [HttpGet("GetDataNoKoli/{initials}")]
-    public async Task<IActionResult> GetDataNoKoli(string initials)
+    [HttpGet("GetDataNoKoli/{initials}/{toSideId}")]
+    public async Task<IActionResult> GetDataNoKoli(string initials, Int16 toSideId)
     {
         ResultModel<List<DataNoKoli>> res = new ResultModel<List<DataNoKoli>>();
         try
         {
-            DataTable dataTable = PiditiDAService.GetDataNoKoli(_conString, initials);
+            DataTable dataTable = PiditiDAService.GetDataNoKoli(_conString, initials, toSideId);
             List<DataNoKoli> dataList = new List<DataNoKoli>();
 
             if (dataTable.Rows.Count > 0)
