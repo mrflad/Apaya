@@ -274,7 +274,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         public async Task<bool> ViewDetailDC(decimal itemNo, string initials, Int16 IdSite)
         {
-            var result = await PiditiService.GetDetailDataByItemNoAndWaveNumber(token, itemNo, initials, IdSite);
+            var result = await PiditiService.GetDetailDataByItemNoAndWaveNumberDC(token, itemNo, initials, Convert.ToInt16(loginService.activeUser.location));
             if (result.isSuccess && result.Data != null && result.Data.Any())
             {
                 DetailDataDC.AddRange(result.Data);
@@ -320,7 +320,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
             // Gunakan noKoli sebagai parameter
-            var result = await PiditiService.GetDataByWaveNumbertoko(token, Convert.ToInt16(loginService.activeUser.location), Initial, noKoli);
+            var result = await PiditiService.GetDataByWaveNumbertoko(token, Initial,  Convert.ToInt16(loginService.activeUser.location), noKoli);
             if (result.isSuccess && result.Data != null)
             {
                 // Handle the response

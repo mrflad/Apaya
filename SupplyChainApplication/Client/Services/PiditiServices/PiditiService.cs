@@ -370,7 +370,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             return res;
         }
 
-        public async Task<ResultModel<List<ItemDetails>>> GetItemDetailsByBarcode(string token, Int64 barcode, string initials, Int16 IdSite)
+        public async Task<ResultModel<List<ItemDetails>>> GetItemDetailsByBarcode(string token, Int64 barcode, string initials, int DepartureSite)
         {
             ResultModel<List<ItemDetails>> res = new ResultModel<List<ItemDetails>>();
 
@@ -379,7 +379,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<ItemDetails>>>($"api/PiditiToFacade/GetItemDetailsByBarcode/{barcode}/{initials}/{IdSite}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<ItemDetails>>>($"api/PiditiToFacade/GetItemDetailsByBarcode/{barcode}/{initials}/{DepartureSite}");
 
                 if (result.isSuccess)
                 {
@@ -529,7 +529,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             return res;
         }
 
-        public async Task<ResultModel<byte[]>> GetDataByWaveNumbertoko(string token, int toSideId, string initials, string noKolis)
+        public async Task<ResultModel<byte[]>> GetDataByWaveNumbertoko(string token, string initials, int toSideId, string noKolis)
         {
             ResultModel<byte[]> res = new ResultModel<byte[]>();
 
@@ -538,7 +538,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
 
-                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiToFacade/GetDataByWaveNumbertoko/{toSideId}/{initials}/{noKolis}");
+                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiToFacade/GetDataByWaveNumbertoko/{initials}/{toSideId}/{noKolis}");
 
                 if (result.isSuccess)
                 {
@@ -1642,6 +1642,45 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
                     res.isSuccess = result.isSuccess;
                     res.ErrorCode = result.ErrorCode;
                     res.ErrorMessage = result.ErrorMessage;
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+            }
+            return res;
+        }
+        public async Task<ResultModel<List<DetailData>>> GetDetailDataByItemNoAndWaveNumberDC(string token, decimal itemNo, string initials, Int16 IdSite)
+        {
+            ResultModel<List<DetailData>> res = new ResultModel<List<DetailData>>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+
+                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailData>>>($"api/PiditiToFacade/GetDetailDataByItemNoAndWaveNumberDC/{itemNo}/{initials}/{IdSite}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
                 }
                 else
                 {

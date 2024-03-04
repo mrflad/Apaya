@@ -511,15 +511,15 @@ namespace SCBR.Controllers
         }
 
 
-        [HttpGet("GetDataByWaveNumbertoko/{toSideId}/{initials}/{noKolis}")]
-        public async Task<IActionResult> GetDataByWaveNumbertoko(int toSideId, string initials, string noKolis)
+        [HttpGet("GetDataByWaveNumbertoko/{initials}/{toSideId}/{noKolis}")]
+        public async Task<IActionResult> GetDataByWaveNumbertoko(string initials, int toSideId, string noKolis)
         {
             ResultModel<byte[]> res = new ResultModel<byte[]>();
             IActionResult actionResult = null;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<WaveNumberData>>>($"api/PiditiDA/GetDataByWaveNumbertoko/{toSideId}/{initials}/{noKolis}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<WaveNumberData>>>($"api/PiditiDA/GetDataByWaveNumbertoko/{initials}/{toSideId}/{noKolis}");
 
                 if (result.isSuccess)
                 {
@@ -795,8 +795,8 @@ namespace SCBR.Controllers
 
             return actionResult;
         }
-		[HttpGet("GetItemDetailsByBarcode/{barcode}/{initials}/{IdSite}")]
-		public async Task<IActionResult> GetItemDetailsByBarcode(Int64 barcode, string initials, Int16 IdSite)
+		[HttpGet("GetItemDetailsByBarcode/{barcode}/{initials}/{DepartureSite}")]
+		public async Task<IActionResult> GetItemDetailsByBarcode(Int64 barcode, string initials, int DepartureSite)
 		{
 			ResultModel<List<ItemDetails>> res = new ResultModel<List<ItemDetails>>();
 			IActionResult actionResult;
@@ -804,7 +804,7 @@ namespace SCBR.Controllers
             
 			try
 			{
-				var result = await _http.GetFromJsonAsync<ResultModel<List<ItemDetails>>>($"api/PiditiDA/GetItemDetailsByBarcode/{barcode}/{initials}/{IdSite}");
+				var result = await _http.GetFromJsonAsync<ResultModel<List<ItemDetails>>>($"api/PiditiDA/GetItemDetailsByBarcode/{barcode}/{initials}/{DepartureSite}");
 
 				if (result.isSuccess)
 				{
@@ -1961,6 +1961,48 @@ namespace SCBR.Controllers
             }
 
             return dataTable;
+        }
+
+        [HttpGet("GetDetailDataByItemNoAndWaveNumberDC/{itemNo}/{initials}/{IdSite}")]
+        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumberDC(decimal itemNo, string initials, Int16 IdSite)
+        {
+            ResultModel<List<DetailData>> res = new ResultModel<List<DetailData>>();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailData>>>($"api/PiditiDA/GetDetailDataByItemNoAndWaveNumberDC/{itemNo}/{initials}/{IdSite}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
         }
 
     }

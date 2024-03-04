@@ -704,8 +704,8 @@ namespace SupplyChainApplication.Server.Controllers
         }
 
 
-        [HttpGet("GetDataByWaveNumbertoko/{toSideId}/{initials}/{noKolis}")]
-        public async Task<IActionResult> GetDataByWaveNumbertoko([FromHeader(Name = "Authorization")] string token, int toSideId, string initials, string noKolis)
+        [HttpGet("GetDataByWaveNumbertoko/{initials}/{toSideId}/{noKolis}")]
+        public async Task<IActionResult> GetDataByWaveNumbertoko([FromHeader(Name = "Authorization")] string token, string initials, int toSideId, string noKolis)
         {
             ResultModel<byte[]> res = new ResultModel<byte[]>();
             IActionResult actionResult = null;
@@ -715,7 +715,7 @@ namespace SupplyChainApplication.Server.Controllers
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
 
-                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiFACADE/GetDataByWaveNumbertoko/{toSideId}/{initials}/{noKolis}");
+                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiFACADE/GetDataByWaveNumbertoko/{initials}/{toSideId}/{noKolis}");
 
                 if (result.isSuccess)
                 {
@@ -2021,6 +2021,47 @@ namespace SupplyChainApplication.Server.Controllers
 
                 actionResult = BadRequest(res);
             }
+            return actionResult;
+        }
+        [HttpGet("GetDetailDataByItemNoAndWaveNumberDC/{itemNo}/{initials}/{IdSite}")]
+        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumberDC([FromHeader(Name = "Authorization")] string token, decimal itemNo, string initials, Int16 IdSite)
+        {
+            ResultModel<List<DetailData>> res = new ResultModel<List<DetailData>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+
+                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailData>>>($"api/PiditiFACADE/GetDetailDataByItemNoAndWaveNumberDC/{itemNo}/{initials}/{IdSite}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+                actionResult = BadRequest(res);
+            }
+
             return actionResult;
         }
     }

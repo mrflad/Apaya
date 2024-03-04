@@ -30,7 +30,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
         Task<ResultModel<List<DataByInitialAndItemNo>>> GetDataByInitialAndItemNo(string token, string initials, string itemNo, string tosideid);
 
-        Task<ResultModel<List<ItemDetails>>> GetItemDetailsByBarcode(string token, Int64 barcode, string initials, Int16 IdSite);
+        Task<ResultModel<List<ItemDetails>>> GetItemDetailsByBarcode(string token, Int64 barcode, string initials, int DepartureSite);
 		Task<ResultModel<List<ItemDetails>>> GetItemDetailsByBarcodess(string token, Int16 IdSite);
 
 		Task<ResultModel<byte[]>> GetReconciledDC(string token, string departureSite, string initials);
@@ -45,7 +45,9 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         Task<ResultModel<byte[]>> GetDataSJKoli(string token, string initials, int departurSite);
 
 
-        Task<ResultModel<byte[]>> GetDataByWaveNumbertoko(string token, int toSideId, string initials, string noKolis);
+        //Task<ResultModel<byte[]>> GetDataByWaveNumbertoko(string token, string initials, int toSideId, );
+
+        Task<ResultModel<byte[]>> GetDataByWaveNumbertoko(string token, string initials, int toSideId, string noKolis);
 
         Task<ResultModel<byte[]>> GetInitialByIdHeaderPicklist(string token, string initial, int toSideId);
 
@@ -95,6 +97,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         Task<ResultModel<QueryModel<EditItemName>>> UpdateItemName(string token, QueryModel<EditItemName> data);
         Task<ResultModel<List<NoKoliData>>> GetDataByNoKoli(string token, string noKoli);
         Task<ResultModel<byte[]>> GetHistoryInitialWithStatusDownload(string token, string initials);
+        Task<ResultModel<List<DetailData>>> GetDetailDataByItemNoAndWaveNumberDC(string token, decimal itemNo, string initials, Int16 IdSite);
 
     }
 }

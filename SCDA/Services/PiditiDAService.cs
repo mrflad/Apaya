@@ -87,7 +87,7 @@ namespace SCDA.Services
             return data;
         }
 
-        internal DataTable GetItemDetailsByBarcode(string _conString, Int64 barcode, string initials)
+        internal DataTable GetItemDetailsByBarcode(string _conString, Int64 barcode, string initials, int DepartureSite)
         {
             DataTable data = new DataTable();
             using (SqlConnection con = new SqlConnection(_conString))
@@ -98,6 +98,8 @@ namespace SCDA.Services
                 command.CommandTimeout = 1000;
                 command.Parameters.AddWithValue("@Barcode", barcode);
                 command.Parameters.AddWithValue("@Initial", initials);
+                command.Parameters.AddWithValue("@DepartureSite", DepartureSite);
+                
 
                 SqlDataAdapter da = new SqlDataAdapter();
                 da.SelectCommand = command;
@@ -473,7 +475,7 @@ namespace SCDA.Services
             return data;
         }
 
-        internal DataTable GetDataByWaveNumbertoko(string _conString, int toSideId, string initials, string noKolis)
+        internal DataTable GetDataByWaveNumbertoko(string _conString, string initials, int toSideId , string noKolis)
         {
             DataTable data = new DataTable();
             using (SqlConnection con = new SqlConnection(_conString))
@@ -482,9 +484,14 @@ namespace SCDA.Services
                 SqlCommand command = new SqlCommand("[Piditi].[GetDataByWaveNumbertoko]", con);
                 command.CommandType = CommandType.StoredProcedure;
                 command.CommandTimeout = 1000;  // Atur timeout sesuai kebutuhan
-                command.Parameters.AddWithValue("@ToSiteId", toSideId);
                 command.Parameters.AddWithValue("@Initials", initials);
+                command.Parameters.AddWithValue("@DepartureSite", toSideId);
                 command.Parameters.AddWithValue("@NoKolis", noKolis);
+
+
+
+
+
 
                 SqlDataAdapter da = new SqlDataAdapter();
                 da.SelectCommand = command;
@@ -584,7 +591,7 @@ namespace SCDA.Services
         }
 
 
-        internal void UpdateDetailDataPicklistStatus(string _conString, string itemNo, string initials, int idDetailPicklists, string reasonnya, string auditUsername, char auditActivity)
+        internal void UpdateDetailDataPicklistStatus(string _conString, string itemNo, string initials, int idDetailPicklists, string reasonnya, string auditUsername, char auditActivity, int DepartureSite)
         {
             using (SqlConnection con = new SqlConnection(_conString))
             {
@@ -601,6 +608,7 @@ namespace SCDA.Services
 
                 command.Parameters.AddWithValue("@Reasonnya", reasonnya);
                 command.Parameters.AddWithValue("@AuditUsername", auditUsername);
+                command.Parameters.AddWithValue("@DepartureSite", DepartureSite);
                 //command.Parameters.AddWithValue("@AuditActivity", auditActivity);
                 try
                 {
@@ -1376,6 +1384,27 @@ namespace SCDA.Services
                 command.CommandType = CommandType.StoredProcedure;
                 command.CommandTimeout = 1000;
                 command.Parameters.AddWithValue("@Initial", initial);
+
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
+
+        internal DataTable GetDetailDataByItemNoAndWaveNumberDC(string _conString, decimal itemNo, string initials, Int16 IdSite)
+        {
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetDetailDataByItemNoAndWaveNumberDC]", con);
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 1000;
+                command.Parameters.AddWithValue("@ItemNo", itemNo);
+                command.Parameters.AddWithValue("@Initials", initials);
+                command.Parameters.AddWithValue("@ToSiteId", IdSite);
 
                 SqlDataAdapter da = new SqlDataAdapter();
                 da.SelectCommand = command;

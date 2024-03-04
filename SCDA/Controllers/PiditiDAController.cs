@@ -191,11 +191,11 @@ public class PiditiDAController : Controller
 
 
 
-    [HttpGet("GetItemDetailsByBarcode/{barcode}/{initials}/{IdSite}")]
-    public async Task<IActionResult> GetItemDetailsByBarcode(Int64 barcode, string initials, Int16 IdSite)
+    [HttpGet("GetItemDetailsByBarcode/{barcode}/{initials}/{DepartureSite}")]
+    public async Task<IActionResult> GetItemDetailsByBarcode(Int64 barcode, string initials, int DepartureSite)
     {
         ResultModel<List<ItemDetails>> res = new ResultModel<List<ItemDetails>>();
-        DataTable dataTable = PiditiDAService.GetItemDetailsByBarcode(_conString, barcode, initials);
+        DataTable dataTable = PiditiDAService.GetItemDetailsByBarcode(_conString, barcode, initials, DepartureSite);
         List<ItemDetails> dataList = new List<ItemDetails>();
 
         if (dataTable.Rows.Count > 0)
@@ -675,12 +675,12 @@ public class PiditiDAController : Controller
     }
 
 
-    [HttpGet("GetDataByWaveNumbertoko/{toSideId}/{initials}/{noKolis}")]
-    public async Task<IActionResult> GetDataByWaveNumbertoko(int toSideId, string initials, string noKolis)
+    [HttpGet("GetDataByWaveNumbertoko/{initials}/{toSideId}/{noKolis}")]
+    public async Task<IActionResult> GetDataByWaveNumbertoko(string initials, int toSideId, string noKolis)
     {
         try
         {
-            DataTable dataTable = PiditiDAService.GetDataByWaveNumbertoko(_conString, toSideId, initials, noKolis);
+            DataTable dataTable = PiditiDAService.GetDataByWaveNumbertoko(_conString, initials, toSideId, noKolis);
             List<WaveNumberData> dataList = new List<WaveNumberData>();
 
             if (dataTable.Rows.Count > 0)
@@ -774,7 +774,7 @@ public class PiditiDAController : Controller
         try
         {
             // Memanggil fungsi dengan argumen yang benar
-            PiditiDAService.UpdateDetailDataPicklistStatus(_conString, data.Data.ItemNo, data.Data.Initial, data.Data.IdDetailPicklists, data.Data.Reasonnya, data.userEmail, data.Data.AuditActivity);
+            PiditiDAService.UpdateDetailDataPicklistStatus(_conString, data.Data.ItemNo, data.Data.Initial, data.Data.IdDetailPicklists, data.Data.Reasonnya, data.userEmail, data.Data.AuditActivity, data.locationid);
 
             res.Data = data;
             res.isSuccess = true;
@@ -1684,5 +1684,47 @@ public class PiditiDAController : Controller
         }
 
         return Ok(res);
+    }
+
+    [HttpGet("GetDetailDataByItemNoAndWaveNumberDC/{itemNo}/{initials}/{IdSite}")]
+    public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumberDC(decimal itemNo, string initials, Int16 IdSite)
+    {
+        try
+        {
+            DataTable dataTable = PiditiDAService.GetDetailDataByItemNoAndWaveNumberDC(_conString, itemNo, initials, IdSite);
+            List<DetailData> dataList = new List<DetailData>();
+
+            if (dataTable.Rows.Count > 0)
+            {
+                foreach (DataRow row in dataTable.Rows)
+                {
+                    dataList.Add(new DetailData
+                    {
+                        IdDetailDataDC = Convert.ToInt32(row["IdDetailDataDC"]),
+                        IdHeaderDataDc = Convert.ToInt32(row["IdHeaderDataDc"]),
+                        NoKoli = row["NoKoli"].ToString(),
+                        ItemNo = row["ItemNo"].ToString(),
+                        StatusName = row["StatusName"].ToString(),
+                        Description = row["Description"].ToString(),
+                        Lottable2 = row["Lottable2"].ToString(),
+                        TotalQty = Convert.ToDecimal(row["TotalQty"]),
+                        AuditUsername = row["AuditUsername"].ToString(),
+                        AuditDateTime = row["AuditDateTime"] as DateTime?,
+                        AuditActivity = row["AuditActivity"].ToString(),
+
+                        Initial = row["Initial"].ToString()
+                    });
+                }
+                return Ok(new ResultModel<List<DetailData>> { Data = dataList, isSuccess = true, ErrorCode = "00", ErrorMessage = "" });
+            }
+            else
+            {
+                return Ok(new ResultModel<List<DetailData>> { Data = null, isSuccess = true, ErrorCode = "01", ErrorMessage = "Fetch Empty" });
+            }
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new ResultModel<List<DetailData>> { Data = null, isSuccess = false, ErrorCode = "99", ErrorMessage = ex.Message });
+        }
     }
 }
