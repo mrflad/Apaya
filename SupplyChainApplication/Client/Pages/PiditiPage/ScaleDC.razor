@@ -44,7 +44,7 @@
         <h3>Scale Data</h3>
         <div class="row">
             <div class="col-md-4 ms-auto mb-3">
-                <input type="text" class="form-control" placeholder="Search..." @bind="SearchTerm" @bind:event="oninput" />
+                <input type="text" class="form-control" placeholder="Search..." @bind="Filter" @bind:event="oninput" />
             </div>
         </div>
         <br>
@@ -62,22 +62,44 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @if (groupedFileResults != null && groupedFileResults.Any())
+                    @if (TmpFileResult != null && TmpFileResult.Any())
                     {
-                        @foreach (var group in groupedFileResults)
+                        @foreach (var group in TmpFileResult)
                         {
-                            <tr>
-                                <td>@FileResult.Where(initial => initial.IdHeaderPicklist == Convert.ToInt32(group.Key)).FirstOrDefault().Initial </td>
-                                <td>@string.Join(", ", group.Select(x => x.WaveNumber))</td>
-                                <td>@group.FirstOrDefault()?.StatusName</td>
-                               
-                                <td>@(group.FirstOrDefault()?.IsBalanced == true ? "Selesai" : "Proses")</td>
-                                <td hidden>@group.FirstOrDefault()?.IdStatus</td>
-                                <td class="text-center">
-                                    <button class="btn btn-warning" @onclick="() => NavigateToReconsileDC(group.Key)">Detail</button>
-                                </td>
-                            </tr>
+                            if (!IsVisible(group))
+                            {
+                                continue;
+                            }
+                            else
+                            {
+                                <tr>
+                                    @if (group.IdHeaderPicklist != lastIdHeaderPicklist)
+                                    {
+                                        <td>
+                                            @group.Initial
+                                        </td>
+                                        <td>
+                                            @foreach (var waveNumber in waveNumbersByHeaderPicklist[group.IdHeaderPicklist])
+                                            {
+                                                <span>@waveNumber</span>
+                                                <br />
+                                            }
+                                        </td>
+                                        <td>@group.StatusName</td>
+                                        <td>@(group.IsBalanced == true ? "Selesai" : "Proses")</td>
+                                        <td hidden>@group.IdStatus</td>
+                                        <td class="text-center">
+                                            <button class="btn btn-warning" @onclick="() => NavigateToReconsileDC(group.IdHeaderPicklist.ToString())">Detail</button>
+                                        </td>
+                                       
+                                    }
+                                    @{
+                                        lastIdHeaderPicklist = group.IdHeaderPicklist;
+                                    }
+                                </tr>
+                            }
                         }
+                        
                     }
                     else
                     {
@@ -85,6 +107,87 @@
                     }
                 </tbody>
             </table>
+
+            <nav>
+                <!-- Your other front-end code here -->
+                @if (TotalPages > 1)
+                {
+                    <ul class="pagination justify-content-center my-2">
+                        <li class="page-item @(IsFirstPage ? "disabled" : "")">
+                            <button class="page-link" disabled="@IsFirstPage" @onclick="PreviousPage">Previous</button>
+                        </li>
+
+                        @if (TotalPages > 2)
+                        {
+                            @if (CurrentPage <= 2)
+                            {
+                                @for (int i = 1; i <= 3; i++)
+                                {
+                                    int pagenum = i;
+                                    <li class="page-item @(CurrentPage == pagenum ? "active" : "")">
+                                        <button class="page-link" @onclick="(() => ChangePage(pagenum))">@pagenum</button>
+                                    </li>
+                                }
+                                @if (TotalPages > 3)
+                                {
+                                    <li class="page-item disabled">
+                                        <span class="page-link">...</span>
+                                    </li>
+                                }
+                            }
+                            else if (CurrentPage >= TotalPages - 1)
+                            {
+                                if (TotalPages > 3)
+                                {
+                                    <li class="page-item disabled">
+                                        <span class="page-link">...</span>
+                                    </li>
+                                }
+                                for (int i = TotalPages - 2; i <= TotalPages; i++)
+                                {
+                                    int pagenum = i;
+                                    <li class="page-item @(CurrentPage == pagenum ? "active" : "")">
+                                        <button class="page-link" @onclick="(() => ChangePage(pagenum))">@pagenum</button>
+                                    </li>
+                                }
+                            }
+                            else
+                            {
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                                for (int i = CurrentPage - 1; i <= CurrentPage + 1; i++)
+                                {
+                                    int pagenum = i;
+                                    <li class="page-item @(CurrentPage == pagenum ? "active" : "")">
+                                        <button class="page-link" @onclick="(() => ChangePage(pagenum))">@pagenum</button>
+                                    </li>
+                                }
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                            }
+                        }
+                        else
+                        {
+                            @for (int i = 1; i <= TotalPages; i++)
+                            {
+                                int pagenum = i;
+                                <li class="page-item @(CurrentPage == pagenum ? "active" : "")">
+                                    <button class="page-link" @onclick="(() => ChangePage(pagenum))">@pagenum</button>
+                                </li>
+                            }
+                        }
+
+                        <li class="page-item @(IsLastPage ? "disabled" : "")">
+                            <button class="page-link" disabled="@IsLastPage" @onclick="NextPage">Next</button>
+                        </li>
+                    </ul>
+                }
+
+            </nav>
+
+
         </div>
         @if (isRejectPopupVisible && currentItemForReject != null)
         {
