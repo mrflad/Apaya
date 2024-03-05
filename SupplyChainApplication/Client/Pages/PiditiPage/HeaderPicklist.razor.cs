@@ -28,6 +28,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         public string Initial { get; set; }
 
         private string selectedInitial;
+        public List<GetHeaderPicklist> HeaderPicklistNew { get; set; }
 
 
         public List<GetHeaderPicklist> FileResult { get; set; }
@@ -52,7 +53,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private bool isHistoryPopupVisible = false;
         public string token;
         private List<GetHeaderPicklist> selectedItems = new List<GetHeaderPicklist>();
-
+        private int totalItems => groupedFileResults.Count();
+        private int totalPages => (int)Math.Ceiling((decimal)totalItems / pageSize);
         private List<int> selectedIds = new List<int>(); // Contoh inisialisasi
 
 
@@ -105,7 +107,20 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
         }
 
+        private IEnumerable<GetHeaderPicklist> FilteredData => HeaderPicklistNew?
+        .Where(item =>
+         item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true ||
+         item.WaveNumber.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) || // Removed the null-conditional operator
+         item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true);
 
+
+        private void NextPage() => currentPage = currentPage < totalPages ? currentPage + 1 : currentPage;
+        private void PrevPage() => currentPage = currentPage > 1 ? currentPage - 1 : currentPage;
+        private bool CanNext => currentPage < totalPages;
+        private bool CanPrev => currentPage > 1;
+
+
+       
 
 
         public void NavigateToReconsileDC(string initial)
@@ -135,19 +150,34 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             isLoading = false;
         }
 
+
+
+
+
         private void UpdateGroupedFileResults()
         {
             groupedFileResults = GetHeaderPicklists
-                .Where(item => item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true && item.IdStatus == 1)
+                .Where(item => item.IdStatus == 1 &&
+                               (item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true ||
+                                item.WaveNumber.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) ||
+                                item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true))
                 .GroupBy(x => x.Initial);
         }
 
 
-       
-
-
 
        
+
+        //private void UpdateGroupedFileResults()
+        //{
+        //    groupedFileResults = GetHeaderPicklists
+        //        .Where(item => item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true
+        //        && item.IdStatus == 1 && item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true ||
+        //        item.WaveNumber.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) ||
+        //        item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true)
+        //        .GroupBy(x => x.Initial);
+        //}
+
 
         private void SelectRow(GetHeaderPicklist item)
         {

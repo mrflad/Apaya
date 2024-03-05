@@ -41,6 +41,7 @@ else
                     <th scope="col">Departure Site</th>
                    
                     <th scope="col">Status</th>
+                    <th scope="col">Status Checker</th>
                     <th scope="col" class="text-center">Action</th>
                 </tr>
             </thead>
@@ -57,12 +58,15 @@ else
                                 </td>
                             <td>@group.Key</td>
                             <td>@string.Join(", ", group.Select(x => x.WaveNumber))</td>
-                            <td>@string.Join(", ", group.Select(x => x.DepartureSite))</td>
+                            <td>@group.FirstOrDefault()?.DepartureSite</td>
                            @*  <td>@group.FirstOrDefault()?.ToSiteId</td> *@
 
 
                             <td> <a style="color:cornflowerblue; cursor:pointer" @onclick="() => FetchHistory(group.Key)">@group.FirstOrDefault()?.StatusName</a></td>
                             <td hidden>@group.FirstOrDefault()?.IdStatus</td>
+                            <td>
+                                @(group.FirstOrDefault()?.IsBalanced == true ? "Selesai" : "Proses")
+                            </td>
                             <td class="text-center">
                                 <button class="btn btn-warning" @onclick="() => NavigateToReconsileDC(group.Key)">Detail</button>
                                 @* <button class="btn btn-primary" @onclick="() => DownloadInitialQRCode(group.FirstOrDefault()?.IdHeaderPicklist ?? 0)">Print Initial</button> *@

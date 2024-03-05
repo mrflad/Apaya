@@ -55,10 +55,15 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             isLoading = false;
         }
 
+       
+
         private void UpdateGroupedFileResults()
         {
             groupedFileResults = FileResult
-                .Where(item => item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true && item.IdStatus != 1)
+                .Where(item => item.IdStatus != 1 &&
+                               (item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true ||
+                                item.WaveNumber.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) ||
+                                item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true))
                 .GroupBy(x => x.Initial);
         }
 

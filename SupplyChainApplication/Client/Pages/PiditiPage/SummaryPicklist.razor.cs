@@ -29,15 +29,19 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private int currentPage = 1;
         private int pageSize = 10;
         private GetHeaderPicklist currentItemForReject;
-
+        public List<GetHeaderPicklist> HeaderPicklistNew { get; set; }
         private GetHeaderPicklist currentItemForApproved;
         private bool isRejectPopupVisible = false;
 
         private bool isApprovedPopupVisible = false;
         private string reasonnya;
+        private int totalItems => groupedFileResults.Count();
+       
+        private int totalPages => (int)Math.Ceiling((decimal)totalItems / pageSize);
         private bool showMessageModal = false;
         private string message = "";
         private List<int> selectedIds = new List<int>();
+
         private List<HistoryInitialWithStatus> historyData;
         private bool isHistoryPopupVisible = false;
         public string token;
@@ -55,6 +59,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
             isLoading = false;
         }
+
 
         private void OnSearchTermChanged(string newTerm)
         {
@@ -101,13 +106,24 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             isLoading = false;
         }
 
+       
+
+
+
         private void UpdateGroupedFileResults()
         {
             groupedFileResults = GetHeaderPicklists
-                .Where(item => item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true && item.IdStatus != 1)
+                .Where(item => item.IdStatus != 1 &&
+                               (item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true ||
+                                item.WaveNumber.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) ||
+                                item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true))
                 .GroupBy(x => x.Initial);
         }
-
+        //  private IEnumerable<GetHeaderPicklist> FilteredData => HeaderPicklistNew?
+        //.Where(item =>
+        // item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true ||
+        // item.WaveNumber.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) || // Removed the null-conditional operator
+        // item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true);
 
         private void SelectRow(GetHeaderPicklist item)
         {
@@ -130,6 +146,13 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 OpenRejectPopup(firstSelectedItem);
             }
         }
+
+
+
+        private void NextPage() => currentPage = currentPage < totalPages ? currentPage + 1 : currentPage;
+        private void PrevPage() => currentPage = currentPage > 1 ? currentPage - 1 : currentPage;
+        private bool CanNext => currentPage < totalPages;
+        private bool CanPrev => currentPage > 1;
 
         private void OpenRejectPopup(GetHeaderPicklist item)
         {

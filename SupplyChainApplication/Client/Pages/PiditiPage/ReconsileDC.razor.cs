@@ -127,7 +127,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         public bool IsAnyApprovedDcStatus()
         {
-            return ReconsileDcs?.Any(x => x.StatusName == "Approved Dc" || x.StatusName == "Approved Toko" || x.StatusName == "Cancel DC" || x.StatusName == "Cancel Toko") ?? false;
+            return ReconsileDcs?.Any(x => x.StatusName == "Approved Dc" || x.StatusName == "Approved Toko" || x.StatusName == "Cancel Toko") ?? false;
         }
 
 
@@ -221,6 +221,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
        || item.Description?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true
        || item.InternalShipmentNumber?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true
        || item.Lottable2?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true
+       || item.WaveNumber?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true
        || item.UOM?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true);
 
         private IEnumerable<ReconciledDC> PagedFilteredData => FilteredData
