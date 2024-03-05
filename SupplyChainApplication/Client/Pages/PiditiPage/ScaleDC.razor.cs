@@ -61,7 +61,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 {
                     foreach (var data in result.Data.OrderByDescending(data => data.Initial))
                     {
-                        if (data.IdStatus == 2)
+                        if (data.IdStatus == 2 || data.IdStatus == 4)
                         {
                             if (!waveNumbersByHeaderPicklist.ContainsKey(data.IdHeaderPicklist))
                             {

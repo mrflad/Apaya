@@ -293,13 +293,13 @@ namespace SCBR.Services
             int kosongColumnWidth = 50; // Adjusted width for the kosong column
 
             // Menampilkan "SURAT JALAN KOLI" dan nilai "Initial"
-            gfx.DrawString("SURAT JALAN KOLI : " + firstRow["Initial"].ToString(), font, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopLeft);
+            gfx.DrawString($"SURAT JALAN KOLI : {firstRow["Initial"]}", font, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopLeft);
 
             // Tambahkan jarak 20 atau 50 sebelum menampilkan "To Site Name"
             int spacing = 20; // Ganti dengan 50 jika diperlukan
             y += spacing; // Menyesuaikan posisi y dengan jarak yang ditambahkan
 
-            gfx.DrawString("To Site Name : " + firstRow["ToSiteName"].ToString(), font, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopLeft);
+            gfx.DrawString($"To Site Name : {firstRow["ToSiteName"]}", font, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopLeft);
 
             int startY = y + 90; // Sesuaikan posisi awal untuk menampilkan data, berdasarkan penambahan jarak
 
@@ -311,23 +311,26 @@ namespace SCBR.Services
                 string waveNumber = dr["WaveNumber"].ToString();
                 if (!displayedWaveNumbers.Contains(waveNumber))
                 {
-                    gfx.DrawString("Wave Number: " + waveNumber, font, XBrushes.Black, new XRect(x, startY, page.Width, 20), XStringFormats.TopLeft);
+                    gfx.DrawString($"Wave Number: {waveNumber}", font, XBrushes.Black, new XRect(x, startY, page.Width, 20), XStringFormats.TopLeft);
                     displayedWaveNumbers.Add(waveNumber);
                     startY += 20; // Pindah ke bawah setelah menampilkan
                 }
 
-                string noKoliText = dr["NoKoli"].ToString();
+                // Karena NoKoli mungkin berisi string gabungan, kita perlu memisahkannya
+                string[] noKolis = dr["NoKoli"].ToString().Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+                foreach (var noKoli in noKolis)
+                {
+                    gfx.DrawRectangle(XPens.Black, x, startY, numberColumnWidth, 20); // No column
+                    gfx.DrawString(rowNum.ToString(), font, XBrushes.Black, new XRect(x + 2, startY + 2, numberColumnWidth, 20), XStringFormats.TopLeft);
 
-                gfx.DrawRectangle(XPens.Black, x, startY, numberColumnWidth, 20); // No column
-                gfx.DrawString(rowNum.ToString(), font, XBrushes.Black, new XRect(x + 2, startY + 2, numberColumnWidth, 20), XStringFormats.TopLeft);
+                    gfx.DrawRectangle(XPens.Black, x + numberColumnWidth, startY, noKoliColumnWidth, 20); // NoKoli column
+                    gfx.DrawString(noKoli.Trim(), font, XBrushes.Black, new XRect(x + numberColumnWidth + 2, startY + 2, noKoliColumnWidth, 20), XStringFormats.TopLeft);
 
-                gfx.DrawRectangle(XPens.Black, x + numberColumnWidth, startY, noKoliColumnWidth, 20); // NoKoli column
-                gfx.DrawString(noKoliText, font, XBrushes.Black, new XRect(x + numberColumnWidth + 2, startY + 2, noKoliColumnWidth, 20), XStringFormats.TopLeft);
+                    gfx.DrawRectangle(XPens.Black, x + numberColumnWidth + noKoliColumnWidth, startY, kosongColumnWidth, 20); // Kosong column
 
-                gfx.DrawRectangle(XPens.Black, x + numberColumnWidth + noKoliColumnWidth, startY, kosongColumnWidth, 20); // Kosong column
-
-                startY += 20; // Pindah ke baris berikutnya
-                rowNum++;
+                    startY += 20; // Pindah ke baris berikutnya untuk NoKoli berikutnya
+                    rowNum++;
+                }
             }
 
             // Bagian untuk tanda tangan
@@ -352,6 +355,82 @@ namespace SCBR.Services
 
             return result;
         }
+
+        //public async Task<byte[]> ReportSuratJalanKoli(DataTable data)
+        //{
+        //    byte[]? result = null;
+        //    PdfDocument document = new PdfDocument();
+        //    XFont font = new XFont("Arial", 10, XFontStyle.Regular);
+        //    DataRow firstRow = data.Rows[0];
+        //    PdfPage page = document.AddPage();
+        //    page.Orientation = PageOrientation.Landscape;
+        //    XGraphics gfx = XGraphics.FromPdfPage(page);
+
+        //    int x = 50, y = 50;
+        //    int numberColumnWidth = 50;
+        //    int noKoliColumnWidth = 100; // Width for NoKoli column
+        //    int kosongColumnWidth = 50; // Adjusted width for the kosong column
+
+        //    // Menampilkan "SURAT JALAN KOLI" dan nilai "Initial"
+        //    gfx.DrawString("SURAT JALAN KOLI : " + firstRow["Initial"].ToString(), font, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopLeft);
+
+        //    // Tambahkan jarak 20 atau 50 sebelum menampilkan "To Site Name"
+        //    int spacing = 20; // Ganti dengan 50 jika diperlukan
+        //    y += spacing; // Menyesuaikan posisi y dengan jarak yang ditambahkan
+
+        //    gfx.DrawString("To Site Name : " + firstRow["ToSiteName"].ToString(), font, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopLeft);
+
+        //    int startY = y + 90; // Sesuaikan posisi awal untuk menampilkan data, berdasarkan penambahan jarak
+
+        //    HashSet<string> displayedWaveNumbers = new HashSet<string>();
+
+        //    int rowNum = 1;
+        //    foreach (DataRow dr in data.Rows)
+        //    {
+        //        string waveNumber = dr["WaveNumber"].ToString();
+        //        if (!displayedWaveNumbers.Contains(waveNumber))
+        //        {
+        //            gfx.DrawString("Wave Number: " + waveNumber, font, XBrushes.Black, new XRect(x, startY, page.Width, 20), XStringFormats.TopLeft);
+        //            displayedWaveNumbers.Add(waveNumber);
+        //            startY += 20; // Pindah ke bawah setelah menampilkan
+        //        }
+
+        //        string noKoliText = dr["NoKoli"].ToString();
+
+        //        gfx.DrawRectangle(XPens.Black, x, startY, numberColumnWidth, 20); // No column
+        //        gfx.DrawString(rowNum.ToString(), font, XBrushes.Black, new XRect(x + 2, startY + 2, numberColumnWidth, 20), XStringFormats.TopLeft);
+
+        //        gfx.DrawRectangle(XPens.Black, x + numberColumnWidth, startY, noKoliColumnWidth, 20); // NoKoli column
+        //        gfx.DrawString(noKoliText, font, XBrushes.Black, new XRect(x + numberColumnWidth + 2, startY + 2, noKoliColumnWidth, 20), XStringFormats.TopLeft);
+
+        //        gfx.DrawRectangle(XPens.Black, x + numberColumnWidth + noKoliColumnWidth, startY, kosongColumnWidth, 20); // Kosong column
+
+        //        startY += 20; // Pindah ke baris berikutnya
+        //        rowNum++;
+        //    }
+
+        //    // Bagian untuk tanda tangan
+        //    int signatureWidth = (int)(page.Width - 2 * x) / 4;
+        //    int signatureSpace = 20; // Atau gunakan 50 untuk spasi yang lebih besar
+        //    int signatureXAdjustment = 150; // Additional space to the right
+
+        //    int signatureX = x + numberColumnWidth + noKoliColumnWidth + kosongColumnWidth + signatureXAdjustment; // Adjusted position
+        //    int signatureHeight = 60;
+        //    string[] labels = { "Di Buat Oleh", "Diperiksa Oleh", "Disaksikan Oleh", "Penerima" };
+        //    for (int i = 0; i < labels.Length; i++)
+        //    {
+        //        gfx.DrawRectangle(XPens.Black, signatureX, y + i * (signatureHeight + signatureSpace), signatureWidth, signatureHeight);
+        //        gfx.DrawString(labels[i], font, XBrushes.Black, new XRect(signatureX + 2, y + i * (signatureHeight + signatureSpace) - 15, signatureWidth, 15), XStringFormats.TopLeft);
+        //    }
+
+        //    using (MemoryStream stream = new MemoryStream())
+        //    {
+        //        document.Save(stream, false);
+        //        result = stream.ToArray();
+        //    }
+
+        //    return result;
+        //}
 
         public string GenerateNoKoli(int idSite)
         {
