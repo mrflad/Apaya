@@ -56,6 +56,7 @@
                        
                         <th scope="col">Initial</th>
                         <th scope="col">Wave Number</th>
+                        <th scope="col">To Site Name</th>
                         <th scope="col">Status</th>
                         <th scope="col">Status Packing</th>
                         <th scope="col"hidden>IdStatus</th>
@@ -71,6 +72,7 @@
                                
                                 <td>@group.Key</td>
                                 <td>@string.Join(", ", group.Select(x => x.WaveNumber))</td>
+                                <td>@group.FirstOrDefault()?.ToSiteName</td>
                                 <td>
                                     <a style="color:cornflowerblue; cursor:pointer" @onclick="() => FetchHistory(group.Key)">@group.FirstOrDefault()?.StatusName</a>
                                 </td>

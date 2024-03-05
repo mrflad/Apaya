@@ -12,6 +12,7 @@
        
         public int DepartureSite { get; set; }
         public int ToSiteId { get; set; }
+        public string ToSiteName { get; set; }
         public string AuditUsername { get; set; }
         public DateTime AuditDateTime { get; set; }
         public char AuditActivity { get; set; }

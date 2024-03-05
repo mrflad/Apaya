@@ -376,6 +376,7 @@ public class PiditiDAController : Controller
                         Initial = row["Initial"].ToString(),
                         DepartureSite = Convert.ToInt16(row["DepartureSite"]),
                         ToSiteId = Convert.ToInt32(row["ToSiteId"]),
+                        ToSiteName = row["ToSiteName"].ToString(),
                         AuditUsername = row["AuditUsername"].ToString(),
                         AuditDateTime = Convert.ToDateTime(row["AuditDateTime"]),
                         AuditActivity = Convert.ToString(row["AuditActivity"])[0], // Konversi ke char
