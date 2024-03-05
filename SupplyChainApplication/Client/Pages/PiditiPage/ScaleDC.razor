@@ -55,6 +55,7 @@
                     <tr>
                         <th scope="col">Initial</th>
                         <th scope="col">Wave Number</th>
+                        <th scope="col">Site Name</th>
                         <th scope="col">Status</th>
                         <th scope="col">Status Picking</th>
                         <th hidden scope="col">IdStatus</th>
@@ -85,6 +86,7 @@
                                                 <br />
                                             }
                                         </td>
+                                        <td>@group.ToSiteName</td>
                                         <td>@group.StatusName</td>
                                         <td>@(group.IsBalanced == true ? "Selesai" : "Proses")</td>
                                         <td hidden>@group.IdStatus</td>
