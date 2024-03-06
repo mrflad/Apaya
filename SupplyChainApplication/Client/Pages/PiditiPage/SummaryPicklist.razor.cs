@@ -117,8 +117,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                                (item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true ||
                                 item.WaveNumber.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) ||
                                 item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true))
-                .GroupBy(x => x.Initial);
+                .GroupBy(x => x.Initial)
+                .OrderByDescending(group => group.Max(x => x.IdHeaderPicklist)); // Mengurutkan grup berdasarkan ID tertinggi di setiap grup
         }
+
+
+
         //  private IEnumerable<GetHeaderPicklist> FilteredData => HeaderPicklistNew?
         //.Where(item =>
         // item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true ||

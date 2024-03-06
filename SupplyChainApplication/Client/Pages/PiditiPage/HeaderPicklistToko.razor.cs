@@ -72,7 +72,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                                (item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true ||
                                 item.WaveNumber.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) ||
                                 item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true))
-                .GroupBy(x => x.Initial);
+                .GroupBy(x => x.Initial)
+                .OrderByDescending(group => group.Max(x => x.IdHeaderPicklist));
         }
 
 

@@ -194,7 +194,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
             if (DataItemErr.Count() == 0)
             {
-                await JSRuntime.InvokeVoidAsync("alert", "Behasil Coy Muanteb");
+                await JSRuntime.InvokeVoidAsync("alert", "Berhasil");
                 itemDetails.Clear();
                 itemQty.Clear();
                 itemLottable2.Clear();
