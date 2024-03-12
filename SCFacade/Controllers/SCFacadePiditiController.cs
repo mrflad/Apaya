@@ -1753,6 +1753,7 @@ namespace SCFacade.Controllers
 
             try
             {
+              
                 string token = PiditiService.GetToken(url, client_id, client_secret, resource);
                 if (token != string.Empty && token != null)
                 {
@@ -1761,6 +1762,10 @@ namespace SCFacade.Controllers
                     List<DataScaleContainerLot> DataScaleLot = await PiditiService.ProcessDataScaleLot(_http, Data.Data);
 
                     int warehouse = Data.Data.Select(item => item.DepartureSite).FirstOrDefault();
+
+                    urlpacking_container = urlpacking_container.Replace("zzzzz", warehouse.ToString());
+                    urlclose_container = urlclose_container.Replace("zzzzz", warehouse.ToString());
+
 
                     if (DataScale.Count != 0)
                     {
@@ -1781,7 +1786,6 @@ namespace SCFacade.Controllers
                         }
                         await Task.WhenAll(tasksLot);
                     }
-
 
 
                     if (tasks.Count != 0)
