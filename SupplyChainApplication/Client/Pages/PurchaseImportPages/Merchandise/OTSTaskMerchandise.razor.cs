@@ -508,7 +508,7 @@ namespace SupplyChainApplication.Client.Pages.PurchaseImportPages.Merchandise
                         ImportDataPI datatmp = new ImportDataPI();
                         ImportDetailPI tmpDetailPI = new ImportDetailPI();
 
-                        var matchingItem = compareHeader.ImportDetail.FirstOrDefault(item2 => item2.IdItem == dataPI.IdItem);
+                        var matchingItem = compareHeader.ImportDetail.FirstOrDefault(item2 => item2.IdItem == dataPI.IdItem && item2.ItemName.Replace(" ", "") == dataPI.ItemName.Replace(" ", ""));
 
                         if (matchingItem != null)
                         {
@@ -559,7 +559,7 @@ namespace SupplyChainApplication.Client.Pages.PurchaseImportPages.Merchandise
                             {
                                 if (compareData.ImportHeadersPI.IdImportHeader == dataDetail.ImportHeaders.Id)
                                 {
-                                    var matchingItem = compareData.ImportDetailPI.FirstOrDefault(item2 => item2.IdItem == Detail.IdItem);
+                                    var matchingItem = compareData.ImportDetailPI.FirstOrDefault(item2 => item2.IdItem == Detail.IdItem && item2.ItemName.Replace(" ", "") == Detail.ItemName.Replace(" ", ""));
                                     if (matchingItem == null)
                                     {
                                         tmpDetailPI.IdItem = Detail.IdItem;
@@ -609,7 +609,7 @@ namespace SupplyChainApplication.Client.Pages.PurchaseImportPages.Merchandise
                         ImportDataPO datatmp = new ImportDataPO();
                         ImportDetailPO tmpDetailPO = new ImportDetailPO();
 
-                        var matchingItem = compareHeader.ImportDetailPI.FirstOrDefault(item2 => item2.IdItem == dataPO.IdItem);
+                        var matchingItem = compareHeader.ImportDetailPI.FirstOrDefault(item2 => item2.IdItem == dataPO.IdItem && item2.ItemName.Replace(" ", "") == dataPO.ItemName.Replace(" ", ""));
                       
                         if (matchingItem != null)
                         {
@@ -650,7 +650,7 @@ namespace SupplyChainApplication.Client.Pages.PurchaseImportPages.Merchandise
                             {
                                 if (compareData.ImportHeadersPO.IdImportHeader == dataDetail.ImportHeadersPI.IdImportHeader)
                                 {
-                                    var matchingItem = compareData.ImportDetailPO.FirstOrDefault(item2 => item2.IdItem == Detail.IdItem);
+                                    var matchingItem = compareData.ImportDetailPO.FirstOrDefault(item2 => item2.IdItem == Detail.IdItem && item2.ItemName.Replace(" ", "") == Detail.ItemName.Replace(" ", ""));
                                     if (matchingItem == null)
                                     {
                                         tmpDetailPO.IdItem = Detail.IdItem;

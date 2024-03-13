@@ -151,7 +151,7 @@ namespace SupplyChainApplication.Client.Pages.PurchaseImportPages.Merchandise
                 foreach (var item1 in FileResult.ImportDetailPO)
                 {
                     ImportDetailPO datatmp = new ImportDetailPO();
-                    var matchingItem = FileResultPI.ImportDetailPI.FirstOrDefault(item2 => item2.IdItem == item1.IdItem);
+                    var matchingItem = FileResultPI.ImportDetailPI.FirstOrDefault(item2 => item2.IdItem == item1.IdItem && item2.ItemName.Replace(" ", "") == item1.ItemName.Replace(" ", ""));
 
                     if (item1.IdItem != "SAMPLE")
                     {
@@ -181,7 +181,7 @@ namespace SupplyChainApplication.Client.Pages.PurchaseImportPages.Merchandise
                     ImportDetailPO datatmp2 = new ImportDetailPO();
                     if (item2.IdItem != "SAMPLE")
                     {
-                        var matchingItem = FileResult.ImportDetailPO.FirstOrDefault(item1 => item1.IdItem == item2.IdItem);
+                        var matchingItem = FileResult.ImportDetailPO.FirstOrDefault(item1 => item1.IdItem == item2.IdItem && item1.ItemName.Replace(" ", "") == item2.ItemName.Replace(" ", ""));
                         if (matchingItem == null)
                         {
                             datatmp2.IdItem = item2.IdItem;
