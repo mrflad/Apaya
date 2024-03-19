@@ -1758,7 +1758,7 @@ namespace SCFacade.Controllers
                 if (token != string.Empty && token != null)
                 {
 
-                    List<DataScaleContainer> DataScale = await PiditiService.ProcessDataScale(_http, Data.Data);
+                    //List<DataScaleContainer> DataScale = await PiditiService.ProcessDataScale(_http, Data.Data);
                     List<DataScaleContainerLot> DataScaleLot = await PiditiService.ProcessDataScaleLot(_http, Data.Data);
 
                     int warehouse = Data.Data.Select(item => item.DepartureSite).FirstOrDefault();
@@ -1766,16 +1766,15 @@ namespace SCFacade.Controllers
                     urlpacking_container = urlpacking_container.Replace("zzzzz", warehouse.ToString());
                     urlclose_container = urlclose_container.Replace("zzzzz", warehouse.ToString());
 
-
-                    if (DataScale.Count != 0)
-                    {
-                        foreach (var val in DataScale)
-                        {
-                            Task<DataScaleContainer> task = PiditiService.SentDataScale(urlpacking_container, val, token, warehouse.ToString());
-                            tasks.Add(task);
-                        }
-                        await Task.WhenAll(tasks);
-                    }
+                    //if (DataScale.Count != 0)
+                    //{
+                    //    foreach (var val in DataScale)
+                    //    {
+                    //        Task<DataScaleContainer> task = PiditiService.SentDataScale(urlpacking_container, val, token, warehouse.ToString());
+                    //        tasks.Add(task);
+                    //    }
+                    //    await Task.WhenAll(tasks);
+                    //}
 
                     if (DataScaleLot.Count != 0)
                     {
@@ -1788,34 +1787,34 @@ namespace SCFacade.Controllers
                     }
 
 
-                    if (tasks.Count != 0)
-                    {
-                        foreach (var valData in Data.Data)
-                        {
-                            var result = tasks.Where(data => data.Result.ContainerId == valData.NoKoli + valData.LineNumber.ToString() + valData.InternalShipmentLineNumber.ToString()).FirstOrDefault();
+                    //if (tasks.Count != 0)
+                    //{
+                    //    foreach (var valData in Data.Data)
+                    //    {
+                    //        var result = tasks.Where(data => data.Result.ContainerId == valData.NoKoli).FirstOrDefault();
 
-                            if (result != null && result.Result != null)
-                            {
-                                if (result.Result.PartialError == "")
-                                {
-                                    valData.IdStatus = 11;
-                                }
-                                else 
-                                {
-                                    valData.IdStatus = 12;
-                                    valData.Remark = result.Result.PartialError;
-                                }
+                    //        if (result != null && result.Result != null)
+                    //        {
+                    //            if (result.Result.PartialError == "")
+                    //            {
+                    //                valData.IdStatus = 11;
+                    //            }
+                    //            else 
+                    //            {
+                    //                valData.IdStatus = 12;
+                    //                valData.Remark = result.Result.PartialError;
+                    //            }
 
-                            }
+                    //        }
 
-                        }
-                    }
+                    //    }
+                    //}
 
                     if (tasksLot.Count != 0)
                     {
                         foreach (var valData in Data.Data)
                         {
-                            var result = tasksLot.Where(data => data.Result.ContainerId == valData.NoKoli + valData.LineNumber.ToString() + valData.InternalShipmentLineNumber.ToString()).FirstOrDefault();
+                            var result = tasksLot.Where(data => data.Result.ContainerId == valData.NoKoli).FirstOrDefault();
 
                             if (result != null && result.Result != null)
                             {
@@ -1854,7 +1853,7 @@ namespace SCFacade.Controllers
                     {
                         foreach (var valData in Data.Data)
                         {
-                            var PartialError = tasksClose.FirstOrDefault(data => data.Result.ContainerId == valData.NoKoli + valData.LineNumber.ToString() + valData.InternalShipmentLineNumber.ToString());
+                            var PartialError = tasksClose.FirstOrDefault(data => data.Result.ContainerId == valData.NoKoli);
                             string partialErrorMessage = PartialError?.Result?.Message;
                             if (partialErrorMessage != null)
                             {

@@ -21,9 +21,18 @@
         public string OverPackReasonCode { get; set; } = string.Empty;
         public double OverPackQty { get; set; } = 0;
         public string Error { get; set; } = string.Empty;
-        public string? Lots { get; set; } = null;
+       // public string? Lots { get; set; } = null;
+        public List<DataScaleContainerDetailResponseLot>? Lots { get; set; } = new List<DataScaleContainerDetailResponseLot>();
         public string? DefaultSerialNumbers { get; set; } = null;
         public string? SelectedSerialNumbers { get; set; } = null;
+
+    }
+
+    public class DataScaleContainerDetailResponseLot
+    {
+
+        public string Lot { get; set; } = string.Empty;
+        public decimal Quantity { get; set; } = 0;
 
     }
 }
