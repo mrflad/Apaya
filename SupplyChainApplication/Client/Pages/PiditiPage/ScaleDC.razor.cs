@@ -85,7 +85,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
 
             isLoading = false;
-            StateHasChanged();
+
         }
 
         private List<GetHeaderPicklist> GetPagedData()
