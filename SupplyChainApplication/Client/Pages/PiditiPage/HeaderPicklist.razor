@@ -124,6 +124,7 @@
             <button class="btn btn-secondary" @onclick="PrevPage" disabled="@(!CanPrev)">Previous</button>
             <span>Page @currentPage of @totalPages</span>
             <button class="btn btn-secondary" @onclick="NextPage" disabled="@(!CanNext)">Next</button>
+
         </div>
       
         @if (isRejectPopupVisible && currentItemForReject != null)

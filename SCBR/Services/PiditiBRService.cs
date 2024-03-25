@@ -360,11 +360,11 @@ namespace SCBR.Services
 
         public string GenerateNoKoli(int idSite)
         {
-            var timestamp = DateTime.Now.ToString("HHmmssfff");
-            
-            // Menggabungkan idSiteString dengan timestamp
-            return $"{timestamp}";
-        }
+			var timestamp = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+
+			// Menggabungkan idSiteString dengan timestamp
+			return $"{"KL"}{idSite}{timestamp}";
+		}
 
         public async Task<byte[]> DownloadHistoryInitial(DataTable data)
         {

@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using SupplyChainApplication.Client.Services.PiditiServices;
 using Microsoft.JSInterop;
 using SupplyChainApplication.Shared.DbModel;
+using DocumentFormat.OpenXml.Wordprocessing;
 
 namespace SupplyChainApplication.Client.Pages.PiditiPage
 {
@@ -41,6 +42,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private List<HistoryInitialWithStatus> historyData;
         private bool isHistoryPopupVisible = false;
         public string token;
+        private int currentPage = 1;
+        private int pageSize = 10;
+        private int _totalItems;
+        private int _totalPages;
 
         protected override async Task OnInitializedAsync()
         {
@@ -55,17 +60,62 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             isLoading = false;
         }
 
-       
+        private void NextPage()
+        {
+            if (CanNext)
+            {
+                currentPage++;
+                UpdateGroupedFileResults();
+            }
+        }
+
+        private void PrevPage()
+        {
+            if (CanPrev)
+            {
+                currentPage--;
+                UpdateGroupedFileResults();
+            }
+        }
+
+        private bool CanNext => currentPage < totalPages;
+        private bool CanPrev => currentPage > 1;
+
+        public int totalItems
+        {
+            get => _totalItems;
+            private set => _totalItems = value;
+        }
+
+        public int totalPages
+        {
+            get => _totalPages;
+            private set => _totalPages = value;
+        }
 
         private void UpdateGroupedFileResults()
         {
-            groupedFileResults = FileResult
+            var filteredData = FileResult
                 .Where(item => item.IdStatus != 1 &&
                                (item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true ||
                                 item.WaveNumber.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) ||
-                                item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true))
+                                item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true));
+
+            // Sort by descending order to get newest data first
+            var sortedData = filteredData.OrderByDescending(x => x.IdHeaderPicklist);
+
+            // Paginate the sorted data
+            var paginatedData = sortedData
+                .Skip((currentPage - 1) * pageSize)
+                .Take(pageSize)
                 .GroupBy(x => x.Initial)
-            .OrderByDescending(group => group.Max(x => x.IdHeaderPicklist));
+                .OrderByDescending(group => group.Max(x => x.IdHeaderPicklist)); // Keep the sorting consistent within groups
+
+            groupedFileResults = paginatedData;
+
+            // Update totalItems after filtering to ensure correct pagination calculation
+            totalItems = filteredData.Count();
+            totalPages = (int)Math.Ceiling((decimal)totalItems / pageSize);
         }
 
         public void NavigateToReconsileDC(string initial)

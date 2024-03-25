@@ -291,7 +291,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         }
         //s
 
-        public async Task<ResultModel<List<DetailData>>> GetDetailDataByItemNoAndWaveNumber(string token, decimal itemNo, string initials, Int16 IdSite)
+        public async Task<ResultModel<List<DetailData>>> GetDetailDataByItemNoAndWaveNumber(string token, decimal itemNo, string initials, Int16 IdSite, string lotts)
         {
             ResultModel<List<DetailData>> res = new ResultModel<List<DetailData>>();
 
@@ -300,7 +300,8 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailData>>>($"api/PiditiToFacade/GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}/{IdSite}");
+				lotts = string.Concat("lottsnya" + lotts);
+				var result = await _http.GetFromJsonAsync<ResultModel<List<DetailData>>>($"api/PiditiToFacade/GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}/{IdSite}/{lotts}");
 
                 if (result.isSuccess)
                 {
@@ -340,6 +341,46 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
 
                 var result = await _http.GetFromJsonAsync<ResultModel<List<ItemDetailsToko>>>($"api/PiditiToFacade/GetItemDetailsToko/{barcode}/{noKoli}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+            }
+            return res;
+        }
+
+        public async Task<ResultModel<List<ItemDetailsTokoLott>>> GetItemDetailsTokoLott(string token, Int64 barcode, string noKoli)
+        {
+            ResultModel<List<ItemDetailsTokoLott>> res = new ResultModel<List<ItemDetailsTokoLott>>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+
+                var result = await _http.GetFromJsonAsync<ResultModel<List<ItemDetailsTokoLott>>>($"api/PiditiToFacade/GetItemDetailsTokoLott/{barcode}/{noKoli}");
 
                 if (result.isSuccess)
                 {
@@ -410,7 +451,47 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             return res;
         }
 
-		public async Task<ResultModel<List<ItemDetails>>> GetItemDetailsByBarcodess(string token, Int16 IdSite)
+        public async Task<ResultModel<List<ItemDetailsLott>>> GetItemLottable2ByBarcode(string token, Int64 barcode, string initials, int DepartureSite)
+        {
+            ResultModel<List<ItemDetailsLott>> res = new ResultModel<List<ItemDetailsLott>>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+
+                var result = await _http.GetFromJsonAsync<ResultModel<List<ItemDetailsLott>>>($"api/PiditiToFacade/GetItemLottable2ByBarcode/{barcode}/{initials}/{DepartureSite}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+            }
+            return res;
+        }
+
+        public async Task<ResultModel<List<ItemDetails>>> GetItemDetailsByBarcodess(string token, Int16 IdSite)
 		{
 			ResultModel<List<ItemDetails>> res = new ResultModel<List<ItemDetails>>();
 
@@ -1232,7 +1313,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             }
             return res;
         }
-        public async Task<ResultModel<List<DataByInitialAndItemNo>>> GetDataByInitialAndItemNo(string token, string initials, string itemNo, string tosideid)
+        public async Task<ResultModel<List<DataByInitialAndItemNo>>> GetDataByInitialAndItemNo(string token, string initials, string itemNo, string tosideid, string lottaw)
         {
             ResultModel<List<DataByInitialAndItemNo>> res = new ResultModel<List<DataByInitialAndItemNo>>();
 
@@ -1241,11 +1322,12 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             {
                 tosideid = string.Concat("Token" + tosideid);
                 itemNo = string.Concat("Rahasia" + itemNo);
+                lottaw = string.Concat("kepo" + lottaw);
 
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<DataByInitialAndItemNo>>>($"api/PiditiToFacade/GetDataByInitialAndItemNo/{initials}/{itemNo}/{tosideid}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<DataByInitialAndItemNo>>>($"api/PiditiToFacade/GetDataByInitialAndItemNo/{initials}/{itemNo}/{tosideid}/{lottaw}");
 
                 if (result.isSuccess)
                 {
@@ -1662,7 +1744,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             }
             return res;
         }
-        public async Task<ResultModel<List<DetailData>>> GetDetailDataByItemNoAndWaveNumberDC(string token, decimal itemNo, string initials, Int16 IdSite)
+        public async Task<ResultModel<List<DetailData>>> GetDetailDataByItemNoAndWaveNumberDC(string token, decimal itemNo, string initials, Int16 IdSite, string lottabel2)
         {
             ResultModel<List<DetailData>> res = new ResultModel<List<DetailData>>();
 
@@ -1671,7 +1753,9 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailData>>>($"api/PiditiToFacade/GetDetailDataByItemNoAndWaveNumberDC/{itemNo}/{initials}/{IdSite}");
+				lottabel2 = string.Concat("Rahasia" + lottabel2);
+               
+				var result = await _http.GetFromJsonAsync<ResultModel<List<DetailData>>>($"api/PiditiToFacade/GetDetailDataByItemNoAndWaveNumberDC/{itemNo}/{initials}/{IdSite}/{lottabel2}");
 
                 if (result.isSuccess)
                 {

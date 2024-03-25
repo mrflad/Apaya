@@ -26,8 +26,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         public IEnumerable<IGrouping<string, GetHeaderPicklist>> groupedFileResults;
         public string SearchTerm { get; set; } = "";
         public List<GetHeaderPicklist> GetHeaderPicklists { get; set; }
-        private int currentPage = 1;
-        private int pageSize = 10;
+       
         private GetHeaderPicklist currentItemForReject;
         public List<GetHeaderPicklist> HeaderPicklistNew { get; set; }
         private GetHeaderPicklist currentItemForApproved;
@@ -35,9 +34,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private bool isApprovedPopupVisible = false;
         private string reasonnya;
-        private int totalItems => groupedFileResults.Count();
+        //private int totalItems => groupedFileResults.Count();
        
-        private int totalPages => (int)Math.Ceiling((decimal)totalItems / pageSize);
+        //private int totalPages => (int)Math.Ceiling((decimal)totalItems / pageSize);
         private bool showMessageModal = false;
         private string message = "";
         private List<int> selectedIds = new List<int>();
@@ -46,6 +45,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private bool isHistoryPopupVisible = false;
         public string token;
         private string selectedInitial;
+        private int currentPage = 1;
+        private int pageSize = 15;
+        private int _totalItems;
+        private int _totalPages;
         protected override async Task OnInitializedAsync()
         {
             token = sessionStorage.GetItem<string>("token");
@@ -61,23 +64,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         }
 
 
-        private void OnSearchTermChanged(string newTerm)
-        {
-            SearchTerm = newTerm;
-            UpdateGroupedFileResults();
-        }
+       
 
-        private void OnPageChanged(int newPage)
-        {
-            currentPage = newPage;
-            UpdateGroupedFileResults();
-        }
-
-        private void OnPageSizeChanged(int newSize)
-        {
-            pageSize = newSize;
-            UpdateGroupedFileResults();
-        }
+       
 
         public void NavigateToReconsileDC(string initial)
         {
@@ -105,20 +94,66 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
             isLoading = false;
         }
+        private void NextPage()
+        {
+            if (CanNext)
+            {
+                currentPage++;
+                UpdateGroupedFileResults();
+            }
+        }
 
-       
+        private void PrevPage()
+        {
+            if (CanPrev)
+            {
+                currentPage--;
+                UpdateGroupedFileResults();
+            }
+        }
+
+        private bool CanNext => currentPage < totalPages;
+        private bool CanPrev => currentPage > 1;
+
+
+        public int totalItems
+        {
+            get => _totalItems;
+            private set => _totalItems = value;
+        }
+
+        public int totalPages
+        {
+            get => _totalPages;
+            private set => _totalPages = value;
+        }
+
 
 
 
         private void UpdateGroupedFileResults()
         {
-            groupedFileResults = GetHeaderPicklists
+            var filteredData = GetHeaderPicklists
                 .Where(item => item.IdStatus != 1 &&
                                (item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true ||
                                 item.WaveNumber.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) ||
-                                item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true))
+                                item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true));
+
+            // Sort by descending order to get newest data first
+            var sortedData = filteredData.OrderByDescending(x => x.IdHeaderPicklist);
+
+            // Paginate the sorted data
+            var paginatedData = sortedData
+                .Skip((currentPage - 1) * pageSize)
+                .Take(pageSize)
                 .GroupBy(x => x.Initial)
-                .OrderByDescending(group => group.Max(x => x.IdHeaderPicklist)); // Mengurutkan grup berdasarkan ID tertinggi di setiap grup
+                .OrderByDescending(group => group.Max(x => x.IdHeaderPicklist)); // Keep the sorting consistent within groups
+
+            groupedFileResults = paginatedData;
+
+            // Update totalItems after filtering to ensure correct pagination calculation
+            totalItems = filteredData.Count();
+            totalPages = (int)Math.Ceiling((decimal)totalItems / pageSize);
         }
 
 
@@ -129,41 +164,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         // item.WaveNumber.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) || // Removed the null-conditional operator
         // item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true);
 
-        private void SelectRow(GetHeaderPicklist item)
-        {
-            if (item != null)
-            {
-                if (selectedIds.Contains(item.IdHeaderPicklist))
-                    selectedIds.Remove(item.IdHeaderPicklist);
-                else
-                    selectedIds.Add(item.IdHeaderPicklist);
-
-                StateHasChanged();
-            }
-        }
-
-        private void OpenRejectPopupForSelected()
-        {
-            if (selectedIds.Any())
-            {
-                var firstSelectedItem = FileResult.FirstOrDefault(x => selectedIds.Contains(x.IdHeaderPicklist));
-                OpenRejectPopup(firstSelectedItem);
-            }
-        }
+       
 
 
+       
 
-        private void NextPage() => currentPage = currentPage < totalPages ? currentPage + 1 : currentPage;
-        private void PrevPage() => currentPage = currentPage > 1 ? currentPage - 1 : currentPage;
-        private bool CanNext => currentPage < totalPages;
-        private bool CanPrev => currentPage > 1;
-
-        private void OpenRejectPopup(GetHeaderPicklist item)
-        {
-            currentItemForReject = item;
-            isRejectPopupVisible = true;
-        }
-
+     
         public async Task SaveEdit()
         {
             if (string.IsNullOrWhiteSpace(reasonnya))
@@ -195,21 +201,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
         }
 
-        private bool IsAnySelectedBalanced => FileResult.Any(x => selectedIds.Contains(x.IdHeaderPicklist) && x.IsBalanced);
-        private void ConfirmSelected()
-        {
-            var selectedItem = FileResult.FirstOrDefault(x => selectedIds.Contains(x.IdHeaderPicklist) && x.IsBalanced);
-            if (selectedItem != null)
-            {
-                OpenApprovedPopup(selectedItem);
-            }
-        }
+       
 
-        private void OpenApprovedPopup(GetHeaderPicklist item)
-        {
-            currentItemForApproved = item;
-            isApprovedPopupVisible = true; // Assuming isRejectPopupVisible is a boolean field controlling the visibility of the popup
-        }
+      
 
         public async Task SaveEditApproved()
         {

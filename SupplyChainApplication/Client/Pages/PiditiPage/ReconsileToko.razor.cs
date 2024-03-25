@@ -6,6 +6,7 @@ using SupplyChainApplication.Client.Services.PiditiServices;
 using System.Linq;
 using Microsoft.JSInterop;
 using SupplyChainApplication.Shared.DbModel;
+using Microsoft.IdentityModel.Tokens;
 
 namespace SupplyChainApplication.Client.Pages.PiditiPage
 {
@@ -214,9 +215,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             foreach (var item in selectedItems)
             {
                 string waveNumberDecimal = item.Initial.ToString();
+                string lottaw = item.Lottable2.ToString();
              
 
-                var dataFound = await ViewDetail(waveNumberDecimal, item.ItemNo, ToSiteId);
+                var dataFound = await ViewDetail(waveNumberDecimal, item.ItemNo, ToSiteId, lottaw);
                 if (dataFound)
                 {
                     isDataFound = true;
@@ -234,9 +236,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             isLoading = false;
         }
 
-        public async Task<bool> ViewDetail(string initials, string itemNo, string tosideid)
+        public async Task<bool> ViewDetail(string initials, string itemNo, string tosideid, string lottaw)
         {
-            var result = await PiditiService.GetDataByInitialAndItemNo(token, initials, itemNo, tosideid);
+			lottaw = Base64Encode(lottaw);
+			var result = await PiditiService.GetDataByInitialAndItemNo(token, initials, itemNo, tosideid, lottaw);
             if (result.isSuccess && result.Data != null && result.Data.Any())
             {
                 DetailData.AddRange(result.Data);
@@ -253,8 +256,11 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             foreach (var item in selectedItems)
             {
                 string waveNumberDecimal = item.Initial.ToString();
+				string lottablenya = item.Lottable2?.ToString() ?? "";
 
-                var dataFound = await ViewDetailDC(decimal.Parse(item.ItemNo), waveNumberDecimal, Convert.ToInt16(loginService.activeUser.location));
+
+
+				var dataFound = await ViewDetailDC(decimal.Parse(item.ItemNo), waveNumberDecimal, Convert.ToInt16(loginService.activeUser.location), lottablenya);
                 if (dataFound)
                 {
                     isDataFound = true;
@@ -272,31 +278,43 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             isLoading = false;
         }
 
-        public async Task<bool> ViewDetailDC(decimal itemNo, string initials, Int16 IdSite)
+        private static string Base64Encode(string plainText)
         {
-            var result = await PiditiService.GetDetailDataByItemNoAndWaveNumberDC(token, itemNo, initials, Convert.ToInt16(loginService.activeUser.location));
-            if (result.isSuccess && result.Data != null && result.Data.Any())
-            {
-                DetailDataDC.AddRange(result.Data);
-                return true;
-            }
-            return false;
+            var plainTextBytes = System.Text.Encoding.UTF8.GetBytes(plainText);
+            return Convert.ToBase64String(plainTextBytes);
         }
 
-        //private async Task GetDataByWaveNumber()
-        //{
-        //    var result = await PiditiService.GetDataByWaveNumber(token,Initial);
-        //    if (result.isSuccess && result.Data != null)
-        //    {
-        //        using (var stream = new MemoryStream(result.Data))
-        //        {
-        //            await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "ReconciledDC.pdf", "application/pdf", stream.ToArray());
-        //        }
-        //    }
-        //    else Console.WriteLine("Error: " + result.ErrorMessage);
-        //}
+        public async Task<bool> ViewDetailDC(decimal itemNo, string initials, Int16 IdSite, string lottable2)
+		{
+			// Mengganti nilai null atau string kosong dengan string kosong secara eksplisit
+			
+            lottable2 = Base64Encode(lottable2);
 
-        private bool showModal = false;
+			var result = await PiditiService.GetDetailDataByItemNoAndWaveNumberDC(token, itemNo, initials, Convert.ToInt16(loginService.activeUser.location), lottable2);
+			if (result.isSuccess && result.Data != null && result.Data.Any())
+			{
+				DetailDataDC.AddRange(result.Data);
+				return true;
+			}
+			return false;
+		}
+
+
+
+		//private async Task GetDataByWaveNumber()
+		//{
+		//    var result = await PiditiService.GetDataByWaveNumber(token,Initial);
+		//    if (result.isSuccess && result.Data != null)
+		//    {
+		//        using (var stream = new MemoryStream(result.Data))
+		//        {
+		//            await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "ReconciledDC.pdf", "application/pdf", stream.ToArray());
+		//        }
+		//    }
+		//    else Console.WriteLine("Error: " + result.ErrorMessage);
+		//}
+
+		private bool showModal = false;
 
         private void ToggleModal()
         {

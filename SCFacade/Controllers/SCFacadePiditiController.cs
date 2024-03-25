@@ -144,15 +144,15 @@ namespace SCFacade.Controllers
 
         //tes
 
-        [HttpGet("GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}/{IdSite}")]
-        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumber([FromHeader(Name = "Authorization")] string token, decimal itemNo, string initials, Int16 IdSite)
+        [HttpGet("GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}/{IdSite}/{lotts}")]
+        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumber([FromHeader(Name = "Authorization")] string token, decimal itemNo, string initials, Int16 IdSite, string lotts)
         {
             ResultModel<List<DetailData>> res = new ResultModel<List<DetailData>>();
             IActionResult actionResult;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailData>>>($"api/PiditiBR/GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}/{IdSite}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailData>>>($"api/PiditiBR/GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}/{IdSite}/{lotts}");
 
                 if (result.isSuccess)
                 {
@@ -432,7 +432,49 @@ namespace SCFacade.Controllers
             return actionResult;
         }
 
-		[HttpGet("GetItemDetailsByBarcodess/{IdSite}")]
+        [HttpGet("GetItemLottable2ByBarcode/{barcode}/{initials}/{DepartureSite}")]
+        public async Task<IActionResult> GetItemLottable2ByBarcode([FromHeader(Name = "Authorization")] string token, Int64 barcode, string initials, int DepartureSite)
+        {
+            ResultModel<List<ItemDetailsLott>> res = new ResultModel<List<ItemDetailsLott>>();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<ItemDetailsLott>>>($"api/PiditiBR/GetItemLottable2ByBarcode/{barcode}/{initials}/{DepartureSite}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+
+        [HttpGet("GetItemDetailsByBarcodess/{IdSite}")]
 		public async Task<IActionResult> GetItemDetailsByBarcodess([FromHeader(Name = "Authorization")] string token, Int16 IdSite)
 		{
 			ResultModel<List<ItemDetails>> res = new ResultModel<List<ItemDetails>>();
@@ -515,6 +557,50 @@ namespace SCFacade.Controllers
 
             return actionResult;
         }
+
+
+        [HttpGet("GetItemDetailsTokoLott/{barcode}/{noKoli}")]
+        public async Task<IActionResult> GetItemDetailsTokoLott([FromHeader(Name = "Authorization")] string token, Int64 barcode, string noKoli)
+        {
+            ResultModel<List<ItemDetailsTokoLott>> res = new ResultModel<List<ItemDetailsTokoLott>>();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<ItemDetailsTokoLott>>>($"api/PiditiBR/GetItemDetailsTokoLott/{barcode}/{noKoli}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+
         [HttpGet("GetReconciledDC/{departureSite}/{initials}")]
         public async Task<IActionResult> GetReconciledDC([FromHeader(Name = "Authorization")] string token, string departureSite, string initials)
         {
@@ -1386,15 +1472,15 @@ namespace SCFacade.Controllers
             return actionResult;
         }
 
-        [HttpGet("GetDataByInitialAndItemNo/{initials}/{itemNo}/{tosideid}")]
-        public async Task<IActionResult> GetDataByInitialAndItemNo([FromHeader(Name = "Authorization")] string token, string initials, string itemNo, string tosideid)
+        [HttpGet("GetDataByInitialAndItemNo/{initials}/{itemNo}/{tosideid}/{lottaw}")]
+        public async Task<IActionResult> GetDataByInitialAndItemNo([FromHeader(Name = "Authorization")] string token, string initials, string itemNo, string tosideid, string lottaw)
         {
             ResultModel<List<DataByInitialAndItemNo>> res = new ResultModel<List<DataByInitialAndItemNo>>();
             IActionResult actionResult;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<DataByInitialAndItemNo>>>($"api/PiditiBR/GetDataByInitialAndItemNo/{initials}/{itemNo}/{tosideid}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<DataByInitialAndItemNo>>>($"api/PiditiBR/GetDataByInitialAndItemNo/{initials}/{itemNo}/{tosideid}/{lottaw}");
 
                 if (result.isSuccess)
                 {
@@ -2029,15 +2115,15 @@ namespace SCFacade.Controllers
             }
             return actionResult;
         }
-        [HttpGet("GetDetailDataByItemNoAndWaveNumberDC/{itemNo}/{initials}/{IdSite}")]
-        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumberDC([FromHeader(Name = "Authorization")] string token, decimal itemNo, string initials, Int16 IdSite)
+        [HttpGet("GetDetailDataByItemNoAndWaveNumberDC/{itemNo}/{initials}/{IdSite}/{lottable2}")]
+        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumberDC([FromHeader(Name = "Authorization")] string token, decimal itemNo, string initials, Int16 IdSite, string lottable2)
         {
             ResultModel<List<DetailData>> res = new ResultModel<List<DetailData>>();
             IActionResult actionResult;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailData>>>($"api/PiditiBR/GetDetailDataByItemNoAndWaveNumberDC/{itemNo}/{initials}/{IdSite}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailData>>>($"api/PiditiBR/GetDetailDataByItemNoAndWaveNumberDC/{itemNo}/{initials}/{IdSite}/{lottable2}");
 
                 if (result.isSuccess)
                 {

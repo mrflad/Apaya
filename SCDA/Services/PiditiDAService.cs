@@ -109,6 +109,28 @@ namespace SCDA.Services
             return data;
         }
 
+        internal DataTable GetItemLottable2ByBarcode(string _conString, Int64 barcode, string initials, int DepartureSite)
+        {
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetItemLottable2ByBarcode]", con);
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 1000;
+                command.Parameters.AddWithValue("@Barcode", barcode);
+                command.Parameters.AddWithValue("@Initial", initials);
+                command.Parameters.AddWithValue("@DepartureSite", DepartureSite);
+
+
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
+
         internal DataTable GetItemDetailsToko(string _conString, Int64 barcode, string noKoli)
         {
             DataTable data = new DataTable();
@@ -116,6 +138,27 @@ namespace SCDA.Services
             {
                 con.Open();
                 SqlCommand command = new SqlCommand("[Piditi].[GetItemDetailsToko]", con);
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 1000;
+                command.Parameters.AddWithValue("@Barcode", barcode);
+                command.Parameters.AddWithValue("@NoKoli", noKoli);
+
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
+
+
+        internal DataTable GetItemDetailsTokoLott(string _conString, Int64 barcode, string noKoli)
+        {
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetItemDetailsTokoLott]", con);
                 command.CommandType = CommandType.StoredProcedure;
                 command.CommandTimeout = 1000;
                 command.Parameters.AddWithValue("@Barcode", barcode);
@@ -435,9 +478,11 @@ namespace SCDA.Services
             }
             return data;
         }
-        internal DataTable GetDetailDataByItemNoAndWaveNumber(string _conString, decimal itemNo, string initials, Int16 IdSite)
+        internal DataTable GetDetailDataByItemNoAndWaveNumber(string _conString, decimal itemNo, string initials, Int16 IdSite, string lotts)
         {
-            DataTable data = new DataTable();
+			lotts = lotts.Replace("lottsnya", "");
+
+			DataTable data = new DataTable();
             using (SqlConnection con = new SqlConnection(_conString))
             {
                 con.Open();
@@ -447,8 +492,9 @@ namespace SCDA.Services
                 command.Parameters.AddWithValue("@ItemNo", itemNo);
                 command.Parameters.AddWithValue("@Initials", initials);
                 command.Parameters.AddWithValue("@DepartureSite", IdSite);
+				command.Parameters.AddWithValue("@lottable2", lotts);
 
-                SqlDataAdapter da = new SqlDataAdapter();
+				SqlDataAdapter da = new SqlDataAdapter();
                 da.SelectCommand = command;
                 da.Fill(data);
                 con.Close();
@@ -858,11 +904,11 @@ namespace SCDA.Services
                 
                 
                 command.Parameters.AddWithValue("@InitialValue", initial);
-                command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = UserEmail });
                 command.Parameters.Add(new SqlParameter("@ToSiteId", SqlDbType.Int) { Value = toSideId });
+				command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = UserEmail });
 
 
-                try
+				try
                 {
                     command.ExecuteNonQuery();
                 }
@@ -965,11 +1011,16 @@ namespace SCDA.Services
             }
         }
 
-        internal DataTable GetDataByInitialAndItemNo(string _conString, string initials, string itemNo, string tosideid)
+        internal DataTable GetDataByInitialAndItemNo(string _conString, string initials, string itemNo, string tosideid, string lottaw)
         {
             tosideid = tosideid.Replace("Token", "");
             itemNo = itemNo.Replace("Rahasia", "");
-            DataTable data = new DataTable();
+            lottaw = lottaw.Replace("kepo", "");
+
+			lottaw = lottaw.Replace("Rahasia", "");
+			lottaw = Base64Decode(lottaw);
+
+			DataTable data = new DataTable();
             using (SqlConnection con = new SqlConnection(_conString))
             {
                 con.Open();
@@ -982,8 +1033,9 @@ namespace SCDA.Services
                 command.Parameters.AddWithValue("@Initial", initials);
                 command.Parameters.AddWithValue("@ItemNo", itemNo);
                 command.Parameters.AddWithValue("@ToSideId", Convert.ToInt32(tosideid));
+				command.Parameters.AddWithValue("@lottable2", lottaw);
 
-                SqlDataAdapter da = new SqlDataAdapter();
+				SqlDataAdapter da = new SqlDataAdapter();
                 da.SelectCommand = command;
                 da.Fill(data);
                 con.Close();
@@ -1394,8 +1446,10 @@ namespace SCDA.Services
             return data;
         }
 
-        internal DataTable GetDetailDataByItemNoAndWaveNumberDC(string _conString, decimal itemNo, string initials, Int16 IdSite)
+        internal DataTable GetDetailDataByItemNoAndWaveNumberDC(string _conString, decimal itemNo, string initials, Int16 IdSite, string lottable2)
         {
+			lottable2 = lottable2.Replace("Rahasia", "");
+            lottable2 = Base64Decode(lottable2);
             DataTable data = new DataTable();
             using (SqlConnection con = new SqlConnection(_conString))
             {
@@ -1403,11 +1457,15 @@ namespace SCDA.Services
                 SqlCommand command = new SqlCommand("[Piditi].[GetDetailDataByItemNoAndWaveNumberDC]", con);
                 command.CommandType = CommandType.StoredProcedure;
                 command.CommandTimeout = 1000;
-                command.Parameters.AddWithValue("@ItemNo", itemNo);
-                command.Parameters.AddWithValue("@Initials", initials);
-                command.Parameters.AddWithValue("@ToSiteId", IdSite);
+				command.Parameters.Add(new SqlParameter("@Initials", SqlDbType.NVarChar) { Value = initials ?? (object)DBNull.Value });
+				command.Parameters.Add(new SqlParameter("@ItemNo", SqlDbType.Int) { Value = itemNo });
+				command.Parameters.Add(new SqlParameter("@ToSiteId", SqlDbType.Int) { Value = IdSite });
+				command.Parameters.Add(new SqlParameter("@lottable2", SqlDbType.NVarChar) { Value = lottable2 ?? "" });
 
-                SqlDataAdapter da = new SqlDataAdapter();
+				
+
+
+				SqlDataAdapter da = new SqlDataAdapter();
                 da.SelectCommand = command;
                 da.Fill(data);
                 con.Close();

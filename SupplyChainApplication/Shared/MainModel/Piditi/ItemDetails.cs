@@ -5,8 +5,10 @@
         public string ItemNo { get; set; }
         public string ItemName { get; set; }
         public int Qty { get; set; }
-        public string Lottable2 { get; set;  } = "";
-		public string NoKoli { get; set; }
+        public string Lottable2 { get; set;  }
+
+        public string NoKoli { get; set; }
+
 	}
 
 

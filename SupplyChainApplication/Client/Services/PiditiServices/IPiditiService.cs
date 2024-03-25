@@ -26,12 +26,16 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
         Task<ResultModel<List<ItemDetailsToko>>> GetItemDetailsToko(string token, Int64 barcode, string noKoli);
 
-        Task<ResultModel<List<DetailData>>> GetDetailDataByItemNoAndWaveNumber(string token, decimal itemNo, string initials, Int16 IdSite);
+        Task<ResultModel<List<ItemDetailsTokoLott>>> GetItemDetailsTokoLott(string token, Int64 barcode, string noKoli);
 
-        Task<ResultModel<List<DataByInitialAndItemNo>>> GetDataByInitialAndItemNo(string token, string initials, string itemNo, string tosideid);
+        Task<ResultModel<List<DetailData>>> GetDetailDataByItemNoAndWaveNumber(string token, decimal itemNo, string initials, Int16 IdSite, string lotts);
+
+        Task<ResultModel<List<DataByInitialAndItemNo>>> GetDataByInitialAndItemNo(string token, string initials, string itemNo, string tosideid, string lottaw);
 
         Task<ResultModel<List<ItemDetails>>> GetItemDetailsByBarcode(string token, Int64 barcode, string initials, int DepartureSite);
-		Task<ResultModel<List<ItemDetails>>> GetItemDetailsByBarcodess(string token, Int16 IdSite);
+
+        Task<ResultModel<List<ItemDetailsLott>>> GetItemLottable2ByBarcode(string token, Int64 barcode, string initials, int DepartureSite);
+        Task<ResultModel<List<ItemDetails>>> GetItemDetailsByBarcodess(string token, Int16 IdSite);
 
 		Task<ResultModel<byte[]>> GetReconciledDC(string token, string departureSite, string initials);
 
@@ -97,7 +101,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         Task<ResultModel<QueryModel<EditItemName>>> UpdateItemName(string token, QueryModel<EditItemName> data);
         Task<ResultModel<List<NoKoliData>>> GetDataByNoKoli(string token, string noKoli);
         Task<ResultModel<byte[]>> GetHistoryInitialWithStatusDownload(string token, string initials);
-        Task<ResultModel<List<DetailData>>> GetDetailDataByItemNoAndWaveNumberDC(string token, decimal itemNo, string initials, Int16 IdSite);
+        Task<ResultModel<List<DetailData>>> GetDetailDataByItemNoAndWaveNumberDC(string token, decimal itemNo, string initials, Int16 IdSite, string lottabel2);
 
     }
 }

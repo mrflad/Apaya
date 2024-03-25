@@ -167,8 +167,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             foreach (var item in selectedItems)
             {
                 string waveNumberDecimal = item.Initial.ToString();
+                string lotts = item.Lottable2.ToString();
 
-                var dataFound = await ViewDetail(decimal.Parse(item.ItemNo), waveNumberDecimal);
+                var dataFound = await ViewDetail(decimal.Parse(item.ItemNo), waveNumberDecimal, lotts);
                 if (dataFound)
                 {
                     isDataFound = true;
@@ -188,9 +189,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
-        public async Task<bool> ViewDetail(decimal itemNo, string initials)
+        public async Task<bool> ViewDetail(decimal itemNo, string initials, string lotts)
         {
-            var result = await PiditiService.GetDetailDataByItemNoAndWaveNumber(token, itemNo, initials, Convert.ToInt16(loginService.activeUser.location));
+            var result = await PiditiService.GetDetailDataByItemNoAndWaveNumber(token, itemNo, initials, Convert.ToInt16(loginService.activeUser.location), lotts);
             if (result.isSuccess && result.Data != null && result.Data.Any())
             {
                 DetailData.AddRange(result.Data);

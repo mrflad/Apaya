@@ -38,7 +38,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         public string SearchTerm { get; set; } = "";
         public List<GetHeaderPicklist> GetHeaderPicklists { get; set; }
         private int currentPage = 1;
-        private int pageSize = 10;
+        private int pageSize = 5;
         private GetHeaderPicklist currentItemForReject;
 
         private GetHeaderPicklist currentItemForApproved;
@@ -48,13 +48,16 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private string reasonnya;
         private bool showMessageModal = false;
         private string message = "";
-     
+
+        private int _totalItems;
+        private int _totalPages;
+
         private List<HistoryInitialWithStatus> historyData;
         private bool isHistoryPopupVisible = false;
         public string token;
         private List<GetHeaderPicklist> selectedItems = new List<GetHeaderPicklist>();
-        private int totalItems => groupedFileResults.Count();
-        private int totalPages => (int)Math.Ceiling((decimal)totalItems / pageSize);
+        //private int totalItems => FilteredData.Count();
+        //private int totalPages => (int)Math.Ceiling((decimal)totalItems / pageSize);
         private List<int> selectedIds = new List<int>(); // Contoh inisialisasi
 
 
@@ -114,13 +117,40 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
          item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true);
 
 
-        private void NextPage() => currentPage = currentPage < totalPages ? currentPage + 1 : currentPage;
-        private void PrevPage() => currentPage = currentPage > 1 ? currentPage - 1 : currentPage;
+        private void NextPage()
+        {
+            if (CanNext)
+            {
+                currentPage++;
+                UpdateGroupedFileResults();
+            }
+        }
+
+        private void PrevPage()
+        {
+            if (CanPrev)
+            {
+                currentPage--;
+                UpdateGroupedFileResults();
+            }
+        }
+
         private bool CanNext => currentPage < totalPages;
         private bool CanPrev => currentPage > 1;
 
 
-       
+
+        public int totalItems
+        {
+            get => _totalItems;
+            private set => _totalItems = value;
+        }
+
+        public int totalPages
+        {
+            get => _totalPages;
+            private set => _totalPages = value;
+        }
 
 
         public void NavigateToReconsileDC(string initial)
@@ -156,13 +186,27 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private void UpdateGroupedFileResults()
         {
-            groupedFileResults = GetHeaderPicklists
+            var filteredData = GetHeaderPicklists
                 .Where(item => item.IdStatus == 1 &&
                                (item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true ||
                                 item.WaveNumber.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) ||
-                                item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true))
+                                item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true));
+
+            // Sort by descending order to get newest data first
+            var sortedData = filteredData.OrderByDescending(x => x.IdHeaderPicklist);
+
+            // Paginate the sorted data
+            var paginatedData = sortedData
+                .Skip((currentPage - 1) * pageSize)
+                .Take(pageSize)
                 .GroupBy(x => x.Initial)
-                .OrderByDescending(group => group.Max(x => x.IdHeaderPicklist)); // Mengurutkan grup berdasarkan ID tertinggi di setiap grup
+                .OrderByDescending(group => group.Max(x => x.IdHeaderPicklist)); // Keep the sorting consistent within groups
+
+            groupedFileResults = paginatedData;
+
+            // Update totalItems after filtering to ensure correct pagination calculation
+            totalItems = filteredData.Count();
+            totalPages = (int)Math.Ceiling((decimal)totalItems / pageSize);
         }
 
 

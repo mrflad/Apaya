@@ -3,6 +3,7 @@ using Microsoft.JSInterop;
 using SupplyChainApplication.Client.Services.PiditiServices;
 using SupplyChainApplication.Shared.DbModel;
 using SupplyChainApplication.Shared.MainModel.Piditi;
+using static SupplyChainApplication.Client.Pages.PiditiPage.ScanDC;
 
 namespace SupplyChainApplication.Client.Pages.PiditiPage
 {
@@ -10,12 +11,15 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
     {
         private string _nokoli;
         private string barcodes;
-        private DateTime tanggalPilihan = DateTime.Today;
+        private DateTime? tanggalPilihan = null;
+
+
         List<string> DataItemErr = new List<string>();
         public string token;
         private bool areItemsExpanded = true;
-
-
+        private string lott;
+        private bool isAlertShowns = false;
+        private List<TempLotables> DataLottables = new List<TempLotables>();
 
 
         public string NoKoli
@@ -29,6 +33,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             set => barcodes = value;
         }
 
+        public class TempLotables
+        {
+            public string itemNo { get; set; } = string.Empty;
+            public string Lottable { get; set; } = string.Empty;
+
+        }
         private string errorMessage;
 
         [Inject]
@@ -41,16 +51,19 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private string messageClass = "";
 
         private Dictionary<string, int> itemQty = new Dictionary<string, int>();
-        private Dictionary<string, string> itemLottable2 = new Dictionary<string, string>();
 
-        private List<ItemDetailsToko> itemDetails = new List<ItemDetailsToko>();
+
+        private List<ItemDetailsToko> itemDetailssss = new List<ItemDetailsToko>();
 
         private List<NoKoliData> getDataByNoKoli = new List<NoKoliData>();
+
+
 
         protected override async Task OnInitializedAsync()
         {
             token = sessionStorage.GetItem<string>("token");
-           
+
+
         }
 
 
@@ -74,21 +87,83 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         {
             if (item != null)
             {
-                itemDetails.Remove(item);
+                itemDetailssss.Remove(item);
             }
         }
 
+        private HashSet<string> processedItemNos = new HashSet<string>();
+
+
+
         private async Task RefreshItemDetails()
         {
+            processedItemNos.Clear();
+
             if (!string.IsNullOrWhiteSpace(Barcode) && !string.IsNullOrWhiteSpace(NoKoli))
             {
                 if (long.TryParse(Barcode, out long barcodeValue))
                 {
                     var result = await PiditiService.GetItemDetailsToko(token, barcodeValue, NoKoli);
-                    if (result.isSuccess && result.Data != null)
+                    if (result.isSuccess && result.Data != null && result.Data.Any())
                     {
-                        itemDetails.AddRange(result.Data);
                         Barcode = string.Empty;
+                        foreach (var item in result.Data)
+                        {
+
+                            TempLotables dataLot = new TempLotables
+                            {
+                                itemNo = item.ItemNo,
+                                Lottable = item.Lottable2
+                            };
+
+
+                            if (!DataLottables.Any(dl => dl.itemNo == dataLot.itemNo && dl.Lottable == dataLot.Lottable))
+                            {
+                                DataLottables.Add(dataLot);
+                            }
+
+
+                            if (!processedItemNos.Contains(item.ItemNo))
+                            {
+                                if (DataLottables.Any(x => x.itemNo.Equals(item.ItemNo)))
+                                {
+                                    if (HasLottabless(item.ItemNo))
+                                    {
+                                        itemDetailssss.Add(new ItemDetailsToko()
+                                        {
+                                            ItemNo = item.ItemNo,
+                                            Description = item.Description,
+                                            Qty = item.Qty,
+                                            NoKoli = item.NoKoli,
+                                            Initial = item.Initial,
+                                            Lottable2 = "lottablesss"
+                                        });
+                                    }
+                                    else
+                                    {
+                                        itemDetailssss.Add(new ItemDetailsToko()
+                                        {
+                                            ItemNo = item.ItemNo,
+                                            Description = item.Description,
+                                            Qty = item.Qty,
+                                            NoKoli = item.NoKoli,
+                                            Initial = item.Initial,
+                                            Lottable2 = ""
+                                        });
+                                    }
+                                  
+
+                                }
+                                //if (HasLottable(item.ItemNo))
+                                //{
+
+                                //    item.Lottable2 = "lottablesss";
+                                //}
+
+                                //itemDetails.Add(item);
+                                processedItemNos.Add(item.ItemNo);
+                            }
+                        }
                     }
                     else
                     {
@@ -102,9 +177,45 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
             else
             {
-                errorMessage = "Barcode atau Wave Number tidak valid.";
+                errorMessage = "Barcode atau Initial tidak valid.";
             }
             StateHasChanged();
+        }
+        private List<string> GetdataLotabless(string itemNo)
+        {
+            List<string> val = new List<string>();
+            try
+            {
+                var data = DataLottables.Where(result => result.itemNo == itemNo).ToList();
+
+                if (data != null)
+                {
+                    foreach (var item in data)
+                    {
+                        val.Add(item.Lottable);
+                    }
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+            }
+            return val;
+        }
+
+
+        private bool HasLottabless(string itemNo)
+        {
+            DataLottables.Any(dl => dl.itemNo == itemNo && !string.IsNullOrWhiteSpace(dl.Lottable));
+            return DataLottables.Any(dl => dl.itemNo == itemNo && dl.Lottable != null && dl.Lottable != "");
+        }
+
+
+        private void SelectDatass(ChangeEventArgs e, ItemDetailsToko item)
+        {
+            item.Lottable2 = e.Value.ToString();
+
         }
 
         private async Task RefreshNoKoli()
@@ -115,9 +226,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 var result = await PiditiService.GetDataByNoKoli(token, NoKoli);
                 if (result.isSuccess && result.Data != null)
                 {
-                    
-                    getDataByNoKoli.AddRange(result.Data); 
-                    
+
+                    getDataByNoKoli.AddRange(result.Data);
+
                 }
                 else
                 {
@@ -136,14 +247,27 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private async Task PrepareAndSubmitData()
         {
+            foreach (var item in itemDetailssss)
+            {
+
+                if (HasLottabless(item.ItemNo) && item.Lottable2 == "lottablesss")
+                {
+                    // Jika ada item yang belum memilih lottable yang valid, tampilkan alert dan hentikan proses.
+                    await JSRuntime.InvokeVoidAsync("alert", "HARAP ISI LOTTABLE");
+                    return;
+                }
+            }
+
             var header = new InsertHeaderDataToko
             {
                 NoKoli = NoKoli,
                 ToSiteId = Convert.ToInt16(loginService.activeUser.location),
-                Initial = itemDetails.FirstOrDefault()?.Initial
+                Initial = itemDetailssss.FirstOrDefault()?.Initial
 
 
             };
+
+
 
             //var details = itemDetails.Select(item => new DetailDataDC
             //{
@@ -156,16 +280,19 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
             List<InsertDetailDataTokoItem> details = new List<InsertDetailDataTokoItem>();
 
-            foreach (var dataval in itemDetails)
+            foreach (var item in itemDetailssss)
             {
-                InsertDetailDataTokoItem valitem = new InsertDetailDataTokoItem();
+                InsertDetailDataTokoItem detailItem = new InsertDetailDataTokoItem
+                {
+                    ItemNo = item.ItemNo,
+                    Description = item.Description,
+                    Lottable2 = item.Lottable2,
+                    TotalQty = Convert.ToDecimal(item.Qty)
+                };
 
-                valitem.ItemNo = dataval.ItemNo;
-                valitem.Description = dataval.Description;
-                valitem.Lottable2 = dataval.Lottable2;
-                valitem.TotalQty = Convert.ToDecimal(dataval.Qty);
-                details.Add(valitem);
+                details.Add(detailItem);
             }
+
 
 
             var data = new HeaderDetailDataTokoModelInsert
@@ -175,6 +302,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             };
 
             await SubmitData(data);
+            StateHasChanged();
         }
 
         private async Task SubmitData(HeaderDetailDataTokoModelInsert data)
@@ -206,7 +334,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
-                    if (itemDetails.Where(data => data.ItemNo == itemNo).Any() == true)
+                    if (itemDetailssss.Where(data => data.ItemNo == itemNo).Any() == true)
                     {
                         if (DataItemErr.Where(val => val == itemNo).Any() == false)
                         {
@@ -221,10 +349,11 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             if (DataItemErr.Count() == 0)
             {
                 await JSRuntime.InvokeVoidAsync("alert", "Behasil");
-                itemDetails.Clear();
+                itemDetailssss.Clear();
                 getDataByNoKoli.Clear();
                 itemQty.Clear();
-                itemLottable2.Clear();
+                //itemLottable2.Clear();
+
                 NoKoli = string.Empty;
                 Barcode = string.Empty;
             }
