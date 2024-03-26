@@ -103,6 +103,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     QueryModel<List<DataScale>> scaleDC = new QueryModel<List<DataScale>>();
                     scaleDC.Data = new List<DataScale>();
                     scaleDC.Data = FileResult;
+                    scaleDC.Data.ForEach(scale => scale.Remark = "");
                     foreach (DataScale valdata in scaleDC.Data)
                     {
                         valdata.DepartureSite = Convert.ToInt16(loginService.activeUser.location);
