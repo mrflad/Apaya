@@ -13,7 +13,7 @@ namespace SupplyChainApplication.Shared.MainModel.Piditi
         public string Description { get; set; }
         public string Lottable2 { get; set; }
         public decimal TotalQty { get; set; }
-        public string tanggalkadaluarsa {  get; set; }
+        public DateTime tanggalkadaluarsa {  get; set; }
         public string AuditUsername { get; set; }
         public DateTime AuditDateTime { get; set; }
         public string AuditActivity { get; set; }
