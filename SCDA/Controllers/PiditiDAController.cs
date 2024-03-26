@@ -1282,8 +1282,7 @@ public class PiditiDAController : Controller
                         Description = row["Description"].ToString(),
                         Lottable2 = row["Lottable2"].ToString(),
                         TotalQty = Convert.ToDecimal(row["TotalQty"]),
-                       
-                        tanggalkadaluarsa = Convert.ToDateTime(row["tanggalkadaluarsa"]),
+                        tanggalkadaluarsa = row["tanggalkadaluarsa"].ToString(),
                         AuditUsername = row["AuditUsername"].ToString(),
                         AuditDateTime = Convert.ToDateTime(row["AuditDateTime"]),
                         AuditActivity = row["AuditActivity"].ToString()
