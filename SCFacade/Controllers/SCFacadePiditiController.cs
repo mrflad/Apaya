@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
 using SCFacade.Models;
 using SCFacade.Models.DbModel;
 using SCFacade.Models.Piditi;
@@ -1810,27 +1811,57 @@ namespace SCFacade.Controllers
                     //    }
                     //}
 
+                    //if (tasksLot.Count != 0)
+                    //{
+                    //    foreach (var valData in Data.Data)
+                    //    {
+                    //        var result = tasksLot.Where(data => data.Result.ContainerId == valData.NoKoli).FirstOrDefault();
+
+                    //        if (result != null && result.Result != null)
+                    //        {
+                    //            if (result.Result.PartialError == "")
+                    //            {
+                    //                valData.IdStatus = 11;
+                    //            }
+                    //            else
+                    //            {
+                    //                valData.IdStatus = 12;
+                    //                valData.Remark = result.Result.PartialError;
+                    //            }
+
+                    //        }
+                    //    }
+                    //}
+
                     if (tasksLot.Count != 0)
                     {
-                        foreach (var valData in Data.Data)
+                        foreach (var data in tasksLot)
                         {
-                            var result = tasksLot.Where(data => data.Result.ContainerId == valData.NoKoli).FirstOrDefault();
-
-                            if (result != null && result.Result != null)
+                            foreach (var val in data.Result.PackingDetails)
                             {
-                                if (result.Result.PartialError == "")
+                                var getData = Data.Data.Where(tmp => tmp.ItemNo == val.EnteredItem && tmp.InternalShipmentNumber == val.InternalShipmentNum && tmp.InternalShipmentLineNumber == val.InternalLineNum).FirstOrDefault();
+
+                                if (val.Error == "")
                                 {
-                                    valData.IdStatus = 11;
+                                    if (string.IsNullOrWhiteSpace(getData.Remark))
+                                    {
+                                        getData.IdStatus = 11;
+                                    }
+                                    else
+                                    {
+                                        getData.IdStatus = 12;
+                                        getData.Remark = getData.Remark;
+                                    }
                                 }
                                 else
                                 {
-                                    valData.IdStatus = 12;
-                                    valData.Remark = result.Result.PartialError;
+                                    getData.IdStatus = 12;
+                                    getData.Remark = val.Error;
                                 }
-
                             }
                         }
                     }
+
 
                     await _http.PostAsJsonAsync<QueryModel<List<DataScale>>>($"api/PiditiBR/UpdateDetailDataDCScale", Data);
 
@@ -1853,19 +1884,24 @@ namespace SCFacade.Controllers
                     {
                         foreach (var valData in Data.Data)
                         {
-                            var PartialError = tasksClose.FirstOrDefault(data => data.Result.ContainerId == valData.NoKoli);
+                            var PartialError = tasksClose.FirstOrDefault(data => data.Result.ContainerId == valData.NoKoli  );
+
                             string partialErrorMessage = PartialError?.Result?.Message;
+
                             if (partialErrorMessage != null)
                             {
-                                if (partialErrorMessage.Contains("MSG"))
+                                if (valData.IdStatus == 11 || valData.IdStatus == 14)
                                 {
-                                    valData.IdStatus = 13;
-                                    valData.Remark = "Closed";
-                                }
-                                else
-                                {
-                                    valData.IdStatus = 14;
-                                    valData.Remark = partialErrorMessage;
+                                    if (partialErrorMessage.Contains("MSG"))
+                                    {
+                                        valData.IdStatus = 13;
+                                        valData.Remark = "Closed";
+                                    }
+                                    else
+                                    {
+                                        valData.IdStatus = 14;
+                                        valData.Remark = partialErrorMessage;
+                                    }
                                 }
                             }
                         }
