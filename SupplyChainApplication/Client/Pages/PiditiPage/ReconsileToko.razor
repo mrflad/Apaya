@@ -225,7 +225,9 @@
         @if (IsDetailPopupVisible)
         {
             <div class="modal d-block">
-                <div class="modal-dialog modal-md">
+                <div class="modal-dialog modal-lg">
+
+
                     <!-- Mengubah ukuran popup -->
                     <div class="modal-content">
                         <div class="modal-header">
@@ -239,10 +241,14 @@
 
                                 <!-- Tampilkan detail item pertama -->
                                 <div>
-                                    <span style="font-size: 14px;"> Item No : </span><br>
+                                    <span style="font-size: 14px; font-weight: bold;">Item No :</span><br>
+
                                     <span style="font-size: 14px;">  @firstDetail.ItemNo</span><br>
-                                    <span style="font-size: 14px;"> Description : </span><br>
+                                    <span style="font-size: 14px; font-weight: bold;"> Description : </span><br>
                                     <span style="font-size: 14px;"> @firstDetail.Description</span><br>
+                                    <span style="font-size: 14px; font-weight: bold;"> Lottable : </span><br>
+                                    <span style="font-size: 14px;"> @firstDetail.Lottable2</span><br>
+                                   
                                    
                                 </div>
 
@@ -253,7 +259,8 @@
                                         <tr>
                                             <th hidden>Id</th>
                                             <th>QTY</th>
-                                            <th>Lottable</th>
+                                           
+                                            <th>Kadaluarsa</th>
                                             <th>Checker</th>
                                             <th>Status</th>
 
@@ -269,7 +276,8 @@
                                             <tr>
                                                 <td hidden>@detail.IdHeaderDataToko</td>
                                                 <td>@detail.TotalQty</td>
-                                                <td>@detail.Lottable2</td>
+                                               
+                                                <td>@detail.tanggalkadaluarsa</td>
                                                 <td>@detail.AuditUsername</td>
                                                 <td>@detail.StatusName</td>
                                                 <td>

@@ -287,7 +287,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     ItemNo = item.ItemNo,
                     Description = item.Description,
                     Lottable2 = item.Lottable2,
-                    TotalQty = Convert.ToDecimal(item.Qty)
+                    TotalQty = Convert.ToDecimal(item.Qty),
+                    TanggalKadaluarsa = item.TanggalKadaluarsa
+
                 };
 
                 details.Add(detailItem);

@@ -3,6 +3,7 @@ using System.Data;
 using System.Reflection;
 using System.Reflection.PortableExecutable;
 using Microsoft.Data.SqlClient;
+using Microsoft.VisualBasic;
 using SCDA.Models.DbModel;
 using SCDA.Models.Piditi;
 
@@ -974,6 +975,7 @@ namespace SCDA.Services
                         dtDetails.Columns.Add("Description", typeof(string));
                         dtDetails.Columns.Add("Lottable2", typeof(string));
                         dtDetails.Columns.Add("TotalQty", typeof(int));
+                        dtDetails.Columns.Add("tanggalkadaluarsa", typeof(DateTime));
 
 
 
@@ -984,7 +986,8 @@ namespace SCDA.Services
                                detail.ItemNo,
                                detail.Description,
                                detail.Lottable2,
-                               detail.TotalQty);
+                               detail.TotalQty,
+                               detail.TanggalKadaluarsa);
                         }
 
                         SqlParameter paramDetails = new SqlParameter("@DetailDataToko", SqlDbType.Structured)
