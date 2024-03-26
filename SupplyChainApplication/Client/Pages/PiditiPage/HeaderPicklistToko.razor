@@ -57,7 +57,8 @@ else
                                            checked="@selectedIds.Contains(group.FirstOrDefault()?.IdHeaderPicklist ?? -1)" />
                                 </td>
                             <td>@group.Key</td>
-                            <td>@string.Join(", ", group.Select(x => x.WaveNumber))</td>
+                            <td>@string.Join(", ", group.Select(x => x.WaveNumber).Distinct())</td>
+
                             <td>@group.FirstOrDefault()?.DepartureSite</td>
                            @*  <td>@group.FirstOrDefault()?.ToSiteId</td> *@
 

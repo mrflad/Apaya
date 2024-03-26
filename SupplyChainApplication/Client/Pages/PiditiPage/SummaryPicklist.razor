@@ -73,7 +73,7 @@
                             <tr>
                                
                                 <td>@group.Key</td>
-                                <td>@string.Join(", ", group.Select(x => x.WaveNumber))</td>
+                                <td>@string.Join(", ", group.Select(x => x.WaveNumber).Distinct())</td>
                                 <td>@group.FirstOrDefault()?.ToSiteName</td>
                                 <td>
                                     <a style="color:cornflowerblue; cursor:pointer" @onclick="() => FetchHistory(group.Key)">@group.FirstOrDefault()?.StatusName</a>

@@ -289,7 +289,7 @@ namespace SCBR.Services
 
             int x = 50, y = 50;
             int numberColumnWidth = 50;
-            int noKoliColumnWidth = 100; // Width for NoKoli column
+            int noKoliColumnWidth = 150; // Width for NoKoli column
             int kosongColumnWidth = 50; // Adjusted width for the kosong column
 
             // Menampilkan "SURAT JALAN KOLI" dan nilai "Initial"
