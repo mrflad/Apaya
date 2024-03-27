@@ -56,7 +56,7 @@
 
         @foreach (var item in itemDetails)
         {
-            <li class="list-group-item">
+            <li class="list-group-item" @key="item">
                 <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center">
                     <div class="flex-grow-1 mb-2 mb-lg-0">
                         @{
@@ -85,7 +85,7 @@
 
                             @if (HasLottable(item.ItemNo))
                             {
-                                <select class="form-control mb-2 mb-lg-0" style="width: 150px;" @onchange="@(e => SelectData(e, item))">
+                                <select class="form-control mb-2 mb-lg-0" style="width: 150px;" @onchange="@(e => SelectData(e, item))" @key="item">
                                     <option value="lottablesss" selected>Pilih Lottable</option>
                                     @foreach (var lottableValue in GetdataLotable(item.ItemNo))
                                     {
