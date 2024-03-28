@@ -56,7 +56,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private List<ItemDetailsToko> itemDetailssss = new List<ItemDetailsToko>();
 
         private List<NoKoliData> getDataByNoKoli = new List<NoKoliData>();
-
+        public IEnumerable<IGrouping<string, NoKoliData>> groupedFileResults;
 
 
         protected override async Task OnInitializedAsync()
@@ -222,13 +222,22 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         {
             if (!string.IsNullOrWhiteSpace(NoKoli))
             {
-                // Directly use NoKoli since GetDataByNoKoli expects a string
                 var result = await PiditiService.GetDataByNoKoli(token, NoKoli);
                 if (result.isSuccess && result.Data != null)
                 {
+                    
+                    var groupedData = result.Data
+                        .GroupBy(x => new { x.ItemNo, x.Lottable2 })
+                        .Select(g => new NoKoliData
+                        {
+                            ItemNo = g.Key.ItemNo,
+                            Lottable2 = g.Key.Lottable2,
+                            Description = g.First().Description, 
+                            UOM = g.First().UOM, 
+                            Comment = String.Join(", ", g.Select(x => x.Comment).Distinct()), 
+                        }).ToList();
 
-                    getDataByNoKoli.AddRange(result.Data);
-
+                    getDataByNoKoli.AddRange(groupedData);
                 }
                 else
                 {
@@ -237,10 +246,11 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
             else
             {
-                errorMessage = "Barcode atau Wave Number tidak valid.";
+                errorMessage = "No Koli tidak valid.";
             }
             StateHasChanged();
         }
+
 
 
 
