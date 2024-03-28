@@ -129,7 +129,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                                 {
                                     if (HasLottabless(item.ItemNo))
                                     {
-                                        itemDetailssss.Add(new ItemDetailsToko()
+                                        itemDetailssss.Insert(0, new ItemDetailsToko()
                                         {
                                             ItemNo = item.ItemNo,
                                             Description = item.Description,
@@ -141,7 +141,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                                     }
                                     else
                                     {
-                                        itemDetailssss.Add(new ItemDetailsToko()
+                                        itemDetailssss.Insert(0, new ItemDetailsToko()
                                         {
                                             ItemNo = item.ItemNo,
                                             Description = item.Description,
@@ -288,7 +288,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     Description = item.Description,
                     Lottable2 = item.Lottable2,
                     TotalQty = Convert.ToDecimal(item.Qty),
-                    TanggalKadaluarsa = item.TanggalKadaluarsa
+                    TanggalKadaluarsa = item.TanggalPilihan
 
                 };
 
