@@ -72,7 +72,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 ReconciledTokoHeaders = result.Data;
             }
-            var noKoliResult = await PiditiService.GetDataNoKoli(Initial, Convert.ToInt16(loginService.activeUser.location));
+            var noKoliResult = await PiditiService.GetDataNoKoli(Initial, Convert.ToInt32(loginService.activeUser.location));
             if (noKoliResult.isSuccess)
             {
                 DataNoKoliItems = noKoliResult.Data;
@@ -187,7 +187,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.Data = new UpdateRejectDetailDataTokoStatus();
             acong.Data = updateModel;
             acong.userEmail = loginService.activeUser.userName.ToString();
-            acong.locationid = Convert.ToInt16(loginService.activeUser.location);
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
 
 
             var result = await PiditiService.UpdateRejectDetailDataTokoStatus(token, acong);
@@ -260,7 +260,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
-				var dataFound = await ViewDetailDC(decimal.Parse(item.ItemNo), waveNumberDecimal, Convert.ToInt16(loginService.activeUser.location), lottablenya);
+				var dataFound = await ViewDetailDC(decimal.Parse(item.ItemNo), waveNumberDecimal, Convert.ToInt32(loginService.activeUser.location), lottablenya);
                 if (dataFound)
                 {
                     isDataFound = true;
@@ -284,13 +284,13 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             return Convert.ToBase64String(plainTextBytes);
         }
 
-        public async Task<bool> ViewDetailDC(decimal itemNo, string initials, Int16 IdSite, string lottable2)
+        public async Task<bool> ViewDetailDC(decimal itemNo, string initials, Int32 IdSite, string lottable2)
 		{
 			// Mengganti nilai null atau string kosong dengan string kosong secara eksplisit
 			
             lottable2 = Base64Encode(lottable2);
 
-			var result = await PiditiService.GetDetailDataByItemNoAndWaveNumberDC(token, itemNo, initials, Convert.ToInt16(loginService.activeUser.location), lottable2);
+			var result = await PiditiService.GetDetailDataByItemNoAndWaveNumberDC(token, itemNo, initials, Convert.ToInt32(loginService.activeUser.location), lottable2);
 			if (result.isSuccess && result.Data != null && result.Data.Any())
 			{
 				DetailDataDC.AddRange(result.Data);
@@ -338,7 +338,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
             // Gunakan noKoli sebagai parameter
-            var result = await PiditiService.GetDataByWaveNumbertoko(token, Initial,  Convert.ToInt16(loginService.activeUser.location), noKoli);
+            var result = await PiditiService.GetDataByWaveNumbertoko(token, Initial,  Convert.ToInt32(loginService.activeUser.location), noKoli);
             if (result.isSuccess && result.Data != null)
             {
                 // Handle the response
@@ -395,7 +395,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong = new QueryModel<PicklistUpdateModel>();
             acong.Data = new PicklistUpdateModel();
             acong.Data = updateModel;
-            acong.locationid = Convert.ToInt16(loginService.activeUser.location);
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
 
           
 

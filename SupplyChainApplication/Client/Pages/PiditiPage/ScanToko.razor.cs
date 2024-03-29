@@ -271,7 +271,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             var header = new InsertHeaderDataToko
             {
                 NoKoli = NoKoli,
-                ToSiteId = Convert.ToInt16(loginService.activeUser.location),
+                ToSiteId = Convert.ToInt32(loginService.activeUser.location),
                 Initial = itemDetailssss.FirstOrDefault()?.Initial
 
 
@@ -327,7 +327,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.Data = new HeaderDetailDataTokoModelInsert();
             acong.Data = data;
             acong.userEmail = loginService.activeUser.userName.ToString();
-            acong.locationid = Convert.ToInt16(loginService.activeUser.location);
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
 
 
             var queryModel = acong;

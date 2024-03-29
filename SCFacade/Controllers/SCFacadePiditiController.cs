@@ -57,7 +57,7 @@ namespace SCFacade.Controllers
 
 
         [HttpGet("GetHeaderPicklist/{departureSite}")]
-        public async Task<IActionResult> GetHeaderPicklist([FromHeader(Name = "Authorization")] string token, Int16 departureSite)
+        public async Task<IActionResult> GetHeaderPicklist([FromHeader(Name = "Authorization")] string token, Int32 departureSite)
         {
             ResultModel<List<GetHeaderPicklist>> res = new ResultModel<List<GetHeaderPicklist>>();
             IActionResult actionResult;
@@ -146,7 +146,7 @@ namespace SCFacade.Controllers
         //tes
 
         [HttpGet("GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}/{IdSite}/{lotts}")]
-        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumber([FromHeader(Name = "Authorization")] string token, decimal itemNo, string initials, Int16 IdSite, string lotts)
+        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumber([FromHeader(Name = "Authorization")] string token, decimal itemNo, string initials, Int32 IdSite, string lotts)
         {
             ResultModel<List<DetailData>> res = new ResultModel<List<DetailData>>();
             IActionResult actionResult;
@@ -476,7 +476,7 @@ namespace SCFacade.Controllers
         }
 
         [HttpGet("GetItemDetailsByBarcodess/{IdSite}")]
-		public async Task<IActionResult> GetItemDetailsByBarcodess([FromHeader(Name = "Authorization")] string token, Int16 IdSite)
+		public async Task<IActionResult> GetItemDetailsByBarcodess([FromHeader(Name = "Authorization")] string token, Int32 IdSite)
 		{
 			ResultModel<List<ItemDetails>> res = new ResultModel<List<ItemDetails>>();
 			IActionResult actionResult;
@@ -1389,7 +1389,7 @@ namespace SCFacade.Controllers
         }
 
         [HttpGet("GetDataNoKoli/{initials}/{toSideId}")]
-        public async Task<IActionResult> GetDataNoKoli(string initials, Int16 toSideId)
+        public async Task<IActionResult> GetDataNoKoli(string initials, Int32 toSideId)
         {
             ResultModel<List<DataNoKoli>> res = new ResultModel<List<DataNoKoli>>();
             IActionResult actionResult;
@@ -2155,7 +2155,7 @@ namespace SCFacade.Controllers
             return actionResult;
         }
         [HttpGet("GetDetailDataByItemNoAndWaveNumberDC/{itemNo}/{initials}/{IdSite}/{lottable2}")]
-        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumberDC([FromHeader(Name = "Authorization")] string token, decimal itemNo, string initials, Int16 IdSite, string lottable2)
+        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumberDC([FromHeader(Name = "Authorization")] string token, decimal itemNo, string initials, Int32 IdSite, string lottable2)
         {
             ResultModel<List<DetailData>> res = new ResultModel<List<DetailData>>();
             IActionResult actionResult;

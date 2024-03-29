@@ -67,7 +67,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             token = sessionStorage.GetItem<string>("token");
 
             isLoading = true;
-            var result = await PiditiService.GetHeaderPicklist(loginService.activeUser.token, Convert.ToInt16(loginService.activeUser.location));
+            var result = await PiditiService.GetHeaderPicklist(loginService.activeUser.token, Convert.ToInt32(loginService.activeUser.location));
             if (result.isSuccess)
             {
                 FileResult = result.Data;
@@ -169,7 +169,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
             
             isLoading = true;
-            var result = await PiditiService.GetInitialByIdHeaderPicklist(token, initial, Convert.ToInt16(loginService.activeUser.location));
+            var result = await PiditiService.GetInitialByIdHeaderPicklist(token, initial, Convert.ToInt32(loginService.activeUser.location));
             if (result.isSuccess && result.Data != null)
             {
                 using (var stream = new MemoryStream(result.Data))
@@ -268,7 +268,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.Data = new AllUpdateModelcs();
             acong.Data = updateModel;
             acong.userEmail = loginService.activeUser.userName.ToString();
-            acong.locationid = Convert.ToInt16(loginService.activeUser.location);
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
 
 
             var result = await PiditiService.UpdatePicklistStatus(token, acong);
@@ -317,7 +317,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.Data = new AllApprovedModelcs();
             acong.Data = updateModel;
             acong.userEmail = loginService.activeUser.userName.ToString();
-            acong.locationid = Convert.ToInt16(loginService.activeUser.location);
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
 
 
 

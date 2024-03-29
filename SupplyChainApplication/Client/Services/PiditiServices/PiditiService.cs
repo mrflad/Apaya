@@ -59,7 +59,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             return res;
         }
 
-        public async Task<ResultModel<List<GetHeaderPicklist>>> GetHeaderPicklist(string token, Int16 departureSite)
+        public async Task<ResultModel<List<GetHeaderPicklist>>> GetHeaderPicklist(string token, Int32 departureSite)
         {
             ResultModel<List<GetHeaderPicklist>> res = new ResultModel<List<GetHeaderPicklist>>();
 
@@ -291,7 +291,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         }
         //s
 
-        public async Task<ResultModel<List<DetailData>>> GetDetailDataByItemNoAndWaveNumber(string token, decimal itemNo, string initials, Int16 IdSite, string lotts)
+        public async Task<ResultModel<List<DetailData>>> GetDetailDataByItemNoAndWaveNumber(string token, decimal itemNo, string initials, Int32 IdSite, string lotts)
         {
             ResultModel<List<DetailData>> res = new ResultModel<List<DetailData>>();
 
@@ -491,7 +491,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             return res;
         }
 
-        public async Task<ResultModel<List<ItemDetails>>> GetItemDetailsByBarcodess(string token, Int16 IdSite)
+        public async Task<ResultModel<List<ItemDetails>>> GetItemDetailsByBarcodess(string token, Int32 IdSite)
 		{
 			ResultModel<List<ItemDetails>> res = new ResultModel<List<ItemDetails>>();
 
@@ -1249,7 +1249,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             return res;
         }
 
-        public async Task<ResultModel<List<DataNoKoli>>> GetDataNoKoli(string initials, Int16 toSideId)
+        public async Task<ResultModel<List<DataNoKoli>>> GetDataNoKoli(string initials, Int32 toSideId)
         {
             ResultModel<List<DataNoKoli>> res = new ResultModel<List<DataNoKoli>>();
 
@@ -1744,7 +1744,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             }
             return res;
         }
-        public async Task<ResultModel<List<DetailData>>> GetDetailDataByItemNoAndWaveNumberDC(string token, decimal itemNo, string initials, Int16 IdSite, string lottabel2)
+        public async Task<ResultModel<List<DetailData>>> GetDetailDataByItemNoAndWaveNumberDC(string token, decimal itemNo, string initials, Int32 IdSite, string lottabel2)
         {
             ResultModel<List<DetailData>> res = new ResultModel<List<DetailData>>();
 

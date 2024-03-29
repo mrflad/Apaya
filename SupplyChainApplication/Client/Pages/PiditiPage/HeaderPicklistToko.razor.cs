@@ -177,7 +177,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.Data = new AllApprovedModelcs();
             acong.Data = updateModel;
             acong.userEmail = loginService.activeUser.userName.ToString();
-            acong.locationid = Convert.ToInt16(loginService.activeUser.location);
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
 
 
             var queryModel = acong;

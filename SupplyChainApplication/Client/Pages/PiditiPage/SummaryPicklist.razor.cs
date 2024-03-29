@@ -53,7 +53,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         {
             token = sessionStorage.GetItem<string>("token");
             isLoading = true;
-            var result = await PiditiService.GetHeaderPicklist(token, Convert.ToInt16(loginService.activeUser.location));
+            var result = await PiditiService.GetHeaderPicklist(token, Convert.ToInt32(loginService.activeUser.location));
             if (result.isSuccess)
             {
                 FileResult = result.Data;
@@ -84,7 +84,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private async Task DownloadInitialQRCode(string initial)
         {
             isLoading = true;
-            var result = await PiditiService.GetInitialByIdHeaderPicklist(token, initial, Convert.ToInt16(loginService.activeUser.location));
+            var result = await PiditiService.GetInitialByIdHeaderPicklist(token, initial, Convert.ToInt32(loginService.activeUser.location));
             if (result.isSuccess && result.Data != null)
             {
                 using (var stream = new MemoryStream(result.Data))

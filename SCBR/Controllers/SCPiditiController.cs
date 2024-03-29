@@ -31,7 +31,7 @@ namespace SCBR.Controllers
         }
 
         [HttpGet("GetHeaderPicklist/{departureSite}")]
-        public async Task<IActionResult> GetHeaderPicklist(Int16 departureSite)
+        public async Task<IActionResult> GetHeaderPicklist(Int32 departureSite)
         {
             ResultModel<List<GetHeaderPicklist>> res = new ResultModel<List<GetHeaderPicklist>>();
             IActionResult actionResult;
@@ -712,7 +712,7 @@ namespace SCBR.Controllers
 
         //TES
         [HttpGet("GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}/{IdSite}/{lotts}")]
-        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumber(decimal itemNo, string initials, Int16 IdSite, string lotts)
+        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumber(decimal itemNo, string initials, Int32 IdSite, string lotts)
         {
             ResultModel<List<DetailData>> res = new ResultModel<List<DetailData>>();
             IActionResult actionResult;
@@ -895,7 +895,7 @@ namespace SCBR.Controllers
 
 
         [HttpGet("GetItemDetailsByBarcodess/{IdSite}")]
-		public async Task<IActionResult> GetItemDetailsByBarcodess (Int16 IdSite)
+		public async Task<IActionResult> GetItemDetailsByBarcodess (Int32 IdSite)
 		{
 			ResultModel<List<ItemDetails>> res = new ResultModel<List<ItemDetails>>();
 			IActionResult actionResult;
@@ -1467,7 +1467,7 @@ namespace SCBR.Controllers
 
 
         [HttpGet("GetDataNoKoli/{initials}/{toSideId}")]
-        public async Task<IActionResult> GetHeaderPicklistToko(string initials, Int16 toSideId)
+        public async Task<IActionResult> GetHeaderPicklistToko(string initials, Int32 toSideId)
         {
             ResultModel<List<DataNoKoli>> res = new ResultModel<List<DataNoKoli>>();
             IActionResult actionResult;
@@ -2055,7 +2055,7 @@ namespace SCBR.Controllers
         }
 
         [HttpGet("GetDetailDataByItemNoAndWaveNumberDC/{itemNo}/{initials}/{IdSite}/{lottable2}")]
-        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumberDC(decimal itemNo, string initials, Int16 IdSite, string lottable2)
+        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumberDC(decimal itemNo, string initials, Int32 IdSite, string lottable2)
         {
             ResultModel<List<DetailData>> res = new ResultModel<List<DetailData>>();
             IActionResult actionResult;

@@ -68,7 +68,7 @@ namespace SCDA.Services
             return data;
         }
 
-        internal DataTable GetReconciledDCHeader(string _conString, string departureSite, string initials)
+        internal DataTable GetReconciledDCHeader(string _conString, Int32 departureSite, string initials)
         {
             DataTable data = new DataTable();
             using (SqlConnection con = new SqlConnection(_conString))
@@ -370,7 +370,7 @@ namespace SCDA.Services
             return data;
         }
 
-        public DataTable GetHeaderPicklist(string _conString, Int16 departureSite)
+        public DataTable GetHeaderPicklist(string _conString, Int32 departureSite)
         {
             DataTable data = new DataTable();
             using (SqlConnection con = new SqlConnection(_conString))
@@ -479,7 +479,7 @@ namespace SCDA.Services
             }
             return data;
         }
-        internal DataTable GetDetailDataByItemNoAndWaveNumber(string _conString, decimal itemNo, string initials, Int16 IdSite, string lotts)
+        internal DataTable GetDetailDataByItemNoAndWaveNumber(string _conString, decimal itemNo, string initials, Int32 IdSite, string lotts)
         {
 			lotts = lotts.Replace("lottsnya", "");
 
@@ -925,7 +925,7 @@ namespace SCDA.Services
         }
 
 
-        internal DataTable GetDataNoKoli(string _conString, string initials, Int16 toSideId)
+        internal DataTable GetDataNoKoli(string _conString, string initials, Int32 toSideId)
         {
             DataTable data = new DataTable();
             using (SqlConnection con = new SqlConnection(_conString))
@@ -1449,7 +1449,7 @@ namespace SCDA.Services
             return data;
         }
 
-        internal DataTable GetDetailDataByItemNoAndWaveNumberDC(string _conString, decimal itemNo, string initials, Int16 IdSite, string lottable2)
+        internal DataTable GetDetailDataByItemNoAndWaveNumberDC(string _conString, decimal itemNo, string initials, Int32 IdSite, string lottable2)
         {
 			lottable2 = lottable2.Replace("Rahasia", "");
             lottable2 = Base64Decode(lottable2);

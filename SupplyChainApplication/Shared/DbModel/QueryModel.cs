@@ -11,7 +11,7 @@ namespace SupplyChainApplication.Shared.DbModel
         public T? Data { get; set; }
         public string userEmail { get; set; } = string.Empty;
         public string userAction { get; set; } = string.Empty;
-        public Int16 locationid { get; set; } = 0;
+        public Int32 locationid { get; set; } = 0;
         public DateTime userActionDate { get; set; } = DateTime.Now;
     }
 }

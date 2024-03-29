@@ -74,7 +74,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         protected override async Task OnInitializedAsync()
         {
             token = sessionStorage.GetItem<string>("token");
-			var noKoliss = await PiditiService.GetItemDetailsByBarcodess(token, Convert.ToInt16(loginService.activeUser.location));
+			var noKoliss = await PiditiService.GetItemDetailsByBarcodess(token, Convert.ToInt32(loginService.activeUser.location));
             foreach (var item in noKoliss.Data)
             {
                 noKolis = item.NoKoli.ToString();
@@ -93,7 +93,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 			{
 				if (long.TryParse(Barcode, out long barcodeValue))
 				{
-					var result = await PiditiService.GetItemDetailsByBarcode(token, barcodeValue, Initial, Convert.ToInt16(loginService.activeUser.location));
+					var result = await PiditiService.GetItemDetailsByBarcode(token, barcodeValue, Initial, Convert.ToInt32(loginService.activeUser.location));
 					if (result.isSuccess && result.Data != null && result.Data.Any())
 					{
 						Barcode = string.Empty;
@@ -303,7 +303,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.Data = new HeaderDetailDataDCModel();
             acong.Data = data;
             acong.userEmail = loginService.activeUser.userName.ToString();
-            acong.locationid = Convert.ToInt16(loginService.activeUser.location);
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
 
 
 
@@ -349,7 +349,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 Barcode = string.Empty;
 
 
-                var noKoliss = await PiditiService.GetItemDetailsByBarcodess(token, Convert.ToInt16(loginService.activeUser.location));
+                var noKoliss = await PiditiService.GetItemDetailsByBarcodess(token, Convert.ToInt32(loginService.activeUser.location));
                 foreach (var item in noKoliss.Data)
                 {
                     noKolis = item.NoKoli.ToString();

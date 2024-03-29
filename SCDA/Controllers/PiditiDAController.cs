@@ -74,7 +74,7 @@ public class PiditiDAController : Controller
     }
 
     [HttpGet("GetReconciledDCHeader/{departureSite}/{initials}")]
-    public async Task<IActionResult> GetReconciledDCHeader(string departureSite, string initials)
+    public async Task<IActionResult> GetReconciledDCHeader(Int32 departureSite, string initials)
     {
         ResultModel<List<ReconciledDC>> res = new ResultModel<List<ReconciledDC>>();
         try
@@ -430,7 +430,7 @@ public class PiditiDAController : Controller
 
 
     [HttpGet("GetHeaderPicklist/{departureSite}")]
-    public async Task<IActionResult> GetHeaderPicklist(Int16 departureSite)
+    public async Task<IActionResult> GetHeaderPicklist(Int32 departureSite)
     {
         try
         {
@@ -447,7 +447,7 @@ public class PiditiDAController : Controller
                         IdStatus = Convert.ToInt32(row["IdStatus"]),
                         StatusName = row["StatusName"].ToString(),
                         Initial = row["Initial"].ToString(),
-                        DepartureSite = Convert.ToInt16(row["DepartureSite"]),
+                        DepartureSite = Convert.ToInt32(row["DepartureSite"]),
                         ToSiteId = Convert.ToInt32(row["ToSiteId"]),
                         ToSiteName = row["ToSiteName"].ToString(),
                         AuditUsername = row["AuditUsername"].ToString(),
@@ -671,7 +671,7 @@ public class PiditiDAController : Controller
         return Ok(res);
     }
     [HttpGet("GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}/{IdSite}/{lotts}")]
-    public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumber(decimal itemNo, string initials, Int16 IdSite, string lotts)
+    public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumber(decimal itemNo, string initials, Int32 IdSite, string lotts)
     {
         try
         {
@@ -1165,7 +1165,7 @@ public class PiditiDAController : Controller
     }
 
     [HttpGet("GetDataNoKoli/{initials}/{toSideId}")]
-    public async Task<IActionResult> GetDataNoKoli(string initials, Int16 toSideId)
+    public async Task<IActionResult> GetDataNoKoli(string initials, Int32 toSideId)
     {
         ResultModel<List<DataNoKoli>> res = new ResultModel<List<DataNoKoli>>();
         try
@@ -1762,7 +1762,7 @@ public class PiditiDAController : Controller
     }
 
     [HttpGet("GetDetailDataByItemNoAndWaveNumberDC/{itemNo}/{initials}/{IdSite}/{lottable2}")]
-    public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumberDC(decimal itemNo, string initials, Int16 IdSite, string lottable2)
+    public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumberDC(decimal itemNo, string initials, Int32 IdSite, string lottable2)
     {
         try
         {

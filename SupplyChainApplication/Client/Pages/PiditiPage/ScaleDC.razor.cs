@@ -56,7 +56,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             try
             {
                 token = sessionStorage.GetItem<string>("token");
-                var result = await PiditiService.GetHeaderPicklist(loginService.activeUser.token, Convert.ToInt16(loginService.activeUser.location));
+                var result = await PiditiService.GetHeaderPicklist(loginService.activeUser.token, Convert.ToInt32(loginService.activeUser.location));
                 if (result.isSuccess)
                 {
                     foreach (var data in result.Data.OrderByDescending(data => data.Initial))
@@ -164,7 +164,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             QueryModel<DataScale> scaleDC = new QueryModel<DataScale>();
             scaleDC.Data = new DataScale();
             scaleDC.Data.Initial = FileResult.Where(data => data.IdHeaderPicklist == Convert.ToInt32(IdHeaderPicklist)).FirstOrDefault().Initial;
-            scaleDC.Data.DepartureSite = Convert.ToInt16(loginService.activeUser.location);
+            scaleDC.Data.DepartureSite = Convert.ToInt32(loginService.activeUser.location);
             scaleDC.userEmail = loginService.activeUser.userName;
 
             var result = await PiditiServices.InsertDataRekonsileDCScale(scaleDC, token);

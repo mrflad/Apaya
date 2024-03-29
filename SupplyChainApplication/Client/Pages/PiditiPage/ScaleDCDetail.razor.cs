@@ -68,7 +68,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             QueryModel<DataScale> scaleDC = new QueryModel<DataScale>();
             scaleDC.Data = new DataScale();
             scaleDC.Data.IdHeaderPiclist = Convert.ToInt32(IdHeaderPicklist);
-            scaleDC.Data.DepartureSite = Convert.ToInt16(loginService.activeUser.location);
+            scaleDC.Data.DepartureSite = Convert.ToInt32(loginService.activeUser.location);
 
             var data = await PiditiServices.GetDetailDataDCScale(scaleDC, token);
             if (data.Data != null)
@@ -106,7 +106,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     scaleDC.Data.ForEach(scale => scale.Remark = "");
                     foreach (DataScale valdata in scaleDC.Data)
                     {
-                        valdata.DepartureSite = Convert.ToInt16(loginService.activeUser.location);
+                        valdata.DepartureSite = Convert.ToInt32(loginService.activeUser.location);
                     }
 
                     await PiditiServices.SentDataScale(scaleDC, token);
@@ -124,7 +124,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     DataScale dataTmp = new DataScale();             
                     dataTmp.IdDetailPicklist = idDetailPicklistEdit;
                     dataTmp.IdStatus = IdStatusEdit;
-                    dataTmp.DepartureSite = Convert.ToInt16(loginService.activeUser.location);
+                    dataTmp.DepartureSite = Convert.ToInt32(loginService.activeUser.location);
                     scaleDC.Data.Add(dataTmp);
 
 
