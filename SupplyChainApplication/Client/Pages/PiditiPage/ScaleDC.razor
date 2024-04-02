@@ -57,7 +57,7 @@
                         <th scope="col">Wave Number</th>
                         <th scope="col">Site Name</th>
                         <th scope="col">Status</th>
-                        <th scope="col">Status Picking</th>
+                        @*<th scope="col">Status Picking</th>*@
                         <th hidden scope="col">IdStatus</th>
                         <th scope="col" class="text-center">Action</th>
                     </tr>
@@ -88,7 +88,7 @@
                                         </td>
                                         <td>@group.ToSiteName</td>
                                         <td>@group.StatusName</td>
-                                        <td>@(group.IsBalanced == true ? "Selesai" : "Proses")</td>
+                                        @*<td>@(group.IsBalanced == true ? "Selesai" : "Proses")</td>*@
                                         <td hidden>@group.IdStatus</td>
                                         <td class="text-center">
                                             <button class="btn btn-warning" @onclick="() => NavigateToReconsileDC(group.IdHeaderPicklist.ToString())">Detail</button>
