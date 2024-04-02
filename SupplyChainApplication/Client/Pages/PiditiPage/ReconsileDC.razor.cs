@@ -169,7 +169,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 string waveNumberDecimal = item.Initial.ToString();
                 string lotts = item.Lottable2.ToString();
 
-                var dataFound = await ViewDetail(decimal.Parse(item.ItemNo), waveNumberDecimal, lotts);
+                var dataFound = await ViewDetail(decimal.Parse(item.ItemNo), waveNumberDecimal, lotts, item.NoContainer);
                 if (dataFound)
                 {
                     isDataFound = true;
@@ -189,11 +189,16 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
-        public async Task<bool> ViewDetail(decimal itemNo, string initials, string lotts)
+        public async Task<bool> ViewDetail(decimal itemNo, string initials, string lotts, string noContainer)
         {
             var result = await PiditiService.GetDetailDataByItemNoAndWaveNumber(token, itemNo, initials, Convert.ToInt32(loginService.activeUser.location), lotts);
             if (result.isSuccess && result.Data != null && result.Data.Any())
             {
+                foreach (var data in result.Data)
+                { 
+                    data.NoContainer = noContainer;
+                }
+
                 DetailData.AddRange(result.Data);
                 return true;
             }

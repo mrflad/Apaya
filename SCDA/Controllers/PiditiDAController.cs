@@ -105,6 +105,7 @@ public class PiditiDAController : Controller
                         StatusName = row["StatusName"].ToString(),
                         AuditActivity = Convert.ToString(row["AuditActivity"])[0],
                         ShipmentId = row["ShipmentId"].ToString(),
+                        NoContainer = row["NoContainer"] != null ? row["NoContainer"].ToString() : string.Empty
                     });
                 }
 
