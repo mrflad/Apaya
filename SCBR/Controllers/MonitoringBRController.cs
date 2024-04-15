@@ -26,8 +26,8 @@ namespace SCBR.Controllers
         {
             _http = http;
             _http.BaseAddress = new Uri(config.GetValue<string>("BaseUri:ImportPurchaseDA"));
-            PassEmail = config.GetValue<string>("File:PurchaseImport:Passemail");
-            Emailnya = config.GetValue<string>("File:PurchaseImport:Emailnya");
+            PassEmail = config.GetValue<string>("File:EmailCredential:Passemail");
+            Emailnya = config.GetValue<string>("File:EmailCredential:Emailnya");
             FilePath = config.GetValue<string>("File:Monitoring:UploadFilePath");
             LinkDirect = config.GetValue<string>("File:Monitoring:LinkDirect");
         }
