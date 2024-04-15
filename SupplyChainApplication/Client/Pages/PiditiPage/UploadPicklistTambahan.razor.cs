@@ -104,7 +104,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             try
             {
 
-                var result = await PiditiService.LoadData(token, waveNumber.ToString(), Convert.ToInt16(loginService.activeUser.location));
+                var result = await PiditiService.LoadData(token, waveNumber.ToString(), Convert.ToInt32(loginService.activeUser.location));
 
                 if (result.Count != 0)
                 {
@@ -195,7 +195,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.Data = new HeaderDetailPicklistModel();
             acong.Data = model;
             acong.userEmail = loginService.activeUser.userName.ToString();
-            acong.locationid = Convert.ToInt16(loginService.activeUser.location);
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
 
             var result = await PiditiService.InsertHeaderAndDetailPicklistTambahan(token, acong);
             

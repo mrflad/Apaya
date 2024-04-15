@@ -127,7 +127,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         public bool IsAnyApprovedDcStatus()
         {
-            return ReconsileDcs?.Any(x => x.StatusName == "Approved Dc" || x.StatusName == "Approved Toko" || x.StatusName == "Cancel DC" || x.StatusName == "Cancel Toko") ?? false;
+            return ReconsileDcs?.Any(x => x.StatusName == "Approved Dc" || x.StatusName == "Approved Toko" || x.StatusName == "Cancel Toko") ?? false;
         }
 
 
@@ -167,8 +167,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             foreach (var item in selectedItems)
             {
                 string waveNumberDecimal = item.Initial.ToString();
+                string lotts = item.Lottable2.ToString();
 
-                var dataFound = await ViewDetail(decimal.Parse(item.ItemNo), waveNumberDecimal);
+                var dataFound = await ViewDetail(decimal.Parse(item.ItemNo), waveNumberDecimal, lotts, item.NoContainer);
                 if (dataFound)
                 {
                     isDataFound = true;
@@ -188,11 +189,16 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
-        public async Task<bool> ViewDetail(decimal itemNo, string initials)
+        public async Task<bool> ViewDetail(decimal itemNo, string initials, string lotts, string noContainer)
         {
-            var result = await PiditiService.GetDetailDataByItemNoAndWaveNumber(token, itemNo, initials, Convert.ToInt16(loginService.activeUser.location));
+            var result = await PiditiService.GetDetailDataByItemNoAndWaveNumber(token, itemNo, initials, Convert.ToInt32(loginService.activeUser.location), lotts);
             if (result.isSuccess && result.Data != null && result.Data.Any())
             {
+                foreach (var data in result.Data)
+                { 
+                    data.NoContainer = noContainer;
+                }
+
                 DetailData.AddRange(result.Data);
                 return true;
             }
@@ -221,6 +227,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
        || item.Description?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true
        || item.InternalShipmentNumber?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true
        || item.Lottable2?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true
+       || item.WaveNumber?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true
        || item.UOM?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true);
 
         private IEnumerable<ReconciledDC> PagedFilteredData => FilteredData
@@ -230,7 +237,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private async Task GetDataByWaveNumber()
         {
-            var result = await PiditiService.GetDataByWaveNumber(token, Convert.ToInt16(loginService.activeUser.location), Initial);
+            var result = await PiditiService.GetDataByWaveNumber(token, Convert.ToInt32(loginService.activeUser.location), Initial);
             if (result.isSuccess && result.Data != null)
             {
                 using (var stream = new MemoryStream(result.Data))
@@ -243,7 +250,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private async Task GetDataSJKoli()
         {
-            var result = await PiditiService.GetDataSJKoli(token, Initial, Convert.ToInt16(loginService.activeUser.location));
+            var result = await PiditiService.GetDataSJKoli(token, Initial, Convert.ToInt32(loginService.activeUser.location));
             if (result.isSuccess && result.Data != null)
             {
                 using (var stream = new MemoryStream(result.Data))
@@ -280,7 +287,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.Data = new DetailDataDCStatusUpdateModel();
             acong.Data = updateModel;
             acong.userEmail = loginService.activeUser.userName.ToString();
-            acong.locationid = Convert.ToInt16(loginService.activeUser.location);
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
 
 
             var result = await PiditiService.UpdateDetailDataDCStatus(token, acong);
@@ -328,7 +335,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.Data = new PicklistUpdateModel();
             acong.Data = updateModel;
             acong.userEmail = loginService.activeUser.userName.ToString();
-            acong.locationid = Convert.ToInt16(loginService.activeUser.location);
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
 
 
 
@@ -422,7 +429,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.Data = new PicklistDetailUpdateModel();
             acong.Data = updateModel;
             acong.userEmail = loginService.activeUser.userName.ToString();
-            acong.locationid = Convert.ToInt16(loginService.activeUser.location);
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
 
             // Kirim data ke server melalui PiditiService
             var result = await PiditiService.UpdateAndLogDetailPicklistTotalQty(token, acong);

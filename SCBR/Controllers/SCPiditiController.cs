@@ -31,7 +31,7 @@ namespace SCBR.Controllers
         }
 
         [HttpGet("GetHeaderPicklist/{departureSite}")]
-        public async Task<IActionResult> GetHeaderPicklist(Int16 departureSite)
+        public async Task<IActionResult> GetHeaderPicklist(Int32 departureSite)
         {
             ResultModel<List<GetHeaderPicklist>> res = new ResultModel<List<GetHeaderPicklist>>();
             IActionResult actionResult;
@@ -711,15 +711,15 @@ namespace SCBR.Controllers
         }
 
         //TES
-        [HttpGet("GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}/{IdSite}")]
-        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumber(decimal itemNo, string initials, Int16 IdSite)
+        [HttpGet("GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}/{IdSite}/{lotts}")]
+        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumber(decimal itemNo, string initials, Int32 IdSite, string lotts)
         {
             ResultModel<List<DetailData>> res = new ResultModel<List<DetailData>>();
             IActionResult actionResult;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailData>>>($"api/PiditiDA/GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}/{IdSite}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailData>>>($"api/PiditiDA/GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}/{IdSite}/{lotts}");
 
                 if (result.isSuccess)
                 {
@@ -844,9 +844,58 @@ namespace SCBR.Controllers
 			return actionResult;
 		}
 
+        [HttpGet("GetItemLottable2ByBarcode/{barcode}/{initials}/{DepartureSite}")]
+        public async Task<IActionResult> GetItemLottable2ByBarcode(Int64 barcode, string initials, int DepartureSite)
+        {
+            ResultModel<List<ItemDetailsLott>> res = new ResultModel<List<ItemDetailsLott>>();
+            IActionResult actionResult;
+            //PiditiBRService brService = new PiditiBRService(); // Membuat instansi service
 
-		[HttpGet("GetItemDetailsByBarcodess/{IdSite}")]
-		public async Task<IActionResult> GetItemDetailsByBarcodess (Int16 IdSite)
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<ItemDetailsLott>>>($"api/PiditiDA/GetItemLottable2ByBarcode/{barcode}/{initials}/{DepartureSite}");
+
+                if (result.isSuccess)
+                {
+                    // Loop through each item and assign NoKoli
+                    //foreach (var item in result.Data)
+                    //{
+                    //	item.NoKoli = brService.GenerateNoKoli(IdSite); // Gunakan instansi service
+                    //}
+
+                    res.Data = result.Data;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+
+
+        [HttpGet("GetItemDetailsByBarcodess/{IdSite}")]
+		public async Task<IActionResult> GetItemDetailsByBarcodess (Int32 IdSite)
 		{
 			ResultModel<List<ItemDetails>> res = new ResultModel<List<ItemDetails>>();
 			IActionResult actionResult;
@@ -910,6 +959,48 @@ namespace SCBR.Controllers
             try
             {
                 var result = await _http.GetFromJsonAsync<ResultModel<List<ItemDetailsToko>>>($"api/PiditiDA/GetItemDetailsToko/{barcode}/{noKoli}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+
+        [HttpGet("GetItemDetailsTokoLott/{barcode}/{noKoli}")]
+        public async Task<IActionResult> GetItemDetailsTokoLott(Int64 barcode, string noKoli)
+        {
+            ResultModel<List<ItemDetailsTokoLott>> res = new ResultModel<List<ItemDetailsTokoLott>>();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<ItemDetailsTokoLott>>>($"api/PiditiDA/GetItemDetailsTokoLott/{barcode}/{noKoli}");
 
                 if (result.isSuccess)
                 {
@@ -1376,7 +1467,7 @@ namespace SCBR.Controllers
 
 
         [HttpGet("GetDataNoKoli/{initials}/{toSideId}")]
-        public async Task<IActionResult> GetHeaderPicklistToko(string initials, Int16 toSideId)
+        public async Task<IActionResult> GetHeaderPicklistToko(string initials, Int32 toSideId)
         {
             ResultModel<List<DataNoKoli>> res = new ResultModel<List<DataNoKoli>>();
             IActionResult actionResult;
@@ -1447,15 +1538,15 @@ namespace SCBR.Controllers
         }
 
 
-        [HttpGet("GetDataByInitialAndItemNo/{initials}/{itemNo}/{tosideid}")]
-        public async Task<IActionResult> GetDataByInitialAndItemNo(string initials, string itemNo, string tosideid)
+        [HttpGet("GetDataByInitialAndItemNo/{initials}/{itemNo}/{tosideid}/{lottaw}")]
+        public async Task<IActionResult> GetDataByInitialAndItemNo(string initials, string itemNo, string tosideid, string lottaw)
         {
             ResultModel<List<DataByInitialAndItemNo>> res = new ResultModel<List<DataByInitialAndItemNo>>();
             IActionResult actionResult;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<DataByInitialAndItemNo>>>($"api/PiditiDA/GetDataByInitialAndItemNo/{initials}/{itemNo}/{tosideid}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<DataByInitialAndItemNo>>>($"api/PiditiDA/GetDataByInitialAndItemNo/{initials}/{itemNo}/{tosideid}/{lottaw}");
 
                 if (result.isSuccess)
                 {
@@ -1963,15 +2054,15 @@ namespace SCBR.Controllers
             return dataTable;
         }
 
-        [HttpGet("GetDetailDataByItemNoAndWaveNumberDC/{itemNo}/{initials}/{IdSite}")]
-        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumberDC(decimal itemNo, string initials, Int16 IdSite)
+        [HttpGet("GetDetailDataByItemNoAndWaveNumberDC/{itemNo}/{initials}/{IdSite}/{lottable2}")]
+        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumberDC(decimal itemNo, string initials, Int32 IdSite, string lottable2)
         {
             ResultModel<List<DetailData>> res = new ResultModel<List<DetailData>>();
             IActionResult actionResult;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailData>>>($"api/PiditiDA/GetDetailDataByItemNoAndWaveNumberDC/{itemNo}/{initials}/{IdSite}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailData>>>($"api/PiditiDA/GetDetailDataByItemNoAndWaveNumberDC/{itemNo}/{initials}/{IdSite}/{lottable2}");
 
                 if (result.isSuccess)
                 {

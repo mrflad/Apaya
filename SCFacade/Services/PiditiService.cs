@@ -81,7 +81,7 @@ namespace SCFacade.Services
 
                             DataScaleContainer container = new DataScaleContainer();
 
-                            container.ContainerId = ValueData.NoKoli + ValueData.LineNumber.ToString() + ValueData.InternalShipmentLineNumber.ToString();
+                            container.ContainerId = ValueData.NoKoli;
                             container.ContainerType = "Standard";
                             container.IsNewContainer = true;
                             container.PackingDetails.Add(containerDetail);
@@ -123,7 +123,69 @@ namespace SCFacade.Services
                 {
                     if (ValueData.IdStatus != 11 && ValueData.IdStatus != 13 && ValueData.IdStatus != 14)
                     {
-                        if (ValueData.Lottable2 != "" && ValueData.Lottable2 != string.Empty)
+
+                        var checkData = DataScale.Where(data => data.ContainerId == ValueData.NoKoli).FirstOrDefault();
+
+                        if (checkData == null)
+                        {
+                            if (Data.Any(valtmp => valtmp.NoKoli == ValueData.NoKoli && valtmp.IdStatus != 12))
+                            {
+
+                                DataScaleContainerDetailLotData containerDetailLot = new DataScaleContainerDetailLotData();
+                                containerDetailLot.Lot = ValueData.Lottable2;
+                                containerDetailLot.Quantity = ValueData.AdjustedQtyPicklist;
+
+                                DataScaleContainerDetailLot containerDetail = new DataScaleContainerDetailLot();
+                                containerDetail.InternalLineNum = ValueData.InternalShipmentLineNumber;
+                                containerDetail.InternalShipmentNum = ValueData.InternalShipmentNumber;
+                                containerDetail.QuantityToPack = ValueData.AdjustedQtyPicklist;
+                                containerDetail.EnteredItem = ValueData.ItemNo;
+                                containerDetail.EnteredWeight = 0;
+                                containerDetail.OverPackReasonCode = string.Empty;
+                                containerDetail.OverPackQty = 0;
+                                containerDetail.Error = string.Empty;
+                                containerDetail.Lots.Add(containerDetailLot);
+
+                                DataScaleContainerLot container = new DataScaleContainerLot();
+                                container.ContainerId = ValueData.NoKoli;
+                                container.ContainerType = "Standard";
+                                container.IsNewContainer = false;
+                                container.PackingDetails.Add(containerDetail);
+                                container.NewContainerCreated = false;
+                                container.InternalContainerNum = 0;
+                                container.PartialError = string.Empty;
+                                DataScale.Add(container);
+                            }
+                            else
+                            {
+
+                                DataScaleContainerDetailLotData containerDetailLot = new DataScaleContainerDetailLotData();
+                                containerDetailLot.Lot = ValueData.Lottable2;
+                                containerDetailLot.Quantity = ValueData.AdjustedQtyPicklist;
+
+                                DataScaleContainerDetailLot containerDetail = new DataScaleContainerDetailLot();
+                                containerDetail.InternalLineNum = ValueData.InternalShipmentLineNumber;
+                                containerDetail.InternalShipmentNum = ValueData.InternalShipmentNumber;
+                                containerDetail.QuantityToPack = ValueData.AdjustedQtyPicklist;
+                                containerDetail.EnteredItem = ValueData.ItemNo;
+                                containerDetail.EnteredWeight = 0;
+                                containerDetail.OverPackReasonCode = string.Empty;
+                                containerDetail.OverPackQty = 0;
+                                containerDetail.Error = string.Empty;
+                                containerDetail.Lots.Add(containerDetailLot);
+
+                                DataScaleContainerLot container = new DataScaleContainerLot();
+                                container.ContainerId = ValueData.NoKoli;
+                                container.ContainerType = "Standard";
+                                container.IsNewContainer = true;
+                                container.PackingDetails.Add(containerDetail);
+                                container.NewContainerCreated = true;
+                                container.InternalContainerNum = 0;
+                                container.PartialError = string.Empty;
+                                DataScale.Add(container);
+                            }
+                        }
+                        else
                         {
                             DataScaleContainerDetailLotData containerDetailLot = new DataScaleContainerDetailLotData();
                             containerDetailLot.Lot = ValueData.Lottable2;
@@ -140,16 +202,9 @@ namespace SCFacade.Services
                             containerDetail.Error = string.Empty;
                             containerDetail.Lots.Add(containerDetailLot);
 
-                            DataScaleContainerLot container = new DataScaleContainerLot();
-                            container.ContainerId = ValueData.NoKoli + ValueData.LineNumber.ToString() + ValueData.InternalShipmentLineNumber.ToString();
-                            container.ContainerType = "Standard";
-                            container.IsNewContainer = true;
-                            container.PackingDetails.Add(containerDetail);
-                            container.NewContainerCreated = true;
-                            container.InternalContainerNum = 0;
-                            container.PartialError = string.Empty;
-                            DataScale.Add(container);
+                            checkData.PackingDetails.Add(containerDetail);
                         }
+
                     }
                 }
             }
@@ -181,15 +236,23 @@ namespace SCFacade.Services
                     FileResult = data.Data;
                 }
 
+                FileResult = FileResult = FileResult.GroupBy(data => data.NoKoli)
+                      .Where(group => group.All(item => item.IdStatus == 14 || item.IdStatus == 11))
+                      .SelectMany(group => group.ToList())
+                      .ToList();
+
                 foreach (var ValueData in FileResult)
                 {
                     if (ValueData.IdStatus == 14 || ValueData.IdStatus == 11)
                     {
-                        DataScaleContainerClose valtmp = new DataScaleContainerClose();
-                        valtmp.ContainerId = ValueData.NoKoli + ValueData.LineNumber.ToString() + ValueData.InternalShipmentLineNumber.ToString();
-                        valtmp.Warehouse = IdSite.ToString();
+                        if (!DataScale.Any(data => data.ContainerId == ValueData.NoKoli))
+                        {
+                            DataScaleContainerClose valtmp = new DataScaleContainerClose();
+                            valtmp.ContainerId = ValueData.NoKoli;
+                            valtmp.Warehouse = IdSite.ToString();
 
-                        DataScale.Add(valtmp);
+                            DataScale.Add(valtmp);
+                        }
                     }
                 }
             }
@@ -242,6 +305,28 @@ namespace SCFacade.Services
         {
             try
             {
+
+                JObject container = JObject.Parse(JsonConvert.SerializeObject(data));
+
+                JArray packingDetails = (JArray)container["PackingDetails"];
+                foreach (JObject detail in packingDetails)
+                {
+                    JArray lots = (JArray)detail["Lots"];
+                    for (int i = lots.Count - 1; i >= 0; i--)
+                    {
+                        JObject lot = (JObject)lots[i];
+                        if (string.IsNullOrEmpty(lot["Lot"].ToString()))
+                        {
+                            lots.RemoveAt(i);
+                        }
+                    }
+
+                    if (lots.Count == 0)
+                    {
+                        detail.Remove("Lots");
+                    }
+                }
+
                 var client = new RestClient(url);
                 RestRequest request = new RestRequest();
                 request.Method = Method.Post;
@@ -250,7 +335,9 @@ namespace SCFacade.Services
                 request.AddHeader("Warehouse", Warehouse);
                 request.AddHeader("Authorization", "Bearer " + token);
 
-                request.AddJsonBody(data);
+                request.AddParameter("application/json", JsonConvert.SerializeObject(container), ParameterType.RequestBody);
+
+                string testdata = JsonConvert.SerializeObject(container);
 
                 RestResponse response = client.Execute(request);
                 if (response.Content.Contains("ErrorType") || response.Content == "")
@@ -261,9 +348,18 @@ namespace SCFacade.Services
                 else
                 {
                     DataScaleResponse? Response = JsonConvert.DeserializeObject<DataScaleResponse>(response.Content);
-                    if (Response.PartialError != "" && Response.PartialError != string.Empty)
+
+                    foreach (DataScaleContainerDetailResponse valdata in Response.PackingDetails)
                     {
-                        data.PartialError = Response.PartialError;
+                        if (valdata.Error != null)
+                        {
+                            var getdata = data.PackingDetails.Where(data => data.InternalLineNum == valdata.InternalLineNum && data.InternalShipmentNum == valdata.InternalShipmentNum && data.EnteredItem == valdata.EnteredItem).FirstOrDefault();
+
+                            if (getdata != null)
+                            {
+                                getdata.Error = valdata.Error;
+                            }
+                        }
                     }
                 }
             }

@@ -59,7 +59,9 @@
                         <th scope="col">To Site Name</th>
                         <th scope="col">Status</th>
                         <th scope="col">Status Packing</th>
+                        <th scope="col">Tanggal Proses</th>
                         <th scope="col"hidden>IdStatus</th>
+                       
                         <th scope="col" class="text-center">Action</th>
                     </tr>
                 </thead>
@@ -71,7 +73,7 @@
                             <tr>
                                
                                 <td>@group.Key</td>
-                                <td>@string.Join(", ", group.Select(x => x.WaveNumber))</td>
+                                <td>@string.Join(", ", group.Select(x => x.WaveNumber).Distinct())</td>
                                 <td>@group.FirstOrDefault()?.ToSiteName</td>
                                 <td>
                                     <a style="color:cornflowerblue; cursor:pointer" @onclick="() => FetchHistory(group.Key)">@group.FirstOrDefault()?.StatusName</a>
@@ -87,6 +89,7 @@
                                 </td>
 
                                 </td>
+                                <td>@group.FirstOrDefault()?.AuditDateTime</td>
                                 <td hidden>@group.FirstOrDefault()?.IdStatus</td>
                                 <td class="text-center">
                                     <button class="btn btn-warning" @onclick="() => NavigateToReconsileDC(group.Key)">Detail</button>
@@ -102,6 +105,12 @@
                     }
                 </tbody>
             </table>
+        </div>
+        <div class="d-flex justify-content-between mt-3">
+            <button class="btn btn-secondary" @onclick="PrevPage" disabled="@(!CanPrev)">Previous</button>
+            <span>Page @currentPage of @totalPages</span>
+            <button class="btn btn-secondary" @onclick="NextPage" disabled="@(!CanNext)">Next</button>
+
         </div>
         @if (isRejectPopupVisible && currentItemForReject != null)
         {
@@ -188,7 +197,7 @@
                                         }
                                     </tbody>
                                 </table>
-                                <button class="btn btn-primary" @onclick="downloadexcel">Download File</button>
+                                <button class="btn btn-primary" @onclick="downloadexcel">Download Activity</button>
 
                             }
                             else

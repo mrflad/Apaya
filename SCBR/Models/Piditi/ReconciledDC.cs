@@ -21,6 +21,7 @@
         public string ShipmentId { get; set; }
 
         public bool IsBalanced { get; set; }
+        public string NoContainer { get; set; } = string.Empty;
 
     }
 

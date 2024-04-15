@@ -74,7 +74,7 @@ public class PiditiDAController : Controller
     }
 
     [HttpGet("GetReconciledDCHeader/{departureSite}/{initials}")]
-    public async Task<IActionResult> GetReconciledDCHeader(string departureSite, string initials)
+    public async Task<IActionResult> GetReconciledDCHeader(Int32 departureSite, string initials)
     {
         ResultModel<List<ReconciledDC>> res = new ResultModel<List<ReconciledDC>>();
         try
@@ -105,6 +105,7 @@ public class PiditiDAController : Controller
                         StatusName = row["StatusName"].ToString(),
                         AuditActivity = Convert.ToString(row["AuditActivity"])[0],
                         ShipmentId = row["ShipmentId"].ToString(),
+                        NoContainer = row["NoContainer"] != null ? row["NoContainer"].ToString() : string.Empty
                     });
                 }
 
@@ -205,7 +206,44 @@ public class PiditiDAController : Controller
                 dataList.Add(new ItemDetails
                 {
                     ItemNo = row["ItemNo"].ToString(),
-                    ItemName = row["ItemName"].ToString()
+                    ItemName = row["ItemName"].ToString(),
+                    Lottable2 = row["Lottable2"].ToString()
+
+                });
+            }
+
+            res.Data = dataList;
+            res.isSuccess = true;
+            res.ErrorCode = "00";
+            res.ErrorMessage = "";
+        }
+        else
+        {
+            res.Data = null;
+            res.isSuccess = true;
+            res.ErrorCode = "01";
+            res.ErrorMessage = "Fetch Empty";
+        }
+
+        return Ok(res);
+    }
+
+    [HttpGet("GetItemLottable2ByBarcode/{barcode}/{initials}/{DepartureSite}")]
+    public async Task<IActionResult> GetItemLottable2ByBarcode(Int64 barcode, string initials, int DepartureSite)
+    {
+        ResultModel<List<ItemDetailsLott>> res = new ResultModel<List<ItemDetailsLott>>();
+        DataTable dataTable = PiditiDAService.GetItemLottable2ByBarcode(_conString, barcode, initials, DepartureSite);
+        List<ItemDetailsLott> dataList = new List<ItemDetailsLott>();
+
+        if (dataTable.Rows.Count > 0)
+        {
+            foreach (DataRow row in dataTable.Rows)
+            {
+                dataList.Add(new ItemDetailsLott
+                {
+                    ItemNo = row["ItemNo"].ToString(),
+                    Lottable2 = row["Lottable2"].ToString()
+
                 });
             }
 
@@ -241,7 +279,43 @@ public class PiditiDAController : Controller
                     ItemNo = row["ItemNo"].ToString(),
                     NoKoli = row["NoKoli"].ToString(),
                     Description = row["Description"].ToString(),
-                    Initial = row["Initial"].ToString()
+                    Initial = row["Initial"].ToString(),
+                    Lottable2 = row["Lottable2"].ToString()
+                });
+            }
+
+            res.Data = dataList;
+            res.isSuccess = true;
+            res.ErrorCode = "00";
+            res.ErrorMessage = "";
+        }
+        else
+        {
+            res.Data = null;
+            res.isSuccess = true;
+            res.ErrorCode = "01";
+            res.ErrorMessage = "Fetch Empty";
+        }
+
+        return Ok(res);
+    }
+
+
+    [HttpGet("GetItemDetailsTokoLott/{barcode}/{noKoli}")]
+    public async Task<IActionResult> GetItemDetailsTokoLott(Int64 barcode, string noKoli)
+    {
+        ResultModel<List<ItemDetailsTokoLott>> res = new ResultModel<List<ItemDetailsTokoLott>>();
+        DataTable dataTable = PiditiDAService.GetItemDetailsTokoLott(_conString, barcode, noKoli);
+        List<ItemDetailsTokoLott> dataList = new List<ItemDetailsTokoLott>();
+
+        if (dataTable.Rows.Count > 0)
+        {
+            foreach (DataRow row in dataTable.Rows)
+            {
+                dataList.Add(new ItemDetailsTokoLott
+                {
+                  
+                    Lottable2 = row["Lottable2"].ToString()
                 });
             }
 
@@ -357,7 +431,7 @@ public class PiditiDAController : Controller
 
 
     [HttpGet("GetHeaderPicklist/{departureSite}")]
-    public async Task<IActionResult> GetHeaderPicklist(Int16 departureSite)
+    public async Task<IActionResult> GetHeaderPicklist(Int32 departureSite)
     {
         try
         {
@@ -374,7 +448,7 @@ public class PiditiDAController : Controller
                         IdStatus = Convert.ToInt32(row["IdStatus"]),
                         StatusName = row["StatusName"].ToString(),
                         Initial = row["Initial"].ToString(),
-                        DepartureSite = Convert.ToInt16(row["DepartureSite"]),
+                        DepartureSite = Convert.ToInt32(row["DepartureSite"]),
                         ToSiteId = Convert.ToInt32(row["ToSiteId"]),
                         ToSiteName = row["ToSiteName"].ToString(),
                         AuditUsername = row["AuditUsername"].ToString(),
@@ -597,12 +671,12 @@ public class PiditiDAController : Controller
 
         return Ok(res);
     }
-    [HttpGet("GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}/{IdSite}")]
-    public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumber(decimal itemNo, string initials, Int16 IdSite)
+    [HttpGet("GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}/{IdSite}/{lotts}")]
+    public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumber(decimal itemNo, string initials, Int32 IdSite, string lotts)
     {
         try
         {
-            DataTable dataTable = PiditiDAService.GetDetailDataByItemNoAndWaveNumber(_conString, itemNo, initials, IdSite);
+            DataTable dataTable = PiditiDAService.GetDetailDataByItemNoAndWaveNumber(_conString, itemNo, initials, IdSite, lotts);
             List<DetailData> dataList = new List<DetailData>();
 
             if (dataTable.Rows.Count > 0)
@@ -1092,7 +1166,7 @@ public class PiditiDAController : Controller
     }
 
     [HttpGet("GetDataNoKoli/{initials}/{toSideId}")]
-    public async Task<IActionResult> GetDataNoKoli(string initials, Int16 toSideId)
+    public async Task<IActionResult> GetDataNoKoli(string initials, Int32 toSideId)
     {
         ResultModel<List<DataNoKoli>> res = new ResultModel<List<DataNoKoli>>();
         try
@@ -1185,13 +1259,13 @@ public class PiditiDAController : Controller
         return actionResult;
     }
 
-    [HttpGet("GetDataByInitialAndItemNo/{initials}/{itemNo}/{tosideid}")]
-    public async Task<IActionResult> GetDataByInitialAndItemNo(string initials, string itemNo, string tosideid)
+    [HttpGet("GetDataByInitialAndItemNo/{initials}/{itemNo}/{tosideid}/{lottaw}")]
+    public async Task<IActionResult> GetDataByInitialAndItemNo(string initials, string itemNo, string tosideid, string lottaw)
     {
         ResultModel<List<DataByInitialAndItemNo>> res = new ResultModel<List<DataByInitialAndItemNo>>();
         try
         {
-            DataTable dataTable = PiditiDAService.GetDataByInitialAndItemNo(_conString, initials, itemNo, tosideid);
+            DataTable dataTable = PiditiDAService.GetDataByInitialAndItemNo(_conString, initials, itemNo, tosideid, lottaw);
             List<DataByInitialAndItemNo> dataList = new List<DataByInitialAndItemNo>();
 
             if (dataTable.Rows.Count > 0)
@@ -1209,6 +1283,7 @@ public class PiditiDAController : Controller
                         Description = row["Description"].ToString(),
                         Lottable2 = row["Lottable2"].ToString(),
                         TotalQty = Convert.ToDecimal(row["TotalQty"]),
+                        tanggalkadaluarsa = row["tanggalkadaluarsa"].ToString(),
                         AuditUsername = row["AuditUsername"].ToString(),
                         AuditDateTime = Convert.ToDateTime(row["AuditDateTime"]),
                         AuditActivity = row["AuditActivity"].ToString()
@@ -1687,12 +1762,12 @@ public class PiditiDAController : Controller
         return Ok(res);
     }
 
-    [HttpGet("GetDetailDataByItemNoAndWaveNumberDC/{itemNo}/{initials}/{IdSite}")]
-    public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumberDC(decimal itemNo, string initials, Int16 IdSite)
+    [HttpGet("GetDetailDataByItemNoAndWaveNumberDC/{itemNo}/{initials}/{IdSite}/{lottable2}")]
+    public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumberDC(decimal itemNo, string initials, Int32 IdSite, string lottable2)
     {
         try
         {
-            DataTable dataTable = PiditiDAService.GetDetailDataByItemNoAndWaveNumberDC(_conString, itemNo, initials, IdSite);
+            DataTable dataTable = PiditiDAService.GetDetailDataByItemNoAndWaveNumberDC(_conString, itemNo, initials, IdSite, lottable2);
             List<DetailData> dataList = new List<DetailData>();
 
             if (dataTable.Rows.Count > 0)

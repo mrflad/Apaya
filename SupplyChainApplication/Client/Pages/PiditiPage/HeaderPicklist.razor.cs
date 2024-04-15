@@ -28,6 +28,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         public string Initial { get; set; }
 
         private string selectedInitial;
+        public List<GetHeaderPicklist> HeaderPicklistNew { get; set; }
 
 
         public List<GetHeaderPicklist> FileResult { get; set; }
@@ -37,7 +38,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         public string SearchTerm { get; set; } = "";
         public List<GetHeaderPicklist> GetHeaderPicklists { get; set; }
         private int currentPage = 1;
-        private int pageSize = 10;
+        private int pageSize = 5;
         private GetHeaderPicklist currentItemForReject;
 
         private GetHeaderPicklist currentItemForApproved;
@@ -47,12 +48,16 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private string reasonnya;
         private bool showMessageModal = false;
         private string message = "";
-     
+
+        private int _totalItems;
+        private int _totalPages;
+
         private List<HistoryInitialWithStatus> historyData;
         private bool isHistoryPopupVisible = false;
         public string token;
         private List<GetHeaderPicklist> selectedItems = new List<GetHeaderPicklist>();
-
+        //private int totalItems => FilteredData.Count();
+        //private int totalPages => (int)Math.Ceiling((decimal)totalItems / pageSize);
         private List<int> selectedIds = new List<int>(); // Contoh inisialisasi
 
 
@@ -62,7 +67,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             token = sessionStorage.GetItem<string>("token");
 
             isLoading = true;
-            var result = await PiditiService.GetHeaderPicklist(loginService.activeUser.token, Convert.ToInt16(loginService.activeUser.location));
+            var result = await PiditiService.GetHeaderPicklist(loginService.activeUser.token, Convert.ToInt32(loginService.activeUser.location));
             if (result.isSuccess)
             {
                 FileResult = result.Data;
@@ -105,7 +110,47 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
         }
 
+        private IEnumerable<GetHeaderPicklist> FilteredData => HeaderPicklistNew?
+        .Where(item =>
+         item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true ||
+         item.WaveNumber.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) || // Removed the null-conditional operator
+         item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true);
 
+
+        private void NextPage()
+        {
+            if (CanNext)
+            {
+                currentPage++;
+                UpdateGroupedFileResults();
+            }
+        }
+
+        private void PrevPage()
+        {
+            if (CanPrev)
+            {
+                currentPage--;
+                UpdateGroupedFileResults();
+            }
+        }
+
+        private bool CanNext => currentPage < totalPages;
+        private bool CanPrev => currentPage > 1;
+
+
+
+        public int totalItems
+        {
+            get => _totalItems;
+            private set => _totalItems = value;
+        }
+
+        public int totalPages
+        {
+            get => _totalPages;
+            private set => _totalPages = value;
+        }
 
 
         public void NavigateToReconsileDC(string initial)
@@ -124,7 +169,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
             
             isLoading = true;
-            var result = await PiditiService.GetInitialByIdHeaderPicklist(token, initial, Convert.ToInt16(loginService.activeUser.location));
+            var result = await PiditiService.GetInitialByIdHeaderPicklist(token, initial, Convert.ToInt32(loginService.activeUser.location));
             if (result.isSuccess && result.Data != null)
             {
                 using (var stream = new MemoryStream(result.Data))
@@ -135,19 +180,50 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             isLoading = false;
         }
 
+
+
+
+
         private void UpdateGroupedFileResults()
         {
-            groupedFileResults = GetHeaderPicklists
-                .Where(item => item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true && item.IdStatus == 1)
-                .GroupBy(x => x.Initial);
+            var filteredData = GetHeaderPicklists
+                .Where(item => item.IdStatus == 1 &&
+                               (item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true ||
+                                item.WaveNumber.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) ||
+                                item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true));
+
+            // Sort by descending order to get newest data first
+            var sortedData = filteredData.OrderByDescending(x => x.IdHeaderPicklist);
+
+            // Paginate the sorted data
+            var paginatedData = sortedData
+                .Skip((currentPage - 1) * pageSize)
+                .Take(pageSize)
+                .GroupBy(x => x.Initial)
+                .OrderByDescending(group => group.Max(x => x.IdHeaderPicklist)); // Keep the sorting consistent within groups
+
+            groupedFileResults = paginatedData;
+
+            // Update totalItems after filtering to ensure correct pagination calculation
+            totalItems = filteredData.Count();
+            totalPages = (int)Math.Ceiling((decimal)totalItems / pageSize);
         }
 
 
-       
 
 
 
-       
+
+        //private void UpdateGroupedFileResults()
+        //{
+        //    groupedFileResults = GetHeaderPicklists
+        //        .Where(item => item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true
+        //        && item.IdStatus == 1 && item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true ||
+        //        item.WaveNumber.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) ||
+        //        item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true)
+        //        .GroupBy(x => x.Initial);
+        //}
+
 
         private void SelectRow(GetHeaderPicklist item)
         {
@@ -192,7 +268,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.Data = new AllUpdateModelcs();
             acong.Data = updateModel;
             acong.userEmail = loginService.activeUser.userName.ToString();
-            acong.locationid = Convert.ToInt16(loginService.activeUser.location);
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
 
 
             var result = await PiditiService.UpdatePicklistStatus(token, acong);
@@ -241,7 +317,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.Data = new AllApprovedModelcs();
             acong.Data = updateModel;
             acong.userEmail = loginService.activeUser.userName.ToString();
-            acong.locationid = Convert.ToInt16(loginService.activeUser.location);
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
 
 
 

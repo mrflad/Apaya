@@ -44,7 +44,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private bool isHistoryPopupVisible = false;
         public string token;
         private List<GetHeaderPicklistToko> selectedItems = new List<GetHeaderPicklistToko>();
-
+        private int currentPage = 1;
+        private int pageSize = 10;
+        private int _totalItems;
+        private int _totalPages;
         protected override async Task OnInitializedAsync()
         {
             token = sessionStorage.GetItem<string>("token");
@@ -59,14 +62,67 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             isLoading = false;
         }
 
-      
+        private void NextPage()
+        {
+            if (CanNext)
+            {
+                currentPage++;
+                UpdateGroupedFileResults();
+            }
+        }
+
+        private void PrevPage()
+        {
+            if (CanPrev)
+            {
+                currentPage--;
+                UpdateGroupedFileResults();
+            }
+        }
+
+        private bool CanNext => currentPage < totalPages;
+        private bool CanPrev => currentPage > 1;
+
+        public int totalItems
+        {
+            get => _totalItems;
+            private set => _totalItems = value;
+        }
+
+        public int totalPages
+        {
+            get => _totalPages;
+            private set => _totalPages = value;
+        }
+
+
 
         private void UpdateGroupedFileResults()
         {
-            groupedFileResults = FileResult
-                .Where(item => item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true && item.IdStatus == 2)
-                .GroupBy(x => x.Initial);
+            var filteredData = FileResult
+                .Where(item => item.IdStatus == 2 &&
+                               (item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true ||
+                                item.WaveNumber.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) ||
+                                item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true));
+
+            // Sort by descending order to get newest data first
+            var sortedData = filteredData.OrderByDescending(x => x.IdHeaderPicklist);
+
+            // Paginate the sorted data
+            var paginatedData = sortedData
+                .Skip((currentPage - 1) * pageSize)
+                .Take(pageSize)
+                .GroupBy(x => x.Initial)
+                .OrderByDescending(group => group.Max(x => x.IdHeaderPicklist)); // Keep the sorting consistent within groups
+
+            groupedFileResults = paginatedData;
+
+            // Update totalItems after filtering to ensure correct pagination calculation
+            totalItems = filteredData.Count();
+            totalPages = (int)Math.Ceiling((decimal)totalItems / pageSize);
         }
+
+
 
         public void NavigateToReconsileDC(string initial)
         {
@@ -121,7 +177,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.Data = new AllApprovedModelcs();
             acong.Data = updateModel;
             acong.userEmail = loginService.activeUser.userName.ToString();
-            acong.locationid = Convert.ToInt16(loginService.activeUser.location);
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
 
 
             var queryModel = acong;

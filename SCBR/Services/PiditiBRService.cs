@@ -289,7 +289,7 @@ namespace SCBR.Services
 
             int x = 50, y = 50;
             int numberColumnWidth = 50;
-            int noKoliColumnWidth = 100; // Width for NoKoli column
+            int noKoliColumnWidth = 150; // Width for NoKoli column
             int kosongColumnWidth = 50; // Adjusted width for the kosong column
 
             // Menampilkan "SURAT JALAN KOLI" dan nilai "Initial"
@@ -360,11 +360,11 @@ namespace SCBR.Services
 
         public string GenerateNoKoli(int idSite)
         {
-            var timestamp = DateTime.Now.ToString("HHmmssfff");
-            
-            // Menggabungkan idSiteString dengan timestamp
-            return $"{timestamp}";
-        }
+			var timestamp = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+
+			// Menggabungkan idSiteString dengan timestamp
+			return $"{"KL"}{idSite}{timestamp}";
+		}
 
         public async Task<byte[]> DownloadHistoryInitial(DataTable data)
         {

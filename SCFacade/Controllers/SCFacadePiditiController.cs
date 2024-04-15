@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
 using SCFacade.Models;
 using SCFacade.Models.DbModel;
 using SCFacade.Models.Piditi;
@@ -56,7 +57,7 @@ namespace SCFacade.Controllers
 
 
         [HttpGet("GetHeaderPicklist/{departureSite}")]
-        public async Task<IActionResult> GetHeaderPicklist([FromHeader(Name = "Authorization")] string token, Int16 departureSite)
+        public async Task<IActionResult> GetHeaderPicklist([FromHeader(Name = "Authorization")] string token, Int32 departureSite)
         {
             ResultModel<List<GetHeaderPicklist>> res = new ResultModel<List<GetHeaderPicklist>>();
             IActionResult actionResult;
@@ -144,15 +145,15 @@ namespace SCFacade.Controllers
 
         //tes
 
-        [HttpGet("GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}/{IdSite}")]
-        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumber([FromHeader(Name = "Authorization")] string token, decimal itemNo, string initials, Int16 IdSite)
+        [HttpGet("GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}/{IdSite}/{lotts}")]
+        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumber([FromHeader(Name = "Authorization")] string token, decimal itemNo, string initials, Int32 IdSite, string lotts)
         {
             ResultModel<List<DetailData>> res = new ResultModel<List<DetailData>>();
             IActionResult actionResult;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailData>>>($"api/PiditiBR/GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}/{IdSite}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailData>>>($"api/PiditiBR/GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}/{IdSite}/{lotts}");
 
                 if (result.isSuccess)
                 {
@@ -432,8 +433,50 @@ namespace SCFacade.Controllers
             return actionResult;
         }
 
-		[HttpGet("GetItemDetailsByBarcodess/{IdSite}")]
-		public async Task<IActionResult> GetItemDetailsByBarcodess([FromHeader(Name = "Authorization")] string token, Int16 IdSite)
+        [HttpGet("GetItemLottable2ByBarcode/{barcode}/{initials}/{DepartureSite}")]
+        public async Task<IActionResult> GetItemLottable2ByBarcode([FromHeader(Name = "Authorization")] string token, Int64 barcode, string initials, int DepartureSite)
+        {
+            ResultModel<List<ItemDetailsLott>> res = new ResultModel<List<ItemDetailsLott>>();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<ItemDetailsLott>>>($"api/PiditiBR/GetItemLottable2ByBarcode/{barcode}/{initials}/{DepartureSite}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+
+        [HttpGet("GetItemDetailsByBarcodess/{IdSite}")]
+		public async Task<IActionResult> GetItemDetailsByBarcodess([FromHeader(Name = "Authorization")] string token, Int32 IdSite)
 		{
 			ResultModel<List<ItemDetails>> res = new ResultModel<List<ItemDetails>>();
 			IActionResult actionResult;
@@ -515,6 +558,50 @@ namespace SCFacade.Controllers
 
             return actionResult;
         }
+
+
+        [HttpGet("GetItemDetailsTokoLott/{barcode}/{noKoli}")]
+        public async Task<IActionResult> GetItemDetailsTokoLott([FromHeader(Name = "Authorization")] string token, Int64 barcode, string noKoli)
+        {
+            ResultModel<List<ItemDetailsTokoLott>> res = new ResultModel<List<ItemDetailsTokoLott>>();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<ItemDetailsTokoLott>>>($"api/PiditiBR/GetItemDetailsTokoLott/{barcode}/{noKoli}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+
         [HttpGet("GetReconciledDC/{departureSite}/{initials}")]
         public async Task<IActionResult> GetReconciledDC([FromHeader(Name = "Authorization")] string token, string departureSite, string initials)
         {
@@ -1302,7 +1389,7 @@ namespace SCFacade.Controllers
         }
 
         [HttpGet("GetDataNoKoli/{initials}/{toSideId}")]
-        public async Task<IActionResult> GetDataNoKoli(string initials, Int16 toSideId)
+        public async Task<IActionResult> GetDataNoKoli(string initials, Int32 toSideId)
         {
             ResultModel<List<DataNoKoli>> res = new ResultModel<List<DataNoKoli>>();
             IActionResult actionResult;
@@ -1386,15 +1473,15 @@ namespace SCFacade.Controllers
             return actionResult;
         }
 
-        [HttpGet("GetDataByInitialAndItemNo/{initials}/{itemNo}/{tosideid}")]
-        public async Task<IActionResult> GetDataByInitialAndItemNo([FromHeader(Name = "Authorization")] string token, string initials, string itemNo, string tosideid)
+        [HttpGet("GetDataByInitialAndItemNo/{initials}/{itemNo}/{tosideid}/{lottaw}")]
+        public async Task<IActionResult> GetDataByInitialAndItemNo([FromHeader(Name = "Authorization")] string token, string initials, string itemNo, string tosideid, string lottaw)
         {
             ResultModel<List<DataByInitialAndItemNo>> res = new ResultModel<List<DataByInitialAndItemNo>>();
             IActionResult actionResult;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<DataByInitialAndItemNo>>>($"api/PiditiBR/GetDataByInitialAndItemNo/{initials}/{itemNo}/{tosideid}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<DataByInitialAndItemNo>>>($"api/PiditiBR/GetDataByInitialAndItemNo/{initials}/{itemNo}/{tosideid}/{lottaw}");
 
                 if (result.isSuccess)
                 {
@@ -1753,24 +1840,28 @@ namespace SCFacade.Controllers
 
             try
             {
+              
                 string token = PiditiService.GetToken(url, client_id, client_secret, resource);
                 if (token != string.Empty && token != null)
                 {
 
-                    List<DataScaleContainer> DataScale = await PiditiService.ProcessDataScale(_http, Data.Data);
+                    //List<DataScaleContainer> DataScale = await PiditiService.ProcessDataScale(_http, Data.Data);
                     List<DataScaleContainerLot> DataScaleLot = await PiditiService.ProcessDataScaleLot(_http, Data.Data);
 
                     int warehouse = Data.Data.Select(item => item.DepartureSite).FirstOrDefault();
 
-                    if (DataScale.Count != 0)
-                    {
-                        foreach (var val in DataScale)
-                        {
-                            Task<DataScaleContainer> task = PiditiService.SentDataScale(urlpacking_container, val, token, warehouse.ToString());
-                            tasks.Add(task);
-                        }
-                        await Task.WhenAll(tasks);
-                    }
+                    urlpacking_container = urlpacking_container.Replace("zzzzz", warehouse.ToString());
+                    urlclose_container = urlclose_container.Replace("zzzzz", warehouse.ToString());
+
+                    //if (DataScale.Count != 0)
+                    //{
+                    //    foreach (var val in DataScale)
+                    //    {
+                    //        Task<DataScaleContainer> task = PiditiService.SentDataScale(urlpacking_container, val, token, warehouse.ToString());
+                    //        tasks.Add(task);
+                    //    }
+                    //    await Task.WhenAll(tasks);
+                    //}
 
                     if (DataScaleLot.Count != 0)
                     {
@@ -1783,51 +1874,80 @@ namespace SCFacade.Controllers
                     }
 
 
+                    //if (tasks.Count != 0)
+                    //{
+                    //    foreach (var valData in Data.Data)
+                    //    {
+                    //        var result = tasks.Where(data => data.Result.ContainerId == valData.NoKoli).FirstOrDefault();
 
-                    if (tasks.Count != 0)
-                    {
-                        foreach (var valData in Data.Data)
-                        {
-                            var result = tasks.Where(data => data.Result.ContainerId == valData.NoKoli + valData.LineNumber.ToString() + valData.InternalShipmentLineNumber.ToString()).FirstOrDefault();
+                    //        if (result != null && result.Result != null)
+                    //        {
+                    //            if (result.Result.PartialError == "")
+                    //            {
+                    //                valData.IdStatus = 11;
+                    //            }
+                    //            else 
+                    //            {
+                    //                valData.IdStatus = 12;
+                    //                valData.Remark = result.Result.PartialError;
+                    //            }
 
-                            if (result != null && result.Result != null)
-                            {
-                                if (result.Result.PartialError == "")
-                                {
-                                    valData.IdStatus = 11;
-                                }
-                                else 
-                                {
-                                    valData.IdStatus = 12;
-                                    valData.Remark = result.Result.PartialError;
-                                }
+                    //        }
 
-                            }
+                    //    }
+                    //}
 
-                        }
-                    }
+                    //if (tasksLot.Count != 0)
+                    //{
+                    //    foreach (var valData in Data.Data)
+                    //    {
+                    //        var result = tasksLot.Where(data => data.Result.ContainerId == valData.NoKoli).FirstOrDefault();
+
+                    //        if (result != null && result.Result != null)
+                    //        {
+                    //            if (result.Result.PartialError == "")
+                    //            {
+                    //                valData.IdStatus = 11;
+                    //            }
+                    //            else
+                    //            {
+                    //                valData.IdStatus = 12;
+                    //                valData.Remark = result.Result.PartialError;
+                    //            }
+
+                    //        }
+                    //    }
+                    //}
 
                     if (tasksLot.Count != 0)
                     {
-                        foreach (var valData in Data.Data)
+                        foreach (var data in tasksLot)
                         {
-                            var result = tasksLot.Where(data => data.Result.ContainerId == valData.NoKoli + valData.LineNumber.ToString() + valData.InternalShipmentLineNumber.ToString()).FirstOrDefault();
-
-                            if (result != null && result.Result != null)
+                            foreach (var val in data.Result.PackingDetails)
                             {
-                                if (result.Result.PartialError == "")
+                                var getData = Data.Data.Where(tmp => tmp.ItemNo == val.EnteredItem && tmp.InternalShipmentNumber == val.InternalShipmentNum && tmp.InternalShipmentLineNumber == val.InternalLineNum).FirstOrDefault();
+
+                                if (val.Error == "")
                                 {
-                                    valData.IdStatus = 11;
+                                    if (string.IsNullOrWhiteSpace(getData.Remark))
+                                    {
+                                        getData.IdStatus = 11;
+                                    }
+                                    else
+                                    {
+                                        getData.IdStatus = 12;
+                                        getData.Remark = getData.Remark;
+                                    }
                                 }
                                 else
                                 {
-                                    valData.IdStatus = 12;
-                                    valData.Remark = result.Result.PartialError;
+                                    getData.IdStatus = 12;
+                                    getData.Remark = val.Error;
                                 }
-
                             }
                         }
                     }
+
 
                     await _http.PostAsJsonAsync<QueryModel<List<DataScale>>>($"api/PiditiBR/UpdateDetailDataDCScale", Data);
 
@@ -1850,19 +1970,24 @@ namespace SCFacade.Controllers
                     {
                         foreach (var valData in Data.Data)
                         {
-                            var PartialError = tasksClose.FirstOrDefault(data => data.Result.ContainerId == valData.NoKoli + valData.LineNumber.ToString() + valData.InternalShipmentLineNumber.ToString());
+                            var PartialError = tasksClose.FirstOrDefault(data => data.Result.ContainerId == valData.NoKoli  );
+
                             string partialErrorMessage = PartialError?.Result?.Message;
+
                             if (partialErrorMessage != null)
                             {
-                                if (partialErrorMessage.Contains("MSG"))
+                                if (valData.IdStatus == 11 || valData.IdStatus == 14)
                                 {
-                                    valData.IdStatus = 13;
-                                    valData.Remark = "Closed";
-                                }
-                                else
-                                {
-                                    valData.IdStatus = 14;
-                                    valData.Remark = partialErrorMessage;
+                                    if (partialErrorMessage.Contains("MSG"))
+                                    {
+                                        valData.IdStatus = 13;
+                                        valData.Remark = "Closed";
+                                    }
+                                    else
+                                    {
+                                        valData.IdStatus = 14;
+                                        valData.Remark = partialErrorMessage;
+                                    }
                                 }
                             }
                         }
@@ -2029,15 +2154,15 @@ namespace SCFacade.Controllers
             }
             return actionResult;
         }
-        [HttpGet("GetDetailDataByItemNoAndWaveNumberDC/{itemNo}/{initials}/{IdSite}")]
-        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumberDC([FromHeader(Name = "Authorization")] string token, decimal itemNo, string initials, Int16 IdSite)
+        [HttpGet("GetDetailDataByItemNoAndWaveNumberDC/{itemNo}/{initials}/{IdSite}/{lottable2}")]
+        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumberDC([FromHeader(Name = "Authorization")] string token, decimal itemNo, string initials, Int32 IdSite, string lottable2)
         {
             ResultModel<List<DetailData>> res = new ResultModel<List<DetailData>>();
             IActionResult actionResult;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailData>>>($"api/PiditiBR/GetDetailDataByItemNoAndWaveNumberDC/{itemNo}/{initials}/{IdSite}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailData>>>($"api/PiditiBR/GetDetailDataByItemNoAndWaveNumberDC/{itemNo}/{initials}/{IdSite}/{lottable2}");
 
                 if (result.isSuccess)
                 {

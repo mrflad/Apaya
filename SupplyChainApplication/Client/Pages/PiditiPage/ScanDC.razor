@@ -51,47 +51,62 @@
             <button class="btn btn-danger" @onclick="ClearBarcode">Delete</button>
         </div>
     </div>
-       
 
-       
-    @if (itemDetails != null && itemDetails.Count > 0)
-    {
-        <ul class="list-group">
-            @foreach (var item in itemDetails)
-            {
-                    <li class="list-group-item">
-                        <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center">
-                            <div class="flex-grow-1 mb-2 mb-lg-0">
-                                @{
-                                    if (DataItemErr.Where(data => data == item.ItemNo).Any() == false)
+
+
+        @foreach (var item in itemDetails)
+        {
+            <li class="list-group-item" @key="item">
+                <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center">
+                    <div class="flex-grow-1 mb-2 mb-lg-0">
+                        @{
+                            bool showError = DataItemErr.Contains(item.ItemNo); 
+                            bool showalert = HasLottable(item.ItemNo) && (item.Lottable2 == "lottablesss");
+
+                            if(showError == true)
+                            {
+                                <div style="color :red"><strong>Item No:</strong> @item.ItemNo</div>
+                                <div style="color :red"><strong>Item Name:</strong> @item.ItemName</div>
+                            }
+                            else if (showalert == true)
+                            {
+                                <div style="color: blue"><strong>Item No:</strong> @item.ItemNo</div>
+                                <div style="color: blue"><strong>Item Name:</strong> @item.ItemName</div>
+                            }
+                            else
+                            {
+                                <div><strong>Item No:</strong> @item.ItemNo</div>
+                                <div><strong>Item Name:</strong> @item.ItemName</div>
+                            }
+                           
+                        }
+                        <div class="d-flex flex-column flex-lg-row">
+                            <input type="number" class="form-control mb-2 mb-lg-0 me-lg-2" @bind="item.Qty" placeholder="Qty" style="width: 100px;" />
+
+                            @if (HasLottable(item.ItemNo))
+                            {
+                                <select class="form-control mb-2 mb-lg-0" style="width: 150px;" @onchange="@(e => SelectData(e, item))" @key="item">
+                                    <option value="lottablesss" selected>Pilih Lottable</option>
+                                    @foreach (var lottableValue in GetdataLotable(item.ItemNo))
                                     {
-                                        <div><strong>Item No:</strong> @item.ItemNo</div>
-                                        <div><strong>Item Name:</strong> @item.ItemName</div>
-
-
+                                        <option value="@lottableValue">@lottableValue</option>
                                     }
-                                    else
-                                    {
-                                        <div style="color:red"><strong>Item No:</strong> @item.ItemNo</div>
-                                        <div style="color:red"><strong>Item Name:</strong> @item.ItemName</div>
-                                    }
-                                }
-                            
-                            <div class="d-flex flex-column flex-lg-row">
-                                <input type="number" class="form-control mb-2 mb-lg-0 me-lg-2" @bind-value="@item.Qty" placeholder="Qty" style="width: 100px;" />
-                                <input type="text" class="form-control mb-2 mb-lg-0" @bind-value="@item.Lottable2" placeholder="Lottable2" style="width: 150px;" />
-                            </div>
+                                </select>
+                            }
+                            else
+                            {
+                                <select class="form-control mb-2 mb-lg-0" style="width: 150px; display:none;" @onchange="@(e => SelectData(e, item))">
+                                    <option value=""></option>
+                                </select>
+                            }
+
                         </div>
-                        <button class="btn btn-danger btn-sm" @onclick="() => DeleteItem(item)">Delete</button>
                     </div>
-                </li>
-            }
-        </ul>
+                    <button class="btn btn-danger btn-sm" @onclick="() => DeleteItem(item)">Delete</button>
+                </div>
+            </li>
+        }
         <button class="btn btn-primary mt-3" @onclick="PrepareAndSubmitData">Submit</button>
-    }
-
-
-
 
     @if (!string.IsNullOrEmpty(errorMessage))
     {
