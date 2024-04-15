@@ -25,6 +25,46 @@
             </NavLink>
         </div>
 
+        @* //////////////////////////////////////////////////MENU MONITORING//////////////////////////////////////////*@
+        <div id="OtherMenu" class="nav-item px-2" @onclick="(() => ToggleNavMenu(new()))">
+            <NavLink class="nav-link" href="uploadic">
+                <span class="oi oi-envelope-closed" aria-hidden="true"></span>
+                @if (!@IconMenuActive)
+                {
+                    <label>Upload IC</label>
+                }
+            </NavLink>
+        </div>
+        <div id="OtherMenu" class="nav-item px-2" @onclick="(() => ToggleNavMenu(new()))">
+            <NavLink class="nav-link" href="outstandingic">
+                <span class="oi oi-envelope-closed" aria-hidden="true"></span>
+                @if (!@IconMenuActive)
+                {
+                    <label>Outstanding IC</label>
+                }
+            </NavLink>
+        </div>
+        
+        <div id="OtherMenu" class="nav-item px-2" @onclick="(() => ToggleNavMenu(new()))">
+            <NavLink class="nav-link" href="outstandingmd">
+                <span class="oi oi-envelope-closed" aria-hidden="true"></span>
+                @if (!@IconMenuActive)
+                {
+                    <label>Outstanding MD</label>
+                }
+            </NavLink>
+        </div>
+        <div id="OtherMenu" class="nav-item px-2" @onclick="(() => ToggleNavMenu(new()))">
+            <NavLink class="nav-link" href="summarymonitoring">
+                <span class="oi oi-envelope-closed" aria-hidden="true"></span>
+                @if (!@IconMenuActive)
+                {
+                    <label>Summary Monitoring</label>
+                }
+            </NavLink>
+        </div>
+        @* //////////////////////////////////////////////////MENU MONITORING//////////////////////////////////////////*@
+
 
         <div class="sidebarContentWrap">
 
@@ -107,6 +147,11 @@
                 {
                     <label>Logout</label>
                 }
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="tes">
+                <span class="oi oi-list-rich" aria-hidden="true"></span> TES
             </NavLink>
         </div>
 

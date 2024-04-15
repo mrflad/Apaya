@@ -1,0 +1,150 @@
+﻿@using System.Globalization;
+@using Microsoft.AspNetCore.Components.Web
+@using SupplyChainApplication.Client.Services.Monitoring
+@using ClosedXML.Excel
+@using System.IO
+@inject IMonitoringServices Imonitoringservices
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/outstandingMD"
+
+<style>
+    .search-box {
+        float: right;
+        margin-top: 10px;
+    }
+
+    .boxer {
+        height: 10px;
+    }
+
+    .kirian {
+        float: right;
+    }
+
+    .searh-gw {
+        width: 40px;
+    }
+
+    .h6tengah h6 {
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    .search-input {
+        float: right;
+        width: 200px; /* Lebar input */
+        margin-top: 10px;
+        margin-bottom: 20px
+    }
+</style>
+
+<h3>OutstandingMD</h3>
+
+<div class="row">
+    @* <div class="row">
+        <input type="text" class="form-control search-input" placeholder="Search..." @oninput="SearchTextChanged" />
+    </div> *@
+
+
+    <div class="boxer"></div>
+
+    @* <div class="row">
+        <div class="col-md-12">
+            @foreach (var x in headers.Where(h => string.IsNullOrEmpty(searchText) || h.IdCode.Contains(searchText)))
+            {
+                <div class="list-group">
+                    <a class="list-group-item list-group-item-action" aria-current="true">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h4 class="visually-hidden">test</h4>
+                            <h6 class="mb-1" style="font-size: 20px">@x.IdCode</h6>
+                            <button type="button" class="btn btn-warning ml-auto" style="background-color:orange" onclick="@(() => GetDetail(x.Id.ToString()))">Details</button>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </div> *@
+
+    <div class="row">
+        <div class="col-md-4 ms-auto mb-3">
+            <input type="text" class="form-control" placeholder="Search..." @bind="SearchTerm" @bind:event="oninput" />
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            @if (groupedFileResults != null && groupedFileResults.Any())
+            {
+                @foreach (var x in groupedFileResults.Where(h => string.IsNullOrEmpty(searchText)))
+                {
+                    <div class="list-group">
+                        <a class="list-group-item list-group-item-action"
+                           style="background-color:@(@kepo.FirstOrDefault(c => c.IdHeaderMonitoring == x.FirstOrDefault()?.Id && c.Name == loginService.activeUser.userName)?.Id == null? "#cce7fc":"white")"
+                           aria-current="true">
+                            <div class="d-flex w-100 justify-content-between align-items-center">
+                                <h4 class="visually-hidden">test</h4>
+                                <h6 class="mb-1" style="font-size: 20px">
+                                    @if ((@kepo.FirstOrDefault(c => c.IdHeaderMonitoring == x.FirstOrDefault()?.Id && c.Name == loginService.activeUser.userName)?.Id) == null)
+                                    {
+                                        <h6 style="color:red; font-size:10px; margin-bottom:-3px;float:right;">New</h6>
+                                    }@x.FirstOrDefault()?.IdCode
+                                </h6>
+                                <h6>N: @x.FirstOrDefault()?.New</h6>
+                                <h6>MD: @x.FirstOrDefault()?.Feedback</h6>
+                                <h6>IC: @x.FirstOrDefault()?.FeedbackIc</h6>
+                                <button type="button" class="btn btn-warning ml-auto" onclick="@(() => GetDetail((x.FirstOrDefault()?.Id).ToString()))">Details</button>
+                            </div>
+                        </a>
+                    </div>
+                }
+            }
+
+            <div class="d-flex justify-content-between mt-3">
+                <button class="btn btn-secondary" @onclick="PrevPage" disabled="@(!CanPrev)">Previous</button>
+                <span>Page @currentPage of @totalPages</span>
+                <button class="btn btn-secondary" @onclick="NextPage" disabled="@(!CanNext)">Next</button>
+
+            </div>
+            <br>
+            <br>
+        </div>
+    </div>
+</div>
+@code {
+    private string searchText = "";
+
+    private void SearchTextChanged(ChangeEventArgs e)
+    {
+        searchText = e.Value.ToString();
+    }
+
+    private async Task DownloadExcelFile()
+    {
+        var fileName = "TemplateMonitoring.xlsx"; // Ganti dengan nama file Excel Anda
+        var filePath = Path.Combine("wwwroot", fileName);
+        try
+        {
+            using (var workbook = new XLWorkbook(filePath))
+            {
+                using (var stream = new MemoryStream())
+                {
+                    workbook.SaveAs(stream);
+                    var content = stream.ToArray();
+
+                    var contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+                    var contentDisposition = "attachment; filename=" + fileName;
+
+                    await iJSRuntime.InvokeVoidAsync("BlazorDownloadFile.saveAsFile", fileName, contentType, content);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+
+        }
+
+    }
+}

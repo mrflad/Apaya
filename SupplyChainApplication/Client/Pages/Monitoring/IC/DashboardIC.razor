@@ -1,0 +1,28 @@
+﻿@using System.Globalization;
+@using Microsoft.AspNetCore.Components.Web
+@using SupplyChainApplication.Client.Services.Monitoring
+@inject IMonitoringServices Imonitoringservices
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/dashboardic"
+<h3>DashboardIC</h3>
+
+<button type="button" class="btn btn-success" style="margin-top:10px;margin-left:6px; font-size:12px; padding-top:4px; padding-bottom:4px;" onclick="@(() => Upload())">Summary</button>
+
+@if (Uploads is false)
+{
+    <h3>Upload bang</h3>
+}
+else{
+    <h3>Summary bang</h3>
+}
+
+
+
+
+@code {
+
+}

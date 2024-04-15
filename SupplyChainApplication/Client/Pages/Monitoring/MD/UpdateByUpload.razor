@@ -1,0 +1,136 @@
+﻿@using System.Globalization;
+@using Microsoft.AspNetCore.Components.Web
+@using SupplyChainApplication.Client.Services.Monitoring
+@using System.Data
+@using ClosedXML.Excel
+@inject IMonitoringServices Imonitoringservices
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/updatemdbyuploadfile"
+@page "/updatemdbyuploadfile/{idHead}"
+
+@if (!string.IsNullOrEmpty(alertMessage))
+{
+    <div class="alert alert-danger">
+        @alertMessage
+    </div>
+}
+@if (!string.IsNullOrEmpty(successMessage))
+{
+    <div class="alert alert-success">
+        @successMessage
+    </div>
+}
+<h3>UpdateMDByUpload</h3>
+<button class="btn btn-primary mt-3" @onclick="@(()=>GotoDetail())">Back</button>
+<div class="form-container mb-3" style="width:300px;">
+    <label for="exampleFormControlInput1" class="form-label">Upload file  (.xls/.xlsx) max size 5mb</label>
+    <InputFile class="form-control" @key=@(_inputFileId) OnChange="HandleFileSelected" accept=".xls,.xlsx" maxFileSize="5242880" />
+    @if (filedetaillist.Count() > 0)
+    {
+        <button class="btn btn-primary mt-3" @onclick="@(()=>ConfirmUpdateUpload(true))">Upload</button>
+        <button class="btn btn-danger mt-3" @onclick="@(()=>ClearFile())">Clear</button>
+    }
+    
+</div>
+
+@if (detailList.Count != 0)
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr style="color: white;background-color:#3C3491;">
+                <th scope="col" class="no-column">No</th>
+                <th scope="col" class="kolom">Id Pelaporan</th>
+                <th scope="col" class="kolom">Id Detail</th>
+                <th scope="col" class="kolom">Site Code</th>
+                <th scope="col" class="kolom">Site Name</th>
+                <th scope="col" class="kolom">Category</th>
+                <th scope="col" class="kolom">Master Brand</th>
+                <th scope="col" class="kolom">Item Code</th>
+                <th scope="col" class="description-column">Description</th>
+                <th scope="col" class="kolom">Quantity</th>
+                <th scope="col" class="kolom">Value</th>
+                <th scope="col" class="kolom">Group</th>
+                <th scope="col" class="remarks-column">Remarks From IC</th>
+                <th scope="col" class="feedback-column">Feedback MD/OPS/DC</th>
+                <th scope="col" class="feedback-column">Feedback IC</th>
+                <th scope="col">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                var index = 1;
+                string c;
+            }
+            @foreach (var v in detailList)
+            {
+                c = "";
+                @if (v.IdStatus == 3)
+                {
+                    c = "lightgreen";
+                }
+                else if (v.IdStatus == 2)
+                {
+                    c = "yellow";
+                }
+                else
+                {
+                    c = "white";
+                }
+                <tr style="color: black;">
+                    <th scope="row">@index</th>
+                    <td>@codeheader</td>
+                    <td>@v.Id</td>
+                    <td>@v.SiteCode</td>
+                    <td>@v.SiteName</td>
+                    <td>@v.Category</td>
+                    <td>@v.MasterBrand</td>
+                    <td>@v.ItemCode</td>
+                    <td class="description-column">@v.Description</td>
+                    <td>@v.Quantity</td>
+                    <td>@v.Value</td>
+                    <td>@v.Groups</td>
+                    <td class="remarks-column">@v.RemarkFromIC</td>
+                    <td class="feedback-column">@v.Feedback</td>
+                    <td class="feedback-column">@v.FeedbackIC</td>
+                    <td></td>
+                </tr>
+                index++;
+            }
+        </tbody>
+    </table>
+}
+@if (ModalConfirmUpload)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmation</h5>
+                    <button type="button" class="btn-close" @onclick="@(() => ConfirmUpdateUpload(false))"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to proceed?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="@(() => ConfirmUpdateUpload(false))">No</button>
+                    <button type="button" class="btn btn-primary" @onclick="@(() => UploadFile(detailList,header,filelist))">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}
+
+@code {
+
+}

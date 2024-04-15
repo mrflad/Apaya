@@ -1,0 +1,259 @@
+﻿@using System.Globalization;
+@using Microsoft.AspNetCore.Components.Web
+@using SupplyChainApplication.Client.Services.Monitoring
+@inject IMonitoringServices Imonitoringservices
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/outstandingMD/detail"
+@page "/outstandingMD/detail/{idHead}"
+
+<style>
+    .no-column {
+        width: 10px;
+    }
+
+        .no-column th,
+        .no-column td {
+            width: 10px;
+        }
+
+    .table-bordered {
+        border: 1px solid #dee2e6;
+    }
+
+        .table-bordered th {
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .table-bordered td {
+            border: 1px solid #dee2e6;
+            padding: 8px; /* Optional: Padding for cells */
+            text-align: center;
+            vertical-align: middle;
+        }
+
+    /* Menambahkan kelas khusus untuk kolom yang ingin diperluas */
+    .description-column,
+    .remarks-column,
+    .feedback-column {
+        min-width: 100px;
+        max-width: 200px; /* Optional: Atur sesuai kebutuhan */
+        word-wrap: break-word; /* Untuk memastikan teks yang panjang diperatakan */
+    }
+
+    /* Mengontrol tinggi baris untuk isi kolom tertentu */
+    .description-column,
+    .remarks-column,
+    .feedback-column {
+        min-height: 40px; /* Atur sesuai kebutuhan */
+    }
+
+    .kolom {
+        min-width: 50px;
+        max-width: 110px;
+    }
+
+</style>
+@if (!string.IsNullOrEmpty(alertMessage))
+{
+    <div class="alert alert-danger">
+        @alertMessage
+    </div>
+}
+@if (!string.IsNullOrEmpty(successMessage))
+{
+    <div class="alert alert-success">
+        @successMessage
+    </div>
+}
+
+<h3>OutDetailMD</h3>
+
+<button type="button" class="btn btn-primary" style="margin-top:10px;margin-left:6px; margin-bottom:20px; font-size:16px; padding-top:4px; padding-bottom:4px;" @onclick="NavigateToOutstandingPage">Back</button>
+<button type="button" class="btn btn-primary" style="margin-top:10px;margin-left:6px; margin-bottom:20px; font-size:16px; padding-top:4px; padding-bottom:4px;" @onclick="@(()=>DownloadFileUpdate(idHead, 1))">Download Template</button>
+<button type="button" class="btn btn-primary" style="margin-top:10px;margin-left:6px; margin-bottom:20px; font-size:16px; padding-top:4px; padding-bottom:4px;" @onclick="@(()=>DirectUpload(idHead))">Update by upload</button>
+
+<table class="table table-bordered">
+    <thead>
+        <tr style="color: white;background-color:#3C3491;">
+            <th scope="col" class="no-column">No</th>
+            <th scope="col" class="kolom">Id Pelaporan</th>
+            <th scope="col" class="kolom">Id Detail</th>
+            <th scope="col" class="kolom">Site Code</th>
+            <th scope="col" class="kolom">Site Name</th>
+            <th scope="col" class="kolom">Category</th>
+            <th scope="col" class="kolom">Master Brand</th>
+            <th scope="col" class="kolom">Item Code</th>
+            <th scope="col" class="description-column">Description</th>
+            <th scope="col" class="kolom">Quantity</th>
+            <th scope="col" class="kolom">Value</th>
+            <th scope="col" class="kolom">Group</th>
+            <th scope="col" class="remarks-column">Remarks From IC</th>
+            <th scope="col" class="feedback-column">Feedback MD/OPS/DC</th>
+            <th scope="col" class="feedback-column">Feedback IC</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="feedback-column">Reason</th>
+        </tr>
+    </thead>
+    <tbody>
+        @{
+            var index = 1;
+            string c;
+        }
+        @foreach (var v in details)
+        {
+            c = "";
+            @if (v.IdStatus == 3)
+            {
+                c = "lightgreen";
+            }
+            else if (v.IdStatus == 2)
+            {
+                c = "yellow";
+            }
+            else
+            {
+                c = "white";
+            }
+            <tr style="color: black; background-color: @c">
+                <th scope="row">@index</th>
+                <td>@headers.IdCode</td>
+                <td>@v.Id</td>
+                <td>@v.SiteCode</td>
+                <td>@v.SiteName</td>
+                <td>@v.Category</td>
+                <td>@v.MasterBrand</td>
+                <td>@v.ItemCode</td>
+                <td class="description-column">@v.Description</td>
+                <td>@($"{v.Quantity:N0}")</td>
+                <td>@($"{v.Value:N0}")</td>
+                <td>@v.Groups</td>
+                <td class="remarks-column">@v.RemarkFromIC</td>
+                @if (v.RemarkFromIC.ToString() != "" && v.Feedback.ToString() == "" && v.IdStatus == 1)
+                {
+                    <td class="feedback-column">
+                        <button type="button" class="btn btn-primary" style="margin-top:5px;margin-left:6px; margin-bottom:7px; font-size:12px; padding-top:4px; padding-bottom:4px;" @onclick="@(()=>PopUpUpdates(true, v.Id))">Update</button>
+                        <button type="button" class="btn btn-danger" style="margin-top:-5px;margin-left:6px; margin-bottom:5px; font-size:12px; padding-top:4px; padding-bottom:4px;" @onclick="@(()=>PopupReject(true, v.Id))">Reject</button>
+                    </td>
+                }
+                else if (v.RemarkFromIC.ToString() == "" && v.Feedback.ToString() == "")
+                {
+                    <td class="feedback-column">
+                        <button type="button" disabled class="btn btn-secondary" style="margin-top:10px;margin-left:6px; margin-bottom:20px; font-size:12px; padding-top:4px; padding-bottom:4px;" @onclick="@(()=>PopUpUpdates(true, v.Id))">Update</button>
+                    </td>
+                }
+                else
+                {
+                    <td class="feedback-column">@v.Feedback</td>
+                }
+
+                <td class="feedback-column">@v.FeedbackIC</td>
+
+                @if (v.IdStatus == 1)
+                {
+                    <td>IC Review</td>
+                }
+                else if (v.IdStatus == 2)
+                {
+                    <td>Feedback MD/OPS/DC</td>
+                }
+                else if (v.IdStatus == 3)
+                {
+                    <td>Done</td>
+                }
+                else if (v.IdStatus == 4)
+                {
+                    <td>Rejected by MD/OPS/DC</td>
+                }
+                else if (v.IdStatus == 5)
+                {
+                    <td>Rejected by IC</td>
+                }
+                <td>@v.Reason</td>
+            </tr>
+            index++;
+        }
+    </tbody>
+</table>
+<br />
+<br />
+
+
+@if (UpdateOutstanding)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Feedback MD</h5>
+                    <button type="button" class="btn-close" @onclick="@(()=> closepopup(false))"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Your Feedback</p>
+                    <textarea class="form-control" style="margin-bottom:10px;" id="exampleFormControlReason" rows="3" @bind="detailpilihan.Feedback"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="@(()=> closepopup(false))">No</button>
+                    <button type="button" class="btn btn-primary" @onclick="@(()=> UpdateIcId(detailpilihan.Id, detailpilihan.Feedback))">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (Reject)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Reason Reject</h5>
+                    <button type="button" class="btn-close" @onclick="@(()=> ClosePopupReject(false))"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Your Feedback</p>
+                    <textarea class="form-control" style="margin-bottom:10px;" id="exampleFormControlReason" rows="3" @bind="detailpilihan.Reason"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="@(()=> ClosePopupReject(false))">No</button>
+                    <button type="button" class="btn btn-primary" @onclick="@(()=> RejectCek(true))">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (RejectConfirm)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmation</h5>
+                    <button type="button" class="btn-close" @onclick="@(() => RejectCek(false))"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to proceed?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="@(() => RejectCek(false))">No</button>
+                    <button type="button" class="btn btn-primary" @onclick="@(()=> RejectIdMD(detailpilihan.Id, detailpilihan.Reason,4))">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}
+
+@code {
+
+}

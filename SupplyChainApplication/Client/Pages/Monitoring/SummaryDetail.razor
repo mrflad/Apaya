@@ -1,0 +1,165 @@
+﻿@using System.Globalization;
+@using Microsoft.AspNetCore.Components.Web
+@using SupplyChainApplication.Client.Services.Monitoring
+@using ClosedXML.Excel
+@using System.IO
+@inject IMonitoringServices Imonitoringservices
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/summarymonitoring/detail"
+@page "/summarymonitoring/detail/{idHead}"
+
+<style>
+    .no-column {
+        width: 10px;
+    }
+
+        .no-column th,
+        .no-column td {
+            width: 10px;
+        }
+
+    .table-bordered {
+        border: 1px solid #dee2e6;
+    }
+
+        .table-bordered th {
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .table-bordered td {
+            border: 1px solid #dee2e6;
+            padding: 8px; /* Optional: Padding for cells */
+            text-align: center;
+            vertical-align: middle;
+        }
+
+    /* Menambahkan kelas khusus untuk kolom yang ingin diperluas */
+    .description-column,
+    .remarks-column,
+    .feedback-column {
+        min-width: 100px;
+        max-width: 200px; /* Optional: Atur sesuai kebutuhan */
+        word-wrap: break-word; /* Untuk memastikan teks yang panjang diperatakan */
+    }
+
+    /* Mengontrol tinggi baris untuk isi kolom tertentu */
+    .description-column,
+    .remarks-column,
+    .feedback-column {
+        min-height: 40px; /* Atur sesuai kebutuhan */
+    }
+
+    .kolom {
+        min-width: 50px;
+        max-width: 110px;
+    }
+
+</style>
+
+<h3>SummaryDetail</h3>
+
+<button type="button" class="btn btn-primary" style="margin-top:10px;margin-left:6px; margin-bottom:20px; font-size:16px; padding-top:4px; padding-bottom:4px;" @onclick="NavigateToOutstandingPage">Back</button>
+<button type="button" class="btn btn-primary" style="margin-top:10px;margin-left:6px; margin-bottom:20px; font-size:16px; padding-top:4px; padding-bottom:4px;" @onclick="@(()=>DownloadFileUpdate(idHead))">Download Template</button>
+<br/>
+
+<table class="table table-bordered">
+    <thead>
+        <tr style="color: white;background-color:#3C3491;">
+            <th scope="col" class="no-column">No</th>
+            <th scope="col" class="kolom">Id Pelaporan</th>
+            <th scope="col" class="kolom">Id Detail</th>
+            <th scope="col" class="kolom">Site Code</th>
+            <th scope="col" class="kolom">Site Name</th>
+            <th scope="col" class="kolom">Category</th>
+            <th scope="col" class="kolom">Master Brand</th>
+            <th scope="col" class="kolom">Item Code</th>
+            <th scope="col" class="description-column">Description</th>
+            <th scope="col" class="kolom">Quantity</th>
+            <th scope="col" class="kolom">Value</th>
+            <th scope="col" class="kolom">Group</th>
+            <th scope="col" class="remarks-column">Remarks From IC</th>
+            <th scope="col" class="feedback-column">Feedback MD/OPS/DC</th>
+            <th scope="col" class="feedback-column">Feedback IC</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="feedback-column">Reason</th>
+        </tr>
+    </thead>
+    <tbody>
+        @{
+            var index = 1;
+            string c;
+        }
+        @foreach (var v in details)
+        {
+            c = "white";
+            @* @if (v.IdStatus == 3)
+            {
+                c = "lightgreen";
+            }
+            else if (v.IdStatus == 2)
+            {
+                c = "yellow";
+            }
+            else
+            {
+                c = "white";
+            } *@
+            <tr style="color: black; background-color: @c">
+                <th scope="row">@index</th>
+                <td>@headers.IdCode</td>
+                <td>@v.Id</td>
+                <td>@v.SiteCode</td>
+                <td>@v.SiteName</td>
+                <td>@v.Category</td>
+                <td>@v.MasterBrand</td>
+                <td>@v.ItemCode</td>
+                <td class="description-column">@v.Description</td>
+                <td>@v.Quantity</td>
+                <td>@v.Value</td>
+                <td>@v.Groups</td>
+                <td class="remarks-column">@v.RemarkFromIC</td>
+                <td class="feedback-column">@v.Feedback</td>
+                <td class="feedback-column">@v.FeedbackIC</td>
+                @if (v.IdStatus == 1)
+                {
+                    <td>IC Review</td>
+                }
+                else if (v.IdStatus == 2)
+                {
+                    <td>Feedback MD/OPS/DC</td>
+                }
+                else if (v.IdStatus == 3)
+                {
+                    <td>Done</td>
+                }
+                else if (v.IdStatus == 4)
+                {
+                    <td>REJECTED By MD/OPS/DC</td>
+                }
+                else if (v.IdStatus == 5)
+                {
+                    <td>REJECTED By IC</td>
+                }
+                <td class="feedback-column">@v.Reason</td>
+            </tr>
+            index++;
+        }
+    </tbody>
+</table>
+<br />
+<br />
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}
+@code {
+
+}

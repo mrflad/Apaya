@@ -12,6 +12,10 @@ namespace SupplyChainApplication.Client.Pages.LoginPages
 {
     public partial class Login : ComponentBase
     {
+        [Parameter]
+        public string PreviousUrl { get; set; }
+
+
         private FacadeUserModule moduleData = new();
         private LoginUser user { get; set; } = new LoginUser();
         private FacadeLogin loginData = new FacadeLogin();
@@ -25,6 +29,7 @@ namespace SupplyChainApplication.Client.Pages.LoginPages
 
         protected override async Task OnInitializedAsync()
         {
+            PreviousUrl = navigate.Uri;
             isLoading = true;
             _jsModule = await JS.InvokeAsync<IJSObjectReference>("import", "./Pages/LoginPages/Login.razor.js");
            
@@ -96,7 +101,15 @@ namespace SupplyChainApplication.Client.Pages.LoginPages
                     sessionStorage.SetItem("SessionId", sessionId);
                     sessionStorage.SetItem("AppV", appV);
 
-                    navigate.NavigateTo("/Index");
+                    if (PreviousUrl.Contains("/outstandingMD/detail/"))
+                    {
+                        navigate.NavigateTo(PreviousUrl);
+                    }
+                    else
+                    {
+                        navigate.NavigateTo("/Index");
+                    }
+                    
                     StateHasChanged();
                 }
                 else

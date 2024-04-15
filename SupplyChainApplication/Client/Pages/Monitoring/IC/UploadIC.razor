@@ -1,0 +1,214 @@
+﻿@using System.Globalization;
+@using Microsoft.AspNetCore.Components.Web
+@using SupplyChainApplication.Client.Services.Monitoring
+@using System.Data
+@using ClosedXML.Excel
+@using System.Collections.Generic
+@inject IMonitoringServices Imonitoringservices
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/UploadIC"
+
+<style>
+    .no-column {
+        width: 10px;
+    }
+
+        .no-column th,
+        .no-column td {
+            width: 10px;
+        }
+
+    .table-bordered {
+        border: 1px solid #dee2e6;
+    }
+
+        .table-bordered th {
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .table-bordered td {
+            border: 1px solid #dee2e6;
+            padding: 8px; /* Optional: Padding for cells */
+            text-align: center;
+            vertical-align: middle;
+        }
+
+    /* Menambahkan kelas khusus untuk kolom yang ingin diperluas */
+    .description-column,
+    .remarks-column,
+    .feedback-column {
+        min-width: 100px;
+        max-width: 200px; /* Optional: Atur sesuai kebutuhan */
+        word-wrap: break-word; /* Untuk memastikan teks yang panjang diperatakan */
+    }
+
+    /* Mengontrol tinggi baris untuk isi kolom tertentu */
+    .description-column,
+    .remarks-column,
+    .feedback-column {
+        min-height: 40px; /* Atur sesuai kebutuhan */
+    }
+
+    .kolom {
+        min-width: 50px;
+        max-width: 110px;
+    }
+
+</style>
+@if (!string.IsNullOrEmpty(alertMessage))
+{
+    <div class="alert alert-danger">
+        @alertMessage
+    </div>
+}
+@if (!string.IsNullOrEmpty(successMessage))
+{
+    <div class="alert alert-success">
+        @successMessage
+    </div>
+}
+
+
+<h3>Template</h3>
+<div class="card">
+    <div class="card-body">
+        <div class="form-group row mb-4">
+            <label for="procedureNoInput" class="col-sm-2 col-form-label">Name :</label>
+            <div class="col-sm-6 d-flex align-items-center">
+                @sender
+            </div>
+        </div>
+        <div class="form-group row mb-3">
+            <label for="procedureNoInput" class="col-sm-2 col-form-label">ADD </label>
+            <div class="col-sm-8">
+                <div class="form-group">
+                    <select class="form-select" id="exampleFormControlSelect1" @bind="@selectedId">
+                        @foreach (var proc in selectEmails)
+                        {
+                            <option value="@proc.Id">@proc.EmailName</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <button type="button" class="btn btn-warning" @onclick="addLine">+</button>
+            </div>
+        </div>
+        <div class="form-group row mb-4">
+            <label for="procedureNoInput" class="col-sm-2 col-form-label">MD/OPS/DC:</label>
+            <div class="col-sm-6">
+                @foreach (var f in recipient)
+                {
+                    <div class="d-flex align-items-center mb-3">
+                        <span>@f.EmailName</span>
+                        <button class="ml-auto btn btn-danger d-flex align-items-center justify-content-center" style="padding: 0; height: 24px; margin-left: 10px;" @onclick="(() => deleteLine(f))">
+                            <i class="oi oi-trash"></i>
+                        </button>
+                    </div>
+                }
+            </div>
+        </div>
+        <button class="btn btn-primary mt-3" @onclick="@(()=>DownloadTempKosong())">Download Template</button>
+    </div>
+</div>
+
+<br/>
+<br/>
+
+
+<h3>Upload</h3>
+<div class="form-container mb-3" style="width:300px;">
+    <label for="exampleFormControlInput1" class="form-label">Upload file  (.xls/.xlsx) max size 5mb</label>
+    <InputFile class="form-control" @key=@(_inputFileId) OnChange="HandleFileSelected" accept=".xls,.xlsx" maxFileSize="5242880" />
+    
+    <br />
+
+    @if (detailList.Count != 0)
+    {
+        <button class="btn btn-primary mt-3" @onclick="@(()=>UploadFile(detailList,header,filelist))">Upload</button>
+        <button class="btn btn-danger mt-3" @onclick="@(()=>ClearFile())">Clear</button>
+    }
+</div>
+
+@if (detailList.Count != 0)
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr style="color: white;background-color:#3C3491;">
+                <th scope="col" class="no-column">No</th>
+                <th scope="col" class="kolom">Site Code</th>
+                <th scope="col" class="kolom">Site Name</th>
+                <th scope="col" class="kolom">Category</th>
+                <th scope="col" class="kolom">Master Brand</th>
+                <th scope="col" class="kolom">Item Code</th>
+                <th scope="col" class="description-column">Description</th>
+                <th scope="col" class="kolom">Quantity</th>
+                <th scope="col" class="kolom">Value</th>
+                <th scope="col" class="kolom">Group</th>
+                <th scope="col" class="remarks-column">Remarks From IC</th>
+                <th scope="col" class="feedback-column">Feedback MD/OPS/DC</th>
+                <th scope="col" class="feedback-column">Feedback IC</th>
+                <th scope="col">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                var index = 1;
+                string c;
+            }
+            @foreach (var v in detailList)
+            {
+                c = "";
+                @if (v.IdStatus == 3)
+                {
+                    c = "lightgreen";
+                }
+                else if (v.IdStatus == 2)
+                {
+                    c = "yellow";
+                }
+                else
+                {
+                    c = "white";
+                }
+                <tr style="color: black;">
+                    <th scope="row">@index</th>
+                    <td>@v.SiteCode</td>
+                    <td>@v.SiteName</td>
+                    <td>@v.Category</td>
+                    <td>@v.MasterBrand</td>
+                    <td>@v.ItemCode</td>
+                    <td class="description-column">@v.Description</td>
+                    <td>@v.Quantity</td>
+                    <td>@v.Value</td>
+                    <td>@v.Groups</td>
+                    <td class="remarks-column">@v.RemarkFromIC</td>
+                    <td class="feedback-column">@v.Feedback</td>
+                    <td class="feedback-column">@v.FeedbackIC</td>
+                    <td></td>
+                </tr>
+                index++;
+            }
+        </tbody>
+    </table>
+    <br/>
+    <br/>
+}
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}
+@code {
+    private IBrowserFile filed;
+    private DataTable dataTabled;
+
+    
+}
