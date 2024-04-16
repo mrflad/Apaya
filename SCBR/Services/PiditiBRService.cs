@@ -172,7 +172,8 @@ namespace SCBR.Services
 
             using (QRCodeGenerator qrGenerator = new QRCodeGenerator())
             {
-                using (QRCodeData qrCodeData = qrGenerator.CreateQrCode($"Initial: {initial}, WaveNumbers: {combinedWaveNumbers}", QRCodeGenerator.ECCLevel.Q))
+                //using (QRCodeData qrCodeData = qrGenerator.CreateQrCode($"Initial: {initial}, WaveNumbers: {combinedWaveNumbers}", QRCodeGenerator.ECCLevel.Q))
+                using (QRCodeData qrCodeData = qrGenerator.CreateQrCode($"{initial}", QRCodeGenerator.ECCLevel.Q))
                 {
                     using (QRCode qrCode = new QRCode(qrCodeData))
                     {
