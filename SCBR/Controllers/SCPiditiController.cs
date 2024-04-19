@@ -348,11 +348,12 @@ namespace SCBR.Controllers
             dataTable.Columns.Add("AdjustedQtyPicklist", typeof(int));
             dataTable.Columns.Add("Diferent", typeof(int));
             dataTable.Columns.Add("Lottable2", typeof(string));
+            dataTable.Columns.Add("NoContainer", typeof(string));
 
             // Mengisi data ke DataTable
             foreach (var item in data)
             {
-                dataTable.Rows.Add(item.WaveNumber, item.ShipmentId, item.ItemNo, item.Description, item.InternalShipmentNumber, item.OriginalTotalQtyPicklist, item.AdjustedQtyPicklist, item.Diferent, item.Lottable2);
+                dataTable.Rows.Add(item.WaveNumber, item.ShipmentId, item.ItemNo, item.Description, item.InternalShipmentNumber, item.OriginalTotalQtyPicklist, item.AdjustedQtyPicklist, item.Diferent, item.Lottable2, item.NoContainer);
             }
 
             return dataTable;
@@ -436,10 +437,11 @@ namespace SCBR.Controllers
 
             dataTable.Columns.Add("Initial", typeof(string));
             dataTable.Columns.Add("WaveNumber", typeof(string));
+            dataTable.Columns.Add("ToSiteName", typeof(string));
 
             foreach (var item in data)
             {
-                dataTable.Rows.Add(item.Initial, item.WaveNumber);
+                dataTable.Rows.Add(item.Initial, item.WaveNumber, item.ToSiteName);
             }
 
             return dataTable;
@@ -501,10 +503,11 @@ namespace SCBR.Controllers
             dataTable.Columns.Add("Description", typeof(string));
             dataTable.Columns.Add("Lottable2", typeof(string));
             dataTable.Columns.Add("UOM", typeof(string));
+            dataTable.Columns.Add("ToSiteName", typeof(string));
 
             foreach (var item in data)
             {
-                dataTable.Rows.Add(item.NoKoli, item.DepartureSite, item.ItemNo, item.Description, item.Lottable2,item.UOM);
+                dataTable.Rows.Add(item.NoKoli, item.DepartureSite, item.ItemNo, item.Description, item.Lottable2,item.UOM, item.ToSiteName);
             }
 
             return dataTable;

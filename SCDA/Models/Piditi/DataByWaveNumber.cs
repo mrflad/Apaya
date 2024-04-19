@@ -11,6 +11,8 @@
         public string Lottable2 { get; set; }
 
         public string UOM { get; set; }
+
+        public string ToSiteName { get; set; }
     }
 
 }

@@ -117,40 +117,40 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
          item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true);
 
 
-        private void NextPage()
-        {
-            if (CanNext)
-            {
-                currentPage++;
-                UpdateGroupedFileResults();
-            }
-        }
+        //private void NextPage()
+        //{
+        //    if (CanNext)
+        //    {
+        //        currentPage++;
+        //        UpdateGroupedFileResults();
+        //    }
+        //}
 
-        private void PrevPage()
-        {
-            if (CanPrev)
-            {
-                currentPage--;
-                UpdateGroupedFileResults();
-            }
-        }
+        //private void PrevPage()
+        //{
+        //    if (CanPrev)
+        //    {
+        //        currentPage--;
+        //        UpdateGroupedFileResults();
+        //    }
+        //}
 
-        private bool CanNext => currentPage < totalPages;
-        private bool CanPrev => currentPage > 1;
+        //private bool CanNext => currentPage < totalPages;
+        //private bool CanPrev => currentPage > 1;
 
 
 
-        public int totalItems
-        {
-            get => _totalItems;
-            private set => _totalItems = value;
-        }
+        //public int totalItems
+        //{
+        //    get => _totalItems;
+        //    private set => _totalItems = value;
+        //}
 
-        public int totalPages
-        {
-            get => _totalPages;
-            private set => _totalPages = value;
-        }
+        //public int totalPages
+        //{
+        //    get => _totalPages;
+        //    private set => _totalPages = value;
+        //}
 
 
         public void NavigateToReconsileDC(string initial)
@@ -205,8 +205,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             groupedFileResults = paginatedData;
 
             // Update totalItems after filtering to ensure correct pagination calculation
-            totalItems = filteredData.Count();
-            totalPages = (int)Math.Ceiling((decimal)totalItems / pageSize);
+            //totalItems = filteredData.Count();
+            //totalPages = (int)Math.Ceiling((decimal)totalItems / pageSize);
         }
 
 

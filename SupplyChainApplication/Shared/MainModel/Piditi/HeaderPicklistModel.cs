@@ -4,6 +4,7 @@
     {
         public string Initial { get; set; }
         public string WaveNumber { get; set; }
+        public string ToSiteName { get; set; }
     }
 
 }

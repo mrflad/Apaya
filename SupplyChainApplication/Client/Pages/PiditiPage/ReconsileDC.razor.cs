@@ -159,6 +159,53 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
+
+        //public async Task ViewSelectedDetails()
+        //{
+        //    isLoading = true;
+        //    DetailData.Clear();
+        //    bool isDataFound = false;
+        //    foreach (var item in selectedItems)
+        //    {
+        //        string waveNumberDecimal = item.Initial.ToString();
+        //        string lotts = item.Lottable2.ToString();
+
+        //        var dataFound = await ViewDetail(decimal.Parse(item.ItemNo), waveNumberDecimal, lotts, item.NoContainer);
+        //        if (dataFound)
+        //        {
+        //            isDataFound = true;
+        //        }
+        //    }
+
+        //    if (isDataFound)
+        //    {
+        //        IsDetailPopupVisible = true;
+        //    }
+        //    else
+        //    {
+        //        isDataNotFoundVisible = true; 
+        //    }
+        //    isLoading = false;
+        //}
+
+
+
+        //public async Task<bool> ViewDetail(decimal itemNo, string initials, string lotts, string noContainer)
+        //{
+        //    var result = await PiditiService.GetDetailDataByItemNoAndWaveNumber(token, itemNo, initials, Convert.ToInt32(loginService.activeUser.location), lotts);
+        //    if (result.isSuccess && result.Data != null && result.Data.Any())
+        //    {
+        //        foreach (var data in result.Data)
+        //        { 
+        //            data.NoContainer = noContainer;
+        //        }
+
+        //        DetailData.AddRange(result.Data);
+        //        return true;
+        //    }
+        //    return false;
+        //}
+
         public async Task ViewSelectedDetails()
         {
             isLoading = true;
@@ -167,9 +214,11 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             foreach (var item in selectedItems)
             {
                 string waveNumberDecimal = item.Initial.ToString();
-                string lotts = item.Lottable2.ToString();
+                string lotts = item.Lottable2?.ToString() ?? "";
 
-                var dataFound = await ViewDetail(decimal.Parse(item.ItemNo), waveNumberDecimal, lotts, item.NoContainer);
+
+
+                var dataFound = await ViewDetail(decimal.Parse(item.ItemNo), waveNumberDecimal, Convert.ToInt32(loginService.activeUser.location), lotts);
                 if (dataFound)
                 {
                     isDataFound = true;
@@ -182,23 +231,22 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
             else
             {
-                isDataNotFoundVisible = true; 
+                isDataNotFoundVisible = true;
             }
             isLoading = false;
         }
 
 
 
-        public async Task<bool> ViewDetail(decimal itemNo, string initials, string lotts, string noContainer)
+        public async Task<bool> ViewDetail(decimal itemNo, string initials, Int32 IdSite, string lottable2)
         {
-            var result = await PiditiService.GetDetailDataByItemNoAndWaveNumber(token, itemNo, initials, Convert.ToInt32(loginService.activeUser.location), lotts);
+            // Mengganti nilai null atau string kosong dengan string kosong secara eksplisit
+
+            lottable2 = Base64Encode(lottable2);
+
+            var result = await PiditiService.GetDetailDataByItemNoAndWaveNumber(token, itemNo, initials, Convert.ToInt32(loginService.activeUser.location), lottable2);
             if (result.isSuccess && result.Data != null && result.Data.Any())
             {
-                foreach (var data in result.Data)
-                { 
-                    data.NoContainer = noContainer;
-                }
-
                 DetailData.AddRange(result.Data);
                 return true;
             }
