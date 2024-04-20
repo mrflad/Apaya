@@ -3,6 +3,7 @@ using SupplyChainApplication.Shared.MainModel.Piditi;
 using SupplyChainApplication.Client.Services.PiditiServices;
 using Microsoft.JSInterop;
 using SupplyChainApplication.Shared.DbModel;
+using DocumentFormat.OpenXml.Office2010.Drawing.Charts;
 
 namespace SupplyChainApplication.Client.Pages.PiditiPage
 {
@@ -51,6 +52,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private string reasonnya; // Untuk menyimpan edited QTY
         private string reason; // Untuk menyimpan edited QTY
 
+        private string reasonnyaReject;
+
 
         private bool isHistoryPopupVisible = false;
         private List<HistoryEditPicklistModel> historyData;
@@ -59,7 +62,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private int selectedIdDetailPicklist;
 
         public string token;
-
+        private bool isRejectApprove = false;
+        private bool isModalVisible = false;
 
         protected override async Task OnInitializedAsync()
         {
@@ -108,6 +112,95 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
         }
 
+
+        private void ConfirmSelected()
+        {
+            isRejectApprove = true;
+            isModalVisible = true;
+
+            StateHasChanged();
+        }
+
+        private void OpenRejectPopupForSelected()
+        {
+            isRejectApprove = false;
+            isModalVisible = true;
+
+            StateHasChanged();
+
+        }
+
+        private async Task SaveEditReject()
+        {
+            if (string.IsNullOrWhiteSpace(reasonnyaReject))
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "Alasan harus diisi.");
+                return;
+            }
+            var updateModel = new AllUpdateModelcs
+            {
+
+                Reasonnya = reasonnyaReject,
+                Initial = Initial
+            };
+
+            QueryModel<AllUpdateModelcs> acong = new QueryModel<AllUpdateModelcs>();
+            acong = new QueryModel<AllUpdateModelcs>();
+            acong.Data = new AllUpdateModelcs();
+            acong.Data = updateModel;
+            acong.userEmail = loginService.activeUser.userName.ToString();
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+            var result = await PiditiService.UpdatePicklistStatus(token, acong);
+
+            if (result.isSuccess)
+            {
+                isModalVisible = false;
+                message = "Data successfully updated.";
+                showMessageModal = true;
+                await OnInitializedAsync();
+            }
+            else
+            {
+                message = "Error occurred: " + result.ErrorMessage;
+                showMessageModal = true;
+            }
+        }
+
+        private async Task SaveEditApproved()
+        {
+            var updateModel = new AllApprovedModelcs
+            {
+
+
+                Initial = Initial
+            };
+
+            QueryModel<AllApprovedModelcs> acong = new QueryModel<AllApprovedModelcs>();
+            acong = new QueryModel<AllApprovedModelcs>();
+            acong.Data = new AllApprovedModelcs();
+            acong.Data = updateModel;
+            acong.userEmail = loginService.activeUser.userName.ToString();
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+
+            var result = await PiditiService.UpdateApprovedStatus(token, acong);
+
+            if (result.isSuccess)
+            {
+                isModalVisible = false;
+                await JSRuntime.InvokeVoidAsync("alert", "Data successfully updated.");
+                await OnInitializedAsync();
+            }
+            else
+            {
+                isModalVisible = false;
+                await JSRuntime.InvokeVoidAsync("alert", "Error occurred: " + result.ErrorMessage);
+                await OnInitializedAsync();
+            }
+        }
 
         private void GetDataDO(string dataURL)
         {
@@ -218,7 +311,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
-                var dataFound = await ViewDetail(decimal.Parse(item.ItemNo), waveNumberDecimal, Convert.ToInt32(loginService.activeUser.location), lotts);
+                var dataFound = await ViewDetail(decimal.Parse(item.ItemNo), waveNumberDecimal, Convert.ToInt32(loginService.activeUser.location), lotts, item.NoContainer);
                 if (dataFound)
                 {
                     isDataFound = true;
@@ -238,7 +331,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
-        public async Task<bool> ViewDetail(decimal itemNo, string initials, Int32 IdSite, string lottable2)
+        public async Task<bool> ViewDetail(decimal itemNo, string initials, Int32 IdSite, string lottable2, string noContainer)
         {
             // Mengganti nilai null atau string kosong dengan string kosong secara eksplisit
 
@@ -247,6 +340,11 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             var result = await PiditiService.GetDetailDataByItemNoAndWaveNumber(token, itemNo, initials, Convert.ToInt32(loginService.activeUser.location), lottable2);
             if (result.isSuccess && result.Data != null && result.Data.Any())
             {
+                foreach (var data in result.Data)
+                {
+                    data.NoContainer = noContainer;
+                }
+
                 DetailData.AddRange(result.Data);
                 return true;
             }

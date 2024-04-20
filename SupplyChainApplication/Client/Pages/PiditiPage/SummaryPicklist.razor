@@ -58,7 +58,7 @@
                         <th scope="col">Wave Number</th>
                         <th scope="col">To Site Name</th>
                         <th scope="col">Status</th>
-                        <th scope="col">Status Packing</th>
+            @*            <th scope="col">Status Packing</th>*@
                         <th scope="col">Tanggal Proses</th>
                         <th scope="col"hidden>IdStatus</th>
                        
@@ -80,15 +80,7 @@
                                 </td>
                                
 
-                                <td>
-                                <td>
-                                @(group.FirstOrDefault()?.IsBalanced == true ? "Selesai" : "Proses")
-
-
-                                 @*    <p style="color:white; cursor:pointer" @onclick="() => FetchHistory(group.Key)">*History*</p> *@
-                                </td>
-
-                                </td>
+                         
                                 <td>@group.FirstOrDefault()?.AuditDateTime</td>
                                 <td hidden>@group.FirstOrDefault()?.IdStatus</td>
                                 <td class="text-center">

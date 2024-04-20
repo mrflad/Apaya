@@ -482,8 +482,9 @@ namespace SCDA.Services
         internal DataTable GetDetailDataByItemNoAndWaveNumber(string _conString, decimal itemNo, string initials, Int32 IdSite, string lotts)
         {
 			lotts = lotts.Replace("lottsnya", "");
+            lotts = Base64Decode(lotts);
 
-			DataTable data = new DataTable();
+            DataTable data = new DataTable();
             using (SqlConnection con = new SqlConnection(_conString))
             {
                 con.Open();

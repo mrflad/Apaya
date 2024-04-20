@@ -42,24 +42,24 @@ namespace SCBR.Controllers
 
                 if (result.isSuccess && result.Data != null && result.Data.Any())
                 {
-                    foreach (var data in result.Data)
-                    {
-                        var resultRecon = await _http.GetFromJsonAsync<ResultModel<List<ReconciledDC>>>($"api/PiditiDA/GetReconciledDCHeader/{data.DepartureSite}/{data.Initial}");
+                    //foreach (var data in result.Data)
+                    //{
+                    //    var resultRecon = await _http.GetFromJsonAsync<ResultModel<List<ReconciledDC>>>($"api/PiditiDA/GetReconciledDCHeader/{data.DepartureSite}/{data.Initial}");
 
-                        if (resultRecon.isSuccess && resultRecon.Data != null)
-                        {
-                            bool isBalanced = PiditiBRService.CalculateBalance(ConvertToDataTable(resultRecon.Data));
+                    //    if (resultRecon.isSuccess && resultRecon.Data != null)
+                    //    {
+                    //        bool isBalanced = PiditiBRService.CalculateBalance(ConvertToDataTable(resultRecon.Data));
 
-                            // Update IsBalanced untuk setiap item dalam ReconciledDC
-                            foreach (var item in result.Data)
-                            {
-                                if (item.Initial == data.Initial)
-                                {
-                                    item.IsBalanced = isBalanced;
-                                }
-                            }
-                        }
-                    }
+                    //        // Update IsBalanced untuk setiap item dalam ReconciledDC
+                    //        foreach (var item in result.Data)
+                    //        {
+                    //            if (item.Initial == data.Initial)
+                    //            {
+                    //                item.IsBalanced = isBalanced;
+                    //            }
+                    //        }
+                    //    }
+                    //}
                     res.Data = result.Data;
                 }
                 else
@@ -1416,15 +1416,34 @@ namespace SCBR.Controllers
 
             try
             {
-                var result = await _http.PostAsJsonAsync<QueryModel<AllApprovedModelcs>>($"api/PiditiDA/UpdateApprovedStatus", File);
+                var resultRecon = await _http.GetFromJsonAsync<ResultModel<List<ReconciledDC>>>($"api/PiditiDA/GetReconciledDCHeader/{File.locationid}/{File.Data.Initial}");
 
-                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<AllApprovedModelcs>>>();
-                res.Data = respBody.Data;
-                res.isSuccess = respBody.isSuccess;
-                res.ErrorCode = respBody.ErrorCode;
-                res.ErrorMessage = respBody.ErrorMessage;
+                if (resultRecon.isSuccess && resultRecon.Data != null)
+                {
+                    bool isBalanced = PiditiBRService.CalculateBalance(ConvertToDataTable(resultRecon.Data));
 
-                actionResult = Ok(res);
+                    if (isBalanced == true)
+                    {
+                        var result = await _http.PostAsJsonAsync<QueryModel<AllApprovedModelcs>>($"api/PiditiDA/UpdateApprovedStatus", File);
+
+                        var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<AllApprovedModelcs>>>();
+                        res.Data = respBody.Data;
+                        res.isSuccess = respBody.isSuccess;
+                        res.ErrorCode = respBody.ErrorCode;
+                        res.ErrorMessage = respBody.ErrorMessage;
+
+                        actionResult = Ok(res);
+                    }
+                    else
+                    {
+                        res.Data = null;
+                        res.isSuccess = false;
+                        res.ErrorCode = "01";
+                        res.ErrorMessage = "Data Belum Selesai";
+
+                        actionResult = Ok(res);
+                    }
+                }
             }
             catch (Exception ex)
             {
