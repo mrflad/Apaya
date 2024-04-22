@@ -137,65 +137,67 @@
 
 @if (detailList.Count != 0)
 {
-    <table class="table table-bordered">
-        <thead>
-            <tr style="color: white;background-color:#3C3491;">
-                <th scope="col" class="no-column">No</th>
-                <th scope="col" class="kolom">Site Code</th>
-                <th scope="col" class="kolom">Site Name</th>
-                <th scope="col" class="kolom">Category</th>
-                <th scope="col" class="kolom">Master Brand</th>
-                <th scope="col" class="kolom">Item Code</th>
-                <th scope="col" class="description-column">Description</th>
-                <th scope="col" class="kolom">Quantity</th>
-                <th scope="col" class="kolom">Value</th>
-                <th scope="col" class="kolom">Group</th>
-                <th scope="col" class="remarks-column">Remarks From IC</th>
-                <th scope="col" class="feedback-column">Feedback MD/OPS/DC</th>
-                <th scope="col" class="feedback-column">Feedback IC</th>
-                <th scope="col">Status</th>
-            </tr>
-        </thead>
-        <tbody>
-            @{
-                var index = 1;
-                string c;
-            }
-            @foreach (var v in detailList)
-            {
-                c = "";
-                @if (v.IdStatus == 3)
-                {
-                    c = "lightgreen";
-                }
-                else if (v.IdStatus == 2)
-                {
-                    c = "yellow";
-                }
-                else
-                {
-                    c = "white";
-                }
-                <tr style="color: black;">
-                    <th scope="row">@index</th>
-                    <td>@v.SiteCode</td>
-                    <td>@v.SiteName</td>
-                    <td>@v.Category</td>
-                    <td>@v.MasterBrand</td>
-                    <td>@v.ItemCode</td>
-                    <td class="description-column">@v.Description</td>
-                    <td>@v.Quantity</td>
-                    <td>@v.Value</td>
-                    <td>@v.Groups</td>
-                    <td class="remarks-column">@v.RemarkFromIC</td>
-                    <td class="feedback-column">@v.Feedback</td>
-                    <td class="feedback-column">@v.FeedbackIC</td>
-                    <td></td>
+    <div style="overflow-x: auto; max-width: 1200px;">
+        <table class="table table-bordered">
+            <thead>
+                <tr style="color: white;background-color:#3C3491;">
+                    <th scope="col" class="no-column">No</th>
+                    <th scope="col" class="kolom">Site Code</th>
+                    <th scope="col" class="kolom">Site Name</th>
+                    <th scope="col" class="kolom">Category</th>
+                    <th scope="col" class="kolom">Master Brand</th>
+                    <th scope="col" class="kolom">Item Code</th>
+                    <th scope="col" class="description-column">Description</th>
+                    <th scope="col" class="kolom">Quantity</th>
+                    <th scope="col" class="kolom">Value</th>
+                    <th scope="col" class="kolom">Group</th>
+                    <th scope="col" class="remarks-column">Remarks From IC</th>
+                    <th scope="col" class="feedback-column">Feedback MD/OPS/DC</th>
+                    <th scope="col" class="feedback-column">Feedback IC</th>
+                    <th scope="col">Status</th>
                 </tr>
-                index++;
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @{
+                    var index = 1;
+                    string c;
+                }
+                @foreach (var v in detailList)
+                {
+                    c = "";
+                    @if (v.IdStatus == 3)
+                    {
+                        c = "lightgreen";
+                    }
+                    else if (v.IdStatus == 2)
+                    {
+                        c = "yellow";
+                    }
+                    else
+                    {
+                        c = "white";
+                    }
+                    <tr style="color: black;">
+                        <th scope="row">@index</th>
+                        <td>@v.SiteCode</td>
+                        <td>@v.SiteName</td>
+                        <td>@v.Category</td>
+                        <td>@v.MasterBrand</td>
+                        <td>@v.ItemCode</td>
+                        <td class="description-column">@v.Description</td>
+                        <td>@v.Quantity</td>
+                        <td>@v.Value</td>
+                        <td>@v.Groups</td>
+                        <td class="remarks-column">@v.RemarkFromIC</td>
+                        <td class="feedback-column">@v.Feedback</td>
+                        <td class="feedback-column">@v.FeedbackIC</td>
+                        <td></td>
+                    </tr>
+                    index++;
+                }
+            </tbody>
+        </table>
+    </div>
     <br/>
     <br/>
 }

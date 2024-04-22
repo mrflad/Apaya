@@ -6,6 +6,10 @@ using SupplyChainApplication.Shared.MainModel.Monitoring;
 using SupplyChainApplication.Shared.MainModel.Stream;
 using SupplyChainApplication.Shared.MainModel.Login;
 using System.Net.Http.Json;
+using AntDesign;
+using Newtonsoft.Json.Linq;
+using Header = SupplyChainApplication.Shared.MainModel.Monitoring.Header;
+using Message = SupplyChainApplication.Shared.MainModel.Monitoring.Message;
 
 namespace SupplyChainApplication.Server.Controllers
 {
@@ -1232,6 +1236,75 @@ namespace SupplyChainApplication.Server.Controllers
 
                 actionResult = BadRequest(ex);
             }
+            return actionResult;
+        }
+
+        [HttpPost("GetMasterFeedback")]
+        public async Task<IActionResult> GetMasterFeedback([FromHeader(Name = "Authorization")] string token, QueryModel<Id> File)
+        {
+            IActionResult actionResult = null;
+            ResultModel<List<MasterFeedback>> res = new ResultModel<List<MasterFeedback>>();
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+
+                var result = await _http.PostAsJsonAsync<QueryModel<Id>>("api/MonitoringFacade/GetMasterFeedback", File);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<MasterFeedback>>>();
+
+                res.Data = respBody.Data;
+
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch(Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(ex);
+            }
+
+            return actionResult;
+        }
+
+        [HttpPost("DownloadReportSummarybyDate")]
+        public async Task<IActionResult> DownloadReportSummarybyDate([FromHeader(Name = "Authorization")] string token, QueryModel<ReqDS> File)
+        {
+            IActionResult actionResult = null;
+            ResultModel<byte[]> res = new ResultModel<byte[]>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+
+                var result = await _http.PostAsJsonAsync<QueryModel<ReqDS>>("api/MonitoringFacade/DownloadReportSummarybyDate", File);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<byte[]>>();
+
+                res.Data = respBody.Data;
+
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch(Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
             return actionResult;
         }
     }

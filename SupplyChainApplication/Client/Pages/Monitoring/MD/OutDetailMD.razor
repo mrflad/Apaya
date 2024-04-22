@@ -77,113 +77,116 @@
 <button type="button" class="btn btn-primary" style="margin-top:10px;margin-left:6px; margin-bottom:20px; font-size:16px; padding-top:4px; padding-bottom:4px;" @onclick="@(()=>DownloadFileUpdate(idHead, 1))">Download Template</button>
 <button type="button" class="btn btn-primary" style="margin-top:10px;margin-left:6px; margin-bottom:20px; font-size:16px; padding-top:4px; padding-bottom:4px;" @onclick="@(()=>DirectUpload(idHead))">Update by upload</button>
 
-<table class="table table-bordered">
-    <thead>
-        <tr style="color: white;background-color:#3C3491;">
-            <th scope="col" class="no-column">No</th>
-            <th scope="col" class="kolom">Id Pelaporan</th>
-            <th scope="col" class="kolom">Id Detail</th>
-            <th scope="col" class="kolom">Site Code</th>
-            <th scope="col" class="kolom">Site Name</th>
-            <th scope="col" class="kolom">Category</th>
-            <th scope="col" class="kolom">Master Brand</th>
-            <th scope="col" class="kolom">Item Code</th>
-            <th scope="col" class="description-column">Description</th>
-            <th scope="col" class="kolom">Quantity</th>
-            <th scope="col" class="kolom">Value</th>
-            <th scope="col" class="kolom">Group</th>
-            <th scope="col" class="remarks-column">Remarks From IC</th>
-            <th scope="col" class="feedback-column">Feedback MD/OPS/DC</th>
-            <th scope="col" class="feedback-column">Feedback IC</th>
-            <th scope="col">Status</th>
-            <th scope="col" class="feedback-column">Reason</th>
-        </tr>
-    </thead>
-    <tbody>
-        @{
-            var index = 1;
-            string c;
-        }
-        @foreach (var v in details)
-        {
-            c = "";
-            @if (v.IdStatus == 3)
-            {
-                c = "lightgreen";
+<div style="overflow-x: auto; max-width: 1200px;">
+    <table class="table table-bordered">
+        <thead>
+            <tr style="color: white;background-color:#3C3491;">
+                <th scope="col" class="no-column">No</th>
+                @* <th scope="col" class="kolom">Id Pelaporan</th>
+                <th scope="col" class="kolom">Id Detail</th>
+                <th scope="col" class="kolom">Site Code</th> *@
+                <th scope="col" class="kolom">Site Name</th>
+                <th scope="col" class="kolom">Category</th>
+                <th scope="col" class="kolom">Master Brand</th>
+                <th scope="col" class="kolom">Item Code</th>
+                <th scope="col" class="description-column">Description</th>
+                <th scope="col" class="kolom">Quantity</th>
+                <th scope="col" class="kolom">Value</th>
+                <th scope="col" class="kolom">Group</th>
+                <th scope="col" class="remarks-column">Remarks From IC</th>
+                <th scope="col" class="feedback-column">Feedback MD/OPS/DC</th>
+                <th scope="col" class="feedback-column">Feedback IC</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="feedback-column">Reason</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                var index = 1;
+                string c;
             }
-            else if (v.IdStatus == 2)
+            @foreach (var v in details)
             {
-                c = "yellow";
-            }
-            else
-            {
-                c = "white";
-            }
-            <tr style="color: black; background-color: @c">
-                <th scope="row">@index</th>
-                <td>@headers.IdCode</td>
-                <td>@v.Id</td>
-                <td>@v.SiteCode</td>
-                <td>@v.SiteName</td>
-                <td>@v.Category</td>
-                <td>@v.MasterBrand</td>
-                <td>@v.ItemCode</td>
-                <td class="description-column">@v.Description</td>
-                <td>@($"{v.Quantity:N0}")</td>
-                <td>@($"{v.Value:N0}")</td>
-                <td>@v.Groups</td>
-                <td class="remarks-column">@v.RemarkFromIC</td>
-                @if (v.RemarkFromIC.ToString() != "" && v.Feedback.ToString() == "" && v.IdStatus == 1)
+                c = "";
+                @if (v.IdStatus == 3)
                 {
-                    <td class="feedback-column">
-                        <button type="button" class="btn btn-primary" style="margin-top:5px;margin-left:6px; margin-bottom:7px; font-size:12px; padding-top:4px; padding-bottom:4px;" @onclick="@(()=>PopUpUpdates(true, v.Id))">Update</button>
-                        <button type="button" class="btn btn-danger" style="margin-top:-5px;margin-left:6px; margin-bottom:5px; font-size:12px; padding-top:4px; padding-bottom:4px;" @onclick="@(()=>PopupReject(true, v.Id))">Reject</button>
-                    </td>
-                }
-                else if (v.RemarkFromIC.ToString() == "" && v.Feedback.ToString() == "")
-                {
-                    <td class="feedback-column">
-                        <button type="button" disabled class="btn btn-secondary" style="margin-top:10px;margin-left:6px; margin-bottom:20px; font-size:12px; padding-top:4px; padding-bottom:4px;" @onclick="@(()=>PopUpUpdates(true, v.Id))">Update</button>
-                    </td>
-                }
-                else
-                {
-                    <td class="feedback-column">@v.Feedback</td>
-                }
-
-                <td class="feedback-column">@v.FeedbackIC</td>
-
-                @if (v.IdStatus == 1)
-                {
-                    <td>IC Review</td>
+                    c = "lightgreen";
                 }
                 else if (v.IdStatus == 2)
                 {
-                    <td>Feedback MD/OPS/DC</td>
+                    c = "yellow";
                 }
-                else if (v.IdStatus == 3)
+                else
                 {
-                    <td>Done</td>
+                    c = "white";
                 }
-                else if (v.IdStatus == 4)
-                {
-                    <td>Rejected by MD/OPS/DC</td>
-                }
-                else if (v.IdStatus == 5)
-                {
-                    <td>Rejected by IC</td>
-                }
-                <td>@v.Reason</td>
-            </tr>
-            index++;
-        }
-    </tbody>
-</table>
+                <tr style="color: black; background-color: @c">
+                    <th scope="row">@index</th>
+                    @* <td>@headers.IdCode</td>
+                    <td>@v.Id</td>
+                    <td>@v.SiteCode</td> *@
+                    <td>@v.SiteName</td>
+                    <td>@v.Category</td>
+                    <td>@v.MasterBrand</td>
+                    <td>@v.ItemCode</td>
+                    <td class="description-column">@v.Description</td>
+                    <td>@($"{v.Quantity:N0}")</td>
+                    <td>@($"{v.Value:N0}")</td>
+                    <td>@v.Groups</td>
+                    <td class="remarks-column">@v.RemarkFromIC</td>
+                    @if (v.RemarkFromIC.ToString() != "" && v.Feedback.ToString() == "" && v.IdStatus == 1)
+                    {
+                        <td class="feedback-column">
+                            <button type="button" class="btn btn-primary" style="margin-top:5px;margin-left:6px; margin-bottom:7px; font-size:12px; padding-top:4px; padding-bottom:4px;" @onclick="@(()=>PopUpUpdates(true, v.Id))">Update</button>
+                            <button type="button" class="btn btn-danger" style="margin-top:-5px;margin-left:6px; margin-bottom:5px; font-size:12px; padding-top:4px; padding-bottom:4px;" @onclick="@(()=>PopupReject(true, v.Id))">Reject</button>
+                        </td>
+                    }
+                    else if (v.RemarkFromIC.ToString() == "" && v.Feedback.ToString() == "")
+                    {
+                        <td class="feedback-column">
+                            <button type="button" disabled class="btn btn-secondary" style="margin-top:10px;margin-left:6px; margin-bottom:20px; font-size:12px; padding-top:4px; padding-bottom:4px;" @onclick="@(()=>PopUpUpdates(true, v.Id))">Update</button>
+                        </td>
+                    }
+                    else
+                    {
+                        <td class="feedback-column">@v.Feedback</td>
+                    }
+
+                    <td class="feedback-column">@v.FeedbackIC</td>
+
+                    @if (v.IdStatus == 1)
+                    {
+                        <td @onclick="@(()=>showstat(v.Id))" style="cursor: pointer;">IC Review</td>
+                    }
+                    else if (v.IdStatus == 2)
+                    {
+                        <td @onclick="@(()=>showstat(v.Id))" style="cursor: pointer;">Feedback MD/OPS/DC</td>
+                    }
+                    else if (v.IdStatus == 3)
+                    {
+                        <td @onclick="@(()=>showstat(v.Id))" style="cursor: pointer;"> Done</td>
+                    }
+                    else if (v.IdStatus == 4)
+                    {
+                        <td @onclick="@(()=>showstat(v.Id))" style="cursor: pointer;">Rejected by MD/OPS/DC</td>
+                    }
+                    else if (v.IdStatus == 5)
+                    {
+                        <td @onclick="@(()=>showstat(v.Id))" style="cursor: pointer;">Rejected by IC</td>
+                    }
+                    <td>@v.Reason</td>
+                </tr>
+                index++;
+            }
+        </tbody>
+    </table>
+</div>
+
 <br />
 <br />
 
 
-@if (UpdateOutstanding)
+@* @if (UpdateOutstanding)
 {
     <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
         <div class="modal-dialog" role="document">
@@ -203,7 +206,37 @@
             </div>
         </div>
     </div>
+} *@
+
+@if (UpdateOutstanding)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Feedback MD</h5>
+                    <button type="button" class="btn-close" @onclick="@(()=> closeupdateoutstanding())"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Your Feedback</p>
+                    <select class="form-select" id="exampleFormControlReason" @bind="detailpilihan.Feedback">
+                        <option value="">--Select your feedback--</option>
+                        @foreach (var yektotampan in masterFeedback)
+                        {
+                            <option value="@yektotampan.Description">@yektotampan.Description</option>
+                        }
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="@(()=> closeupdateoutstanding())">No</button>
+                    <button type="button" class="btn btn-primary" @onclick="@(()=> UpdateIcId(detailpilihan.Id, detailpilihan.Feedback))">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
 }
+
+
 
 @if (Reject)
 {
@@ -246,6 +279,69 @@
             </div>
         </div>
     </div>
+}
+
+@if (popupstat)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Show Stat</h5>
+                    <button type="button" class="btn-close" @onclick="@(() => Closeshowstat())"></button>
+                </div>
+                <div class="modal-body" style="overflow: auto;">
+                    <div style="max-height: 200px; overflow-y: auto;">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Status</th>
+                                    <th>Editor</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var zx in historyStat)
+                                {
+                                    <tr>
+                                        
+                                        @if(zx.IdStatus == 1){
+                                            <td>IC Review</td>
+                                        }
+                                        else if (zx.IdStatus == 2)
+                                        {
+                                            <td>Feedback MD/OPS/DC</td>
+                                        }
+                                        else if (zx.IdStatus == 3)
+                                        {
+                                            <td>Done</td>
+                                        }
+                                        else if (zx.IdStatus == 4)
+                                        {
+                                            <td>Reject by MD/OPS/DC</td>
+                                        }
+                                        else if (zx.IdStatus == 5)
+                                        {
+                                            <td>Reject by IC</td>
+                                        }
+                                        else
+                                        {
+                                            <td></td>
+                                        }
+                                        
+                                        <td>@zx.AuditUsername</td>
+                                        <td>@zx.AuditDatetime</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
 }
 @if (isLoading)
 {

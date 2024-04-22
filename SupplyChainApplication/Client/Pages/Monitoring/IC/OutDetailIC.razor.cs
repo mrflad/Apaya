@@ -21,11 +21,13 @@ namespace SupplyChainApplication.Client.Pages.Monitoring.IC
         bool isLoading = false;
         bool UpdateOutstanding = false;
         bool Reject = false;
+        bool popupstat = false;
         string idcode;
         string a = "f";
         Header headers = new Header();
         List<Detail> details = new List<Detail>();
         Detail detailpilihan = new Detail();
+        List<GetProcess> historyStat = new List<GetProcess>();
         protected override async Task OnInitializedAsync()
         {
 
@@ -95,6 +97,27 @@ namespace SupplyChainApplication.Client.Pages.Monitoring.IC
             StateHasChanged();
         }
 
+        private async Task showstat(int iddetail)
+        {
+            isLoading = true;
+            popupstat = !popupstat;
+            QueryModel<Id> req = new QueryModel<Id>();
+            req.Data = new Id();
+            req.Data.Ids = iddetail;
+            if (popupstat = true)
+            {
+                var xz = await Imonitoringservices.GetProcess(req, loginService.activeUser.token);
+                historyStat = xz.Data;
+            }
+            StateHasChanged();
+            isLoading = false;
+        }
+
+        private async Task Closeshowstat()
+        {
+            popupstat = !popupstat;
+            StateHasChanged();
+        }
         private async Task GetHeaders(string idhead)
         {
             try

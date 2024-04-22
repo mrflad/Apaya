@@ -27,5 +27,7 @@ namespace SupplyChainApplication.Client.Services.Monitoring
         Task<ResultModel<List<ReadMonitoring>>> GetReaderByIdHead(QueryModel<Id> File, string Token);
         Task<ResultModel<byte[]>> GetTempKosong(QueryModel<string>File, string Token);
         Task<ResultModel<byte[]>> GetDownloadSummary(QueryModel<ReqDS> File, string Token);
+        Task<ResultModel<List<MasterFeedback>>> GetMasterFeedback(QueryModel<Id> File, string Token);
+        Task<ResultModel<byte[]>> DownloadReportSummarybyDate(QueryModel<ReqDS> File, string Token);
     }
 }

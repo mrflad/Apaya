@@ -625,5 +625,61 @@ namespace SCFacade.Controllers
             }
             return actionResult;
         }
+
+        [HttpPost("GetMasterFeedback")]
+        public async Task<IActionResult> GetMasterFeedback(QueryModel<Id> File)
+        {
+            IActionResult actionResult = null;
+            ResultModel<List<MasterFeedback>> res = new ResultModel<List<MasterFeedback>>();
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<Id>>("api/MonitoringBR/GetMasterFeedback", File);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<MasterFeedback>>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+                actionResult = Ok(res);
+            }
+            catch(Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("DownloadReportSummarybyDate")]
+        public async Task<IActionResult> DownloadReportSummarybyDate(QueryModel<ReqDS> File)
+        {
+            IActionResult actionResult = null; //api/MonitoringBR
+            ResultModel<byte[]> res = new ResultModel<byte[]>();
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<ReqDS>>("api/MonitoringBR/DownloadReportSummarybyDate", File);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<byte[]>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
     }
 }

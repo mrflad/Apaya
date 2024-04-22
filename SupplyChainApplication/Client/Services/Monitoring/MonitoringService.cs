@@ -787,10 +787,82 @@ namespace SupplyChainApplication.Client.Services.Monitoring
                     res.Data = null;
                     res.isSuccess = respBody.isSuccess;
                     res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                 }
             }
             catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+            return res;
+        }
+
+        public async Task<ResultModel<List<MasterFeedback>>> GetMasterFeedback(QueryModel<Id> File, string Token)
+        {
+            ResultModel<List<MasterFeedback>> res = new ResultModel<List<MasterFeedback>>();
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {Token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<Id>>("api/MonitoringToFacade/GetMasterFeedback", File);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<MasterFeedback>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+            return res;
+        }
+
+        public async Task<ResultModel<byte[]>> DownloadReportSummarybyDate(QueryModel<ReqDS> File, string Token)
+        {
+            ResultModel<byte[]> res = new ResultModel<byte[]>();
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {Token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ReqDS>>("api/MonitoringToFacade/DownloadReportSummarybyDate", File);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<byte[]>>();
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                }
+            }
+            catch(Exception ex)
             {
                 res.Data = null;
                 res.isSuccess = false;

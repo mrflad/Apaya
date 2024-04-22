@@ -224,6 +224,7 @@ namespace SCDA.Controllers
                     mes.FeedbackIc = Convert.ToInt32(row["FeedbackIc"]);
                     mes.AuditDatetime = Convert.ToDateTime(row["AuditDateTime"]);
                     mes.Status = row["STATUS"].ToString();
+                    mes.Category = row["Groups"].ToString();
                     cek.Add(mes);
                 }
                 res.Data = cek;
@@ -771,7 +772,9 @@ namespace SCDA.Controllers
                     rm.EditTime     = Convert.ToDateTime(row["EditTime"]); ;
                     res.Data.Add(rm);
                 }
-
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
                 actionResult = Ok(res);
             }
             catch (Exception ex)
@@ -779,6 +782,83 @@ namespace SCDA.Controllers
                 res = null;
                 actionResult = BadRequest(res);
             }
+            return actionResult;
+        }
+
+        [HttpPost("GetMasterFeedback")]
+        public async Task<IActionResult> GetMasterFeedback(QueryModel<Id> data)
+        {
+            IActionResult actionResult = null;
+            ResultModel<List<MasterFeedback>> res = new ResultModel<List<MasterFeedback>>();
+            res.Data = new List<MasterFeedback>();
+            try
+            {
+                DataTable dt = new DataTable();
+                dt = MonitoringDAService.GetMasterFeedback(data, _conString);
+                foreach (DataRow dr in dt.Rows)
+                {
+                    MasterFeedback r = new MasterFeedback();
+                    r.Id = Convert.ToInt32(dr["Id"]);
+                    r.Description = dr["Description"].ToString();
+                    res.Data.Add(r);
+                }
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+                actionResult = Ok(res);
+            }
+            catch(Exception ex)
+            {
+                res = null; actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("DownloadReportSummarybyDate")]
+        public async Task<IActionResult> DownloadReportSummarybyDate(QueryModel<ReqDS> data)
+        {
+            IActionResult actionResult = null;
+            ResultModel<List<DetailTemplate>> res = new ResultModel<List<DetailTemplate>>();
+            List<DetailTemplate> cek = new List<DetailTemplate>();
+
+            try
+            {
+                DataTable DetailData = new DataTable();
+                DetailData = MonitoringDAService.DownloadReportSummarybyDate(data, _conString);
+                foreach (DataRow row in DetailData.Rows)
+                {
+                    DetailTemplate mes = new DetailTemplate();
+                    mes.IdCode = row["IdCode"].ToString();
+                    mes.Id = Convert.ToInt32(row["Id"].ToString());
+                    mes.IdHeaderMonitoring = Convert.ToInt32(row["IdHeaderMonitoring"]);
+                    mes.SiteCode = Convert.ToInt32(row["SiteCode"]);
+                    mes.SiteName = row["SiteName"].ToString();
+                    mes.Category = row["Category"].ToString();
+                    mes.MasterBrand = row["MasterBrand"].ToString();
+                    mes.ItemCode = row["ItemCode"].ToString();
+                    mes.Description = row["Description"].ToString();
+                    mes.Quantity = Convert.ToDecimal(row["Quantity"]);
+                    mes.Value = Convert.ToDecimal(row["Value"]);
+                    mes.Groups = row["Groups"].ToString();
+                    mes.RemarkFromIC = row["RemarkFromIC"].ToString();
+                    mes.Feedback = row["Feedback"].ToString();
+                    mes.FeedbackIC = row["FeedbackIC"].ToString();
+                    mes.IdStatus = Convert.ToInt32(row["IdStatus"]);
+                    mes.Reason = row["Reason"].ToString();
+                    cek.Add(mes);
+                }
+                res.Data = cek;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res = null;
+                actionResult = BadRequest();
+            }
+
             return actionResult;
         }
     }

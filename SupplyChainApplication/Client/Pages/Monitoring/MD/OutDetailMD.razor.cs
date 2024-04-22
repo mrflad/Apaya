@@ -6,6 +6,9 @@ using SupplyChainApplication.Client.Services.Monitoring;
 using Microsoft.JSInterop;
 using System.Runtime.CompilerServices;
 using System.Globalization;
+using DocumentFormat.OpenXml.Spreadsheet;
+using Header = SupplyChainApplication.Shared.MainModel.Monitoring.Header;
+using System.Diagnostics;
 
 namespace SupplyChainApplication.Client.Pages.Monitoring.MD
 {
@@ -22,12 +25,15 @@ namespace SupplyChainApplication.Client.Pages.Monitoring.MD
         bool UpdateOutstanding = false;
         bool Reject = false;
         bool isLoading = false;
+        bool popupstat = false;
         string a = "f";
         Header headers = new Header();
         List<Detail> details = new List<Detail>();
         Detail detailpilihan = new Detail();
         private string alertMessage = null;
         private string successMessage = null;
+        List<MasterFeedback> masterFeedback = new List<MasterFeedback>();
+        List<GetProcess> historyStat = new List<GetProcess>();
         
         protected override async Task OnInitializedAsync()
         {
@@ -52,8 +58,16 @@ namespace SupplyChainApplication.Client.Pages.Monitoring.MD
 
         private async Task LoadData()
         {
+            QueryModel<Id> reqfeedback = new QueryModel<Id>();
+            reqfeedback.Data = new Id();
+            reqfeedback.Data.Ids = 1;
+
             await GetHeaders(idHead);
             await GetDetail(idHead);
+            var mfeed = await Imonitoringservices.GetMasterFeedback(reqfeedback, loginService.activeUser.token);
+            masterFeedback = mfeed.Data;
+
+            
             StateHasChanged();
         }
         private void GetIdHead(string urlnya)
@@ -165,9 +179,32 @@ namespace SupplyChainApplication.Client.Pages.Monitoring.MD
             StateHasChanged();
         }
 
-        private async Task closepopup(bool choice)
+        private async Task showstat(int iddetail)
         {
-            UpdateOutstanding = choice;
+            isLoading = true;
+            popupstat = !popupstat;
+            QueryModel<Id> req = new QueryModel<Id>();
+            req.Data = new Id();
+            req.Data.Ids = iddetail;
+            if (popupstat = true)
+            {
+                var xz = await Imonitoringservices.GetProcess(req, loginService.activeUser.token);
+                historyStat = xz.Data;
+            }
+            StateHasChanged();
+            isLoading = false;
+        }
+
+        private async Task Closeshowstat()
+        {
+            popupstat = !popupstat;
+            StateHasChanged() ;
+        }
+
+        private async Task closeupdateoutstanding()
+        {
+            UpdateOutstanding = !UpdateOutstanding;
+            detailpilihan.Feedback = "";
             StateHasChanged();
         }
 
@@ -179,7 +216,7 @@ namespace SupplyChainApplication.Client.Pages.Monitoring.MD
 
         private async Task UpdateIcId(int id, string feedIc)
         {
-
+            alertMessage = null;
             QueryModel<Detail> query = new QueryModel<Detail>();
             Detail f = new Detail();
             f.Id = id;
@@ -190,7 +227,15 @@ namespace SupplyChainApplication.Client.Pages.Monitoring.MD
 
             try
             {
-                var a = await Imonitoringservices.UpdateMDbyId(query, loginService.activeUser.token);
+                if (feedIc != "")
+                {
+                    var a = await Imonitoringservices.UpdateMDbyId(query, loginService.activeUser.token);
+                }
+                else
+                {
+                    alertMessage = "Please select the value";
+                }
+                
             }
             catch (Exception ex)
             {

@@ -18,5 +18,6 @@ namespace SupplyChainApplication.Shared.MainModel.Monitoring
         public int FeedbackIc { get; set; }
         public DateTime AuditDatetime { get; set; }
         public string Status { get; set; }
+        public string Category { get; set; }
     }
 }

@@ -645,7 +645,7 @@ namespace SCBR.Controllers
                 QueryModel<Header> querymodel = new QueryModel<Header>();
                 querymodel.Data = isiheadernya;
 
-                byte[] Datastream = await MonitoringBrService.ExportProgress(MonitoringBrService.ConvertToDataTable(respBody.Data), querymodel);
+                byte[] Datastream = await MonitoringBrService.ExportProgress(MonitoringBrService.ConvertToDataTable(respBody.Data), querymodel, _http);
 
                 res.Data = Datastream;
                 res.isSuccess = respBody.isSuccess;
@@ -763,9 +763,10 @@ namespace SCBR.Controllers
             DataTable dt = new DataTable();
             QueryModel<Header> header = new QueryModel<Header>();
             header.Data = new Header();
+
             try
             {
-                byte[] datastream = await MonitoringBrService.ExportProgress(dt,header);
+                byte[] datastream = await MonitoringBrService.ExportProgress(dt,header,_http);
                 res.Data = datastream;
                 res.isSuccess = true;
                 res.ErrorCode = "00";
@@ -918,5 +919,68 @@ namespace SCBR.Controllers
             }
             return actionResult;
         }
+
+        [HttpPost("GetMasterFeedback")]
+        public async Task<IActionResult> GetMasterFeedback(QueryModel<Id> File)
+        {
+            IActionResult actionResult = null;
+            ResultModel<List<MasterFeedback>> res = new ResultModel<List<MasterFeedback>>();
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<Id>>($"api/MonitoringDA/GetMasterFeedback", File);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<MasterFeedback>>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "Ok";
+                actionResult = Ok(res);
+            }
+            catch(Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("DownloadReportSummarybyDate")]
+        public async Task<IActionResult> DownloadReportSummarybyDate(QueryModel<ReqDS> File)
+        {
+            IActionResult actionResult = null;
+            ResultModel<List<DetailTemplate>> data = new ResultModel<List<DetailTemplate>>();
+            ResultModel<byte[]> res = new ResultModel<byte[]>();
+
+            Header isiheadernya = new Header();
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<ReqDS>>($"api/MonitoringDA/DownloadReportSummarybyDate", File);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<DetailTemplate>>>();
+                
+
+                byte[] Datastream = await MonitoringBrService.ExportProgressSummaryDetail((MonitoringBrService.ConvertToDataTable(respBody.Data)),File.Data);
+
+                res.Data = Datastream;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
     }
 }
