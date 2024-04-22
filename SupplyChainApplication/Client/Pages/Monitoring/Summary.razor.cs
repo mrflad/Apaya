@@ -179,5 +179,28 @@ namespace SupplyChainApplication.Client.Pages.Monitoring
 
             StateHasChanged() ;
         }
+
+        private async Task DownloadReportSummarybyDate()
+        {
+
+            string a = StartDate.ToString("yyyy-MM-dd");
+            string b = EndDate.ToString("yyyy-MM-dd");
+            QueryModel<ReqDS> d = new QueryModel<ReqDS>();
+            d.Data = new ReqDS();
+            d.Data.StartDate = a;
+            d.Data.EndDate = b;
+            string hournow = DateTime.Now.ToString("HHmmss");
+            var result = await Imonitoringservices.DownloadReportSummarybyDate(d, loginService.activeUser.token);
+            if (result != null)
+            {
+                using (var stream = new MemoryStream(result.Data))
+                {
+                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "Summary_" + hournow + ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", stream.ToArray());
+                }
+            }
+            else Console.WriteLine("Error: " + result.ErrorMessage);
+
+            StateHasChanged();
+        }
     }
 }

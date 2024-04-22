@@ -153,7 +153,6 @@ namespace SCDA.Services
                     
             }
         }
-
         internal bool UpdateIC(QueryModel<UpdateMDReq> Data, DataTable Detailx, DataTable Filex, string _conString)
         {
             lock (_lockObject)
@@ -194,7 +193,6 @@ namespace SCDA.Services
 
             }
         }
-
         internal bool RejectbyId(QueryModel<Detail>Data, string _conString)
         {
             lock (_lockObject)
@@ -692,6 +690,67 @@ namespace SCDA.Services
                         throw ex;
                     }
                     con.Close() ;
+                }
+                return dt;
+            }
+        }
+        internal DataTable GetMasterFeedback(QueryModel<Id> Data, string _conString)
+        {
+            lock (_lockObject)
+            {
+                DataTable dt = new DataTable();
+                using (SqlConnection con = new SqlConnection(_conString))
+                {
+                    con.Open();
+                    SqlCommand command = new SqlCommand();
+                    try
+                    {
+                        command.Connection = con;
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.CommandText = "[Mtr].[GetMasterFeedback]";
+                        command.CommandTimeout = 1000;
+
+                        SqlDataAdapter da = new SqlDataAdapter();
+                        da.SelectCommand = command;
+                        da.Fill(dt);
+                    }
+                    catch (Exception ex)
+                    {
+                        throw ex;
+                    }
+                    con.Close();
+                }
+                return dt;
+            }
+        }
+        internal DataTable DownloadReportSummarybyDate(QueryModel<ReqDS> Data, string _conString)
+        {
+            lock ( _lockObject)
+            {
+                DataTable dt = new DataTable();
+                using (SqlConnection con = new SqlConnection(_conString))
+                {
+                    con.Open();
+                    SqlCommand command = new SqlCommand();
+                    try
+                    {
+                        command.Connection = con;
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.CommandText = "[Mtr].[DownloadReportSummarybyDate]";
+                        command.CommandTimeout = 1000;
+
+                        command.Parameters.AddWithValue("@start", Data.Data.StartDate);
+                        command.Parameters.AddWithValue("@end", Data.Data.EndDate);
+
+                        SqlDataAdapter da = new SqlDataAdapter();
+                        da.SelectCommand = command;
+                        da.Fill(dt);
+                    }
+                    catch (Exception ex)
+                    {
+                        throw ex;
+                    }
+                    con.Close();
                 }
                 return dt;
             }

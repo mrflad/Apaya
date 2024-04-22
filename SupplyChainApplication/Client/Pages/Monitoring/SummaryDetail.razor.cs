@@ -20,6 +20,8 @@ namespace SupplyChainApplication.Client.Pages.Monitoring
         List<Detail> details = new List<Detail>();
         bool isLoading = false;
         string a = "f";
+        bool popupstat = false;
+        List<GetProcess> historyStat = new List<GetProcess>();
 
         protected override async Task OnInitializedAsync()
         {
@@ -115,6 +117,28 @@ namespace SupplyChainApplication.Client.Pages.Monitoring
                 }
             }
             else Console.WriteLine("Error: " + result.ErrorMessage);
+        }
+
+        private async Task showstat(int iddetail)
+        {
+            isLoading = true;
+            popupstat = !popupstat;
+            QueryModel<Id> req = new QueryModel<Id>();
+            req.Data = new Id();
+            req.Data.Ids = iddetail;
+            if (popupstat = true)
+            {
+                var xz = await Imonitoringservices.GetProcess(req, loginService.activeUser.token);
+                historyStat = xz.Data;
+            }
+            StateHasChanged();
+            isLoading = false;
+        }
+
+        private async Task Closeshowstat()
+        {
+            popupstat = !popupstat;
+            StateHasChanged();
         }
     }
 }

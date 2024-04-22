@@ -81,7 +81,7 @@
                 @foreach (var x in groupedFileResults.Where(h => string.IsNullOrEmpty(searchText)))
                 {
                     <div class="list-group">
-                        <a class="list-group-item list-group-item-action"
+                        <div class="list-group-item list-group-item-action"
                            style="background-color:@(@kepo.FirstOrDefault(c => c.IdHeaderMonitoring == x.FirstOrDefault()?.Id && c.Name == loginService.activeUser.userName)?.Id == null? "#cce7fc":"white")"
                            aria-current="true">
                             <div class="d-flex w-100 justify-content-between align-items-center">
@@ -92,12 +92,13 @@
                                         <h6 style="color:red; font-size:10px; margin-bottom:-3px;float:right;">New</h6>
                                     }@x.FirstOrDefault()?.IdCode
                                 </h6>
-                                <h6>N: @x.FirstOrDefault()?.New</h6>
-                                <h6>MD: @x.FirstOrDefault()?.Feedback</h6>
-                                <h6>IC: @x.FirstOrDefault()?.FeedbackIc</h6>
+                                <h6 class="col-md-1">MD: @x.FirstOrDefault()?.New</h6>
+                                <h6 class="col-md-1">IC: @x.FirstOrDefault()?.Feedback</h6>
+                                <h6 class="col-md-2">Done: @x.FirstOrDefault()?.FeedbackIc</h6>
+                                <h6 class="col-md-2">Category: @x.FirstOrDefault()?.Category</h6>
                                 <button type="button" class="btn btn-warning ml-auto" onclick="@(() => GetDetail((x.FirstOrDefault()?.Id).ToString()))">Details</button>
                             </div>
-                        </a>
+                        </div>
                     </div>
                 }
             }

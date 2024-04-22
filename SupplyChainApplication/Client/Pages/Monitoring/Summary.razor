@@ -65,7 +65,10 @@
             <input type="date" class="form-control" @bind="EndDate" />
         </div>
         <div class="col-md-2 mb-3">
-            <button type="button" class="btn btn-primary ml-auto" onclick="@(() => DownloadAll())">Download Summary</button>
+            <button type="button" class="btn btn-primary ml-auto" onclick="@(() => DownloadReportSummarybyDate())">Download Report</button>
+        </div>
+        <div class="col-md-2 mb-3">
+            <button type="button" class="btn btn-primary ml-auto" onclick="@(() => DownloadAll())">Download History</button>
         </div>
         
         <div class="col-md-3 ms-auto mb-3">
@@ -83,12 +86,12 @@
                 @foreach (var x in groupedFileResults.Where(h => string.IsNullOrEmpty(searchText)))
                 {
                     <div class="list-group">
-                        <a class="list-group-item list-group-item-action"
+                        <div class="list-group-item list-group-item-action"
                            style="background-color:@(@kepo.FirstOrDefault(c => c.IdHeaderMonitoring == x.FirstOrDefault()?.Id && c.Name == loginService.activeUser.userName)?.Id == null? "#cce7fc":"white")"
                            aria-current="true">
                             <div class="d-flex w-100 justify-content-between align-items-center">
                                 <h4 class="visually-hidden">test</h4>
-                                <h6 class="mb-1" style="font-size: 20px">
+                                <h6 class="mb-1" style="font-size: 20px; cursor: pointer;">
                                     @if ((@kepo.FirstOrDefault(c => c.IdHeaderMonitoring == x.FirstOrDefault()?.Id && c.Name == loginService.activeUser.userName)?.Id) == null)
                                     {
                                         <h6 style="color:red; font-size:10px; margin-bottom:-3px;float:right;">New</h6>
@@ -97,14 +100,15 @@
                                         @x.FirstOrDefault()?.IdCode
                                     </span>
                                 </h6>
-                                <h6 class="col-md-1">N: @x.FirstOrDefault()?.New</h6>
-                                <h6 class="col-md-1">MD: @x.FirstOrDefault()?.Feedback</h6>
-                                <h6 class="col-md-1">IC: @x.FirstOrDefault()?.FeedbackIc</h6>
+                                <h6 class="col-md-1">MD: @x.FirstOrDefault()?.New</h6>
+                                <h6 class="col-md-1">IC: @x.FirstOrDefault()?.Feedback</h6>
+                                <h6 class="col-md-1">Done: @x.FirstOrDefault()?.FeedbackIc</h6>
                                 <h6 class="col-md-2">Status: @x.FirstOrDefault()?.Status</h6>
+                                <h6 class="col-md-2">Category: @x.FirstOrDefault()?.Category</h6>
                                 @* <h6 class="mb-1" style="font-size: 20px">@kepo.FirstOrDefault( c => c.IdHeaderMonitoring == x.FirstOrDefault().Id && c.Name == loginService.activeUser.userName).Id</h6> *@
                                 <button type="button" class="btn btn-warning ml-auto" onclick="@(() => GetDetail((x.FirstOrDefault()?.Id).ToString()))">Details</button>
                             </div>
-                        </a>
+                        </div>
                     </div>
                 }
             }
@@ -175,7 +179,7 @@
 
     private async Task DownloadExcelFile()
     {
-        var fileName = "TemplateMonitoring.xlsx"; // Ganti dengan nama file Excel Anda
+        var fileName = "HistoryMonitoring.xlsx"; // Ganti dengan nama file Excel Anda
         var filePath = Path.Combine("wwwroot", fileName);
         try
         {
@@ -198,5 +202,31 @@
 
         }
 
+    }
+
+    private async Task DownloadExcelDetail()
+    {
+        var fileName = "ReportMonitoring.xlsx"; // Ganti dengan nama file Excel Anda
+        var filePath = Path.Combine("wwwroot", fileName);
+        try
+        {
+            using (var workbook = new XLWorkbook(filePath))
+            {
+                using (var stream = new MemoryStream())
+                {
+                    workbook.SaveAs(stream);
+                    var content = stream.ToArray();
+
+                    var contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+                    var contentDisposition = "attachment; filename=" + fileName;
+
+                    await iJSRuntime.InvokeVoidAsync("BlazorDownloadFile.saveAsFile", fileName, contentType, content);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+
+        }
     }
 }

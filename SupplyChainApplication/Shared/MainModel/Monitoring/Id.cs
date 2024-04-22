@@ -9,6 +9,6 @@ namespace SupplyChainApplication.Shared.MainModel.Monitoring
     public class Id
     {
         public int Ids { get; set; }
-        public int IdStatz { get; set; }
+        public int IdStatz { get; set; } = 0;
     }
 }
