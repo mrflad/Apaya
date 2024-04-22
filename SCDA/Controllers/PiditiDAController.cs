@@ -53,7 +53,8 @@ public class PiditiDAController : Controller
                     AdjustedQtyPicklist = Convert.ToInt32(row["AdjustedQtyPicklist"]),
                     Diferent = Convert.ToInt32(row["Diferent"]),
                     Lottable2 = row["Lottable2"].ToString(),
-                    ShipmentId = row["ShipmentId"].ToString()
+                    ShipmentId = row["ShipmentId"].ToString(),
+                    NoContainer = string.IsNullOrEmpty(row["NoContainer"].ToString()) ? string.Empty : row["NoContainer"].ToString()
                 });
             }
 
@@ -733,7 +734,8 @@ public class PiditiDAController : Controller
                         ItemNo = row["ItemNo"].ToString(),
                         Description = row["Description"].ToString(),
                         Lottable2 = row["Lottable2"].ToString(),
-                        UOM = row["UOM"].ToString()
+                        UOM = row["UOM"].ToString(),
+                        ToSiteName = row["ToSiteName"].ToString()
                     });
                 }
                 return Ok(new ResultModel<List<DataByWaveNumber>> { Data = dataList, isSuccess = true, ErrorCode = "00", ErrorMessage = "" });
@@ -968,6 +970,7 @@ public class PiditiDAController : Controller
 
                         Initial = row["Initial"].ToString(),
                         WaveNumber = row["WaveNumber"].ToString(),
+                        ToSiteName = row["ToSiteName"].ToString(),
                     });
                 }
                 return Ok(new ResultModel<List<HeaderPicklistModel>> { Data = dataList, isSuccess = true, ErrorCode = "00", ErrorMessage = "" });

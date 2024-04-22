@@ -37,6 +37,7 @@ namespace SCBR.Services
                     worksheet.Cell(row, 7).Value = "Adjusted QtyPicklist";
                     worksheet.Cell(row, 8).Value = "Diferent";
                     worksheet.Cell(row, 9).Value = "Lottable2";
+                    worksheet.Cell(row, 10).Value = "NoContainer";
 
 
 
@@ -53,6 +54,7 @@ namespace SCBR.Services
                         worksheet.Cell(row, 7).Value = Convert.ToInt32(item["AdjustedQtyPicklist"]);
                         worksheet.Cell(row, 8).Value = Convert.ToInt32(item["Diferent"]);
                         worksheet.Cell(row, 9).Value = item["Lottable2"].ToString();
+                        worksheet.Cell(row, 10).Value = item["NoContainer"].ToString();
                     }
 
                     worksheet.Columns().AdjustToContents();
@@ -72,6 +74,7 @@ namespace SCBR.Services
             }
             return result;
         }
+
         public async Task<byte[]> KertasKoliToPdf(DataTable data)
         {
             byte[]? result = null;
@@ -82,62 +85,94 @@ namespace SCBR.Services
 
             foreach (var group in groupedData)
             {
-                PdfPage page = document.AddPage();
-                page.Orientation = PageOrientation.Landscape;
-                XGraphics gfx = XGraphics.FromPdfPage(page);
-
+                PdfPage page = null;
+                XGraphics gfx = null;
                 int x = 50, y = 50, qrCodeSize = 100, headerHeight = 20, rowHeight = 15, spacing = 10;
-                int tableStartY = y + qrCodeSize + 30 + 15 + spacing;
-                int tableWidth = (int)(page.Width - 2 * x);
+                int tableWidth = 0;
+                int tableStartY = 0;
 
-                string noKoli = group.Key;
-                using (QRCodeGenerator qrGenerator = new QRCodeGenerator())
+                void CreateNewPage()
                 {
-                    using (QRCodeData qrCodeData = qrGenerator.CreateQrCode(noKoli, QRCodeGenerator.ECCLevel.Q))
+                    page = document.AddPage();
+                    page.Orientation = PageOrientation.Landscape;
+                    gfx = XGraphics.FromPdfPage(page);
+                    tableWidth = (int)(page.Width - 2 * x);
+                    tableStartY = y + qrCodeSize + 30 + 15 + spacing;
+
+                    string noKoli = group.Key;
+                    string firstToSiteName = group.AsEnumerable()
+                                   .Select(row => row.Field<string>("ToSiteName"))
+                                   .FirstOrDefault();
+                    using (QRCodeGenerator qrGenerator = new QRCodeGenerator())
                     {
-                        using (QRCode qrCode = new QRCode(qrCodeData))
+                        using (QRCodeData qrCodeData = qrGenerator.CreateQrCode(noKoli, QRCodeGenerator.ECCLevel.Q))
                         {
-                            using (Bitmap qrCodeImage = qrCode.GetGraphic(20))
+                            using (QRCode qrCode = new QRCode(qrCodeData))
                             {
-                                using (MemoryStream ms = new MemoryStream())
+                                using (Bitmap qrCodeImage = qrCode.GetGraphic(20))
                                 {
-                                    qrCodeImage.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
-                                    ms.Position = 0;
-                                    XImage xImage = XImage.FromStream(() => new MemoryStream(ms.ToArray()));
-                                    gfx.DrawImage(xImage, x, y, qrCodeSize, qrCodeSize);
+                                    using (MemoryStream ms = new MemoryStream())
+                                    {
+                                        qrCodeImage.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
+                                        ms.Position = 0;
+                                        XImage xImage = XImage.FromStream(() => new MemoryStream(ms.ToArray()));
+                                        gfx.DrawImage(xImage, x, y, qrCodeSize, qrCodeSize);
+                                    }
                                 }
                             }
                         }
                     }
+
+                    gfx.DrawString("No Koli: " + noKoli, font, XBrushes.Black, new XRect(x, y + qrCodeSize + 10, page.Width, page.Height), XStringFormats.TopLeft);
+                    gfx.DrawString("To Site: " + firstToSiteName, font, XBrushes.Black, new XRect(x, y + qrCodeSize + 25, page.Width, page.Height), XStringFormats.TopLeft);
+                    DrawHeader();
                 }
 
-                gfx.DrawString("No Koli: " + noKoli, font, XBrushes.Black, new XRect(x, y + qrCodeSize + 10, page.Width, page.Height), XStringFormats.TopLeft);
-                //gfx.DrawString("Wave Number: " + group.First()["WaveNumber"].ToString(), font, XBrushes.Black, new XRect(x, y + qrCodeSize + 30, page.Width, page.Height), XStringFormats.TopLeft);
+                void DrawHeader()
+                {
+                    int itemNoWidth = tableWidth / 6;
+                    int descriptionWidth = tableWidth / 6 * 3;
+                    int lottable2Width = tableWidth / 6;
+                    int uomWidth = tableWidth / 6;
 
-                int itemNoWidth = tableWidth / 6;
-                int lottable2Width = tableWidth / 6;
-                int uomWidth = tableWidth / 6;
-                int descriptionWidth = tableWidth - itemNoWidth - lottable2Width - uomWidth;
+                    // Draw headers with text
+                    gfx.DrawString("ItemNo", font, XBrushes.Black, new XRect(x, tableStartY, itemNoWidth, headerHeight), XStringFormats.TopLeft);
+                    gfx.DrawString("Description", font, XBrushes.Black, new XRect(x + itemNoWidth, tableStartY, descriptionWidth, headerHeight), XStringFormats.TopLeft);
+                    gfx.DrawString("Lottable2", font, XBrushes.Black, new XRect(x + itemNoWidth + descriptionWidth, tableStartY, lottable2Width, headerHeight), XStringFormats.TopLeft);
+                    gfx.DrawString("UOM", font, XBrushes.Black, new XRect(x + itemNoWidth + descriptionWidth + lottable2Width, tableStartY, uomWidth, headerHeight), XStringFormats.TopLeft);
 
-                gfx.DrawString("ItemNo", font, XBrushes.Black, new XRect(x, tableStartY, itemNoWidth, headerHeight), XStringFormats.TopLeft);
-                gfx.DrawString("Description", font, XBrushes.Black, new XRect(x + itemNoWidth, tableStartY, descriptionWidth, headerHeight), XStringFormats.TopLeft);
-                gfx.DrawString("Lottable2", font, XBrushes.Black, new XRect(x + itemNoWidth + descriptionWidth, tableStartY, lottable2Width, headerHeight), XStringFormats.TopLeft);
-                gfx.DrawString("UOM", font, XBrushes.Black, new XRect(x + itemNoWidth + descriptionWidth + lottable2Width, tableStartY, uomWidth, headerHeight), XStringFormats.TopLeft);
-                tableStartY += headerHeight;
+                    // Draw only horizontal lines for the header
+                    gfx.DrawLine(XPens.Black, x, tableStartY, x + tableWidth, tableStartY); // Top line
+                    gfx.DrawLine(XPens.Black, x, tableStartY + headerHeight, x + tableWidth, tableStartY + headerHeight); // Bottom line
+
+                    tableStartY += headerHeight; // Adjust startY position for next row
+                }
+
+
+
+                CreateNewPage();
 
                 foreach (DataRow item in group)
                 {
+                    if (tableStartY + rowHeight > page.Height - 50) // Check if there is enough space to add another row
+                    {
+                        CreateNewPage(); // Create new page if not enough space
+                    }
+
+                    int itemNoWidth = tableWidth / 6;
+                    int descriptionWidth = tableWidth / 6 * 3;
+                    int lottable2Width = tableWidth / 6;
+                    int uomWidth = tableWidth / 6;
+
+                    // Draw text without borders for each cell
                     gfx.DrawString(item["ItemNo"].ToString(), font, XBrushes.Black, new XRect(x, tableStartY, itemNoWidth, rowHeight), XStringFormats.TopLeft);
                     gfx.DrawString(item["Description"].ToString(), font, XBrushes.Black, new XRect(x + itemNoWidth, tableStartY, descriptionWidth, rowHeight), XStringFormats.TopLeft);
                     gfx.DrawString(item["Lottable2"].ToString(), font, XBrushes.Black, new XRect(x + itemNoWidth + descriptionWidth, tableStartY, lottable2Width, rowHeight), XStringFormats.TopLeft);
                     gfx.DrawString(item["UOM"].ToString(), font, XBrushes.Black, new XRect(x + itemNoWidth + descriptionWidth + lottable2Width, tableStartY, uomWidth, rowHeight), XStringFormats.TopLeft);
-                    tableStartY += rowHeight;
+
+                    tableStartY += rowHeight; // Adjust startY position for the next row
                 }
 
-                // Gambar garis hanya di atas dan bawah header, serta di bawah baris terakhir
-                gfx.DrawLine(XPens.Black, x, y + qrCodeSize + 30 + 15 + spacing, x + tableWidth, y + qrCodeSize + 30 + 15 + spacing);
-                gfx.DrawLine(XPens.Black, x, y + qrCodeSize + 30 + 15 + spacing + headerHeight, x + tableWidth, y + qrCodeSize + 30 + 15 + spacing + headerHeight);
-                gfx.DrawLine(XPens.Black, x, tableStartY, x + tableWidth, tableStartY);
             }
 
             using (MemoryStream stream = new MemoryStream())
@@ -150,6 +185,87 @@ namespace SCBR.Services
         }
 
 
+        //public async Task<byte[]> KertasKoliToPdf(DataTable data)
+        //{
+        //    byte[]? result = null;
+        //    PdfDocument document = new PdfDocument();
+        //    XFont font = new XFont("Arial", 10, XFontStyle.Regular);
+
+        //    var groupedData = data.AsEnumerable().GroupBy(row => row.Field<string>("NoKoli"));
+
+        //    foreach (var group in groupedData)
+        //    {
+        //        PdfPage page = document.AddPage();
+        //        page.Orientation = PageOrientation.Landscape;
+        //        XGraphics gfx = XGraphics.FromPdfPage(page);
+
+        //        int x = 50, y = 50, qrCodeSize = 100, headerHeight = 20, rowHeight = 15, spacing = 10;
+        //        int tableStartY = y + qrCodeSize + 30 + 15 + spacing;
+        //        int tableWidth = (int)(page.Width - 2 * x);
+
+        //        string noKoli = group.Key;
+        //        string firstToSiteName = group.AsEnumerable()
+        //                           .Select(row => row.Field<string>("ToSiteName"))
+        //                           .FirstOrDefault();
+        //        using (QRCodeGenerator qrGenerator = new QRCodeGenerator())
+        //        {
+        //            using (QRCodeData qrCodeData = qrGenerator.CreateQrCode(noKoli, QRCodeGenerator.ECCLevel.Q))
+        //            {
+        //                using (QRCode qrCode = new QRCode(qrCodeData))
+        //                {
+        //                    using (Bitmap qrCodeImage = qrCode.GetGraphic(20))
+        //                    {
+        //                        using (MemoryStream ms = new MemoryStream())
+        //                        {
+        //                            qrCodeImage.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
+        //                            ms.Position = 0;
+        //                            XImage xImage = XImage.FromStream(() => new MemoryStream(ms.ToArray()));
+        //                            gfx.DrawImage(xImage, x, y, qrCodeSize, qrCodeSize);
+        //                        }
+        //                    }
+        //                }
+        //            }
+        //        }
+
+        //        gfx.DrawString("No Koli: " + noKoli, font, XBrushes.Black, new XRect(x, y + qrCodeSize + 10, page.Width, page.Height), XStringFormats.TopLeft);
+        //        gfx.DrawString("To Site: " + firstToSiteName, font, XBrushes.Black, new XRect(x, y + qrCodeSize + 25, page.Width, page.Height), XStringFormats.TopLeft);
+        //        //gfx.DrawString("Wave Number: " + group.First()["WaveNumber"].ToString(), font, XBrushes.Black, new XRect(x, y + qrCodeSize + 30, page.Width, page.Height), XStringFormats.TopLeft);
+
+        //        int itemNoWidth = tableWidth / 6;
+        //        int lottable2Width = tableWidth / 6;
+        //        int uomWidth = tableWidth / 6;
+        //        int descriptionWidth = tableWidth - itemNoWidth - lottable2Width - uomWidth;
+
+        //        gfx.DrawString("ItemNo", font, XBrushes.Black, new XRect(x, tableStartY, itemNoWidth, headerHeight), XStringFormats.TopLeft);
+        //        gfx.DrawString("Description", font, XBrushes.Black, new XRect(x + itemNoWidth, tableStartY, descriptionWidth, headerHeight), XStringFormats.TopLeft);
+        //        gfx.DrawString("Lottable2", font, XBrushes.Black, new XRect(x + itemNoWidth + descriptionWidth, tableStartY, lottable2Width, headerHeight), XStringFormats.TopLeft);
+        //        gfx.DrawString("UOM", font, XBrushes.Black, new XRect(x + itemNoWidth + descriptionWidth + lottable2Width, tableStartY, uomWidth, headerHeight), XStringFormats.TopLeft);
+        //        tableStartY += headerHeight;
+
+        //        foreach (DataRow item in group)
+        //        {
+        //            gfx.DrawString(item["ItemNo"].ToString(), font, XBrushes.Black, new XRect(x, tableStartY, itemNoWidth, rowHeight), XStringFormats.TopLeft);
+        //            gfx.DrawString(item["Description"].ToString(), font, XBrushes.Black, new XRect(x + itemNoWidth, tableStartY, descriptionWidth, rowHeight), XStringFormats.TopLeft);
+        //            gfx.DrawString(item["Lottable2"].ToString(), font, XBrushes.Black, new XRect(x + itemNoWidth + descriptionWidth, tableStartY, lottable2Width, rowHeight), XStringFormats.TopLeft);
+        //            gfx.DrawString(item["UOM"].ToString(), font, XBrushes.Black, new XRect(x + itemNoWidth + descriptionWidth + lottable2Width, tableStartY, uomWidth, rowHeight), XStringFormats.TopLeft);
+        //            tableStartY += rowHeight;
+        //        }
+
+        //        // Gambar garis hanya di atas dan bawah header, serta di bawah baris terakhir
+        //        gfx.DrawLine(XPens.Black, x, y + qrCodeSize + 30 + 15 + spacing, x + tableWidth, y + qrCodeSize + 30 + 15 + spacing);
+        //        gfx.DrawLine(XPens.Black, x, y + qrCodeSize + 30 + 15 + spacing + headerHeight, x + tableWidth, y + qrCodeSize + 30 + 15 + spacing + headerHeight);
+        //        gfx.DrawLine(XPens.Black, x, tableStartY, x + tableWidth, tableStartY);
+        //    }
+
+        //    using (MemoryStream stream = new MemoryStream())
+        //    {
+        //        document.Save(stream, false);
+        //        result = stream.ToArray();
+        //    }
+
+        //    return result;
+        //}
+
         public async Task<byte[]> CreateQRInitialWavenumber(DataTable data)
         {
             byte[]? result = null;
@@ -157,26 +273,28 @@ namespace SCBR.Services
             XFont font = new XFont("Arial", 10, XFontStyle.Regular);
 
             PdfPage page = document.AddPage();
-            page.Width = XUnit.FromMillimeter(50);
-            page.Height = XUnit.FromMillimeter(70);
+            page.Width = XUnit.FromMillimeter(70);
+            page.Height = XUnit.FromMillimeter(90);
             XGraphics gfx = XGraphics.FromPdfPage(page);
 
-            int x = 20;
-            int y = 20;
-            int qrCodeSize = 100;
+            int x = 40;
+            int y = 40;
+            int qrCodeSize = 120;
             int lineSpacing = 15;
 
             string initial = data.Rows[0]["Initial"].ToString();
+            string ToSiteName = data.Rows[0]["ToSiteName"].ToString();
             var waveNumbers = data.AsEnumerable().Select(row => row["WaveNumber"].ToString()).Distinct();
             string combinedWaveNumbers = string.Join(", ", waveNumbers);
 
             using (QRCodeGenerator qrGenerator = new QRCodeGenerator())
             {
-                using (QRCodeData qrCodeData = qrGenerator.CreateQrCode($"Initial: {initial}, WaveNumbers: {combinedWaveNumbers}", QRCodeGenerator.ECCLevel.Q))
+                //using (QRCodeData qrCodeData = qrGenerator.CreateQrCode($"{initial} - {ToSiteName}, Wave Numbers: {combinedWaveNumbers}", QRCodeGenerator.ECCLevel.Q))
+                using (QRCodeData qrCodeData = qrGenerator.CreateQrCode($"{initial}", QRCodeGenerator.ECCLevel.Q))
                 {
                     using (QRCode qrCode = new QRCode(qrCodeData))
                     {
-                        using (Bitmap qrCodeImage = qrCode.GetGraphic(20))
+                        using (Bitmap qrCodeImage = qrCode.GetGraphic(30))
                         {
                             using (MemoryStream ms = new MemoryStream())
                             {
@@ -190,16 +308,19 @@ namespace SCBR.Services
                 }
             }
 
-            gfx.DrawString("Initial: " + initial, font, XBrushes.Black, new XRect(x, y + qrCodeSize + 10, page.Width.Point, 0), XStringFormats.TopLeft);
+            gfx.DrawString($"Initial: {initial}", font, XBrushes.Black, new XRect(x, y + qrCodeSize + 10, page.Width.Point, 0), XStringFormats.TopLeft);
             y += qrCodeSize + 25;
+
+            gfx.DrawString($"To: {ToSiteName}", font, XBrushes.Black, new XRect(x, y, page.Width.Point, 0), XStringFormats.TopLeft);
+            y += lineSpacing;
+
+            gfx.DrawString("Wave Numbers:", font, XBrushes.Black, new XRect(x, y, page.Width.Point, 0), XStringFormats.TopLeft);
+            y += lineSpacing;
 
             XStringFormat centerFormat = new XStringFormat
             {
                 Alignment = XStringAlignment.Center
             };
-            gfx.DrawString("Wave Numbers:", font, XBrushes.Black, new XRect(0, y, page.Width, 0), centerFormat);
-
-            y += lineSpacing;
             DrawStringInLines(combinedWaveNumbers, gfx, font, XBrushes.Black, new XRect(0, y, page.Width, 0), lineSpacing, centerFormat);
 
             using (MemoryStream stream = new MemoryStream())
@@ -210,6 +331,70 @@ namespace SCBR.Services
 
             return result;
         }
+
+
+
+        //public async Task<byte[]> CreateQRInitialWavenumber(DataTable data)
+        //{
+        //    byte[]? result = null;
+        //    PdfDocument document = new PdfDocument();
+        //    XFont font = new XFont("Arial", 10, XFontStyle.Regular);
+
+        //    PdfPage page = document.AddPage();
+        //    page.Width = XUnit.FromMillimeter(50);
+        //    page.Height = XUnit.FromMillimeter(70);
+        //    XGraphics gfx = XGraphics.FromPdfPage(page);
+
+        //    int x = 20;
+        //    int y = 20;
+        //    int qrCodeSize = 100;
+        //    int lineSpacing = 15;
+
+        //    string initial = data.Rows[0]["Initial"].ToString();
+        //    var waveNumbers = data.AsEnumerable().Select(row => row["WaveNumber"].ToString()).Distinct();
+        //    string combinedWaveNumbers = string.Join(", ", waveNumbers);
+
+        //    using (QRCodeGenerator qrGenerator = new QRCodeGenerator())
+        //    {
+        //        //using (QRCodeData qrCodeData = qrGenerator.CreateQrCode($"Initial: {initial}, WaveNumbers: {combinedWaveNumbers}", QRCodeGenerator.ECCLevel.Q))
+        //        using (QRCodeData qrCodeData = qrGenerator.CreateQrCode($"{initial}", QRCodeGenerator.ECCLevel.Q))
+        //        {
+        //            using (QRCode qrCode = new QRCode(qrCodeData))
+        //            {
+        //                using (Bitmap qrCodeImage = qrCode.GetGraphic(20))
+        //                {
+        //                    using (MemoryStream ms = new MemoryStream())
+        //                    {
+        //                        qrCodeImage.Save(ms, ImageFormat.Png);
+        //                        ms.Position = 0;
+        //                        XImage xImage = XImage.FromStream(() => new MemoryStream(ms.ToArray()));
+        //                        gfx.DrawImage(xImage, x, y, qrCodeSize, qrCodeSize);
+        //                    }
+        //                }
+        //            }
+        //        }
+        //    }
+
+        //    gfx.DrawString("Initial: " + initial, font, XBrushes.Black, new XRect(x, y + qrCodeSize + 10, page.Width.Point, 0), XStringFormats.TopLeft);
+        //    y += qrCodeSize + 25;
+
+        //    XStringFormat centerFormat = new XStringFormat
+        //    {
+        //        Alignment = XStringAlignment.Center
+        //    };
+        //    gfx.DrawString("Wave Numbers:", font, XBrushes.Black, new XRect(0, y, page.Width, 0), centerFormat);
+
+        //    y += lineSpacing;
+        //    DrawStringInLines(combinedWaveNumbers, gfx, font, XBrushes.Black, new XRect(0, y, page.Width, 0), lineSpacing, centerFormat);
+
+        //    using (MemoryStream stream = new MemoryStream())
+        //    {
+        //        document.Save(stream, false);
+        //        result = stream.ToArray();
+        //    }
+
+        //    return result;
+        //}
 
         private void DrawStringInLines(string text, XGraphics graphics, XFont font, XBrush brush, XRect rect, int lineSpacing, XStringFormat format)
         {
@@ -282,69 +467,87 @@ namespace SCBR.Services
             byte[]? result = null;
             PdfDocument document = new PdfDocument();
             XFont font = new XFont("Arial", 10, XFontStyle.Regular);
-            DataRow firstRow = data.Rows[0];
-            PdfPage page = document.AddPage();
-            page.Orientation = PageOrientation.Landscape;
-            XGraphics gfx = XGraphics.FromPdfPage(page);
 
+            PdfPage page = new PdfPage();
+            XGraphics gfx = null;
             int x = 50, y = 50;
             int numberColumnWidth = 50;
-            int noKoliColumnWidth = 150; // Width for NoKoli column
-            int kosongColumnWidth = 50; // Adjusted width for the kosong column
+            int noKoliColumnWidth = 150;
+            int kosongColumnWidth = 50;
+            int spacing = 20;
+            int startY = 0;
+            int pageHeight = 0;
+            int currentY = 0;
 
-            // Menampilkan "SURAT JALAN KOLI" dan nilai "Initial"
-            gfx.DrawString($"SURAT JALAN KOLI : {firstRow["Initial"]}", font, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopLeft);
-
-            // Tambahkan jarak 20 atau 50 sebelum menampilkan "To Site Name"
-            int spacing = 20; // Ganti dengan 50 jika diperlukan
-            y += spacing; // Menyesuaikan posisi y dengan jarak yang ditambahkan
-
-            gfx.DrawString($"To Site Name : {firstRow["ToSiteName"]}", font, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopLeft);
-
-            int startY = y + 90; // Sesuaikan posisi awal untuk menampilkan data, berdasarkan penambahan jarak
-
-            HashSet<string> displayedWaveNumbers = new HashSet<string>();
-
-            int rowNum = 1;
-            foreach (DataRow dr in data.Rows)
+            void CreateNewPage()
             {
-                string waveNumber = dr["WaveNumber"].ToString();
-                if (!displayedWaveNumbers.Contains(waveNumber))
+                page = document.AddPage();
+                page.Orientation = PageOrientation.Landscape;
+                gfx = XGraphics.FromPdfPage(page);
+                pageHeight = (int)page.Height;
+                y = 50;
+                startY = y + 90;
+                currentY = startY;
+
+                DataRow firstRow = data.Rows[0];
+                gfx.DrawString($"SURAT JALAN KOLI : {firstRow["Initial"]}", font, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopLeft);
+                y += spacing;
+                gfx.DrawString($"To Site Name : {firstRow["ToSiteName"]}", font, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopLeft);
+                startY = y + 30;
+                currentY = startY;
+
+                // Add signature section
+                int signatureWidth = (int)(page.Width - 2 * x) / 4;
+                int signatureSpace = 20; // Or use 50 for larger space
+                int signatureXAdjustment = 150; // Additional space to the right
+                int signatureX = x + numberColumnWidth + noKoliColumnWidth + kosongColumnWidth + signatureXAdjustment;
+                int signatureHeight = 60;
+                string[] labels = { "Di Buat Oleh", "Diperiksa Oleh", "Disaksikan Oleh", "Penerima" };
+
+                for (int i = 0; i < labels.Length; i++)
                 {
-                    gfx.DrawString($"Wave Number: {waveNumber}", font, XBrushes.Black, new XRect(x, startY, page.Width, 20), XStringFormats.TopLeft);
-                    displayedWaveNumbers.Add(waveNumber);
-                    startY += 20; // Pindah ke bawah setelah menampilkan
-                }
-
-                // Karena NoKoli mungkin berisi string gabungan, kita perlu memisahkannya
-                string[] noKolis = dr["NoKoli"].ToString().Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
-                foreach (var noKoli in noKolis)
-                {
-                    gfx.DrawRectangle(XPens.Black, x, startY, numberColumnWidth, 20); // No column
-                    gfx.DrawString(rowNum.ToString(), font, XBrushes.Black, new XRect(x + 2, startY + 2, numberColumnWidth, 20), XStringFormats.TopLeft);
-
-                    gfx.DrawRectangle(XPens.Black, x + numberColumnWidth, startY, noKoliColumnWidth, 20); // NoKoli column
-                    gfx.DrawString(noKoli.Trim(), font, XBrushes.Black, new XRect(x + numberColumnWidth + 2, startY + 2, noKoliColumnWidth, 20), XStringFormats.TopLeft);
-
-                    gfx.DrawRectangle(XPens.Black, x + numberColumnWidth + noKoliColumnWidth, startY, kosongColumnWidth, 20); // Kosong column
-
-                    startY += 20; // Pindah ke baris berikutnya untuk NoKoli berikutnya
-                    rowNum++;
+                    gfx.DrawRectangle(XPens.Black, signatureX, y + i * (signatureHeight + signatureSpace), signatureWidth, signatureHeight);
+                    gfx.DrawString(labels[i], font, XBrushes.Black, new XRect(signatureX + 2, y + i * (signatureHeight + signatureSpace) - 15, signatureWidth, 15), XStringFormats.TopLeft);
                 }
             }
 
-            // Bagian untuk tanda tangan
-            int signatureWidth = (int)(page.Width - 2 * x) / 4;
-            int signatureSpace = 20; // Atau gunakan 50 untuk spasi yang lebih besar
-            int signatureXAdjustment = 150; // Additional space to the right
+            CreateNewPage();  // Create the first page immediately
 
-            int signatureX = x + numberColumnWidth + noKoliColumnWidth + kosongColumnWidth + signatureXAdjustment; // Adjusted position
-            int signatureHeight = 60;
-            string[] labels = { "Di Buat Oleh", "Diperiksa Oleh", "Disaksikan Oleh", "Penerima" };
-            for (int i = 0; i < labels.Length; i++)
+            HashSet<string> displayedWaveNumbers = new HashSet<string>();
+            int rowNum = 1;
+
+            foreach (DataRow dr in data.Rows)
             {
-                gfx.DrawRectangle(XPens.Black, signatureX, y + i * (signatureHeight + signatureSpace), signatureWidth, signatureHeight);
-                gfx.DrawString(labels[i], font, XBrushes.Black, new XRect(signatureX + 2, y + i * (signatureHeight + signatureSpace) - 15, signatureWidth, 15), XStringFormats.TopLeft);
+                if (currentY + 20 > pageHeight - 60) // Check if new page is needed, reserve space for footer
+                {
+                    CreateNewPage();
+                }
+
+                string waveNumber = dr["WaveNumber"].ToString();
+                if (!displayedWaveNumbers.Contains(waveNumber))
+                {
+                    gfx.DrawString($"Wave Number: {waveNumber}", font, XBrushes.Black, new XRect(x, currentY, page.Width, 20), XStringFormats.TopLeft);
+                    displayedWaveNumbers.Add(waveNumber);
+                    currentY += 20;
+                }
+
+                string[] noKolis = dr["NoKoli"].ToString().Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+                foreach (var noKoli in noKolis)
+                {
+                    if (currentY + 20 > pageHeight - 60) // Check again for each sub-item
+                    {
+                        CreateNewPage();
+                    }
+
+                    gfx.DrawRectangle(XPens.Black, x, currentY, numberColumnWidth, 20);
+                    gfx.DrawString(rowNum.ToString(), font, XBrushes.Black, new XRect(x + 2, currentY + 2, numberColumnWidth, 20), XStringFormats.TopLeft);
+                    gfx.DrawRectangle(XPens.Black, x + numberColumnWidth, currentY, noKoliColumnWidth, 20);
+                    gfx.DrawString(noKoli.Trim(), font, XBrushes.Black, new XRect(x + numberColumnWidth + 2, currentY + 2, noKoliColumnWidth, 20), XStringFormats.TopLeft);
+                    gfx.DrawRectangle(XPens.Black, x + numberColumnWidth + noKoliColumnWidth, currentY, kosongColumnWidth, 20);
+
+                    currentY += 20;
+                    rowNum++;
+                }
             }
 
             using (MemoryStream stream = new MemoryStream())
@@ -355,6 +558,87 @@ namespace SCBR.Services
 
             return result;
         }
+
+
+
+        //public async Task<byte[]> ReportSuratJalanKoli(DataTable data)
+        //{
+        //    byte[]? result = null;
+        //    PdfDocument document = new PdfDocument();
+        //    XFont font = new XFont("Arial", 10, XFontStyle.Regular);
+        //    DataRow firstRow = data.Rows[0];
+        //    PdfPage page = document.AddPage();
+        //    page.Orientation = PageOrientation.Landscape;
+        //    XGraphics gfx = XGraphics.FromPdfPage(page);
+
+        //    int x = 50, y = 50;
+        //    int numberColumnWidth = 50;
+        //    int noKoliColumnWidth = 150; // Width for NoKoli column
+        //    int kosongColumnWidth = 50; // Adjusted width for the kosong column
+
+        //    // Menampilkan "SURAT JALAN KOLI" dan nilai "Initial"
+        //    gfx.DrawString($"SURAT JALAN KOLI : {firstRow["Initial"]}", font, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopLeft);
+
+        //    // Tambahkan jarak 20 atau 50 sebelum menampilkan "To Site Name"
+        //    int spacing = 20; // Ganti dengan 50 jika diperlukan
+        //    y += spacing; // Menyesuaikan posisi y dengan jarak yang ditambahkan
+
+        //    gfx.DrawString($"To Site Name : {firstRow["ToSiteName"]}", font, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopLeft);
+
+        //    int startY = y + 90; // Sesuaikan posisi awal untuk menampilkan data, berdasarkan penambahan jarak
+
+        //    HashSet<string> displayedWaveNumbers = new HashSet<string>();
+
+        //    int rowNum = 1;
+        //    foreach (DataRow dr in data.Rows)
+        //    {
+        //        string waveNumber = dr["WaveNumber"].ToString();
+        //        if (!displayedWaveNumbers.Contains(waveNumber))
+        //        {
+        //            gfx.DrawString($"Wave Number: {waveNumber}", font, XBrushes.Black, new XRect(x, startY, page.Width, 20), XStringFormats.TopLeft);
+        //            displayedWaveNumbers.Add(waveNumber);
+        //            startY += 20; // Pindah ke bawah setelah menampilkan
+        //        }
+
+        //        // Karena NoKoli mungkin berisi string gabungan, kita perlu memisahkannya
+        //        string[] noKolis = dr["NoKoli"].ToString().Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+        //        foreach (var noKoli in noKolis)
+        //        {
+        //            gfx.DrawRectangle(XPens.Black, x, startY, numberColumnWidth, 20); // No column
+        //            gfx.DrawString(rowNum.ToString(), font, XBrushes.Black, new XRect(x + 2, startY + 2, numberColumnWidth, 20), XStringFormats.TopLeft);
+
+        //            gfx.DrawRectangle(XPens.Black, x + numberColumnWidth, startY, noKoliColumnWidth, 20); // NoKoli column
+        //            gfx.DrawString(noKoli.Trim(), font, XBrushes.Black, new XRect(x + numberColumnWidth + 2, startY + 2, noKoliColumnWidth, 20), XStringFormats.TopLeft);
+
+        //            gfx.DrawRectangle(XPens.Black, x + numberColumnWidth + noKoliColumnWidth, startY, kosongColumnWidth, 20); // Kosong column
+
+        //            startY += 20; // Pindah ke baris berikutnya untuk NoKoli berikutnya
+        //            rowNum++;
+        //        }
+        //    }
+
+        //    // Bagian untuk tanda tangan
+        //    int signatureWidth = (int)(page.Width - 2 * x) / 4;
+        //    int signatureSpace = 20; // Atau gunakan 50 untuk spasi yang lebih besar
+        //    int signatureXAdjustment = 150; // Additional space to the right
+
+        //    int signatureX = x + numberColumnWidth + noKoliColumnWidth + kosongColumnWidth + signatureXAdjustment; // Adjusted position
+        //    int signatureHeight = 60;
+        //    string[] labels = { "Di Buat Oleh", "Diperiksa Oleh", "Disaksikan Oleh", "Penerima" };
+        //    for (int i = 0; i < labels.Length; i++)
+        //    {
+        //        gfx.DrawRectangle(XPens.Black, signatureX, y + i * (signatureHeight + signatureSpace), signatureWidth, signatureHeight);
+        //        gfx.DrawString(labels[i], font, XBrushes.Black, new XRect(signatureX + 2, y + i * (signatureHeight + signatureSpace) - 15, signatureWidth, 15), XStringFormats.TopLeft);
+        //    }
+
+        //    using (MemoryStream stream = new MemoryStream())
+        //    {
+        //        document.Save(stream, false);
+        //        result = stream.ToArray();
+        //    }
+
+        //    return result;
+        //}
 
 
 
