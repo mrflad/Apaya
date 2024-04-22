@@ -349,11 +349,13 @@ namespace SCBR.Controllers
             dataTable.Columns.Add("Diferent", typeof(int));
             dataTable.Columns.Add("Lottable2", typeof(string));
             dataTable.Columns.Add("NoContainer", typeof(string));
+            dataTable.Columns.Add("NoContainerExcISN", typeof(string));
+            dataTable.Columns.Add("StatusScaleDC", typeof(string));
 
             // Mengisi data ke DataTable
             foreach (var item in data)
             {
-                dataTable.Rows.Add(item.WaveNumber, item.ShipmentId, item.ItemNo, item.Description, item.InternalShipmentNumber, item.OriginalTotalQtyPicklist, item.AdjustedQtyPicklist, item.Diferent, item.Lottable2, item.NoContainer);
+                dataTable.Rows.Add(item.WaveNumber, item.ShipmentId, item.ItemNo, item.Description, item.InternalShipmentNumber, item.OriginalTotalQtyPicklist, item.AdjustedQtyPicklist, item.Diferent, item.Lottable2, item.NoContainer, item.NoContainerExcISN, item.StatusScaleDC);
             }
 
             return dataTable;

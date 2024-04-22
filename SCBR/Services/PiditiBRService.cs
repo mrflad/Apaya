@@ -38,6 +38,8 @@ namespace SCBR.Services
                     worksheet.Cell(row, 8).Value = "Diferent";
                     worksheet.Cell(row, 9).Value = "Lottable2";
                     worksheet.Cell(row, 10).Value = "NoContainer";
+                    worksheet.Cell(row, 11).Value = "NoContainerExcISN";
+                    worksheet.Cell(row, 12).Value = "StatusScaleDC";
 
 
 
@@ -55,6 +57,8 @@ namespace SCBR.Services
                         worksheet.Cell(row, 8).Value = Convert.ToInt32(item["Diferent"]);
                         worksheet.Cell(row, 9).Value = item["Lottable2"].ToString();
                         worksheet.Cell(row, 10).Value = item["NoContainer"].ToString();
+                        worksheet.Cell(row, 11).Value = item["NoContainerExcISN"].ToString();
+                        worksheet.Cell(row, 12).Value = item["StatusScaleDC"].ToString();
                     }
 
                     worksheet.Columns().AdjustToContents();

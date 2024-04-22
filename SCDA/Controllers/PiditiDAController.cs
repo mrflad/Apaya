@@ -54,7 +54,9 @@ public class PiditiDAController : Controller
                     Diferent = Convert.ToInt32(row["Diferent"]),
                     Lottable2 = row["Lottable2"].ToString(),
                     ShipmentId = row["ShipmentId"].ToString(),
-                    NoContainer = string.IsNullOrEmpty(row["NoContainer"].ToString()) ? string.Empty : row["NoContainer"].ToString()
+                    NoContainer = string.IsNullOrEmpty(row["NoContainer"].ToString()) ? string.Empty : row["NoContainer"].ToString(),
+                    NoContainerExcISN = string.IsNullOrEmpty(row["NoContainerExcISN"].ToString()) ? string.Empty : row["NoContainerExcISN"].ToString(),
+                    StatusScaleDC = string.IsNullOrEmpty(row["StatusScaleDC"].ToString()) ? string.Empty : row["StatusScaleDC"].ToString()
                 });
             }
 

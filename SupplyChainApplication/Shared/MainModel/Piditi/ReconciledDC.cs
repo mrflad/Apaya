@@ -5,7 +5,6 @@
 
         public int IdHeaderPicklist { get; set; }
         public int IdDetailPicklist { get; set; }
-
         public string Initial { get; set; }
         public string WaveNumber { get; set; }
         public int ToSiteId { get; set; }
@@ -23,6 +22,8 @@
         public string ShipmentId { get; set; }
         public bool IsBalanced { get; set; }
         public string NoContainer { get; set; } = string.Empty;
+        public string NoContainerExcISN { get; set; } = string.Empty;
+        public string StatusScaleDC { get; set; } = string.Empty;
 
     }
 
