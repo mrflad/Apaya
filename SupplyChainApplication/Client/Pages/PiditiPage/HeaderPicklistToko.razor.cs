@@ -43,6 +43,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private List<HistoryInitialWithStatus> historyData;
         private bool isHistoryPopupVisible = false;
         public string token;
+
+        public List<GetHeaderPicklistToko> GetHeaderPicklistsToko { get; set; }
+
+
         private List<GetHeaderPicklistToko> selectedItems = new List<GetHeaderPicklistToko>();
         private int currentPage = 1;
         private int pageSize = 10;
@@ -52,11 +56,26 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         {
             token = sessionStorage.GetItem<string>("token");
             isLoading = true;
-            string tempurl = Base64Encode(iDStatus);
-            var result = await PiditiService.GetHeaderPicklistToko(iDStatus, loginService.activeUser.location, token);
+
+            var updateModel = new GetHeaderPicklistTokoModel
+            {
+
+               IdStatus = "2"
+            };
+
+            QueryModel<GetHeaderPicklistTokoModel> acong = new QueryModel<GetHeaderPicklistTokoModel>();
+            acong = new QueryModel<GetHeaderPicklistTokoModel>();
+            acong.Data = new GetHeaderPicklistTokoModel();
+            acong.Data = updateModel;
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+            var result = await PiditiService.GetHeaderPicklistToko(acong, token);
+
             if (result.isSuccess)
             {
                 FileResult = result.Data;
+                GetHeaderPicklistsToko = FileResult;
                 UpdateGroupedFileResults();
             }
             isLoading = false;
@@ -99,28 +118,39 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private void UpdateGroupedFileResults()
         {
-            var filteredData = FileResult
-                .Where(item => item.IdStatus == 2 &&
-                               (item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true ||
-                                item.WaveNumber.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) ||
-                                item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true));
+            if (FileResult != null)
+            {
+                var filteredData = FileResult
+                    .Where(item => item.IdStatus == 2 &&
+                                   (item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true ||
+                                    item.WaveNumber.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) ||
+                                    item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true));
 
-            // Sort by descending order to get newest data first
-            var sortedData = filteredData.OrderByDescending(x => x.IdHeaderPicklist);
+                // Sort by descending order to get newest data first
+                var sortedData = filteredData.OrderByDescending(x => x.IdHeaderPicklist);
 
-            // Paginate the sorted data
-            var paginatedData = sortedData
-                .Skip((currentPage - 1) * pageSize)
-                .Take(pageSize)
-                .GroupBy(x => x.Initial)
-                .OrderByDescending(group => group.Max(x => x.IdHeaderPicklist)); // Keep the sorting consistent within groups
+                // Paginate the sorted data
+                var paginatedData = sortedData
+                    .Skip((currentPage - 1) * pageSize)
+                    .Take(pageSize)
+                    .GroupBy(x => x.Initial)
+                    .OrderByDescending(group => group.Max(x => x.IdHeaderPicklist)); // Keep the sorting consistent within groups
 
-            groupedFileResults = paginatedData;
+                groupedFileResults = paginatedData;
 
-            // Update totalItems after filtering to ensure correct pagination calculation
-            totalItems = filteredData.Count();
-            totalPages = (int)Math.Ceiling((decimal)totalItems / pageSize);
+                // Update totalItems after filtering to ensure correct pagination calculation
+                totalItems = filteredData.Count();
+                totalPages = (int)Math.Ceiling((decimal)totalItems / pageSize);
+            }
+            else
+            {
+                // Set totalItems to 0 if FileResult is null
+                totalItems = 0;
+                totalPages = 0;
+                groupedFileResults = null;
+            }
         }
+
 
 
 
@@ -135,15 +165,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             return Convert.ToBase64String(plainTextBytes);
         }
 
-        private bool IsAnySelectedBalanced => FileResult.Any(x => selectedIds.Contains(x.IdHeaderPicklist) && x.IsBalanced);
-        private void ConfirmSelected()
-        {
-            var selectedItem = FileResult.FirstOrDefault(x => selectedIds.Contains(x.IdHeaderPicklist) && x.IsBalanced);
-            if (selectedItem != null)
-            {
-                OpenApprovedPopup(selectedItem);
-            }
-        }
+        
+       
 
         private void SelectRow(GetHeaderPicklistToko item)
         {
@@ -199,7 +222,24 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private async Task FetchHistory(string initial)
         {
-            var result = await PiditiService.GetHistoryInitialWithStatus(token, initial);
+            var HistoryInitialnya = new KoliDataModel
+            {
+
+
+                Initial = initial
+            };
+
+            QueryModel<KoliDataModel> acong = new QueryModel<KoliDataModel>();
+            acong = new QueryModel<KoliDataModel>();
+            acong.Data = new KoliDataModel();
+            acong.Data = HistoryInitialnya;
+            acong.userEmail = loginService.activeUser.userName.ToString();
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+
+            var result = await PiditiService.GetHistoryInitialWithStatus(acong, token);
+
             if (result.isSuccess && result.Data != null)
             {
 

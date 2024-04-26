@@ -56,7 +56,15 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             try
             {
                 token = sessionStorage.GetItem<string>("token");
-                var result = await PiditiService.GetHeaderPicklist(loginService.activeUser.token, Convert.ToInt32(loginService.activeUser.location));
+                QueryModel<GetHeaderPicklistModel> acong = new QueryModel<GetHeaderPicklistModel>();
+                acong = new QueryModel<GetHeaderPicklistModel>();
+                acong.Data = new GetHeaderPicklistModel();
+
+                acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+
+                var result = await PiditiService.GetHeaderPicklist(acong, token);
                 if (result.isSuccess)
                 {
                     foreach (var data in result.Data.OrderByDescending(data => data.Initial))

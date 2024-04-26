@@ -11,49 +11,54 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         Task<ResultModel<ReturnMessagePicklist>> InsertHeaderAndDetailPicklistTambahan(string token, QueryModel<HeaderDetailPicklistModel> File);
         Task<ResultModel<ReturnMessagePicklist>> InsertMasterItem(string token, QueryModel<MasterItemModel> File);
         Task<ResultModel<ReturnMessageInsertDC>> InsertHeaderAndDetailDataDC(string token, QueryModel<HeaderDetailDataDCModel> File);
-        Task<ResultModel<List<GetDetailDataDC>>> GetDetailPicklist(int idHeaderPicklist);
-        Task<ResultModel<List<GetHeaderPicklist>>> GetHeaderPicklist(string token, Int32 departureSite);
+        //Task<ResultModel<List<GetDetailDataDC>>> GetDetailPicklist(int idHeaderPicklist);
+        Task<ResultModel<List<GetHeaderPicklist>>> GetHeaderPicklist(QueryModel<GetHeaderPicklistModel> data, string Token);
 
-        Task<ResultModel<List<HistoryInitialWithStatus>>> GetHistoryInitialWithStatus(string token, string initial);
-        Task<ResultModel<List<GetHeaderPicklistToko>>> GetHeaderPicklistToko(string idstatus, string toSiteId, string token);
-        Task<ResultModel<List<GetHeaderDataDC>>> GetHeaderDataDC(decimal departureSite);
-
-     
-        Task<ResultModel<List<GetDetailDataDC>>> GetDetailDataDC(int idHeaderDataDc);
-
-        Task<ResultModel<List<GetHeaderDataToko>>> GetHeaderDataToko(decimal departureSite);
-        Task<ResultModel<List<GetDetailDataToko>>> GetDetailDataToko(int idHeaderDataToko);
-
-        Task<ResultModel<List<ItemDetailsToko>>> GetItemDetailsToko(string token, Int64 barcode, string noKoli);
-
-        Task<ResultModel<List<ItemDetailsTokoLott>>> GetItemDetailsTokoLott(string token, Int64 barcode, string noKoli);
-
-        Task<ResultModel<List<DetailData>>> GetDetailDataByItemNoAndWaveNumber(string token, decimal itemNo, string initials, Int32 IdSite, string lotts);
-
-        Task<ResultModel<List<DataByInitialAndItemNo>>> GetDataByInitialAndItemNo(string token, string initials, string itemNo, string tosideid, string lottaw);
-
-        Task<ResultModel<List<ItemDetails>>> GetItemDetailsByBarcode(string token, Int64 barcode, string initials, int DepartureSite);
-
-        Task<ResultModel<List<ItemDetailsLott>>> GetItemLottable2ByBarcode(string token, Int64 barcode, string initials, int DepartureSite);
-        Task<ResultModel<List<ItemDetails>>> GetItemDetailsByBarcodess(string token, Int32 IdSite);
-
-		Task<ResultModel<byte[]>> GetReconciledDC(string token, string departureSite, string initials);
-
-        Task<ResultModel<List<ReconciledDC>>> GetReconciledDCHeader(string token, string departureSite, string initials);
+        Task<ResultModel<List<HistoryInitialWithStatus>>> GetHistoryInitialWithStatus(QueryModel<KoliDataModel> data, string Token);
 
 
-        Task<ResultModel<List<ReconciledTokoHeader>>> GetReconciledTokoHeader(string token, string toSiteId, string initials);
+        Task<ResultModel<List<GetHeaderPicklistToko>>> GetHeaderPicklistToko(QueryModel<GetHeaderPicklistTokoModel> data, string Token);
+        //Task<ResultModel<List<GetHeaderDataDC>>> GetHeaderDataDC(decimal departureSite);
 
-        Task<ResultModel<byte[]>> GetDataByWaveNumber(string token, int toSideId, string initials);
 
-        Task<ResultModel<byte[]>> GetDataSJKoli(string token, string initials, int departurSite);
+        //Task<ResultModel<List<GetDetailDataDC>>> GetDetailDataDC(int idHeaderDataDc);
+
+        //Task<ResultModel<List<GetHeaderDataToko>>> GetHeaderDataToko(decimal departureSite);
+        //Task<ResultModel<List<GetDetailDataToko>>> GetDetailDataToko(int idHeaderDataToko);
+
+        Task<ResultModel<List<ItemDetailsToko>>> GetItemDetailsToko(QueryModel<ItemDetailsTokoModel> data, string Token);
+
+        //Task<ResultModel<List<ItemDetailsTokoLott>>> GetItemDetailsTokoLott(string token, Int64 barcode, string noKoli);
+
+        Task<ResultModel<List<DetailData>>> GetDetailDataByItemNoAndWaveNumber(QueryModel<DetailDataDataDC> data, string Token);
+
+        Task<ResultModel<List<DataByInitialAndItemNo>>> GetDataByInitialAndItemNo(QueryModel<DataByInitialAndItemNoModel> data, string Token);
+
+        Task<ResultModel<List<ItemDetails>>> GetItemDetailsByBarcode(QueryModel<ItemDetailsModel> data, string Token);
+
+        //Task<ResultModel<List<ItemDetailsLott>>> GetItemLottable2ByBarcode(string token, Int64 barcode, string initials, int DepartureSite);
+        Task<ResultModel<List<ItemDetails>>> GetItemDetailsByBarcodess(QueryModel<NokoliModel> data, string Token);
+
+        Task<ResultModel<byte[]>> GetReconciledDC(QueryModel<KoliDataModel> data, string Token);
+
+        Task<ResultModel<List<ReconciledDC>>> GetReconciledDCHeader(QueryModel<ReconciledDCGet> data, string Token);
+
+        Task<ResultModel<List<ReconciledTokoHeader>>> GetReconciledTokoHeader(QueryModel<ReconciledTokoGet> data, string Token);
+
+        
+
+        
+        Task<ResultModel<byte[]>> GetDataByWaveNumber(QueryModel<KoliDataModel> data, string Token);
+
+        Task<ResultModel<byte[]>> GetDataSJKoli(QueryModel<KoliDataModel> data, string Token);
 
 
         //Task<ResultModel<byte[]>> GetDataByWaveNumbertoko(string token, string initials, int toSideId, );
 
-        Task<ResultModel<byte[]>> GetDataByWaveNumbertoko(string token, string initials, int toSideId, string noKolis);
+        
+        Task<ResultModel<byte[]>> GetDataByWaveNumbertoko(QueryModel<KoliDataTokoModel> data, string Token);
 
-        Task<ResultModel<byte[]>> GetInitialByIdHeaderPicklist(string token, string initial, int toSideId);
+        Task<ResultModel<byte[]>> GetInitialByIdHeaderPicklist(QueryModel<KoliDataModel> data, string Token);
 
 
         Task<List<LoadData>> LoadData(string token, string waveNumber, int toSideId);
@@ -73,9 +78,9 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         Task<ResultModel<QueryModel<PicklistDetailUpdateModel>>> UpdateAndLogDetailPicklistTotalQty(string token, QueryModel<PicklistDetailUpdateModel> File);
 
 
-        Task<ResultModel<List<HistoryEditPicklistModel>>> GetHistoryEditPicklistByDetailId(string token, int idDetailPicklist);
+        Task<ResultModel<List<HistoryEditPicklistModel>>> GetHistoryEditPicklistByDetailId(QueryModel<ReconciledDCModel> data, string Token);
 
-        Task<ResultModel<List<HistoryRejectPicklistModel>>> GetHistoryRejectPicklistByDetailId(string token, int idDetailPicklist);
+        Task<ResultModel<List<HistoryRejectPicklistModel>>> GetHistoryRejectPicklistByDetailId(QueryModel<ReconciledDCModel> data, string Token);
 
         Task<ResultModel<QueryModel<AllUpdateModelcs>>> UpdatePicklistStatus(string token, QueryModel<AllUpdateModelcs> data);
         Task<ResultModel<QueryModel<AllApprovedModelcs>>> UpdateApprovedStatus(string token, QueryModel<AllApprovedModelcs> data);
@@ -83,13 +88,13 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
         Task<ResultModel<QueryModel<AllApprovedModelcs>>> UpdateApprovedStatusToko(string token, QueryModel<AllApprovedModelcs> data);
 
-        Task<ResultModel<List<DataNoKoli>>> GetDataNoKoli(string initials, Int32 toSideId);
+        Task<ResultModel<List<DataNoKoli>>> GetDataNoKoli(QueryModel<DataNoKoliModel> data, string Token);
 
 
-      
+
         Task<ResultModel<ReturnMessageInsertDC>> InsertHeaderAndDetailDataToko(string token, QueryModel<HeaderDetailDataTokoModelInsert> File);
 
-        Task<ResultModel<List<Item>>> GetItemByItemNoMasterItem(string token, string itemNo);
+        Task<ResultModel<List<Item>>> GetItemByItemNoMasterItem(QueryModel<ItemModel> data, string Token);
 
         Task<ResultModel<List<DataScale>>> GetDetailDataDCScale(QueryModel<DataScale> File, string token);
 
@@ -99,9 +104,13 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
         Task<ResultModel<bool>> UpdateDetailDataDCScale(QueryModel<List<DataScale>> File, string token);
         Task<ResultModel<QueryModel<EditItemName>>> UpdateItemName(string token, QueryModel<EditItemName> data);
-        Task<ResultModel<List<NoKoliData>>> GetDataByNoKoli(string token, string noKoli);
-        Task<ResultModel<byte[]>> GetHistoryInitialWithStatusDownload(string token, string initials);
-        Task<ResultModel<List<DetailData>>> GetDetailDataByItemNoAndWaveNumberDC(string token, decimal itemNo, string initials, Int32 IdSite, string lottabel2);
+        Task<ResultModel<List<NoKoliData>>> GetDataByNoKoli(QueryModel<NoKoliDataModel> data, string Token);
+        Task<ResultModel<byte[]>> GetHistoryInitialWithStatusDownload(QueryModel<KoliDataModel> data, string Token);
+        Task<ResultModel<List<DetailData>>> GetDetailDataByItemNoAndWaveNumberDC(QueryModel<DetailDataDataDC> data, string Token);
+
+        Task<ResultModel<List<GetWavenumberDC>>> GetWavenumberDC(QueryModel<ReconciledDCGet> data, string Token);
+
+        Task<ResultModel<QueryModel<RejectWaveNumberDCModel>>> RejectWaveNumberDCALL(string token, QueryModel<RejectWaveNumberDCModel> data);
 
     }
 }

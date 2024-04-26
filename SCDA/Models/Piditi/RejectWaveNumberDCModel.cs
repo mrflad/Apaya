@@ -1,0 +1,9 @@
+﻿namespace SCDA.Models.Piditi
+{
+    public class RejectWaveNumberDCModel
+    {
+        public string WaveNumber { get; set; }
+        public string ReasonReject { get; set; }
+        
+    }
+}

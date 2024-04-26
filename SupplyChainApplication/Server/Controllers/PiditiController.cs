@@ -116,8 +116,8 @@ namespace SupplyChainApplication.Server.Controllers
 
 
 
-        [HttpGet("GetHeaderPicklist/{departureSite}")]
-        public async Task<IActionResult> GetHeaderPicklist([FromHeader(Name = "Authorization")] string token, Int32 departureSite)
+        [HttpPost("GetHeaderPicklist")]
+        public async Task<IActionResult> GetHeaderPicklist([FromHeader(Name = "Authorization")] string token, QueryModel<GetHeaderPicklistModel> data)
         {
             ResultModel<List<GetHeaderPicklist>> res = new ResultModel<List<GetHeaderPicklist>>();
             IActionResult actionResult = null;
@@ -126,16 +126,16 @@ namespace SupplyChainApplication.Server.Controllers
             {
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<GetHeaderPicklistModel>>($"api/PiditiFACADE/GetHeaderPicklist", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<GetHeaderPicklist>>>();
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<GetHeaderPicklist>>>($"api/PiditiFACADE/GetHeaderPicklist/{departureSite}");
-
-                if (result.isSuccess)
+                if (respBody.isSuccess)
                 {
-                    res.Data = result.Data;
+                    res.Data = respBody.Data;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -143,9 +143,9 @@ namespace SupplyChainApplication.Server.Controllers
                 {
                     res.Data = null;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -163,8 +163,8 @@ namespace SupplyChainApplication.Server.Controllers
             return actionResult;
         }
 
-        [HttpGet("GetHeaderPicklistToko/{idstatus}/{toSiteId}")]
-        public async Task<IActionResult> GetHeaderPicklistToko(string idstatus, string toSiteId, [FromHeader(Name = "Authorization")] string token)
+        [HttpPost("GetHeaderPicklistToko")]
+        public async Task<IActionResult> GetHeaderPicklistToko([FromHeader(Name = "Authorization")] string token, QueryModel<GetHeaderPicklistTokoModel> data)
         {
             ResultModel<List<GetHeaderPicklistToko>> res = new ResultModel<List<GetHeaderPicklistToko>>();
             IActionResult actionResult = null;
@@ -173,16 +173,16 @@ namespace SupplyChainApplication.Server.Controllers
             {
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<GetHeaderPicklistTokoModel>>($"api/PiditiFACADE/GetHeaderPicklistToko", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<GetHeaderPicklistToko>>>();
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<GetHeaderPicklistToko>>>($"api/PiditiFACADE/GetHeaderPicklistToko/{idstatus}/{toSiteId}");
-
-                if (result.isSuccess)
+                if (respBody.isSuccess)
                 {
-                    res.Data = result.Data;
+                    res.Data = respBody.Data;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -190,9 +190,9 @@ namespace SupplyChainApplication.Server.Controllers
                 {
                     res.Data = null;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -211,8 +211,8 @@ namespace SupplyChainApplication.Server.Controllers
         }
 
         //d
-        [HttpGet("GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}/{IdSite}/{lotts}")]
-        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumber([FromHeader(Name = "Authorization")] string token, decimal itemNo, string initials, Int32 IdSite, string lotts)
+        [HttpPost("GetDetailDataByItemNoAndWaveNumber")]
+        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumber([FromHeader(Name = "Authorization")] string token, QueryModel<DetailDataDataDC> data)
         {
             ResultModel<List<DetailData>> res = new ResultModel<List<DetailData>>();
             IActionResult actionResult = null;
@@ -221,55 +221,16 @@ namespace SupplyChainApplication.Server.Controllers
             {
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<DetailDataDataDC>>($"api/PiditiFACADE/GetDetailDataByItemNoAndWaveNumber", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<DetailData>>>();
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailData>>>($"api/PiditiFACADE/GetDetailDataByItemNoAndWaveNumber/{itemNo}/{initials}/{IdSite}/{lotts}");
-
-                if (result.isSuccess)
+                if (respBody.isSuccess)
                 {
-                    res.Data = result.Data;
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
-                    actionResult = Ok(res);
-                }
-                else
-                {
-                    res.Data = null;
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
-                    actionResult = Ok(res);
-                }
-            }
-            catch (Exception ex)
-            {
-                res.Data = null;
-                res.isSuccess = false;
-                res.ErrorCode = "99";
-                res.ErrorMessage = ex.Message;
-                actionResult = BadRequest(res);
-            }
+                    res.Data = respBody.Data;
 
-            return actionResult;
-        }
-
-        [HttpGet("GetDetailPicklist/{idHeaderPicklist}")]
-        public async Task<IActionResult> GetDetailPicklist(decimal idHeaderPicklist)
-        {
-            ResultModel<List<DetailPicklistModel>> res = new ResultModel<List<DetailPicklistModel>>();
-            IActionResult actionResult = null;
-
-            try
-            {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailPicklistModel>>>($"api/FACADE/GetDetailPicklist/{idHeaderPicklist}");
-
-                if (result.isSuccess)
-                {
-                    res.Data = result.Data;
-
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -277,181 +238,9 @@ namespace SupplyChainApplication.Server.Controllers
                 {
                     res.Data = null;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
-
-                    actionResult = Ok(res);
-                }
-
-            }
-            catch (Exception ex)
-            {
-                res.Data = null;
-                res.isSuccess = false;
-                res.ErrorCode = "99";
-                res.ErrorMessage = ex.Message;
-
-                actionResult = BadRequest(res);
-            }
-            return actionResult;
-        }
-        [HttpGet("GetHeaderDataDC/{departureSite}")]
-        public async Task<IActionResult> GetHeaderDataDC(decimal departureSite)
-        {
-            ResultModel<List<GetHeaderDataDC>> res = new ResultModel<List<GetHeaderDataDC>>();
-            IActionResult actionResult = null;
-
-            try
-            {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<GetHeaderDataDC>>>($"api/PiditiFACADE/GetHeaderDataDC/{departureSite}");
-
-                if (result.isSuccess)
-                {
-                    res.Data = result.Data;
-
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
-
-                    actionResult = Ok(res);
-                }
-                else
-                {
-                    res.Data = null;
-
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
-
-                    actionResult = Ok(res);
-                }
-
-            }
-            catch (Exception ex)
-            {
-                res.Data = null;
-                res.isSuccess = false;
-                res.ErrorCode = "99";
-                res.ErrorMessage = ex.Message;
-
-                actionResult = BadRequest(res);
-            }
-            return actionResult;
-        }
-        [HttpGet("GetDetailDataDC/{idHeaderDataDc}")]
-        public async Task<IActionResult> GetDetailDataDC(decimal idHeaderDataDc)
-        {
-            ResultModel<List<DetailPicklistModel>> res = new ResultModel<List<DetailPicklistModel>>();
-            IActionResult actionResult = null;
-
-            try
-            {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailPicklistModel>>>($"api/PiditiFACADE/GetDetailDataDC/{idHeaderDataDc}");
-
-                if (result.isSuccess)
-                {
-                    res.Data = result.Data;
-
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
-
-                    actionResult = Ok(res);
-                }
-                else
-                {
-                    res.Data = null;
-
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
-
-                    actionResult = Ok(res);
-                }
-
-            }
-            catch (Exception ex)
-            {
-                res.Data = null;
-                res.isSuccess = false;
-                res.ErrorCode = "99";
-                res.ErrorMessage = ex.Message;
-
-                actionResult = BadRequest(res);
-            }
-            return actionResult;
-        }
-        [HttpGet("GetHeaderDataToko/{departureSite}")]
-        public async Task<IActionResult> GetHeaderDataToko(decimal departureSite)
-        {
-            ResultModel<List<GetHeaderDataToko>> res = new ResultModel<List<GetHeaderDataToko>>();
-            IActionResult actionResult = null;
-
-            try
-            {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<GetHeaderDataToko>>>($"api/PiditiFACADE/GetHeaderDataToko/{departureSite}");
-
-                if (result.isSuccess)
-                {
-                    res.Data = result.Data;
-
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
-
-                    actionResult = Ok(res);
-                }
-                else
-                {
-                    res.Data = null;
-
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
-
-                    actionResult = Ok(res);
-                }
-
-            }
-            catch (Exception ex)
-            {
-                res.Data = null;
-                res.isSuccess = false;
-                res.ErrorCode = "99";
-                res.ErrorMessage = ex.Message;
-
-                actionResult = BadRequest(res);
-            }
-            return actionResult;
-        }
-        [HttpGet("GetDetailDataToko/{idHeaderDataToko}")]
-        public async Task<IActionResult> GetDetailDataToko(decimal idHeaderDataToko)
-        {
-            ResultModel<List<GetDetailDataToko>> res = new ResultModel<List<GetDetailDataToko>>();
-            IActionResult actionResult = null;
-
-            try
-            {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<GetDetailDataToko>>>($"api/PiditiFACADE/GetDetailDataToko/{idHeaderDataToko}");
-
-                if (result.isSuccess)
-                {
-                    res.Data = result.Data;
-
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
-
-                    actionResult = Ok(res);
-                }
-                else
-                {
-                    res.Data = null;
-
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -469,8 +258,224 @@ namespace SupplyChainApplication.Server.Controllers
             return actionResult;
         }
 
-        [HttpGet("GetItemDetailsByBarcode/{barcode}/{initials}/{IdSite}")]
-        public async Task<IActionResult> GetItemDetailsByBarcode([FromHeader(Name = "Authorization")] string token, Int64 barcode, string initials, Int32 IdSite)
+        //[HttpGet("GetDetailPicklist/{idHeaderPicklist}")]
+        //public async Task<IActionResult> GetDetailPicklist(decimal idHeaderPicklist)
+        //{
+        //    ResultModel<List<DetailPicklistModel>> res = new ResultModel<List<DetailPicklistModel>>();
+        //    IActionResult actionResult = null;
+
+        //    try
+        //    {
+        //        var result = await _http.GetFromJsonAsync<ResultModel<List<DetailPicklistModel>>>($"api/FACADE/GetDetailPicklist/{idHeaderPicklist}");
+
+        //        if (result.isSuccess)
+        //        {
+        //            res.Data = result.Data;
+
+        //            res.isSuccess = result.isSuccess;
+        //            res.ErrorCode = result.ErrorCode;
+        //            res.ErrorMessage = result.ErrorMessage;
+
+        //            actionResult = Ok(res);
+        //        }
+        //        else
+        //        {
+        //            res.Data = null;
+
+        //            res.isSuccess = result.isSuccess;
+        //            res.ErrorCode = result.ErrorCode;
+        //            res.ErrorMessage = result.ErrorMessage;
+
+        //            actionResult = Ok(res);
+        //        }
+
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        res.Data = null;
+        //        res.isSuccess = false;
+        //        res.ErrorCode = "99";
+        //        res.ErrorMessage = ex.Message;
+
+        //        actionResult = BadRequest(res);
+        //    }
+        //    return actionResult;
+        //}
+        //[HttpGet("GetHeaderDataDC/{departureSite}")]
+        //public async Task<IActionResult> GetHeaderDataDC(decimal departureSite)
+        //{
+        //    ResultModel<List<GetHeaderDataDC>> res = new ResultModel<List<GetHeaderDataDC>>();
+        //    IActionResult actionResult = null;
+
+        //    try
+        //    {
+        //        var result = await _http.GetFromJsonAsync<ResultModel<List<GetHeaderDataDC>>>($"api/PiditiFACADE/GetHeaderDataDC/{departureSite}");
+
+        //        if (result.isSuccess)
+        //        {
+        //            res.Data = result.Data;
+
+        //            res.isSuccess = result.isSuccess;
+        //            res.ErrorCode = result.ErrorCode;
+        //            res.ErrorMessage = result.ErrorMessage;
+
+        //            actionResult = Ok(res);
+        //        }
+        //        else
+        //        {
+        //            res.Data = null;
+
+        //            res.isSuccess = result.isSuccess;
+        //            res.ErrorCode = result.ErrorCode;
+        //            res.ErrorMessage = result.ErrorMessage;
+
+        //            actionResult = Ok(res);
+        //        }
+
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        res.Data = null;
+        //        res.isSuccess = false;
+        //        res.ErrorCode = "99";
+        //        res.ErrorMessage = ex.Message;
+
+        //        actionResult = BadRequest(res);
+        //    }
+        //    return actionResult;
+        //}
+        //[HttpGet("GetDetailDataDC/{idHeaderDataDc}")]
+        //public async Task<IActionResult> GetDetailDataDC(decimal idHeaderDataDc)
+        //{
+        //    ResultModel<List<DetailPicklistModel>> res = new ResultModel<List<DetailPicklistModel>>();
+        //    IActionResult actionResult = null;
+
+        //    try
+        //    {
+        //        var result = await _http.GetFromJsonAsync<ResultModel<List<DetailPicklistModel>>>($"api/PiditiFACADE/GetDetailDataDC/{idHeaderDataDc}");
+
+        //        if (result.isSuccess)
+        //        {
+        //            res.Data = result.Data;
+
+        //            res.isSuccess = result.isSuccess;
+        //            res.ErrorCode = result.ErrorCode;
+        //            res.ErrorMessage = result.ErrorMessage;
+
+        //            actionResult = Ok(res);
+        //        }
+        //        else
+        //        {
+        //            res.Data = null;
+
+        //            res.isSuccess = result.isSuccess;
+        //            res.ErrorCode = result.ErrorCode;
+        //            res.ErrorMessage = result.ErrorMessage;
+
+        //            actionResult = Ok(res);
+        //        }
+
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        res.Data = null;
+        //        res.isSuccess = false;
+        //        res.ErrorCode = "99";
+        //        res.ErrorMessage = ex.Message;
+
+        //        actionResult = BadRequest(res);
+        //    }
+        //    return actionResult;
+        //}
+        //[HttpGet("GetHeaderDataToko/{departureSite}")]
+        //public async Task<IActionResult> GetHeaderDataToko(decimal departureSite)
+        //{
+        //    ResultModel<List<GetHeaderDataToko>> res = new ResultModel<List<GetHeaderDataToko>>();
+        //    IActionResult actionResult = null;
+
+        //    try
+        //    {
+        //        var result = await _http.GetFromJsonAsync<ResultModel<List<GetHeaderDataToko>>>($"api/PiditiFACADE/GetHeaderDataToko/{departureSite}");
+
+        //        if (result.isSuccess)
+        //        {
+        //            res.Data = result.Data;
+
+        //            res.isSuccess = result.isSuccess;
+        //            res.ErrorCode = result.ErrorCode;
+        //            res.ErrorMessage = result.ErrorMessage;
+
+        //            actionResult = Ok(res);
+        //        }
+        //        else
+        //        {
+        //            res.Data = null;
+
+        //            res.isSuccess = result.isSuccess;
+        //            res.ErrorCode = result.ErrorCode;
+        //            res.ErrorMessage = result.ErrorMessage;
+
+        //            actionResult = Ok(res);
+        //        }
+
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        res.Data = null;
+        //        res.isSuccess = false;
+        //        res.ErrorCode = "99";
+        //        res.ErrorMessage = ex.Message;
+
+        //        actionResult = BadRequest(res);
+        //    }
+        //    return actionResult;
+        //}
+        //[HttpGet("GetDetailDataToko/{idHeaderDataToko}")]
+        //public async Task<IActionResult> GetDetailDataToko(decimal idHeaderDataToko)
+        //{
+        //    ResultModel<List<GetDetailDataToko>> res = new ResultModel<List<GetDetailDataToko>>();
+        //    IActionResult actionResult = null;
+
+        //    try
+        //    {
+        //        var result = await _http.GetFromJsonAsync<ResultModel<List<GetDetailDataToko>>>($"api/PiditiFACADE/GetDetailDataToko/{idHeaderDataToko}");
+
+        //        if (result.isSuccess)
+        //        {
+        //            res.Data = result.Data;
+
+        //            res.isSuccess = result.isSuccess;
+        //            res.ErrorCode = result.ErrorCode;
+        //            res.ErrorMessage = result.ErrorMessage;
+
+        //            actionResult = Ok(res);
+        //        }
+        //        else
+        //        {
+        //            res.Data = null;
+
+        //            res.isSuccess = result.isSuccess;
+        //            res.ErrorCode = result.ErrorCode;
+        //            res.ErrorMessage = result.ErrorMessage;
+
+        //            actionResult = Ok(res);
+        //        }
+
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        res.Data = null;
+        //        res.isSuccess = false;
+        //        res.ErrorCode = "99";
+        //        res.ErrorMessage = ex.Message;
+
+        //        actionResult = BadRequest(res);
+        //    }
+        //    return actionResult;
+        //}
+
+        [HttpPost("GetItemDetailsByBarcode")]
+        public async Task<IActionResult> GetItemDetailsByBarcode([FromHeader(Name = "Authorization")] string token, QueryModel<ItemDetailsModel> data)
         {
             ResultModel<List<ItemDetails>> res = new ResultModel<List<ItemDetails>>();
             IActionResult actionResult = null;
@@ -479,16 +484,16 @@ namespace SupplyChainApplication.Server.Controllers
             {
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ItemDetailsModel>>($"api/PiditiFACADE/GetItemDetailsByBarcode", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ItemDetails>>>();
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<ItemDetails>>>($"api/PiditiFACADE/GetItemDetailsByBarcode/{barcode}/{initials}/{IdSite}");
-
-                if (result.isSuccess)
+                if (respBody.isSuccess)
                 {
-                    res.Data = result.Data;
+                    res.Data = respBody.Data;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -496,9 +501,9 @@ namespace SupplyChainApplication.Server.Controllers
                 {
                     res.Data = null;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -516,26 +521,73 @@ namespace SupplyChainApplication.Server.Controllers
             return actionResult;
         }
 
-        [HttpGet("GetItemLottable2ByBarcode/{barcode}/{initials}/{IdSite}")]
-        public async Task<IActionResult> GetItemLottable2ByBarcode([FromHeader(Name = "Authorization")] string token, Int64 barcode, string initials, Int32 IdSite)
+        //[HttpGet("GetItemLottable2ByBarcode/{barcode}/{initials}/{IdSite}")]
+        //public async Task<IActionResult> GetItemLottable2ByBarcode([FromHeader(Name = "Authorization")] string token, Int64 barcode, string initials, Int32 IdSite)
+        //{
+        //    ResultModel<List<ItemDetailsLott>> res = new ResultModel<List<ItemDetailsLott>>();
+        //    IActionResult actionResult = null;
+
+        //    try
+        //    {
+        //        _http.DefaultRequestHeaders.Clear();
+        //        _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+
+        //        var result = await _http.GetFromJsonAsync<ResultModel<List<ItemDetailsLott>>>($"api/PiditiFACADE/GetItemLottable2ByBarcode/{barcode}/{initials}/{IdSite}");
+
+        //        if (result.isSuccess)
+        //        {
+        //            res.Data = result.Data;
+
+        //            res.isSuccess = result.isSuccess;
+        //            res.ErrorCode = result.ErrorCode;
+        //            res.ErrorMessage = result.ErrorMessage;
+
+        //            actionResult = Ok(res);
+        //        }
+        //        else
+        //        {
+        //            res.Data = null;
+
+        //            res.isSuccess = result.isSuccess;
+        //            res.ErrorCode = result.ErrorCode;
+        //            res.ErrorMessage = result.ErrorMessage;
+
+        //            actionResult = Ok(res);
+        //        }
+
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        res.Data = null;
+        //        res.isSuccess = false;
+        //        res.ErrorCode = "99";
+        //        res.ErrorMessage = ex.Message;
+
+        //        actionResult = BadRequest(res);
+        //    }
+        //    return actionResult;
+        //}
+
+        [HttpPost("GetItemDetailsByBarcodess")]
+        public async Task<IActionResult> GetItemDetailsByBarcodess([FromHeader(Name = "Authorization")] string token, QueryModel<NokoliModel> data)
         {
-            ResultModel<List<ItemDetailsLott>> res = new ResultModel<List<ItemDetailsLott>>();
+            ResultModel<List<ItemDetails>> res = new ResultModel<List<ItemDetails>>();
             IActionResult actionResult = null;
 
             try
             {
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<NokoliModel>>($"api/PiditiFACADE/GetItemDetailsByBarcodess", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ItemDetails>>>();
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<ItemDetailsLott>>>($"api/PiditiFACADE/GetItemLottable2ByBarcode/{barcode}/{initials}/{IdSite}");
-
-                if (result.isSuccess)
+                if (respBody.isSuccess)
                 {
-                    res.Data = result.Data;
+                    res.Data = respBody.Data;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -543,9 +595,9 @@ namespace SupplyChainApplication.Server.Controllers
                 {
                     res.Data = null;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -563,55 +615,8 @@ namespace SupplyChainApplication.Server.Controllers
             return actionResult;
         }
 
-        [HttpGet("GetItemDetailsByBarcodess/{IdSite}")]
-		public async Task<IActionResult> GetItemDetailsByBarcodess([FromHeader(Name = "Authorization")] string token, Int32 IdSite)
-		{
-			ResultModel<List<ItemDetails>> res = new ResultModel<List<ItemDetails>>();
-			IActionResult actionResult = null;
-
-			try
-			{
-				_http.DefaultRequestHeaders.Clear();
-				_http.DefaultRequestHeaders.Add("Authorization", $"{token}");
-
-				var result = await _http.GetFromJsonAsync<ResultModel<List<ItemDetails>>>($"api/PiditiFACADE/GetItemDetailsByBarcodess/{IdSite}");
-
-				if (result.isSuccess)
-				{
-					res.Data = result.Data;
-
-					res.isSuccess = result.isSuccess;
-					res.ErrorCode = result.ErrorCode;
-					res.ErrorMessage = result.ErrorMessage;
-
-					actionResult = Ok(res);
-				}
-				else
-				{
-					res.Data = null;
-
-					res.isSuccess = result.isSuccess;
-					res.ErrorCode = result.ErrorCode;
-					res.ErrorMessage = result.ErrorMessage;
-
-					actionResult = Ok(res);
-				}
-
-			}
-			catch (Exception ex)
-			{
-				res.Data = null;
-				res.isSuccess = false;
-				res.ErrorCode = "99";
-				res.ErrorMessage = ex.Message;
-
-				actionResult = BadRequest(res);
-			}
-			return actionResult;
-		}
-
-		[HttpGet("GetItemDetailsToko/{barcode}/{noKoli}")]
-        public async Task<IActionResult> GetItemDetailsToko([FromHeader(Name = "Authorization")] string token, Int64 barcode, string noKoli)
+        [HttpPost("GetItemDetailsToko")]
+        public async Task<IActionResult> GetItemDetailsToko([FromHeader(Name = "Authorization")] string token, QueryModel<ItemDetailsTokoModel> data)
         {
             ResultModel<List<ItemDetailsToko>> res = new ResultModel<List<ItemDetailsToko>>();
             IActionResult actionResult = null;
@@ -620,16 +625,16 @@ namespace SupplyChainApplication.Server.Controllers
             {
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ItemDetailsTokoModel>>($"api/PiditiFACADE/GetItemDetailsToko", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ItemDetailsToko>>>();
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<ItemDetailsToko>>>($"api/PiditiFACADE/GetItemDetailsToko/{barcode}/{noKoli}");
-
-                if (result.isSuccess)
+                if (respBody.isSuccess)
                 {
-                    res.Data = result.Data;
+                    res.Data = respBody.Data;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -637,9 +642,9 @@ namespace SupplyChainApplication.Server.Controllers
                 {
                     res.Data = null;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -657,102 +662,55 @@ namespace SupplyChainApplication.Server.Controllers
             return actionResult;
         }
 
-        [HttpGet("GetItemDetailsTokoLott/{barcode}/{noKoli}")]
-        public async Task<IActionResult> GetItemDetailsTokoLott([FromHeader(Name = "Authorization")] string token, Int64 barcode, string noKoli)
-        {
-            ResultModel<List<ItemDetailsTokoLott>> res = new ResultModel<List<ItemDetailsTokoLott>>();
-            IActionResult actionResult = null;
+        //[HttpGet("GetItemDetailsTokoLott/{barcode}/{noKoli}")]
+        //public async Task<IActionResult> GetItemDetailsTokoLott([FromHeader(Name = "Authorization")] string token, Int64 barcode, string noKoli)
+        //{
+        //    ResultModel<List<ItemDetailsTokoLott>> res = new ResultModel<List<ItemDetailsTokoLott>>();
+        //    IActionResult actionResult = null;
 
-            try
-            {
-                _http.DefaultRequestHeaders.Clear();
-                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+        //    try
+        //    {
+        //        _http.DefaultRequestHeaders.Clear();
+        //        _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<ItemDetailsTokoLott>>>($"api/PiditiFACADE/GetItemDetailsTokoLott/{barcode}/{noKoli}");
+        //        var result = await _http.GetFromJsonAsync<ResultModel<List<ItemDetailsTokoLott>>>($"api/PiditiFACADE/GetItemDetailsTokoLott/{barcode}/{noKoli}");
 
-                if (result.isSuccess)
-                {
-                    res.Data = result.Data;
+        //        if (result.isSuccess)
+        //        {
+        //            res.Data = result.Data;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+        //            res.isSuccess = result.isSuccess;
+        //            res.ErrorCode = result.ErrorCode;
+        //            res.ErrorMessage = result.ErrorMessage;
 
-                    actionResult = Ok(res);
-                }
-                else
-                {
-                    res.Data = null;
+        //            actionResult = Ok(res);
+        //        }
+        //        else
+        //        {
+        //            res.Data = null;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+        //            res.isSuccess = result.isSuccess;
+        //            res.ErrorCode = result.ErrorCode;
+        //            res.ErrorMessage = result.ErrorMessage;
 
-                    actionResult = Ok(res);
-                }
+        //            actionResult = Ok(res);
+        //        }
 
-            }
-            catch (Exception ex)
-            {
-                res.Data = null;
-                res.isSuccess = false;
-                res.ErrorCode = "99";
-                res.ErrorMessage = ex.Message;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        res.Data = null;
+        //        res.isSuccess = false;
+        //        res.ErrorCode = "99";
+        //        res.ErrorMessage = ex.Message;
 
-                actionResult = BadRequest(res);
-            }
-            return actionResult;
-        }
+        //        actionResult = BadRequest(res);
+        //    }
+        //    return actionResult;
+        //}
 
-        [HttpGet("GetReconciledDC/{departureSite}/{initials}")]
-        public async Task<IActionResult> GetReconciledDC([FromHeader(Name = "Authorization")] string token, string departureSite, string initials)
-        {
-            ResultModel<byte[]> res = new ResultModel<byte[]>();
-            IActionResult actionResult = null;
-
-            try
-            {
-                _http.DefaultRequestHeaders.Clear();
-                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
-
-                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiFACADE/GetReconciledDC/{departureSite}/{initials}");
-
-                if (result.isSuccess)
-                {
-                    res.Data = result.Data;
-
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
-
-                    actionResult = Ok(res);
-                }
-                else
-                {
-                    res.Data = null;
-
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
-
-                    actionResult = Ok(res);
-                }
-
-            }
-            catch (Exception ex)
-            {
-                res.Data = null;
-                res.isSuccess = false;
-                res.ErrorCode = "99";
-                res.ErrorMessage = ex.Message;
-
-                actionResult = BadRequest(res);
-            }
-            return actionResult;
-        }
-
-        [HttpGet("GetDataByWaveNumber/{toSideId}/{initials}")]
-        public async Task<IActionResult> GetDataByWaveNumber([FromHeader(Name = "Authorization")] string token, int toSideId, string initials)
+        [HttpPost("GetReconciledDC")]
+        public async Task<IActionResult> GetReconciledDC([FromHeader(Name = "Authorization")] string token, QueryModel<KoliDataModel> data)
         {
             ResultModel<byte[]> res = new ResultModel<byte[]>();
             IActionResult actionResult = null;
@@ -761,16 +719,16 @@ namespace SupplyChainApplication.Server.Controllers
             {
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<KoliDataModel>>($"api/PiditiFACADE/GetReconciledDC", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<byte[]>>();
 
-                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiFACADE/GetDataByWaveNumber/{toSideId}/{initials}");
-
-                if (result.isSuccess)
+                if (respBody.isSuccess)
                 {
-                    res.Data = result.Data;
+                    res.Data = respBody.Data;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -778,9 +736,56 @@ namespace SupplyChainApplication.Server.Controllers
                 {
                     res.Data = null;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("GetDataByWaveNumber")]
+        public async Task<IActionResult> GetDataByWaveNumber([FromHeader(Name = "Authorization")] string token, QueryModel<KoliDataModel> data)
+        {
+            ResultModel<byte[]> res = new ResultModel<byte[]>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<KoliDataModel>>($"api/PiditiFACADE/GetDataByWaveNumber", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<byte[]>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -799,8 +804,8 @@ namespace SupplyChainApplication.Server.Controllers
         }
 
 
-        [HttpGet("GetDataByWaveNumbertoko/{initials}/{toSideId}/{noKolis}")]
-        public async Task<IActionResult> GetDataByWaveNumbertoko([FromHeader(Name = "Authorization")] string token, string initials, int toSideId, string noKolis)
+        [HttpPost("GetDataByWaveNumbertoko")]
+        public async Task<IActionResult> GetDataByWaveNumbertoko([FromHeader(Name = "Authorization")] string token, QueryModel<KoliDataTokoModel> data)
         {
             ResultModel<byte[]> res = new ResultModel<byte[]>();
             IActionResult actionResult = null;
@@ -809,16 +814,16 @@ namespace SupplyChainApplication.Server.Controllers
             {
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<KoliDataTokoModel>>($"api/PiditiFACADE/GetDataByWaveNumbertoko", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<byte[]>>();
 
-                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiFACADE/GetDataByWaveNumbertoko/{initials}/{toSideId}/{noKolis}");
-
-                if (result.isSuccess)
+                if (respBody.isSuccess)
                 {
-                    res.Data = result.Data;
+                    res.Data = respBody.Data;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -826,9 +831,9 @@ namespace SupplyChainApplication.Server.Controllers
                 {
                     res.Data = null;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -891,8 +896,8 @@ namespace SupplyChainApplication.Server.Controllers
             return actionResult;
         }
 
-        [HttpGet("GetReconciledDCHeader/{departureSite}/{initials}")]
-        public async Task<IActionResult> GetReconciledDCHeader([FromHeader(Name = "Authorization")] string token, string departureSite, string initials)
+        [HttpPost("GetReconciledDCHeader")]
+        public async Task<IActionResult> GetReconciledDCHeader([FromHeader(Name = "Authorization")] string token, QueryModel<ReconciledDCGet> data)
         {
             ResultModel<List<ReconciledDC>> res = new ResultModel<List<ReconciledDC>>();
             IActionResult actionResult = null;
@@ -901,16 +906,16 @@ namespace SupplyChainApplication.Server.Controllers
             {
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ReconciledDCGet>>($"api/PiditiFACADE/GetReconciledDCHeader", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ReconciledDC>>>();
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<ReconciledDC>>>($"api/PiditiFACADE/GetReconciledDCHeader/{departureSite}/{initials}");
-
-                if (result.isSuccess)
+                if (respBody.isSuccess)
                 {
-                    res.Data = result.Data;
+                    res.Data = respBody.Data;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -918,9 +923,9 @@ namespace SupplyChainApplication.Server.Controllers
                 {
                     res.Data = null;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -938,8 +943,8 @@ namespace SupplyChainApplication.Server.Controllers
             return actionResult;
         }
 
-        [HttpGet("GetReconciledTokoHeader/{toSiteId}/{initials}")]
-        public async Task<IActionResult> GetReconciledTokoHeader([FromHeader(Name = "Authorization")] string token, string toSiteId, string initials)
+        [HttpPost("GetReconciledTokoHeader")]
+        public async Task<IActionResult> GetReconciledTokoHeader([FromHeader(Name = "Authorization")] string token, QueryModel<ReconciledTokoGet> data)
         {
             ResultModel<List<ReconciledTokoHeader>> res = new ResultModel<List<ReconciledTokoHeader>>();
             IActionResult actionResult = null;
@@ -948,15 +953,16 @@ namespace SupplyChainApplication.Server.Controllers
             {
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
-                var result = await _http.GetFromJsonAsync<ResultModel<List<ReconciledTokoHeader>>>($"api/PiditiFACADE/GetReconciledTokoHeader/{toSiteId}/{initials}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ReconciledTokoGet>>($"api/PiditiFACADE/GetReconciledTokoHeader", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ReconciledTokoHeader>>>();
 
-                if (result.isSuccess)
+                if (respBody.isSuccess)
                 {
-                    res.Data = result.Data;
+                    res.Data = respBody.Data;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -964,9 +970,9 @@ namespace SupplyChainApplication.Server.Controllers
                 {
                     res.Data = null;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -1217,8 +1223,8 @@ namespace SupplyChainApplication.Server.Controllers
             return actionResult;
         }
 
-        [HttpGet("GetInitialByIdHeaderPicklist/{initial}/{toSideId}")]
-        public async Task<IActionResult> GetInitialByIdHeaderPicklist([FromHeader(Name = "Authorization")] string token, string initial, int toSideId)
+        [HttpPost("GetInitialByIdHeaderPicklist")]
+        public async Task<IActionResult> GetInitialByIdHeaderPicklist([FromHeader(Name = "Authorization")] string token, QueryModel<KoliDataModel> data)
         {
             ResultModel<byte[]> res = new ResultModel<byte[]>();
             IActionResult actionResult = null;
@@ -1227,15 +1233,16 @@ namespace SupplyChainApplication.Server.Controllers
             {
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
-                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiFACADE/GetInitialByIdHeaderPicklist/{initial}/{toSideId}");
+                var result = await _http.PostAsJsonAsync<QueryModel<KoliDataModel>>($"api/PiditiFACADE/GetInitialByIdHeaderPicklist", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<byte[]>>();
 
-                if (result.isSuccess)
+                if (respBody.isSuccess)
                 {
-                    res.Data = result.Data;
+                    res.Data = respBody.Data;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -1243,9 +1250,9 @@ namespace SupplyChainApplication.Server.Controllers
                 {
                     res.Data = null;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -1298,8 +1305,8 @@ namespace SupplyChainApplication.Server.Controllers
             return actionResult;
         }
 
-        [HttpGet("GetHistoryEditPicklistByDetailId/{idDetailPicklist}")]
-        public async Task<IActionResult> GetHistoryEditPicklistByDetailId([FromHeader(Name = "Authorization")] string token, int idDetailPicklist)
+        [HttpPost("GetHistoryEditPicklistByDetailId")]
+        public async Task<IActionResult> GetHistoryEditPicklistByDetailId([FromHeader(Name = "Authorization")] string token, QueryModel<ReconciledDCModel> data)
         {
             ResultModel<List<HistoryEditPicklistModel>> res = new ResultModel<List<HistoryEditPicklistModel>>();
             IActionResult actionResult = null;
@@ -1308,16 +1315,16 @@ namespace SupplyChainApplication.Server.Controllers
             {
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ReconciledDCModel>>($"api/PiditiFACADE/GetHistoryEditPicklistByDetailId", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<HistoryEditPicklistModel>>>();
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<HistoryEditPicklistModel>>>($"api/PiditiFACADE/GetHistoryEditPicklistByDetailId/{idDetailPicklist}");
-
-                if (result.isSuccess)
+                if (respBody.isSuccess)
                 {
-                    res.Data = result.Data;
+                    res.Data = respBody.Data;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -1325,9 +1332,9 @@ namespace SupplyChainApplication.Server.Controllers
                 {
                     res.Data = null;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -1345,8 +1352,8 @@ namespace SupplyChainApplication.Server.Controllers
             return actionResult;
         }
 
-        [HttpGet("GetHistoryRejectPicklistByDetailId/{idDetailPicklist}")]
-        public async Task<IActionResult> GetHistoryRejectPicklistByDetailId([FromHeader(Name = "Authorization")] string token, int idDetailPicklist)
+        [HttpPost("GetHistoryRejectPicklistByDetailId")]
+        public async Task<IActionResult> GetHistoryRejectPicklistByDetailId([FromHeader(Name = "Authorization")] string token, QueryModel<ReconciledDCModel> data)
         {
             ResultModel<List<HistoryRejectPicklistModel>> res = new ResultModel<List<HistoryRejectPicklistModel>>();
             IActionResult actionResult = null;
@@ -1355,16 +1362,16 @@ namespace SupplyChainApplication.Server.Controllers
             {
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ReconciledDCModel>>($"api/PiditiFACADE/GetHistoryRejectPicklistByDetailId", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<HistoryRejectPicklistModel>>>();
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<HistoryRejectPicklistModel>>>($"api/PiditiFACADE/GetHistoryRejectPicklistByDetailId/{idDetailPicklist}");
-
-                if (result.isSuccess)
+                if (respBody.isSuccess)
                 {
-                    res.Data = result.Data;
+                    res.Data = respBody.Data;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -1372,9 +1379,9 @@ namespace SupplyChainApplication.Server.Controllers
                 {
                     res.Data = null;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -1497,23 +1504,26 @@ namespace SupplyChainApplication.Server.Controllers
         }
 
 
-        [HttpGet("GetDataNoKoli/{initials}/{toSideId}")]
-        public async Task<IActionResult> GetDataNoKoli(string initials, Int32 toSideId)
+        [HttpPost("GetDataNoKoli")]
+        public async Task<IActionResult> GetDataNoKoli([FromHeader(Name = "Authorization")] string token, QueryModel<DataNoKoliModel> data)
         {
             ResultModel<List<DataNoKoli>> res = new ResultModel<List<DataNoKoli>>();
             IActionResult actionResult = null;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<DataNoKoli>>>($"api/PiditiFACADE/GetDataNoKoli/{initials}/{toSideId}");
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<DataNoKoliModel>>($"api/PiditiFACADE/GetDataNoKoli", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<DataNoKoli>>>();
 
-                if (result.isSuccess)
+                if (respBody.isSuccess)
                 {
-                    res.Data = result.Data;
+                    res.Data = respBody.Data;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -1521,9 +1531,9 @@ namespace SupplyChainApplication.Server.Controllers
                 {
                     res.Data = null;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -1588,8 +1598,8 @@ namespace SupplyChainApplication.Server.Controllers
             return actionResult;
         }
 
-        [HttpGet("GetDataByInitialAndItemNo/{initials}/{itemNo}/{tosideid}/{lottaw}")]
-        public async Task<IActionResult> GetDataByInitialAndItemNo([FromHeader(Name = "Authorization")] string token, string initials, string itemNo, string tosideid, string lottaw)
+        [HttpPost("GetDataByInitialAndItemNo")]
+        public async Task<IActionResult> GetDataByInitialAndItemNo([FromHeader(Name = "Authorization")] string token, QueryModel<DataByInitialAndItemNoModel> data)
         {
             ResultModel<List<DataByInitialAndItemNo>> res = new ResultModel<List<DataByInitialAndItemNo>>();
             IActionResult actionResult = null;
@@ -1598,25 +1608,30 @@ namespace SupplyChainApplication.Server.Controllers
             {
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<DataByInitialAndItemNoModel>>($"api/PiditiFACADE/GetDataByInitialAndItemNo", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<DataByInitialAndItemNo>>>();
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<DataByInitialAndItemNo>>>($"api/PiditiFACADE/GetDataByInitialAndItemNo/{initials}/{itemNo}/{tosideid}/{lottaw}");
-
-                if (result.isSuccess)
+                if (respBody.isSuccess)
                 {
-                    res.Data = result.Data;
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
                     actionResult = Ok(res);
                 }
                 else
                 {
                     res.Data = null;
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
                     actionResult = Ok(res);
                 }
+
             }
             catch (Exception ex)
             {
@@ -1624,9 +1639,9 @@ namespace SupplyChainApplication.Server.Controllers
                 res.isSuccess = false;
                 res.ErrorCode = "99";
                 res.ErrorMessage = ex.Message;
+
                 actionResult = BadRequest(res);
             }
-
             return actionResult;
         }
 
@@ -1677,8 +1692,8 @@ namespace SupplyChainApplication.Server.Controllers
         }
 
 
-        [HttpGet("GetDataSJKoli/{initials}/{departurSite}")]
-        public async Task<IActionResult> GetDataSJKoli([FromHeader(Name = "Authorization")] string token, string initials, int departurSite)
+        [HttpPost("GetDataSJKoli")]
+        public async Task<IActionResult> GetDataSJKoli([FromHeader(Name = "Authorization")] string token, QueryModel<KoliDataModel> data)
         {
             ResultModel<byte[]> res = new ResultModel<byte[]>();
             IActionResult actionResult = null;
@@ -1687,16 +1702,16 @@ namespace SupplyChainApplication.Server.Controllers
             {
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<KoliDataModel>>($"api/PiditiFACADE/GetDataSJKoli", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<byte[]>>();
 
-                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiFACADE/GetDataSJKoli/{initials}/{departurSite}");
-
-                if (result.isSuccess)
+                if (respBody.isSuccess)
                 {
-                    res.Data = result.Data;
+                    res.Data = respBody.Data;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -1704,9 +1719,9 @@ namespace SupplyChainApplication.Server.Controllers
                 {
                     res.Data = null;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -1723,9 +1738,8 @@ namespace SupplyChainApplication.Server.Controllers
             }
             return actionResult;
         }
-
-        [HttpGet("GetHistoryInitialWithStatus/{initial}")]
-        public async Task<IActionResult> GetHistoryInitialWithStatus([FromHeader(Name = "Authorization")] string token, string initial)
+        [HttpPost("GetHistoryInitialWithStatus")]
+        public async Task<IActionResult> GetHistoryInitialWithStatus([FromHeader(Name = "Authorization")] string token, QueryModel<KoliDataModel> data)
         {
             ResultModel<List<HistoryInitialWithStatus>> res = new ResultModel<List<HistoryInitialWithStatus>>();
             IActionResult actionResult = null;
@@ -1734,15 +1748,16 @@ namespace SupplyChainApplication.Server.Controllers
             {
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
-                var result = await _http.GetFromJsonAsync<ResultModel<List<HistoryInitialWithStatus>>>($"api/PiditiFACADE/GetHistoryInitialWithStatus/{initial}");
+                var result = await _http.PostAsJsonAsync<QueryModel<KoliDataModel>>($"api/PiditiFACADE/GetHistoryInitialWithStatus", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<HistoryInitialWithStatus>>>();
 
-                if (result.isSuccess)
+                if (respBody.isSuccess)
                 {
-                    res.Data = result.Data;
+                    res.Data = respBody.Data;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -1750,9 +1765,9 @@ namespace SupplyChainApplication.Server.Controllers
                 {
                     res.Data = null;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -1816,8 +1831,8 @@ namespace SupplyChainApplication.Server.Controllers
             return actionResult;
         }
 
-        [HttpGet("GetItemByItemNoMasterItem/{itemNo}")]
-        public async Task<IActionResult> GetItemByItemNoMasterItem([FromHeader(Name = "Authorization")] string token, string itemNo)
+        [HttpPost("GetItemByItemNoMasterItem")]
+        public async Task<IActionResult> GetItemByItemNoMasterItem([FromHeader(Name = "Authorization")] string token, QueryModel<ItemModel> data)
         {
             ResultModel<List<Item>> res = new ResultModel<List<Item>>();
             IActionResult actionResult = null;
@@ -1826,16 +1841,16 @@ namespace SupplyChainApplication.Server.Controllers
             {
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ItemModel>>($"api/PiditiFACADE/GetItemByItemNoMasterItem", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<Item>>>();
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<Item>>>($"api/PiditiFACADE/GetItemByItemNoMasterItem/{itemNo}");
-
-                if (result.isSuccess)
+                if (respBody.isSuccess)
                 {
-                    res.Data = result.Data;
+                    res.Data = respBody.Data;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -1843,9 +1858,9 @@ namespace SupplyChainApplication.Server.Controllers
                 {
                     res.Data = null;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -2026,8 +2041,8 @@ namespace SupplyChainApplication.Server.Controllers
             }
             return actionResult;
         }
-        [HttpGet("GetDataByNoKoli/{noKoli}")]
-        public async Task<IActionResult> GetDataByNoKoli([FromHeader(Name = "Authorization")] string token, string noKoli)
+        [HttpPost("GetDataByNoKoli")]
+        public async Task<IActionResult> GetDataByNoKoli([FromHeader(Name = "Authorization")] string token, QueryModel<NoKoliDataModel> data)
         {
             ResultModel<List<NoKoliData>> res = new ResultModel<List<NoKoliData>>();
             IActionResult actionResult = null;
@@ -2036,16 +2051,16 @@ namespace SupplyChainApplication.Server.Controllers
             {
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<NoKoliDataModel>>($"api/PiditiFACADE/GetDataByNoKoli", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<NoKoliData>>>();
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<NoKoliData>>>($"api/PiditiFACADE/GetDataByNoKoli/{noKoli}");
-
-                if (result.isSuccess)
+                if (respBody.isSuccess)
                 {
-                    res.Data = result.Data;
+                    res.Data = respBody.Data;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -2053,9 +2068,9 @@ namespace SupplyChainApplication.Server.Controllers
                 {
                     res.Data = null;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -2072,8 +2087,8 @@ namespace SupplyChainApplication.Server.Controllers
             }
             return actionResult;
         }
-        [HttpGet("GetHistoryInitialWithStatusDownload/{initial}")]
-        public async Task<IActionResult> GetHistoryInitialWithStatusDownload([FromHeader(Name = "Authorization")] string token, string initial)
+        [HttpPost("GetHistoryInitialWithStatusDownload")]
+        public async Task<IActionResult> GetHistoryInitialWithStatusDownload([FromHeader(Name = "Authorization")] string token, QueryModel<KoliDataModel> data)
         {
             ResultModel<byte[]> res = new ResultModel<byte[]>();
             IActionResult actionResult = null;
@@ -2082,16 +2097,16 @@ namespace SupplyChainApplication.Server.Controllers
             {
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<KoliDataModel>>($"api/PiditiFACADE/GetHistoryInitialWithStatusDownload", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<byte[]>>();
 
-                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiFACADE/GetHistoryInitialWithStatusDownload/{initial}");
-
-                if (result.isSuccess)
+                if (respBody.isSuccess)
                 {
-                    res.Data = result.Data;
+                    res.Data = respBody.Data;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -2099,9 +2114,9 @@ namespace SupplyChainApplication.Server.Controllers
                 {
                     res.Data = null;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -2118,8 +2133,8 @@ namespace SupplyChainApplication.Server.Controllers
             }
             return actionResult;
         }
-        [HttpGet("GetDetailDataByItemNoAndWaveNumberDC/{itemNo}/{initials}/{IdSite}/{lottable2}")]
-        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumberDC([FromHeader(Name = "Authorization")] string token, decimal itemNo, string initials, Int32 IdSite, string lottable2)
+        [HttpPost("GetDetailDataByItemNoAndWaveNumberDC")]
+        public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumberDC([FromHeader(Name = "Authorization")] string token, QueryModel<DetailDataDataDC> data)
         {
             ResultModel<List<DetailData>> res = new ResultModel<List<DetailData>>();
             IActionResult actionResult = null;
@@ -2128,36 +2143,120 @@ namespace SupplyChainApplication.Server.Controllers
             {
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<DetailDataDataDC>>($"api/PiditiFACADE/GetDetailDataByItemNoAndWaveNumberDC", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<DetailData>>>();
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailData>>>($"api/PiditiFACADE/GetDetailDataByItemNoAndWaveNumberDC/{itemNo}/{initials}/{IdSite}/{lottable2}");
-
-                if (result.isSuccess)
+                if (respBody.isSuccess)
                 {
-                    res.Data = result.Data;
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
                     actionResult = Ok(res);
                 }
                 else
                 {
                     res.Data = null;
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
                     actionResult = Ok(res);
                 }
-            }
 
-			catch (Exception ex)
+            }
+            catch (Exception ex)
             {
                 res.Data = null;
                 res.isSuccess = false;
                 res.ErrorCode = "99";
                 res.ErrorMessage = ex.Message;
+
                 actionResult = BadRequest(res);
             }
+            return actionResult;
+        }
+        [HttpPost("GetWavenumberDC")]
+        public async Task<IActionResult> GetWavenumberDC([FromHeader(Name = "Authorization")] string token, QueryModel<ReconciledDCGet> data)
+        {
+            ResultModel<List<GetWavenumberDC>> res = new ResultModel<List<GetWavenumberDC>>();
+            IActionResult actionResult = null;
 
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ReconciledDCGet>>($"api/PiditiFACADE/GetWavenumberDC", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<GetWavenumberDC>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+        [HttpPost("RejectWaveNumberDCALL")]
+        public async Task<IActionResult> RejectWaveNumberDCALL([FromHeader(Name = "Authorization")] string token, QueryModel<RejectWaveNumberDCModel> data)
+        {
+
+            ResultModel<QueryModel<RejectWaveNumberDCModel>> res = new ResultModel<QueryModel<RejectWaveNumberDCModel>>();
+            IActionResult actionResult = null;
+
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+
+                var result = await _http.PostAsJsonAsync<QueryModel<RejectWaveNumberDCModel>>("api/PiditiFACADE/RejectWaveNumberDCALL", data);
+
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<RejectWaveNumberDCModel>>>();
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+                actionResult = Ok(res);
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
             return actionResult;
         }
     }

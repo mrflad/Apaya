@@ -74,8 +74,24 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         protected override async Task OnInitializedAsync()
         {
             token = sessionStorage.GetItem<string>("token");
-			var noKoliss = await PiditiService.GetItemDetailsByBarcodess(token, Convert.ToInt32(loginService.activeUser.location));
-            foreach (var item in noKoliss.Data)
+
+
+            var nokolinya = new NokoliModel
+            {
+                IdSite = Convert.ToInt32(loginService.activeUser.location),
+                
+
+            };
+
+            QueryModel<NokoliModel> acong = new QueryModel<NokoliModel>();
+            acong = new QueryModel<NokoliModel>();
+            acong.Data = new NokoliModel();
+            acong.Data = nokolinya;
+            
+
+
+            var result = await PiditiService.GetItemDetailsByBarcodess(acong, token);
+            foreach (var item in result.Data)
             {
                 noKolis = item.NoKoli.ToString();
             }
@@ -93,7 +109,23 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 			{
 				if (long.TryParse(Barcode, out long barcodeValue))
 				{
-					var result = await PiditiService.GetItemDetailsByBarcode(token, barcodeValue, Initial, Convert.ToInt32(loginService.activeUser.location));
+                    var barcodescan = new ItemDetailsModel
+                    {
+                        Barcodes = Barcode,
+                        Initial = Initial,
+
+                    };
+
+                    QueryModel<ItemDetailsModel> acong = new QueryModel<ItemDetailsModel>();
+                    acong = new QueryModel<ItemDetailsModel>();
+                    acong.Data = new ItemDetailsModel();
+                    acong.Data = barcodescan;
+                    acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+                    var result = await PiditiService.GetItemDetailsByBarcode(acong, token);
+
+         
 					if (result.isSuccess && result.Data != null && result.Data.Any())
 					{
 						Barcode = string.Empty;
@@ -349,7 +381,23 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 Barcode = string.Empty;
 
 
-                var noKoliss = await PiditiService.GetItemDetailsByBarcodess(token, Convert.ToInt32(loginService.activeUser.location));
+
+
+                var nokolinya = new NokoliModel
+                {
+                    IdSite = Convert.ToInt32(loginService.activeUser.location),
+
+
+                };
+
+                QueryModel<NokoliModel> kolis = new QueryModel<NokoliModel>();
+                kolis = new QueryModel<NokoliModel>();
+                kolis.Data = new NokoliModel();
+                kolis.Data = nokolinya;
+
+
+
+                var noKoliss = await PiditiService.GetItemDetailsByBarcodess(kolis, token);
                 foreach (var item in noKoliss.Data)
                 {
                     noKolis = item.NoKoli.ToString();

@@ -3,6 +3,7 @@
     public class DataNoKoli
     {
         public string NoKoli { get; set; }
+
     }
 
 }

@@ -67,12 +67,24 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             token = sessionStorage.GetItem<string>("token");
 
             isLoading = true;
-            var result = await PiditiService.GetHeaderPicklist(loginService.activeUser.token, Convert.ToInt32(loginService.activeUser.location));
-            if (result.isSuccess)
+
+            QueryModel<GetHeaderPicklistModel> acong = new QueryModel<GetHeaderPicklistModel>();
+            acong = new QueryModel<GetHeaderPicklistModel>();
+            acong.Data = new GetHeaderPicklistModel();
+           
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+
+            var result = await PiditiService.GetHeaderPicklist(acong, token);
+
+
+            if (result.isSuccess && result.Data != null && result.Data.Any())
             {
                 FileResult = result.Data;
                 GetHeaderPicklists = FileResult;
                 UpdateGroupedFileResults();
+                
             }
             isLoading = false;
         }
@@ -97,7 +109,25 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private async Task FetchHistory(string initial)
         {
-            var result = await PiditiService.GetHistoryInitialWithStatus(token, initial);
+
+            var HistoryInitialnya = new KoliDataModel
+            {
+
+
+                Initial = initial
+            };
+
+            QueryModel<KoliDataModel> acong = new QueryModel<KoliDataModel>();
+            acong = new QueryModel<KoliDataModel>();
+            acong.Data = new KoliDataModel();
+            acong.Data = HistoryInitialnya;
+            acong.userEmail = loginService.activeUser.userName.ToString();
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+
+            var result = await PiditiService.GetHistoryInitialWithStatus(acong, token);
+
             if (result.isSuccess && result.Data != null)
             {
                 historyData = result.Data;
@@ -169,7 +199,27 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
             
             isLoading = true;
-            var result = await PiditiService.GetInitialByIdHeaderPicklist(token, initial, Convert.ToInt32(loginService.activeUser.location));
+
+
+            var updateModelsss = new KoliDataModel
+            {
+
+
+                Initial = initial
+
+            };
+
+
+            QueryModel<KoliDataModel> acong = new QueryModel<KoliDataModel>();
+            acong = new QueryModel<KoliDataModel>();
+            acong.Data = new KoliDataModel();
+            acong.Data = updateModelsss;
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+            var result = await PiditiService.GetInitialByIdHeaderPicklist(acong, token);
+
+           
             if (result.isSuccess && result.Data != null)
             {
                 using (var stream = new MemoryStream(result.Data))
@@ -359,8 +409,26 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private async Task downloadexcel()
         {
 
-           
-            var result = await PiditiService.GetHistoryInitialWithStatusDownload(token, selectedInitial);
+
+            var downloadhistoryinitial = new KoliDataModel
+            {
+
+
+                Initial = selectedInitial
+
+            };
+
+
+            QueryModel<KoliDataModel> printkoli = new QueryModel<KoliDataModel>();
+            printkoli = new QueryModel<KoliDataModel>();
+            printkoli.Data = new KoliDataModel();
+            printkoli.Data = downloadhistoryinitial;
+            printkoli.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+            var result = await PiditiService.GetHistoryInitialWithStatusDownload(printkoli, token);
+
+
             if (result.isSuccess && result.Data != null)
             {
                 using (var stream = new MemoryStream(result.Data))

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using DocumentFormat.OpenXml.Bibliography;
+using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using SupplyChainApplication.Client.Services.PiditiServices;
 using SupplyChainApplication.Shared.DbModel;
@@ -103,7 +104,27 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 if (long.TryParse(Barcode, out long barcodeValue))
                 {
-                    var result = await PiditiService.GetItemDetailsToko(token, barcodeValue, NoKoli);
+
+                    var barcodescan = new ItemDetailsTokoModel
+                    {
+                        Barcodes = Barcode,
+                        NoKoli = NoKoli,
+
+                    };
+
+                    QueryModel<ItemDetailsTokoModel> acong = new QueryModel<ItemDetailsTokoModel>();
+                    acong = new QueryModel<ItemDetailsTokoModel>();
+                    acong.Data = new ItemDetailsTokoModel();
+                    acong.Data = barcodescan;
+                    acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+                    var result = await PiditiService.GetItemDetailsToko(acong, token);
+
+
+
+
+                   
                     if (result.isSuccess && result.Data != null && result.Data.Any())
                     {
                         Barcode = string.Empty;
@@ -164,20 +185,26 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                                 processedItemNos.Add(item.ItemNo);
                             }
                         }
+                       
+                      
+                        
                     }
                     else
                     {
                         errorMessage = "Data tidak ditemukan: " + result.ErrorMessage;
+                        
                     }
                 }
                 else
                 {
                     errorMessage = "Barcode tidak valid.";
+                    
                 }
             }
             else
             {
                 errorMessage = "Barcode atau Initial tidak valid.";
+                
             }
             StateHasChanged();
         }
@@ -220,9 +247,24 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private async Task RefreshNoKoli()
         {
+            
             if (!string.IsNullOrWhiteSpace(NoKoli))
             {
-                var result = await PiditiService.GetDataByNoKoli(token, NoKoli);
+
+                var barcodescankoli = new NoKoliDataModel
+                {
+                    NoKoli = NoKoli
+
+                };
+
+                QueryModel<NoKoliDataModel> acong = new QueryModel<NoKoliDataModel>();
+                acong = new QueryModel<NoKoliDataModel>();
+                acong.Data = new NoKoliDataModel();
+                acong.Data = barcodescankoli;
+                acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+                var result = await PiditiService.GetDataByNoKoli(acong, token);
                 if (result.isSuccess && result.Data != null)
                 {
                     
@@ -238,15 +280,22 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                         }).ToList();
 
                     getDataByNoKoli.AddRange(groupedData);
+                   
+                    errorMessage = string.Empty;
                 }
                 else
                 {
                     errorMessage = "Data tidak ditemukan: " + result.ErrorMessage;
+                    getDataByNoKoli.Clear();
+
                 }
             }
             else
             {
                 errorMessage = "No Koli tidak valid.";
+                getDataByNoKoli.Clear();
+
+
             }
             StateHasChanged();
         }

@@ -57,6 +57,10 @@
                 Tambah
             </button>
         }
+
+        <button class="btn btn-secondary" style="margin-top: 10px;" @onclick="LoadWaveNumbers">
+            Reject Wave Number
+        </button>
     </div>
     <br /><br />
     <div class="col-md-3 notes info-title ">
@@ -503,6 +507,50 @@
                             {
                                 <p>No data available.</p>
                             }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        @if (isWaveNumberPopupVisible)
+        {
+            <div class="modal d-block" tabindex="-1" role="dialog">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Reject Wave Number</h5>
+                            <button type="button" class="close" @onclick="() => isWaveNumberPopupVisible = false">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            @if (GetWavenumberDCs != null && GetWavenumberDCs.Any())
+                            {
+                                <ul>
+                                    <select class="form-control" @onchange="WaveNumberSelected">
+                                        <option value="WaveUmber" selected>Pilih Wave Number</option>
+                                        @foreach (var waveNumber in GetWavenumberDCs)
+                                        {
+                                            <option value="@waveNumber.WaveNumber">@waveNumber.WaveNumber</option>
+                                        }
+                                    </select>
+
+
+                                    <br>
+
+                                    <input type="text" class="form-control" @bind="ReasonRejectWave" placeholder="Remark">
+
+                                </ul>
+                            }
+                            else
+                            {
+                                <p>No wave numbers available.</p>
+                            }
+                        </div>
+                        <div class="modal-footer">
+
+                            <button class="btn btn-primary" @onclick="UpdateRejectWaveNumberDC">Save Changes</button>
+
                         </div>
                     </div>
                 </div>
