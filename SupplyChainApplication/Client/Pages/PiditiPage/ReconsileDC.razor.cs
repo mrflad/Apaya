@@ -337,11 +337,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
         }
 
-        public bool IsAnyApprovedDcStatus()
-        {
-            return ReconsileDcs?.Any(x => x.StatusName == "Approved Dc" || x.StatusName == "Approved Toko" || x.StatusName == "Cancel Toko") ?? false;
-        }
-
+       
 
         private void NextPage() => currentPage = currentPage < totalPages ? currentPage + 1 : currentPage;
         private void PrevPage() => currentPage = currentPage > 1 ? currentPage - 1 : currentPage;
@@ -557,6 +553,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             bool allAdjustedQtyNotZero = ReconsileDcs.All(item => item.IsBalanced != true);
 
             return allAdjustedQtyNotZero ;
+
+
         }
 
 
@@ -784,5 +782,14 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             var plainTextBytes = System.Text.Encoding.UTF8.GetBytes(plainText);
             return Convert.ToBase64String(plainTextBytes);
         }
+
+        public bool IsAnyItemValid()
+        {
+            return ReconsileDcs != null && ReconsileDcs.Any(item => item.IdStatus == 1);
+        }
+
+
+
+
     }
 }

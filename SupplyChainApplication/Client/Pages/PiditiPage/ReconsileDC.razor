@@ -37,8 +37,8 @@
             <h3>Hasil Reconsile Checker <Icon Type="reload" Theme="outline" OnClick="OnInitializedAsync" /></h3>
         </div>
         <div class="col-4 d-flex justify-content-end">
-            <button class="btn btn-danger m-1" @onclick="OpenRejectPopupForSelected">Cancel</button>
-            <button class="btn btn-success m-1" @onclick="ConfirmSelected">Confirm</button>
+            <button class="btn btn-danger m-1" @onclick="OpenRejectPopupForSelected" disabled="@(IsAnyItemValid() == false)">Cancel</button>
+            <button class="btn btn-success m-1" @onclick="ConfirmSelected" disabled="@(IsAnyItemValid() == false)">Confirm</button>
         </div>
     </div>
 
@@ -50,15 +50,14 @@
         {
             <span><strong>Site Name:</strong> @ReconsileDcs.First().ToSiteName</span>
         }
-        @if (!IsAnyApprovedDcStatus() && ReconsileDcs != null && ReconsileDcs.Any())
-        {
+        
             <button class="btn btn-primary" style="margin-top: 10px;"
-            @onclick="() => NavigateToUploadPicklistTambahan(Initial, ReconsileDcs.First().ToSiteName)">
+        @onclick="() => NavigateToUploadPicklistTambahan(Initial, ReconsileDcs.First().ToSiteName)" disabled="@(IsAnyItemValid() == false)">
                 Tambah
             </button>
-        }
+       
 
-        <button class="btn btn-secondary" style="margin-top: 10px;" @onclick="LoadWaveNumbers">
+        <button class="btn btn-secondary" style="margin-top: 10px;" @onclick="LoadWaveNumbers" disabled="@(IsAnyItemValid() == false)">
             Reject Wave Number
         </button>
     </div>
@@ -185,6 +184,7 @@
                         <th>Diferent</th>
                         <th>Lottable</th>
                         <th>UOM</th>
+                        <th hidden>IdStatus</th>
                         <th hidden>STATUSMUA</th>
                         <th>Status</th>
                         <th>Action</th>
@@ -230,6 +230,8 @@
                             <td>@item.Lottable2</td>
                             <td>@item.UOM</td>
                             <td hidden>@item.IsBalanced</td>
+
+                            <td hidden>@item.IdStatus</td>
                             <td>@item.StatusName
 
                                 @if (@item.StatusName == "Cancel DC" || @item.StatusName == "Cancel Toko")

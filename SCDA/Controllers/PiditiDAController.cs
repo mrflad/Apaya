@@ -129,6 +129,7 @@ public class PiditiDAController : Controller
                     tmp.AuditActivity = Convert.ToString(dt["AuditActivity"])[0];
                     tmp.ShipmentId = dt["ShipmentId"].ToString();
                     tmp.NoContainer = dt["NoContainer"] != null ? dt["NoContainer"].ToString() : string.Empty;
+                    tmp.IdStatus = Convert.ToInt32(dt["IdStatus"]);
 
                     Data.Add(tmp);
 
