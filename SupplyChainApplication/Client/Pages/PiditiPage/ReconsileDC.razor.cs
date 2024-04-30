@@ -48,6 +48,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private bool isHistoryRejectPopupVisible = false;
 
         private ReconciledDC currentItemForEdit;
+
+
         private decimal editedQty; // Untuk menyimpan edited QTY
         private string reasonnya; // Untuk menyimpan edited QTY
         private string reason; // Untuk menyimpan edited QTY
@@ -732,6 +734,13 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 await JSRuntime.InvokeVoidAsync("alert", "Alasan harus diisi.");
                 return;
             }
+
+            if (editedQty > currentItemForEdit.OriginalTotalQtyPicklist)
+            {
+                await JSRuntime.InvokeVoidAsync("alert", $"Jumlah yang diinput tidak boleh lebih besar dari {currentItemForEdit.OriginalTotalQtyPicklist}.");
+                return;
+            }
+
             var updateModel = new PicklistDetailUpdateModel
             {
                 IdDetailPicklist = currentItemForEdit.IdDetailPicklist, // asumsikan ini ada pada currentItemForEdit
@@ -756,6 +765,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 // Handle jika sukses
                 Console.WriteLine("Update berhasil!");
+                editedQty = 0;
+                reasonnya = string.Empty;
                 isEditPopupVisible = false;
                 // Mungkin refresh data atau tampilkan pesan sukses
 
