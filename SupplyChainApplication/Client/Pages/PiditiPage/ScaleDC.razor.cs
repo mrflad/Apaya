@@ -83,8 +83,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                             TmpFileResult.Add(data);
                         }
                     }
-                    TotalPages = (int)Math.Ceiling((double)TmpFileResult.Count() / PageSize);
-                    TmpFileResult = GetPagedData();
+                    //TotalPages = (int)Math.Ceiling((double)TmpFileResult.Count() / PageSize);
+                    //TmpFileResult = GetPagedData();
                 }
             }
             catch (Exception ex)

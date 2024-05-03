@@ -501,6 +501,7 @@ namespace SCBR.Services
                 currentY = startY;
 
                 // Add signature section
+                int signatureY = currentY + 50;
                 int signatureWidth = (int)(page.Width - 2 * x) / 4;
                 int signatureSpace = 20; // Or use 50 for larger space
                 int signatureXAdjustment = 150; // Additional space to the right
@@ -510,8 +511,8 @@ namespace SCBR.Services
 
                 for (int i = 0; i < labels.Length; i++)
                 {
-                    gfx.DrawRectangle(XPens.Black, signatureX, y + i * (signatureHeight + signatureSpace), signatureWidth, signatureHeight);
-                    gfx.DrawString(labels[i], font, XBrushes.Black, new XRect(signatureX + 2, y + i * (signatureHeight + signatureSpace) - 15, signatureWidth, 15), XStringFormats.TopLeft);
+                    gfx.DrawRectangle(XPens.Black, signatureX, signatureY + i * (signatureHeight + signatureSpace), signatureWidth, signatureHeight);
+                    gfx.DrawString(labels[i], font, XBrushes.Black, new XRect(signatureX + 2, signatureY + i * (signatureHeight + signatureSpace) - 15, signatureWidth, 15), XStringFormats.TopLeft);
                 }
             }
 
