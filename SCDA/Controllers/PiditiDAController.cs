@@ -2167,7 +2167,7 @@ public class PiditiDAController : Controller
         try
         {
             // Memanggil fungsi dengan argumen yang benar
-            PiditiDAService.RejectWaveNumberDCALL(_conString, data.Data.WaveNumber, data.Data.ReasonReject, data.userEmail, data.locationid);
+            PiditiDAService.RejectWaveNumberDCALL(_conString, data.Data.WaveNumber, data.Data.ReasonReject, data.Data.Initial, data.userEmail, data.locationid);
 
             res.Data = data;
             res.isSuccess = true;

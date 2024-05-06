@@ -1737,7 +1737,7 @@ namespace SCDA.Services
             return Data;
         }
 
-        internal void RejectWaveNumberDCALL(string _conString, string WaveNumber, string ReasonReject, string auditUsername, int DepartureSite)
+        internal void RejectWaveNumberDCALL(string _conString, string WaveNumber, string ReasonReject, string Initial, string auditUsername, int DepartureSite)
         {
             using (SqlConnection con = new SqlConnection(_conString))
             {
@@ -1748,7 +1748,7 @@ namespace SCDA.Services
                 };
 
                 // Menambahkan parameter yang diperlukan untuk stored procedure
-
+                command.Parameters.AddWithValue("@InitialValue", Initial);
                 command.Parameters.AddWithValue("@WaveNumbers", WaveNumber);
                 command.Parameters.AddWithValue("@Reasonnya", ReasonReject);
                 command.Parameters.AddWithValue("@AuditUsername", auditUsername);

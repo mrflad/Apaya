@@ -286,8 +286,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             var updateModel = new RejectWaveNumberDCModel
             {
                 WaveNumber = selectedWaveNumber,
-                ReasonReject = ReasonRejectWave
-               
+                ReasonReject = ReasonRejectWave,
+                Initial = Initial
+
             };
 
 
