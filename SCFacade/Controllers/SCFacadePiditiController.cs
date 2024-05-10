@@ -956,7 +956,8 @@ namespace SCFacade.Controllers
                         while (!reader.EndOfStream)
                         {
                             var line = await reader.ReadLineAsync();
-                            if (!line.Contains("PACKING REPORT (SCALE)") && !line.Contains("Printed By : MITRA10HO") && !line.Contains("ReportTitle") && !line.Contains("WAVE_NUMBER") && !line.Contains("INTERNAL_SHIPMENT_NUMBER") && !line.Contains("TO_SITE_ID") && !line.Contains("TO_SITE_NAME") && !line.Contains("ITEM") && !line.Contains("DESCRIPTION") && !line.Contains("LOTTABLE_2") && !line.Contains("TOTAL_QTY") && line.Trim() != "")
+                            //if (!line.Contains("PACKING REPORT (SCALE)") && !line.Contains("Printed By : MITRA10HO") && !line.Contains("ReportTitle") && !line.Contains("WAVE_NUMBER") && !line.Contains("INTERNAL_SHIPMENT_NUMBER") && !line.Contains("TO_SITE_ID") && !line.Contains("TO_SITE_NAME") && !line.Contains("ITEM") && !line.Contains("DESCRIPTION") && !line.Contains("LOTTABLE_2") && !line.Contains("TOTAL_QTY") && line.Trim() != "")
+                            if (!line.Contains("ReportTitle") && !line.Contains("Printed By : MITRA10HO") && !line.Contains("PACKING REPORT (SCALE)") && !line.Contains("WAVE_NUMBER|LINE_NUMBER|") && line.Trim() != "")
                             {
                                 string[] ct = line.Split('|');
                                 LoadData dd = new LoadData();

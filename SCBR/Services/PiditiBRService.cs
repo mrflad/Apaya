@@ -34,12 +34,12 @@ namespace SCBR.Services
                     worksheet.Cell(row, 4).Value = "Description";
                     worksheet.Cell(row, 5).Value = "Internal Shipment Number";
                     worksheet.Cell(row, 6).Value = "Original Total Qty Picklist";
-                    worksheet.Cell(row, 7).Value = "Adjusted QtyPicklist";
-                    worksheet.Cell(row, 8).Value = "Diferent";
-                    worksheet.Cell(row, 9).Value = "Lottable2";
-                    worksheet.Cell(row, 10).Value = "NoContainer";
-                    worksheet.Cell(row, 11).Value = "NoContainerExcISN";
-                    worksheet.Cell(row, 12).Value = "StatusScaleDC";
+                    //worksheet.Cell(row, 7).Value = "Adjusted QtyPicklist";
+                    worksheet.Cell(row, 7).Value = "Diferent";
+                    worksheet.Cell(row, 8).Value = "Lottable2";
+                    worksheet.Cell(row, 9).Value = "NoContainer";
+                    worksheet.Cell(row, 10).Value = "NoContainerExcISN";
+                    worksheet.Cell(row, 11).Value = "StatusScaleDC";
 
 
 
@@ -53,12 +53,12 @@ namespace SCBR.Services
                         worksheet.Cell(row, 4).Value = item["Description"].ToString();
                         worksheet.Cell(row, 5).Value = item["InternalShipmentNumber"].ToString();
                         worksheet.Cell(row, 6).Value = Convert.ToInt32(item["OriginalTotalQtyPicklist"]);
-                        worksheet.Cell(row, 7).Value = Convert.ToInt32(item["AdjustedQtyPicklist"]);
-                        worksheet.Cell(row, 8).Value = Convert.ToInt32(item["Diferent"]);
-                        worksheet.Cell(row, 9).Value = item["Lottable2"].ToString();
-                        worksheet.Cell(row, 10).Value = item["NoContainer"].ToString();
-                        worksheet.Cell(row, 11).Value = item["NoContainerExcISN"].ToString();
-                        worksheet.Cell(row, 12).Value = item["StatusScaleDC"].ToString();
+                       // worksheet.Cell(row, 7).Value = Convert.ToInt32(item["AdjustedQtyPicklist"]);
+                        worksheet.Cell(row, 7).Value = Convert.ToInt32(item["Diferent"]);
+                        worksheet.Cell(row, 8).Value = item["Lottable2"].ToString();
+                        worksheet.Cell(row, 9).Value = item["NoContainer"].ToString();
+                        worksheet.Cell(row, 10).Value = item["NoContainerExcISN"].ToString();
+                        worksheet.Cell(row, 11).Value = item["StatusScaleDC"].ToString();
                     }
 
                     worksheet.Columns().AdjustToContents();
