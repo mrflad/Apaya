@@ -28,6 +28,7 @@ namespace SCFacade.Controllers
             IssuerSigningKey = config.GetValue<string>("Auth:IssuerSigningKey");
         }
         [HttpGet("testing/{id}")]
+        [ApiExplorerSettings(IgnoreApi = true)]
         public async Task<IActionResult> testing(string id)
         {
             IActionResult actionResult = null;

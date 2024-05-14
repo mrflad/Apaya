@@ -32,7 +32,7 @@ namespace SCBR.Services
                         emailUsher.Add(str);
                     }
                 }
-                emailUsher.Add(emailSenderq);
+                //emailUsher.Add(emailSenderq);
             }
             
 

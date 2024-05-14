@@ -354,6 +354,7 @@ namespace SupplyChainApplication.Client.Pages.Monitoring.IC
                 var dataheader = await Imonitoringservices.GetHeader(reqDo, loginService.activeUser.token);
                 var headerWithId2 = dataheader.Data.FirstOrDefault(h => h.Id == inId);
                 headers = headerWithId2; //= headerWithId2;
+                codeheader = headers.IdCode;
             }
             catch (Exception ex)
             {
