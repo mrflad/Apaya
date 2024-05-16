@@ -388,6 +388,8 @@ namespace SCDA.Controllers
                         temp1.ETA = (dt["ETA"] != DBNull.Value) ? Convert.ToDateTime(dt["ETA"]) : DateTime.MinValue;
                         temp1.ETD = (dt["ETD"] != DBNull.Value) ? Convert.ToDateTime(dt["ETD"]) : DateTime.MinValue;
                         temp1.Note = dt["Note"].ToString();
+                        temp1.InvoiceNumber = (dt["InvoiceNumber"] != DBNull.Value) ? dt["InvoiceNumber"].ToString() : string.Empty;
+                        temp1.PONumber = (dt["PONumber"] != DBNull.Value) ? dt["PONumber"].ToString() : string.Empty;
 
                         ListData.Add(temp1);
                     }

@@ -67,6 +67,8 @@
                         <option value="IdCode">Id System</option>
                         <option value="SiteName">Site Name</option>
                         <option value="Status">Status</option>
+                        <option value="InvoiceNumber">Invoice Number</option>
+                        <option value="PONumber">PO Number</option>
                     </select>
                 </div>
                 <input type="text" class="form-control" aria-label="Text input with dropdown button" @bind-value="advFilter.value">
@@ -100,6 +102,8 @@
                     <th>Total Qty</th>
                     <th>ETD</th>
                     <th>ETA</th>
+                    <th>Invoice Number</th>
+                    <th>PO Number</th>
                     <th class="text-center">Status</th>
                 </tr>
             </thead>
@@ -137,6 +141,8 @@
                                 ;
                             }
                         </td>
+                        <td>@data.InvoiceNumber</td>
+                        <td>@data.PONumber</td>
                         <td class="text-center">
                             <a @onclick="() => GetImportTracking(data.Id.ToString())" data-toggle="modal" data-target="#incidentAccidentPreviewModal" class="btn btn-link">@data.StatusName.ToString()</a>
                         </td>

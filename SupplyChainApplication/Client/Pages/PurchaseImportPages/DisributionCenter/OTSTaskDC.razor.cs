@@ -387,6 +387,14 @@ namespace SupplyChainApplication.Client.Pages.PurchaseImportPages.DisributionCen
                     {
                         compileCond += $"mt.StatusName LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                     }
+                    else if (fil.type.Equals("InvoiceNumber"))
+                    {
+                        compileCond += $"ipih.InvoiceNumber LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                    }
+                    else if (fil.type.Equals("PONumber"))
+                    {
+                        compileCond += $"ipoh.PONumber LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                    }
                 }
 
                 compileCond = compileCond.Substring(0, compileCond.Length - (advanceFilterOperandi.Length + 2));
@@ -448,6 +456,14 @@ namespace SupplyChainApplication.Client.Pages.PurchaseImportPages.DisributionCen
                         else if (fil.type.Equals("Status"))
                         {
                             compileCond += $"mt.StatusName LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                        }
+                        else if (fil.type.Equals("InvoiceNumber"))
+                        {
+                            compileCond += $"ipih.InvoiceNumber LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                        }
+                        else if (fil.type.Equals("PONumber"))
+                        {
+                            compileCond += $"ipoh.PONumber LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                         }
                     }
 

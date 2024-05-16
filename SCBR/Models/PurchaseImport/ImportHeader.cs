@@ -32,6 +32,8 @@
         public DateTime ETA { get; set; } = DateTime.MinValue;
         public string Remark { get; set; } = string.Empty;
         public string Note { get; set; } = string.Empty;
+        public string InvoiceNumber { get; set; } = string.Empty;
+        public string PONumber { get; set; } = string.Empty;
 
     }
 }
