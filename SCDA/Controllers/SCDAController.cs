@@ -4526,6 +4526,7 @@ namespace SCDA.Controllers
                         temp1.ImportHeaders.StatusName = dt["StatusName"].ToString();
                         temp1.ImportHeaders.SumbitFinanceDate = (dt["DP"] != DBNull.Value) ? Convert.ToDateTime(dt["DP"]) : DateTime.MinValue;
                         temp1.ImportHeaders.Payment = (dt["Payment"] != DBNull.Value) ? Convert.ToDateTime(dt["Payment"]) : DateTime.MinValue;
+                        temp1.ImportHeaders.PlanETA = (dt["PlanETA"] != DBNull.Value) ? dt["PlanETA"].ToString() : string.Empty;
                         temp1.ImportHeaders.ETD = (dt["ETD"] != DBNull.Value) ? Convert.ToDateTime(dt["ETD"]) : DateTime.MinValue;
                         temp1.ImportHeaders.ETA = (dt["ETA"] != DBNull.Value) ? Convert.ToDateTime(dt["ETA"]) : DateTime.MinValue;
                         temp1.ImportHeaders.Note = dt["Note"].ToString();

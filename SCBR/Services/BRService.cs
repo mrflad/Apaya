@@ -1632,10 +1632,11 @@ namespace SCBR.Services
                     worksheet.Cell(row, 15).Value = "TOP";
                     worksheet.Cell(row, 16).Value = "Port Of Loading";
                     worksheet.Cell(row, 17).Value = "Destination";
-                    worksheet.Cell(row, 18).Value = "ETD";
-                    worksheet.Cell(row, 19).Value = "ETA";
-                    worksheet.Cell(row, 20).Value = "Receive DC Date";
-                    worksheet.Cell(row, 21).Value = "Note";
+                    worksheet.Cell(row, 18).Value = "Plan ETA";
+                    worksheet.Cell(row, 19).Value = "ETD";
+                    worksheet.Cell(row, 20).Value = "ETA";
+                    worksheet.Cell(row, 21).Value = "Receive DC Date";
+                    worksheet.Cell(row, 22).Value = "Note";
 
 
                     //(dt["ReceiveDCDate"] != DBNull.Value) ? Convert.ToDateTime(dt["ReceiveDCDate"]) : DateTime.MinValue;
@@ -1702,10 +1703,11 @@ namespace SCBR.Services
                         worksheet.Cell(row, 15).Value = item.ImportPIRemarks.TOP;
                         worksheet.Cell(row, 16).Value = item.ImportPIRemarks.PortOfLoading;
                         worksheet.Cell(row, 17).Value = item.ImportPIRemarks.Destination;
-                        worksheet.Cell(row, 18).Value = (item.ImportHeaders.ETD != DateTime.MinValue) ? Convert.ToDateTime(item.ImportHeaders.ETD) : "";
-                        worksheet.Cell(row, 19).Value = (item.ImportHeaders.ETD != DateTime.MinValue) ? Convert.ToDateTime(item.ImportHeaders.ETA) : "";
-                        worksheet.Cell(row, 20).Value = (item.ReceiveDCDate != DateTime.MinValue) ? Convert.ToDateTime(item.ReceiveDCDate) : "";
-                        worksheet.Cell(row, 21).Value = item.ImportHeaders.Note;
+                        worksheet.Cell(row, 18).Value = (item.ImportHeaders.PlanETA != string.Empty) ? item.ImportHeaders.PlanETA : "";
+                        worksheet.Cell(row, 19).Value = (item.ImportHeaders.ETD != DateTime.MinValue) ? Convert.ToDateTime(item.ImportHeaders.ETD) : "";
+                        worksheet.Cell(row, 20).Value = (item.ImportHeaders.ETD != DateTime.MinValue) ? Convert.ToDateTime(item.ImportHeaders.ETA) : "";
+                        worksheet.Cell(row, 21).Value = (item.ReceiveDCDate != DateTime.MinValue) ? Convert.ToDateTime(item.ReceiveDCDate) : "";
+                        worksheet.Cell(row, 22).Value = item.ImportHeaders.Note;
 
                     }
 

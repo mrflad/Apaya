@@ -1914,6 +1914,34 @@ public class PiditiDAController : Controller
 
         return Ok(res);
     }
+
+    [HttpPost("UpdateInternalShimpentScale")]
+    public async Task<IActionResult> UpdateInternalShimpentScale(QueryModel<DataScale> Data)
+    {
+        ResultModel<bool> res = new ResultModel<bool>();
+        try
+        {
+            bool dataTable = PiditiDAService.UpdateInternalShimpentScale(Data, _conString);
+            res.Data = dataTable;
+            res.isSuccess = true;
+            res.ErrorCode = "00";
+            res.ErrorMessage = "";
+
+        }
+        catch (Exception ex)
+        {
+            res.Data = false;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+        }
+
+        return Ok(res);
+    }
+
+
+
+
     [HttpPost("UpdateItemName")]
     public async Task<IActionResult> UpdateItemName(QueryModel<EditItemName> data)
     {

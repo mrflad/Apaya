@@ -707,8 +707,6 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             return res;
         }
 
-
-
         public async Task<ResultModel<ReturnMessageInsertDC>> InsertHeaderAndDetailDataDC(string token, QueryModel<HeaderDetailDataDCModel> File)
         {
             ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
@@ -1547,6 +1545,35 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
             return res;
         }
+
+
+        public async Task<ResultModel<bool>> UpdateInternalShimpentScale(QueryModel<DataScale> Data, string token)
+        {
+            ResultModel<bool> res = new ResultModel<bool>();
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<DataScale>>("api/PiditiToFacade/UpdateInternalShimpentScale", Data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<bool>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = false;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+
+            return res;
+        }
+
 
         public async Task<ResultModel<bool>> InsertDataRekonsileDCScale(QueryModel<DataScale> Data, string token)
         {

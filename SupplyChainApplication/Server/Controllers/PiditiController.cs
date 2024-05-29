@@ -2007,6 +2007,41 @@ namespace SupplyChainApplication.Server.Controllers
             return actionResult;
         }
 
+
+        [HttpPost("UpdateInternalShimpentScale")]
+        public async Task<IActionResult> UpdateInternalShimpentScale([FromHeader(Name = "Authorization")] string token, QueryModel<DataScale> Data)
+        {
+            ResultModel<bool> res = new ResultModel<bool>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<DataScale>>($"api/PiditiFACADE/UpdateInternalShimpentScale", Data);
+
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<bool>>();
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = false;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+
+
         [HttpPost("UpdateItemName")]
         public async Task<IActionResult> UpdateItemName([FromHeader(Name = "Authorization")] string token, QueryModel<EditItemName> data)
         {

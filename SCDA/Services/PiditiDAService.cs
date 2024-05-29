@@ -1575,6 +1575,49 @@ namespace SCDA.Services
                 return conBool;
             }
         }
+
+        internal bool UpdateInternalShimpentScale(QueryModel<DataScale> data, string _conString)
+        {
+            lock (_lockObject)
+            {
+                bool conBool = false;
+                using (SqlConnection con = new SqlConnection(_conString))
+                {
+                    con.Open();
+                    SqlCommand command = new SqlCommand();
+
+                    try
+                    {
+                        command.Connection = con;
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.CommandText = "[Piditi].[UpdateInternalShimpentScale]";
+                        command.CommandTimeout = 1000;
+
+                        command.Parameters.Clear();
+                        command.Parameters.AddWithValue("@IdDetailPicklist", data.Data.IdDetailPicklist);
+                        command.Parameters.AddWithValue("@InternalShipmentLineNumber", data.Data.InternalShipmentLineNumber);
+                        command.Parameters.AddWithValue("@InternalShipmentNumber", data.Data.InternalShipmentNumber);
+                        command.Parameters.AddWithValue("@DepartureSite", data.locationid);
+                        command.Parameters.AddWithValue("@AuditUsername", data.userEmail);
+
+                        int ret = command.ExecuteNonQuery();
+
+                        if (ret >= 0)
+                            conBool = true;
+                    }
+                    catch (SqlException ex)
+                    {
+                        throw ex;
+                    }
+                    finally
+                    {
+                        con.Close();
+                    }
+                }
+                return conBool;
+            }
+        }
+
         internal bool UpdateItemName(string _conString, int idItem, string newItemName, string auditUsername)
         {
             using (SqlConnection con = new SqlConnection(_conString))

@@ -99,6 +99,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         Task<ResultModel<List<DataScale>>> GetDetailDataDCScale(QueryModel<DataScale> File, string token);
 
         Task<ResultModel<bool>> InsertDataRekonsileDCScale(QueryModel<DataScale> File, string token);
+        Task<ResultModel<bool>> UpdateInternalShimpentScale(QueryModel<DataScale> File, string token);
 
         Task<ResultModel<bool>> SentDataScale(QueryModel<List<DataScale>> File, string token);
 
