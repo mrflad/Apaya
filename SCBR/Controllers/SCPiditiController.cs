@@ -489,10 +489,11 @@ namespace SCBR.Controllers
             dataTable.Columns.Add("Lottable2", typeof(string));
             dataTable.Columns.Add("UOM", typeof(string));
             dataTable.Columns.Add("ToSiteName", typeof(string));
+            dataTable.Columns.Add("Initial", typeof(string));
 
             foreach (var item in data)
             {
-                dataTable.Rows.Add(item.NoKoli, item.DepartureSite, item.ItemNo, item.Description, item.Lottable2,item.UOM, item.ToSiteName);
+                dataTable.Rows.Add(item.NoKoli, item.DepartureSite, item.ItemNo, item.Description, item.Lottable2,item.UOM, item.ToSiteName, item.Initial);
             }
 
             return dataTable;
@@ -1722,11 +1723,13 @@ namespace SCBR.Controllers
             dataTable.Columns.Add("ToSiteName", typeof(string));
             dataTable.Columns.Add("Initial", typeof(string));
             dataTable.Columns.Add("WaveNumber", typeof(string));
+            dataTable.Columns.Add("TotalQty", typeof(string));
+            dataTable.Columns.Add("TotalTR", typeof(string));
 
 
             foreach (var item in data)
             {
-                dataTable.Rows.Add(item.NoKoli, item.ToSiteName, item.Initial, item.WaveNumber);
+                dataTable.Rows.Add(item.NoKoli, item.ToSiteName, item.Initial, item.WaveNumber, item.TotalQty.ToString(), item.TotalTR.ToString());
             }
 
             return dataTable;

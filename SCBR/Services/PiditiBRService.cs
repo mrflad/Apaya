@@ -101,12 +101,17 @@ namespace SCBR.Services
                     page.Orientation = PageOrientation.Landscape;
                     gfx = XGraphics.FromPdfPage(page);
                     tableWidth = (int)(page.Width - 2 * x);
-                    tableStartY = y + qrCodeSize + 30 + 15 + spacing;
+                    tableStartY = y + qrCodeSize + 30 + 25 + spacing;
 
                     string noKoli = group.Key;
                     string firstToSiteName = group.AsEnumerable()
                                    .Select(row => row.Field<string>("ToSiteName"))
                                    .FirstOrDefault();
+                    string Initial = group.AsEnumerable()
+                                  .Select(row => row.Field<string>("Initial"))
+                                  .FirstOrDefault();
+
+
                     using (QRCodeGenerator qrGenerator = new QRCodeGenerator())
                     {
                         using (QRCodeData qrCodeData = qrGenerator.CreateQrCode(noKoli, QRCodeGenerator.ECCLevel.Q))
@@ -127,8 +132,9 @@ namespace SCBR.Services
                         }
                     }
 
-                    gfx.DrawString("No Koli: " + noKoli, font, XBrushes.Black, new XRect(x, y + qrCodeSize + 10, page.Width, page.Height), XStringFormats.TopLeft);
-                    gfx.DrawString("To Site: " + firstToSiteName, font, XBrushes.Black, new XRect(x, y + qrCodeSize + 25, page.Width, page.Height), XStringFormats.TopLeft);
+                    gfx.DrawString("Initial: " + Initial, font, XBrushes.Black, new XRect(x, y + qrCodeSize + 10, page.Width, page.Height), XStringFormats.TopLeft);
+                    gfx.DrawString("No Koli: " + noKoli, font, XBrushes.Black, new XRect(x, y + qrCodeSize + 25, page.Width, page.Height), XStringFormats.TopLeft);
+                    gfx.DrawString("To Site: " + firstToSiteName, font, XBrushes.Black, new XRect(x, y + qrCodeSize + 40, page.Width, page.Height), XStringFormats.TopLeft);
                     DrawHeader();
                 }
 
@@ -497,6 +503,10 @@ namespace SCBR.Services
                 gfx.DrawString($"SURAT JALAN KOLI : {firstRow["Initial"]}", font, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopLeft);
                 y += spacing;
                 gfx.DrawString($"To Site Name : {firstRow["ToSiteName"]}", font, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopLeft);
+                y += spacing;
+                gfx.DrawString($"Total Qty : {firstRow["TotalQty"]}", font, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopLeft);
+                y += spacing;
+                gfx.DrawString($"Total TR : {firstRow["TotalTR"]}", font, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopLeft);
                 startY = y + 30;
                 currentY = startY;
 

@@ -97,19 +97,25 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     {
                         var val = FileResult.Where(z => z.WaveNumber == data).ToList();
 
-                        var resultDict = result.ToDictionary(x => $"{x.WaveNumber}_{x.ShipmentId}_{x.Item}_{x.Lottable2}");
+                        bool hasDuplicates = result.GroupBy(x => $"{x.WaveNumber}_{x.ShipmentId}_{x.Item}_{x.Lottable2}")
+                          .Any(g => g.Count() > 1);
 
-                        foreach (var v in val)
+                        if (hasDuplicates == false)
                         {
-                            if (resultDict.TryGetValue($"{v.WaveNumber}_{v.ShipmentId}_{v.ItemNo}_{v.Lottable2}", out var TmpValue) == true)
+                            var resultDict = result.ToDictionary(x => $"{x.WaveNumber}_{x.ShipmentId}_{x.Item}_{x.Lottable2}");
+
+                            foreach (var v in val)
                             {
-                                if (!string.Equals(v.InternalShipmentNumber.ToString(), TmpValue.InternalShipmentNumber) || !string.Equals(v.InternalShipmentLineNumber.ToString(), TmpValue.InternalShipmentLineNumber))
+                                if (resultDict.TryGetValue($"{v.WaveNumber}_{v.ShipmentId}_{v.ItemNo}_{v.Lottable2}", out var TmpValue) == true)
                                 {
-                                    DataScale valdata = new DataScale();
-                                    valdata.IdDetailPicklist = v.IdDetailPicklist;
-                                    valdata.InternalShipmentNumber = Convert.ToInt32(TmpValue.InternalShipmentNumber);
-                                    valdata.InternalShipmentLineNumber = Convert.ToInt32(TmpValue.InternalShipmentLineNumber);
-                                    TmpValData.Add(valdata);
+                                    if (!string.Equals(v.InternalShipmentNumber.ToString(), TmpValue.InternalShipmentNumber) || !string.Equals(v.InternalShipmentLineNumber.ToString(), TmpValue.InternalShipmentLineNumber))
+                                    {
+                                        DataScale valdata = new DataScale();
+                                        valdata.IdDetailPicklist = v.IdDetailPicklist;
+                                        valdata.InternalShipmentNumber = Convert.ToInt32(TmpValue.InternalShipmentNumber);
+                                        valdata.InternalShipmentLineNumber = Convert.ToInt32(TmpValue.InternalShipmentLineNumber);
+                                        TmpValData.Add(valdata);
+                                    }
                                 }
                             }
                         }

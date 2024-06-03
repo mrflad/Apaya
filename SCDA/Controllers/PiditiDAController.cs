@@ -1602,7 +1602,8 @@ public class PiditiDAController : Controller
                     tmp.Initial = dt["Initial"].ToString();
                     tmp.ToSiteName = dt["ToSiteName"].ToString();
                     tmp.WaveNumber = dt["WaveNumber"].ToString();
-
+                    tmp.TotalQty = Convert.ToDecimal(dt["TotalQty"]);
+                    tmp.TotalTR = Convert.ToDecimal(dt["TotalTR"]);
                     Data.Add(tmp);
 
                 }
