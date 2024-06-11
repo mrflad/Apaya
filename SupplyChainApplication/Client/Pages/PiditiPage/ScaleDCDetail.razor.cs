@@ -5,6 +5,7 @@ using Newtonsoft.Json;
 using SupplyChainApplication.Shared.DbModel;
 using SupplyChainApplication.Shared.MainModel.Login;
 using SupplyChainApplication.Shared.MainModel.Piditi;
+using static System.Net.WebRequestMethods;
 
 
 namespace SupplyChainApplication.Client.Pages.PiditiPage
@@ -89,7 +90,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 var GroupWave = FileResult.GroupBy(x => x.WaveNumber).Select(group => group.Key).ToList();
 
-                await Task.WhenAll(GroupWave.Select(async data =>
+                await Parallel.ForEachAsync(GroupWave, new ParallelOptions { MaxDegreeOfParallelism = 10 }, async (data, i) =>
                 {
                     var result = await PiditiServices.LoadData(token, data.ToString(), Convert.ToInt32(loginService.activeUser.location));
 
@@ -110,49 +111,104 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                                 {
                                     if (!string.Equals(v.InternalShipmentNumber.ToString(), TmpValue.InternalShipmentNumber) || !string.Equals(v.InternalShipmentLineNumber.ToString(), TmpValue.InternalShipmentLineNumber))
                                     {
-                                        DataScale valdata = new DataScale();
-                                        valdata.IdDetailPicklist = v.IdDetailPicklist;
-                                        valdata.InternalShipmentNumber = Convert.ToInt32(TmpValue.InternalShipmentNumber);
-                                        valdata.InternalShipmentLineNumber = Convert.ToInt32(TmpValue.InternalShipmentLineNumber);
-                                        TmpValData.Add(valdata);
+                                        QueryModel<DataScale> dataTmp = new QueryModel<DataScale>();
+                                        dataTmp.Data = new DataScale();
+
+                                        dataTmp.Data.IdDetailPicklist = v.IdDetailPicklist;
+                                        dataTmp.Data.InternalShipmentNumber = Convert.ToInt32(TmpValue.InternalShipmentNumber);
+                                        dataTmp.Data.InternalShipmentLineNumber = Convert.ToInt32(TmpValue.InternalShipmentLineNumber);
+                                        dataTmp.locationid = Convert.ToInt32(loginService.activeUser.location);
+                                        dataTmp.userEmail = loginService.activeUser.userName;
+
+                                        var valtmpData = await PiditiServices.UpdateInternalShimpentScale(dataTmp, token);
+                                        if (valtmpData.Data == true)
+                                        {
+                                            FileResult.Clear();
+
+                                            QueryModel<DataScale> scaleDC = new QueryModel<DataScale>();
+                                            scaleDC.Data = new DataScale();
+                                            scaleDC.Data.IdHeaderPiclist = Convert.ToInt32(IdHeaderPicklist);
+                                            scaleDC.Data.DepartureSite = Convert.ToInt32(loginService.activeUser.location);
+
+                                            var Send = await PiditiServices.GetDetailDataDCScale(scaleDC, token);
+                                            if (Send.Data != null)
+                                            {
+                                                FileResult = Send.Data;
+                                            }
+                                        }
                                     }
                                 }
                             }
                         }
                     }
-                }));
+                });
 
-                if (TmpValData.Count() != 0)
-                {
-                    foreach (var val in TmpValData)
-                    {
-                        QueryModel<DataScale> data = new QueryModel<DataScale>();
-                        data.Data = new DataScale();
+                #region oldVersion
+                //await Task.WhenAll(GroupWave.Select(async data =>
+                //{
+                //    var result = await PiditiServices.LoadData(token, data.ToString(), Convert.ToInt32(loginService.activeUser.location));
 
-                        data.Data.IdDetailPicklist = val.IdDetailPicklist;
-                        data.Data.InternalShipmentNumber = val.InternalShipmentNumber;
-                        data.Data.InternalShipmentLineNumber = val.InternalShipmentLineNumber;
-                        data.locationid = Convert.ToInt32(loginService.activeUser.location);
-                        data.userEmail = loginService.activeUser.userName;
+                //    if (result.Count != 0)
+                //    {
+                //        var val = FileResult.Where(z => z.WaveNumber == data).ToList();
 
-                        var valtmpData = await PiditiServices.UpdateInternalShimpentScale(data, token);
-                        if (valtmpData.Data == true)
-                        {
-                            FileResult.Clear();
+                //        bool hasDuplicates = result.GroupBy(x => $"{x.WaveNumber}_{x.ShipmentId}_{x.Item}_{x.Lottable2}")
+                //          .Any(g => g.Count() > 1);
 
-                            QueryModel<DataScale> scaleDC = new QueryModel<DataScale>();
-                            scaleDC.Data = new DataScale();
-                            scaleDC.Data.IdHeaderPiclist = Convert.ToInt32(IdHeaderPicklist);
-                            scaleDC.Data.DepartureSite = Convert.ToInt32(loginService.activeUser.location);
+                //        if (hasDuplicates == false)
+                //        {
+                //            var resultDict = result.ToDictionary(x => $"{x.WaveNumber}_{x.ShipmentId}_{x.Item}_{x.Lottable2}");
 
-                            var Send = await PiditiServices.GetDetailDataDCScale(scaleDC, token);
-                            if (Send.Data != null)
-                            {
-                                FileResult = Send.Data;
-                            }
-                        }
-                    }
-                }
+                //            foreach (var v in val)
+                //            {
+                //                if (resultDict.TryGetValue($"{v.WaveNumber}_{v.ShipmentId}_{v.ItemNo}_{v.Lottable2}", out var TmpValue) == true)
+                //                {
+                //                    if (!string.Equals(v.InternalShipmentNumber.ToString(), TmpValue.InternalShipmentNumber) || !string.Equals(v.InternalShipmentLineNumber.ToString(), TmpValue.InternalShipmentLineNumber))
+                //                    {
+                //                        DataScale valdata = new DataScale();
+                //                        valdata.IdDetailPicklist = v.IdDetailPicklist;
+                //                        valdata.InternalShipmentNumber = Convert.ToInt32(TmpValue.InternalShipmentNumber);
+                //                        valdata.InternalShipmentLineNumber = Convert.ToInt32(TmpValue.InternalShipmentLineNumber);
+                //                        TmpValData.Add(valdata);
+                //                    }
+                //                }
+                //            }
+                //        }
+                //    }
+                //}));
+
+                //if (TmpValData.Count() != 0)
+                //{
+                //    foreach (var val in TmpValData)
+                //    {
+                //        QueryModel<DataScale> data = new QueryModel<DataScale>();
+                //        data.Data = new DataScale();
+
+                //        data.Data.IdDetailPicklist = val.IdDetailPicklist;
+                //        data.Data.InternalShipmentNumber = val.InternalShipmentNumber;
+                //        data.Data.InternalShipmentLineNumber = val.InternalShipmentLineNumber;
+                //        data.locationid = Convert.ToInt32(loginService.activeUser.location);
+                //        data.userEmail = loginService.activeUser.userName;
+
+                //        var valtmpData = await PiditiServices.UpdateInternalShimpentScale(data, token);
+                //        if (valtmpData.Data == true)
+                //        {
+                //            FileResult.Clear();
+
+                //            QueryModel<DataScale> scaleDC = new QueryModel<DataScale>();
+                //            scaleDC.Data = new DataScale();
+                //            scaleDC.Data.IdHeaderPiclist = Convert.ToInt32(IdHeaderPicklist);
+                //            scaleDC.Data.DepartureSite = Convert.ToInt32(loginService.activeUser.location);
+
+                //            var Send = await PiditiServices.GetDetailDataDCScale(scaleDC, token);
+                //            if (Send.Data != null)
+                //            {
+                //                FileResult = Send.Data;
+                //            }
+                //        }
+                //    }
+                //}
+                #endregion
             }
             catch (Exception ex)
             {
