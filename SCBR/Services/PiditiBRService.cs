@@ -712,6 +712,157 @@ namespace SCBR.Services
         }
 
 
+        public async Task<byte[]> GetDetailSuggestBarangRusakDownloadPDF(DataTable data)
+        {
+            byte[]? result = null;
+            PdfDocument document = new PdfDocument();
+            XFont font = new XFont("Arial", 10, XFontStyle.Regular);
+            XFont boldFont = new XFont("Arial", 10, XFontStyle.Bold);
+            DataRow firstRowBarsak = data.Rows[0];
+            PdfPage page = document.AddPage();
+            page.Orientation = PageOrientation.Landscape;
+            XGraphics gfx = XGraphics.FromPdfPage(page);
+
+            int x = 50, y = 50, headerHeight = 20, rowHeight = 15, spacing = 30;
+            int tableStartY = y + 30 + 15 + spacing + 80;
+            int tableWidth = (int)(page.Width - 2 * x);
+
+            gfx.DrawString("BERITA ACARA ", font, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopCenter);
+            y += 20;
+            gfx.DrawString("INVESTIGASI PENERIMAAN BARANG BERMASALAH", font, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopCenter);
+            y += 20;
+            gfx.DrawString($"NOMOR BERITA ACARA : {firstRowBarsak["NomorBA"]}", boldFont, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopCenter);
+            y += 20;
+
+            int maxShipmentIdWidth = 170;
+            int maxItemNoWidth = 70;
+            int maxDescriptionWidth = 280;
+            int maxQTYWidth = 30;
+            int maxKeteranganBarangWidth = 100;
+            int maxDecisionWidth = 50;
+
+            string DottedLine(int startX, int endX, string prefixText)
+            {
+                int textWidth = (int)gfx.MeasureString(prefixText, font).Width;
+
+                int adjustedWidth = 2 * maxDecisionWidth;
+                int availableWidth = endX - startX - textWidth - adjustedWidth;
+                int dotWidth = (int)gfx.MeasureString(".", font).Width;
+                int numberOfDots = Math.Max(0, availableWidth / dotWidth);
+                return new string('.', numberOfDots);
+            }
+
+
+            int z = 50;  // Margin kiri
+            int rightMargin = (int)page.Width - z - maxDecisionWidth;  // Kurangi margin kanan juga
+
+            // Implementasi garis putus-putus dengan fungsi yang diperbarui
+            string dottedLineSupplier = DottedLine(z, rightMargin, "Supplier / Vendor: ");
+            gfx.DrawString($"Supplier / Vendor: {dottedLineSupplier}", font, XBrushes.Black, new XRect(z, y, page.Width, headerHeight), XStringFormats.TopLeft);
+            y += 20;
+
+            string dottedLineTransporter = DottedLine(z, rightMargin, "Nama Transporter: ");
+            gfx.DrawString($"Nama Transporter: {dottedLineTransporter}", font, XBrushes.Black, new XRect(z, y, page.Width, headerHeight), XStringFormats.TopLeft);
+            y += 20;
+
+            string dottedLineVehicleNumber = DottedLine(z, rightMargin, "Nomor Kendaraan: ");
+            gfx.DrawString($"Nomor Kendaraan: {dottedLineVehicleNumber}", font, XBrushes.Black, new XRect(z, y, page.Width, headerHeight), XStringFormats.TopLeft);
+            y += 20;
+
+            string dottedLineSJ = DottedLine(z, rightMargin, "Nomor SJ: ");
+            gfx.DrawString($"Nomor SJ: {dottedLineSJ}", font, XBrushes.Black, new XRect(z, y, page.Width, headerHeight), XStringFormats.TopLeft);
+            y += 150;
+
+
+            int textMargin = 3;
+
+            int totalWidth = maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth + maxDecisionWidth;
+            if (totalWidth > tableWidth)
+            {
+                double scaleFactor = (double)tableWidth / totalWidth;
+                maxShipmentIdWidth = (int)(maxShipmentIdWidth * scaleFactor);
+                maxItemNoWidth = (int)(maxItemNoWidth * scaleFactor);
+                maxDescriptionWidth = (int)(maxDescriptionWidth * scaleFactor);
+                maxQTYWidth = (int)(maxQTYWidth * scaleFactor);
+                maxKeteranganBarangWidth = (int)(maxKeteranganBarangWidth * scaleFactor);
+                maxDecisionWidth = (int)(maxDecisionWidth * scaleFactor);
+            }
+
+            gfx.DrawString("Shipment Id", font, XBrushes.Black, new XRect(x + textMargin, tableStartY, maxShipmentIdWidth, headerHeight), XStringFormats.TopLeft);
+            gfx.DrawRectangle(XPens.Black, x, tableStartY, maxShipmentIdWidth, headerHeight);
+
+            gfx.DrawString("Item No", font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + textMargin, tableStartY, maxItemNoWidth, headerHeight), XStringFormats.TopLeft);
+            gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth, tableStartY, maxItemNoWidth, headerHeight);
+
+            gfx.DrawString("Description", font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + textMargin, tableStartY, maxDescriptionWidth, headerHeight), XStringFormats.TopLeft);
+            gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth + maxItemNoWidth, tableStartY, maxDescriptionWidth, headerHeight);
+
+            gfx.DrawString("Qty", font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + textMargin, tableStartY, maxQTYWidth, headerHeight), XStringFormats.TopLeft);
+            gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth, tableStartY, maxQTYWidth, headerHeight);
+
+            gfx.DrawString("KeteranganBarang", font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + textMargin, tableStartY, maxKeteranganBarangWidth, headerHeight), XStringFormats.TopLeft);
+            gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth, tableStartY, maxKeteranganBarangWidth, headerHeight);
+
+            gfx.DrawString("Decision", font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth + textMargin, tableStartY, maxDecisionWidth, headerHeight), XStringFormats.TopLeft);
+            gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth, tableStartY, maxDecisionWidth, headerHeight);
+
+            tableStartY += headerHeight;
+
+            foreach (DataRow item in data.Rows)
+            {
+                int totalQty = Convert.ToInt32(item["TotalQty"]);
+                if (totalQty != 0)
+                {
+                    string keteranganBarang = item["KeteranganBarang"].ToString();
+                    keteranganBarang = totalQty < 0 && keteranganBarang == "BARANG NORMAL" ? "BARANG KURANG" :
+                                       totalQty > 0 && keteranganBarang == "BARANG NORMAL" ? "BARANG LEBIH" : keteranganBarang;
+
+                    gfx.DrawString(item["ShipmentId"].ToString(), font, XBrushes.Black, new XRect(x + textMargin, tableStartY, maxShipmentIdWidth, rowHeight), XStringFormats.TopLeft);
+                    gfx.DrawRectangle(XPens.Black, x, tableStartY, maxShipmentIdWidth, rowHeight);
+
+                    gfx.DrawString(item["ItemNo"].ToString(), font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + textMargin, tableStartY, maxItemNoWidth, rowHeight), XStringFormats.TopLeft);
+                    gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth, tableStartY, maxItemNoWidth, rowHeight);
+
+                    gfx.DrawString(item["Description"].ToString(), font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + textMargin, tableStartY, maxDescriptionWidth, rowHeight), XStringFormats.TopLeft);
+                    gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth + maxItemNoWidth, tableStartY, maxDescriptionWidth, rowHeight);
+
+                    gfx.DrawString(item["TotalQty"].ToString(), font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + textMargin, tableStartY, maxQTYWidth, rowHeight), XStringFormats.TopLeft);
+                    gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth, tableStartY, maxQTYWidth, rowHeight);
+
+                    gfx.DrawString(keteranganBarang, font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + textMargin, tableStartY, maxKeteranganBarangWidth, rowHeight), XStringFormats.TopLeft);
+                    gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth, tableStartY, maxKeteranganBarangWidth, rowHeight);
+
+                    gfx.DrawString(item["Decision"].ToString(), font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth + textMargin, tableStartY, maxDecisionWidth, rowHeight), XStringFormats.TopLeft);
+                    gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth, tableStartY, maxDecisionWidth, rowHeight);
+
+                    tableStartY += rowHeight;
+                }
+            }
+
+            tableStartY += spacing;
+
+            int signatureCount = 4;
+            int signatureWidth = (int)(page.Width - 2 * x) / signatureCount;
+            int signatureSpace = 10;
+
+            string[] labels = { "Di Buat Oleh", "Diperiksa Oleh", "Diketahui Oleh", "Transporter" };
+            for (int i = 0; i < signatureCount; i++)
+            {
+                int signatureStartX = x + i * (signatureWidth + signatureSpace);
+                gfx.DrawRectangle(XPens.Black, signatureStartX, tableStartY, signatureWidth, 60);
+                gfx.DrawString(labels[i], font, XBrushes.Black, new XRect(signatureStartX + 2, tableStartY + 15, signatureWidth, 15), XStringFormats.TopLeft);
+            }
+
+            using (MemoryStream stream = new MemoryStream())
+            {
+                document.Save(stream, false);
+                result = stream.ToArray();
+            }
+
+            return result;
+        }
+
+
     }
 
 }

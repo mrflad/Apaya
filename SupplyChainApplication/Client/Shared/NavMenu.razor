@@ -98,6 +98,46 @@
             }
 
         </div>
+
+        <div id="OtherMenu" class="nav-item px-2" @onclick="(() => ToggleNavMenu(new()))">
+            <NavLink class="nav-link" href="HeaderBarangBermasalah">
+                <span class="oi oi-home" aria-hidden="true"></span>
+                @if (!@IconMenuActive)
+                {
+                    <label>BA Toko</label>
+                }
+            </NavLink>
+        </div>
+
+        <div id="OtherMenu" class="nav-item px-2" @onclick="(() => ToggleNavMenu(new()))">
+            <NavLink class="nav-link" href="HeaderTrackingUser">
+                <span class="oi oi-home" aria-hidden="true"></span>
+                @if (!@IconMenuActive)
+                {
+                    <label>Tracking BA</label>
+                }
+            </NavLink>
+        </div>
+
+        <div id="OtherMenu" class="nav-item px-2" @onclick="(() => ToggleNavMenu(new()))">
+            <NavLink class="nav-link" href="HeaderBarangBermasalahDC">
+                <span class="oi oi-home" aria-hidden="true"></span>
+                @if (!@IconMenuActive)
+                {
+                    <label>BA DC</label>
+                }
+            </NavLink>
+        </div>
+
+        <div id="OtherMenu" class="nav-item px-2" @onclick="(() => ToggleNavMenu(new()))">
+            <NavLink class="nav-link" href="HeaderBarangBermasalahDCSummary">
+                <span class="oi oi-home" aria-hidden="true"></span>
+                @if (!@IconMenuActive)
+                {
+                    <label>Summary BA DC</label>
+                }
+            </NavLink>
+        </div>
         <div id="OtherMenu" class="nav-item px-2 logoutlink trigger-button">
             <NavLink class="nav-link" @onclick="confirmLogout">
                 <span class="oi oi-account-logout" aria-hidden="true"></span> 

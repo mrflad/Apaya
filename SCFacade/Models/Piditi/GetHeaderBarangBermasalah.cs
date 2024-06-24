@@ -1,0 +1,21 @@
+﻿namespace SCFacade.Models.Piditi
+{
+    public class GetHeaderBarangBermasalah
+    {
+        public int IdHeaderPicklist { get; set; }
+        public int IdStatus { get; set; }
+        public decimal WaveNumber { get; set; }
+        public string ToSiteId { get; set; }
+        public string ToSiteName { get; set; }
+        public string StatusName { get; set; }
+        public string NomorBA { get; set; }
+        public decimal DepartureSite { get; set; }
+        public int IdStatusRead { get; set; }
+        public string AuditUsername { get; set; }
+        public DateTime AuditDateTime { get; set; }
+        public char AuditActivity { get; set; }
+        public string Initial { get; set; }
+
+        
+    }
+}

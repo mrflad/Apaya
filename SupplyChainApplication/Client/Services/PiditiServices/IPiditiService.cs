@@ -113,5 +113,50 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
         Task<ResultModel<QueryModel<RejectWaveNumberDCModel>>> RejectWaveNumberDCALL(string token, QueryModel<RejectWaveNumberDCModel> data);
 
+
+
+
+        Task<ResultModel<List<SugestBarangRusakToko>>> GetDataSugestBarangRusakToko(string token, Int32 tosideid, string initials);
+
+        Task<ResultModel<ReturnMessageInsertDC>> InsertSugestBarangRusakToko(string token, QueryModel<HeaderDetailSuggestBarangRusakInsert> File);
+
+        Task<ResultModel<List<GetHeaderBarangBermasalah>>> GetHeaderBarangBermasalah(string idstatus, string toSiteId, string token);
+        Task<ResultModel<List<GetHeaderBarangBermasalah>>> GetHeaderBarangBermasalahDC(string idstatus, string toSiteId, string token);
+
+
+        Task<ResultModel<List<ADetailSuggestBarangRusak>>> GetDetailSuggestBarangRusak(string token, string departureSite, string initials);
+
+        Task<ResultModel<List<ADetailSuggestBarangRusak>>> GetDetailSuggestBarangRusakDC(string token, string departureSite, string initials);
+
+        Task<ResultModel<byte[]>> GetDetailSuggestBarangRusakDownload(string token, Int32 departureSite, string initials);
+
+        Task<ResultModel<ReturnMessageInsertDC>> InsertBarangRusakToko(string token, QueryModel<HeaderDetailBarangRusakTokoInsert> File);
+
+
+        Task<ResultModel<List<SugestBarangRusakToko>>> SugestBarangRusakTokoPerItem(QueryModel<DataByBarangRusakTokoPeritem> data, string Token);
+
+        Task<ResultModel<QueryModel<AllApprovedModelcs>>> UpdateReadBarangRusakDC(string token, QueryModel<AllApprovedModelcs> data);
+
+        Task<ResultModel<Root>> SendDocumentData(string token, List<Document> data);
+
+        Task<ResultModel<List<AddOn>>> GetDataByBarcode(string token, string barcode);
+
+        Task<ResultModel<ReturnMessageInsertDC>> InsertHeaderAndDetailDataTokoPicklistTampungan(string token, QueryModel<AHeaderDetailDataTokoModelInsertPicklistTampungan> File);
+
+        Task<ResultModel<QueryModel<EditItemName>>> UpdateShipmentIDToko(string token, QueryModel<EditItemName> data);
+
+
+        Task<ResultModel<ReturnMessageInsertDC>> SendDataTR(string token, QueryModel<AllHeaderDetailTrackingSendTR> File);
+
+        Task<ResultModel<ReturnMessageInsertDC>> InsertTrackingUser(string token, QueryModel<HeaderDetaiTrackingUserInsert> File);
+
+        Task<ResultModel<List<GetHeaderTrackingUser>>> TrackingUser(string token, string toSiteId);
+
+        Task<ResultModel<List<GetDetailTrackingUserModel>>> GetDetailTrackingUser(string token, string toSideId);
+
+        Task<ResultModel<List<DetailDataBarsakToko>>> GetDetailDataBarsakToko(string token, Int32 ToSideId, string Initial, string ItemNo);
+
+        Task<ResultModel<QueryModel<AllApprovedModelcs>>> UpdateApprovedBarangRusakDC(string token, QueryModel<AllApprovedModelcs> data);
+
     }
 }

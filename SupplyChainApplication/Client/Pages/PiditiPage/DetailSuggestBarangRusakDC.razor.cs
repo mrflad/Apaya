@@ -1,0 +1,625 @@
+﻿using Microsoft.AspNetCore.Components;
+using SupplyChainApplication.Shared.MainModel.Piditi;
+using SupplyChainApplication.Client.Services.PiditiServices;
+using Microsoft.JSInterop;
+using SupplyChainApplication.Shared.DbModel;
+using System.Linq;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using System.Text.Json;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
+
+namespace SupplyChainApplication.Client.Pages.PiditiPage
+{
+    public partial class DetailSuggestBarangRusakDC : ComponentBase
+    {
+        [Inject]
+        public IPiditiService PiditiService { get; set; }
+
+        [Inject]
+        private IJSRuntime JSRuntime { get; set; }
+
+        [Parameter]
+        public string Initial { get; set; }
+        [Parameter]
+        public string NomorBa { get; set; }
+        [Parameter]
+        public string ToSiteId { get; set; }
+
+
+        [Parameter]
+        public string DepartureSite { get; set; }
+
+        private bool isLoading = true;
+
+        private GetHeaderBarangBermasalah currentItemForApproved;
+        public List<ADetailSuggestBarangRusak> BarangRusak { get; set; }
+        public string SearchTerm { get; set; } = "";
+        private int currentPage = 1;
+        private int pageSize = 10;
+        private int totalItems => FilteredData.Count();
+        private int totalPages => (int)Math.Ceiling((decimal)totalItems / pageSize);
+        private bool showMessageModal = false;
+        private string message = "";
+        private bool isDataNotFoundVisible = false;
+        public string token;
+
+        public List<ADetailSuggestBarangRusak> TempData { get; set; }  // Perubahan dari List<dynamic>
+        public bool ShowPopup { get; set; }
+        List<string> DataItemErr = new List<string>();
+        private bool isRejectApprove = false;
+        private bool isModalVisible = false;
+
+        protected override async Task OnInitializedAsync()
+        {
+            isLoading = true; // Indikator loading dimulai
+            try
+            {
+                token = sessionStorage.GetItem<string>("token");
+
+                NomorBa = Base64Decode(NomorBa);
+                ToSiteId = Base64Decode(ToSiteId);
+
+                GetDataDO(Base64Decode(DepartureSite));
+                var result = await PiditiService.GetDetailSuggestBarangRusakDC(token, DepartureSite, Initial);
+                if (result.isSuccess)
+                {
+                    BarangRusak = result.Data.Select(x => new ADetailSuggestBarangRusak()
+                    {
+                        IdHeaderSuggestBarangRusak = x.IdHeaderSuggestBarangRusak,
+                        IdDetailSuggestBarangRusak = x.IdDetailSuggestBarangRusak,
+                        Initial = x.Initial,
+                        WaveNumber = x.WaveNumber,
+                        ShipmentId = x.ShipmentId,
+                        IdStatus = x.IdStatus,
+                        ItemNo = x.ItemNo,
+                        Description = x.Description,
+                        Lottable2 = x.Lottable2,
+                        TotalQty = x.TotalQty,
+                        KeteranganBarang = x.KeteranganBarang,
+                        Decision = x.Decision,
+                        StatusName = x.StatusName,
+                    }).ToList();
+                }
+            }
+            catch (Exception ex)
+            {
+                await JSRuntime.InvokeVoidAsync("alert", ex.Message);
+            }
+            finally
+            {
+                isLoading = false; // Indikator loading berakhir, baik sukses atau gagal
+            }
+        }
+
+
+        private bool AnyItemNotApproved => BarangRusak != null && BarangRusak.Any(item => item.IdStatus != 2);
+
+
+        private async Task ConfirmSuggest()
+        {
+            var results = new List<ADetailSuggestBarangRusak>();
+
+            var groupedDatas = BarangRusak
+                .GroupBy(item => new { item.ShipmentId, item.ItemNo, item.WaveNumber, item.Description, item.Lottable2 })
+                .ToList();
+
+            foreach (var group in groupedDatas)
+            {
+                var suggestResult = new ADetailSuggestBarangRusak
+                {
+                    WaveNumber = group.Key.WaveNumber,
+                    ItemNo = group.Key.ItemNo,
+                    Description = group.Key.Description,
+                    ShipmentId = group.Key.ShipmentId,
+                    Lottable2 = group.Key.Lottable2,
+
+                    TotalQty = 0
+                };
+
+                foreach (var item in group)
+                {
+                    var decision = item.Decision;  // Menggunakan nilai aktual dari input pengguna
+                    var qty = item.TotalQty;
+
+                    var description = item.KeteranganBarang;
+
+                    switch (description)
+                    {
+                        case "BARANG CACAT":
+                            if (decision == "Tolak")
+
+                                suggestResult.TotalQty += qty;
+
+                            break;
+
+                        case "BARANG RUSAK":
+                            if (decision == "Terima")
+
+                                suggestResult.TotalQty += qty;
+
+                            //}else if (decision == "Tolak")
+                            //{
+                            //    suggestResult.TotalQty -= qty;
+                            //}
+
+
+                            break;
+
+
+                        case "BARANG CACAT, BEDA SERI":
+                            if (decision == "Tolak")
+
+                                suggestResult.TotalQty -= qty;
+
+
+                            break;
+
+                        case "BARANG RUSAK, BEDA SERI":
+                            if (decision == "Tolak")
+
+                                suggestResult.TotalQty -= qty;
+
+
+
+
+                            break;
+
+                        case "BARANG NORMAL":
+                            if (decision == "Terima")
+
+                                if (qty < 0)
+                                    suggestResult.TotalQty += qty;
+                                else if (qty > 0)
+                                    suggestResult.TotalQty += qty;
+
+                            //else if (qty > 0)  // Jika qty positif dan keputusan bukan "Terima", mengurangi jumlah
+                            //    suggestResult.TotalQty -= qty;
+                            break;
+
+                        case "BARANG NORMAL, BEDA SERI":
+
+                            if (decision == "Tolak")
+                            {
+
+                                if (qty > 0)
+                                {
+                                    suggestResult.TotalQty -= qty;  // Mengurangi jumlah jika qty positif
+                                }
+                            }
+                            break;
+
+
+                        case "TIDAK ADA":
+                            if (decision == "Terima")  // Memproses hanya jika keputusan adalah "Terima"
+
+                                if (qty < 0)
+                                    suggestResult.TotalQty += qty;  // Mengurangi jumlah karena qty negatif
+                                else if (qty > 0)
+                                    suggestResult.TotalQty += qty;  // Menambah jumlah jika qty positif
+
+
+                            break;
+
+                        default:
+                            break;
+                    }
+                }
+
+                results.Add(suggestResult);
+            }
+
+            TempData = results; // Simpan hasilnya untuk ditampilkan
+
+            StateHasChanged(); // Pemicu pembaruan UI
+        }
+
+        private void ConfirmSelected()
+        {
+            isRejectApprove = true;
+            isModalVisible = true;
+
+            StateHasChanged();
+        }
+
+        public async Task SaveEditApproved()
+        {
+            ConfirmSuggest();
+            isLoading = true; // Menandakan bahwa proses sedang berjalan
+            try
+            {
+                // Membuat model update dengan data yang diperlukan
+                var updateModel = new AllApprovedModelcs
+                {
+                    Initial = Initial
+                };
+
+                var acong = new QueryModel<AllApprovedModelcs>
+                {
+                    Data = updateModel,
+                    userEmail = loginService.activeUser?.userName?.ToString(),
+                    locationid = Convert.ToInt32(loginService.activeUser?.location)
+                };
+
+                // Memanggil service untuk memperbarui barang rusak
+                var result = await PiditiService.UpdateApprovedBarangRusakDC(token, acong);
+
+                if (result.isSuccess)
+                {
+                    int runningNumber = 1;
+
+                    // Proses dokumen dengan Quantity < 0
+                    var negativeQtyDocuments = TempData?
+                        .Where(item => item.TotalQty < 0)
+                        .Select(item => new SourceLine
+                        {
+                            LineType = 2,
+                            ItemNo = item.ItemNo ?? string.Empty,
+                            Quantity = item.TotalQty < 0 ? (item.TotalQty * -1) : item.TotalQty,
+                            UnitofMeasureCode = "PCS",
+                            ItemBonus = false,
+                            LotNo = item.Lottable2 ?? string.Empty
+                        }).ToList();
+
+                    if (negativeQtyDocuments != null && negativeQtyDocuments.Any())
+                    {
+                        foreach (var item in negativeQtyDocuments)
+                        {
+                            var externalDocumentNo = (NomorBa ?? string.Empty) + runningNumber.ToString("D4");
+
+                            var negativeQtyDocument = new Document
+                            {
+                                Id = Guid.NewGuid(),
+                                DocumentNo = string.Empty,
+                                Store = ToSiteId ?? string.Empty,
+                                SourceId = 6,
+                                SourceofSupplied = loginService.activeUser?.location ?? string.Empty,
+                                CategoryCode = item.ItemNo.Substring(0, 2),
+                                ReplenishmentNo = string.Empty,
+                                ReceiptNo = string.Empty,
+                                NotaPenjualanNo = string.Empty,
+                                RfqNo = string.Empty,
+                                AssortmentNo = string.Empty,
+                                ExternalDocumentNo = externalDocumentNo,
+                                IsXDock = false,
+                                SourceofSuppliedType = 0,
+                                SourceLines = new List<SourceLine> { item },
+                                VendorShipmentNo = string.Empty,
+                                VendorInvoiceNo = string.Empty
+                            };
+
+                            runningNumber++;
+
+                            var negativeQtyDocumentList = new List<Document> { negativeQtyDocument };
+
+                            // Mengubah JsonIsiData menjadi format string
+                            var jsonIsiData = JsonConvert.SerializeObject(negativeQtyDocumentList).ToString();
+
+                            // Memanggil service untuk mengirim data dokumen dengan Quantity < 0
+                            var negativeQtyDocumentResult = await PiditiService.SendDocumentData(token, negativeQtyDocumentList);
+
+                            string API = JsonConvert.SerializeObject(negativeQtyDocumentResult.Data.Data.TR).ToString();
+
+                            var header = new AHeaderTrackingSendTRStatusTypeModel
+                            {
+                                ToSiteId = ToSiteId,
+                                Initial = Initial
+                            };
+
+                            List<ADetailTrackingSendTRStatusTypeModelInsert> details = new List<ADetailTrackingSendTRStatusTypeModelInsert>();
+
+                            ADetailTrackingSendTRStatusTypeModelInsert detail = new ADetailTrackingSendTRStatusTypeModelInsert
+                            {
+                                JsonIsiData = jsonIsiData,
+                                StatusSend = API
+                            };
+
+                            details.Add(detail);
+
+                            var data = new AllHeaderDetailTrackingSendTR
+                            {
+                                HeaderTrackingSend = header,
+                                DetailTrackingSend = details
+                            };
+
+                            await SubmitDataTrackingSendTR(data);
+
+                            var headerInsertTrackingUser = new AInsertHeaderTrackingUser
+                            {
+                                ToSiteId = ToSiteId,
+                                Initial = Initial,
+                                externalDocumentNo = NomorBa,
+                                store = ToSiteId ?? string.Empty
+                            };
+
+                            var detailsInsertTrackingUser = new List<AInsertDetailTrackingUser>
+                    {
+                        new AInsertDetailTrackingUser
+                        {
+                            ItemNo = item.ItemNo,
+                            TotalQty = item.Quantity,
+                            Lottable2 = item.LotNo,
+                            sourceofSupplied = loginService.activeUser?.location ?? string.Empty,
+                            store = ToSiteId ?? string.Empty,
+                            NoBA = externalDocumentNo,
+                            StatusSend = negativeQtyDocumentResult.isSuccess.ToString()
+                        }
+                    };
+
+                            var dataInsertTrackingUser = new HeaderDetaiTrackingUserInsert
+                            {
+                                HeaderTrackingUserInsert = headerInsertTrackingUser,
+                                DetailTrackingUserInsert = detailsInsertTrackingUser
+                            };
+
+                            await SubmitDataInsertTrackingUser(dataInsertTrackingUser);
+
+                            if (!negativeQtyDocumentResult.isSuccess)
+                            {
+                                message = "Error occurred while sending negative quantity data: " + negativeQtyDocumentResult.ErrorMessage;
+                                showMessageModal = true;
+                                return;
+                            }
+                        }
+
+                        // BERHASIL DIKIRIM, LAKUKAN PENGECEKAN KEMBALI, APAKAH ADA DATA UNTUK BAGIAN INI:
+                        var positiveQtyDocuments = TempData?
+                            .Where(item => item.TotalQty > 0)  // Mengambil data yang TotalQty > 0
+                            .Select(item => new SourceLine
+                            {
+                                LineType = 2,
+                                ItemNo = item.ItemNo ?? string.Empty,
+                                Quantity = item.TotalQty,
+                                UnitofMeasureCode = "PCS",
+                                ItemBonus = false,
+                                LotNo = item.Lottable2 ?? string.Empty
+                            }).ToList();
+
+                        if (positiveQtyDocuments != null && positiveQtyDocuments.Any())
+                        {
+                            foreach (var item in positiveQtyDocuments)
+                            {
+                                var externalDocumentNo = (NomorBa ?? string.Empty) + runningNumber.ToString("D4");
+
+                                var positiveQtyDocument = new Document
+                                {
+                                    Id = Guid.NewGuid(),
+                                    DocumentNo = string.Empty,
+                                    Store = loginService.activeUser?.location ?? string.Empty,
+                                    SourceId = 6,
+                                    SourceofSupplied = ToSiteId ?? string.Empty,
+                                    CategoryCode = item.ItemNo.Substring(0, 2),
+                                    ReplenishmentNo = string.Empty,
+                                    ReceiptNo = string.Empty,
+                                    NotaPenjualanNo = string.Empty,
+                                    RfqNo = string.Empty,
+                                    AssortmentNo = string.Empty,
+                                    ExternalDocumentNo = externalDocumentNo,
+                                    IsXDock = false,
+                                    SourceofSuppliedType = 0,
+                                    SourceLines = new List<SourceLine> { item },
+                                    VendorShipmentNo = string.Empty,
+                                    VendorInvoiceNo = string.Empty
+                                };
+
+                                runningNumber++;
+
+                                var positiveQtyDocumentList = new List<Document> { positiveQtyDocument };
+
+                                // Mengubah JsonIsiData menjadi format string
+                                var jsonIsiDataPositif = JsonConvert.SerializeObject(positiveQtyDocumentList).ToString();
+
+                                // Memanggil service untuk mengirim data dokumen dengan Quantity > 0
+                                var positiveQtyDocumentResult = await PiditiService.SendDocumentData(token, positiveQtyDocumentList);
+
+                                string APIPositif = JsonConvert.SerializeObject(positiveQtyDocumentResult.Data.Data.TR).ToString();
+                                var header = new AHeaderTrackingSendTRStatusTypeModel
+                                {
+                                    ToSiteId = ToSiteId,
+                                    Initial = Initial
+                                };
+
+                                List<ADetailTrackingSendTRStatusTypeModelInsert> details = new List<ADetailTrackingSendTRStatusTypeModelInsert>();
+
+                                ADetailTrackingSendTRStatusTypeModelInsert detail = new ADetailTrackingSendTRStatusTypeModelInsert
+                                {
+                                    JsonIsiData = jsonIsiDataPositif,
+                                    StatusSend = APIPositif
+                                };
+
+                                details.Add(detail);
+
+                                var data = new AllHeaderDetailTrackingSendTR
+                                {
+                                    HeaderTrackingSend = header,
+                                    DetailTrackingSend = details
+                                };
+
+                                await SubmitDataTrackingSendTR(data);
+
+                                var headerInsertTrackingUser = new AInsertHeaderTrackingUser
+                                {
+                                    ToSiteId = ToSiteId,
+                                    Initial = Initial,
+                                    externalDocumentNo = NomorBa,
+                                    store = loginService.activeUser?.location ?? string.Empty
+
+                                };
+
+                                var detailsInsertTrackingUser = new List<AInsertDetailTrackingUser>
+                        {
+                            new AInsertDetailTrackingUser
+                            {
+                                ItemNo = item.ItemNo,
+                                TotalQty = item.Quantity,
+                                Lottable2 = item.LotNo,
+                                sourceofSupplied = ToSiteId ?? string.Empty,
+                                store = loginService.activeUser?.location ?? string.Empty,
+                                NoBA = externalDocumentNo,
+                                StatusSend = positiveQtyDocumentResult.isSuccess.ToString()
+                            }
+                        };
+
+                                var dataInsertTrackingUser = new HeaderDetaiTrackingUserInsert
+                                {
+                                    HeaderTrackingUserInsert = headerInsertTrackingUser,
+                                    DetailTrackingUserInsert = detailsInsertTrackingUser
+                                };
+
+                                await SubmitDataInsertTrackingUser(dataInsertTrackingUser);
+
+                                if (!positiveQtyDocumentResult.isSuccess)
+                                {
+                                    message = "Error occurred while sending positive quantity data: " + positiveQtyDocumentResult.ErrorMessage;
+                                    showMessageModal = true;
+                                    return;
+                                }
+                            }
+                        }
+                    }
+
+                    // Jika semua pengiriman sukses
+                    isModalVisible = false;
+                    message = "Data successfully updated and sent.";
+                    showMessageModal = true;
+                }
+                else
+                {
+                    message = "Error occurred: " + result.ErrorMessage;
+                    showMessageModal = true;
+                }
+            }
+            catch (Exception ex)
+            {
+                message = "Exception occurred: " + ex.Message;
+                showMessageModal = true;
+            }
+            finally
+            {
+                isLoading = false; // Menandakan bahwa proses telah selesai
+            }
+        }
+
+
+        private async Task SubmitDataTrackingSendTR(AllHeaderDetailTrackingSendTR data)
+        {
+            QueryModel<AllHeaderDetailTrackingSendTR> DatanyaIni = new QueryModel<AllHeaderDetailTrackingSendTR>
+            {
+                Data = data,
+                userEmail = loginService.activeUser.userName.ToString(),
+                locationid = Convert.ToInt16(loginService.activeUser.location)
+            };
+
+            var result = await PiditiService.SendDataTR(token, DatanyaIni);
+            string msg = result.Data.message.ToString();
+        }
+
+        private async Task SubmitDataInsertTrackingUser(HeaderDetaiTrackingUserInsert dataInsertTrackingUser)
+        {
+            QueryModel<HeaderDetaiTrackingUserInsert> DatanyaIni = new QueryModel<HeaderDetaiTrackingUserInsert>
+            {
+                Data = dataInsertTrackingUser,
+                userEmail = loginService.activeUser.userName.ToString(),
+                locationid = Convert.ToInt16(loginService.activeUser.location)
+            };
+
+            var result = await PiditiService.InsertTrackingUser(token, DatanyaIni);
+            string msg = result.Data.message.ToString();
+        }
+
+
+
+
+
+        //private async Task GetDetailSuggestBarangRusakDownload()
+        //{
+        //    var result = await PiditiService.GetDetailSuggestBarangRusakDownload(token, Convert.ToInt32(loginService.activeUser.location), Initial);
+        //    if (result.isSuccess && result.Data != null)
+        //    {
+        //        using (var stream = new MemoryStream(result.Data))
+        //        {
+        //            await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "BeritaAcara" + Initial + ".pdf", "application/pdf", stream.ToArray());
+        //        }
+        //    }
+        //    else Console.WriteLine("Error: " + result.ErrorMessage);
+        //}
+
+        internal string Base64Decode(string base64EncodedData)
+        {
+            if (string.IsNullOrEmpty(base64EncodedData))
+            {
+                Console.WriteLine("Base64 string is null or empty.");
+                return string.Empty; // atau handle sesuai kebutuhan
+            }
+
+            string cleanBase64String = base64EncodedData.Trim().Replace(" ", "+");
+
+            try
+            {
+                var base64EncodedBytes = Convert.FromBase64String(cleanBase64String);
+                return System.Text.Encoding.UTF8.GetString(base64EncodedBytes);
+            }
+            catch (FormatException ex)
+            {
+                Console.WriteLine($"Error decoding Base64 string: {ex.Message}");
+                return null;
+            }
+        }
+        private void GetDataDO(string dataURL)
+        {
+            try
+            {
+                string[] tmpVal = dataURL.Split(";");
+                DepartureSite = tmpVal[0].ToString();
+                Initial = tmpVal[1].ToString();
+                NomorBa = tmpVal[2].ToString();
+                ToSiteId = tmpVal[3].ToString();
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+            }
+        }
+
+        private void NextPage() => currentPage = currentPage < totalPages ? currentPage + 1 : currentPage;
+        private void PrevPage() => currentPage = currentPage > 1 ? currentPage - 1 : currentPage;
+        private bool CanNext => currentPage < totalPages;
+        private bool CanPrev => currentPage > 1;
+
+        private IEnumerable<ADetailSuggestBarangRusak> FilteredData => BarangRusak?
+            .Where(item =>
+                item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true
+                || item.ItemNo?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true
+                || item.Description?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true);
+
+        private IEnumerable<ADetailSuggestBarangRusak> PagedFilteredData => FilteredData
+            .Skip((currentPage - 1) * pageSize)
+            .Take(pageSize);
+
+        private async Task SubmitData(HeaderDetailBarangRusakTokoInsert data)
+        {
+            QueryModel<HeaderDetailBarangRusakTokoInsert> acong = new QueryModel<HeaderDetailBarangRusakTokoInsert>();
+            acong = new QueryModel<HeaderDetailBarangRusakTokoInsert>();
+            acong.Data = new HeaderDetailBarangRusakTokoInsert();
+            acong.Data = data;
+            acong.userEmail = loginService.activeUser.userName.ToString();
+            acong.locationid = Convert.ToInt16(loginService.activeUser.location);
+
+            var queryModel = acong;
+            var result = await PiditiService.InsertBarangRusakToko(token, queryModel);
+            string msg = result.Data.message.ToString();
+
+            if (DataItemErr.Count() == 0)
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "Behasil");
+            }
+            else
+            {
+                await JSRuntime.InvokeVoidAsync("alert", msg + " Melebihi QTY Atau Lottable Tidak Sesuai ");
+            }
+
+            StateHasChanged();
+        }
+    }
+}

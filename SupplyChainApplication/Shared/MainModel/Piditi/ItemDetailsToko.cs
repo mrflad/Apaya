@@ -7,9 +7,16 @@
         public string Description { get; set; }
         public string Initial { get; set; }
 
+        public string UOM { get; set; }
+
         public int Qty { get; set; }
-		public string Lottable2 { get; set; }
-        public DateTime? TanggalPilihan { get; set; } = null;
+        public string Lottable2 { get; set; }
+        public DateTime? TanggalKadaluarsa { get; set; }
+        public string Keterangan { get; set; }
+        public bool ShowInput { get; set; } = false;
+        public string Remark { get; set; }
+        public string Comment { get; set; }
+
 
     }
 

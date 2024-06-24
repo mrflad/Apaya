@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
+using Newtonsoft.Json;
 using SCFacade.Models;
 using SCFacade.Models.DbModel;
 using SCFacade.Models.Piditi;
@@ -31,7 +32,10 @@ namespace SCFacade.Controllers
         private string urlpacking_container = string.Empty;
         private string urlclose_container = string.Empty;
         private string ReportServiceWave = string.Empty;
-
+        private string APIIT = string.Empty;
+        private string UserName = string.Empty;
+        private string Password = string.Empty;
+        private int ApplicationId = 0;
 
 
         public SCFacadePiditiController(HttpClient http, IConfiguration config)
@@ -50,6 +54,10 @@ namespace SCFacade.Controllers
             urlpacking_container = config.GetValue<string>("ScaleAuth:urlpacking_container");
             urlclose_container = config.GetValue<string>("ScaleAuth:urlclose_container");
             ReportServiceWave = config.GetValue<string>("BaseUri:ReportServiceWave");
+            APIIT = config.GetValue<string>("ConnectionStrings:ITAPI");
+            UserName = config.GetValue<string>("RequestToken:userName");
+            Password = config.GetValue<string>("RequestToken:password");
+            ApplicationId = config.GetValue<int>("RequestToken:fromApplicationId");
 
         }
 
@@ -2305,6 +2313,861 @@ namespace SCFacade.Controllers
                 var result = await _http.PostAsJsonAsync<QueryModel<RejectWaveNumberDCModel>>("api/PiditiBR/RejectWaveNumberDCALL", data);
 
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<RejectWaveNumberDCModel>>>();
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+                actionResult = Ok(res);
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpGet("GetDataSugestBarangRusakToko/{tosideid}/{initials}")]
+        public async Task<IActionResult> GetDataSugestBarangRusakToko([FromHeader(Name = "Authorization")] string token, Int32 tosideid, string initials)
+        {
+            ResultModel<List<SugestBarangRusakToko>> res = new ResultModel<List<SugestBarangRusakToko>>();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<SugestBarangRusakToko>>>($"api/PiditiBR/GetDataSugestBarangRusakToko/{tosideid}/{initials}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+        [HttpPost("InsertSugestBarangRusakToko")]
+        public async Task<IActionResult> InsertSugestBarangRusakToko([FromHeader(Name = "Authorization")] string token, QueryModel<HeaderDetailSuggestBarangRusakInsert> File)
+        {
+            IActionResult actionResult = null;
+            ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
+
+            try
+            {
+
+                var re = await _http.PostAsJsonAsync<QueryModel<HeaderDetailSuggestBarangRusakInsert>>("api/PiditiBR/InsertSugestBarangRusakToko", File);
+                var result = await re.Content.ReadFromJsonAsync<ResultModel<ReturnMessageInsertDC>>();
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+            }
+
+
+            return actionResult;
+        }
+        [HttpGet("GetHeaderBarangBermasalah/{idstatus}/{toSiteId}")]
+        public async Task<IActionResult> GetHeaderBarangBermasalah(string idstatus, string toSiteId, [FromHeader(Name = "Authorization")] string token)
+        {
+            ResultModel<List<GetHeaderBarangBermasalah>> res = new ResultModel<List<GetHeaderBarangBermasalah>>();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<GetHeaderBarangBermasalah>>>($"api/PiditiBR/GetHeaderBarangBermasalah/{idstatus}/{toSiteId}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+        [HttpGet("GetHeaderBarangBermasalahDC/{idstatus}/{toSiteId}")]
+        public async Task<IActionResult> GetHeaderBarangBermasalahDC(string idstatus, string toSiteId, [FromHeader(Name = "Authorization")] string token)
+        {
+            ResultModel<List<GetHeaderBarangBermasalah>> res = new ResultModel<List<GetHeaderBarangBermasalah>>();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<GetHeaderBarangBermasalah>>>($"api/PiditiBR/GetHeaderBarangBermasalahDC/{idstatus}/{toSiteId}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+        [HttpGet("GetDetailSuggestBarangRusak/{departureSite}/{initials}")]
+        public async Task<IActionResult> GetDetailSuggestBarangRusak([FromHeader(Name = "Authorization")] string token, string departureSite, string initials)
+        {
+            ResultModel<List<ADetailSuggestBarangRusak>> res = new ResultModel<List<ADetailSuggestBarangRusak>>();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<ADetailSuggestBarangRusak>>>($"api/PiditiBR/GetDetailSuggestBarangRusak/{departureSite}/{initials}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+        [HttpGet("GetDetailSuggestBarangRusakDC/{departureSite}/{initials}")]
+        public async Task<IActionResult> GetDetailSuggestBarangRusakDC([FromHeader(Name = "Authorization")] string token, string departureSite, string initials)
+        {
+            ResultModel<List<ADetailSuggestBarangRusak>> res = new ResultModel<List<ADetailSuggestBarangRusak>>();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<ADetailSuggestBarangRusak>>>($"api/PiditiBR/GetDetailSuggestBarangRusakDC/{departureSite}/{initials}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+        [HttpGet("GetDetailSuggestBarangRusakDownload/{departureSite}/{initials}")]
+        public async Task<IActionResult> GetDetailSuggestBarangRusakDownload([FromHeader(Name = "Authorization")] string token, Int32 departureSite, string initials)
+        {
+            ResultModel<byte[]> res = new ResultModel<byte[]>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiBR/GetDetailSuggestBarangRusakDownload/{departureSite}/{initials}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+        [HttpPost("InsertBarangRusakToko")]
+        public async Task<IActionResult> InsertBarangRusakToko([FromHeader(Name = "Authorization")] string token, QueryModel<HeaderDetailBarangRusakTokoInsert> File)
+        {
+            IActionResult actionResult = null;
+            ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
+
+            try
+            {
+
+                var re = await _http.PostAsJsonAsync<QueryModel<HeaderDetailBarangRusakTokoInsert>>("api/PiditiBR/InsertBarangRusakToko", File);
+                var result = await re.Content.ReadFromJsonAsync<ResultModel<ReturnMessageInsertDC>>();
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+            }
+
+
+            return actionResult;
+        }
+        [HttpPost("SugestBarangRusakTokoPerItem")]
+        public async Task<IActionResult> SugestBarangRusakTokoPerItem([FromHeader(Name = "Authorization")] string token, QueryModel<DataByBarangRusakTokoPeritem> data)
+        {
+            ResultModel<List<SugestBarangRusakToko>> res = new ResultModel<List<SugestBarangRusakToko>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<DataByBarangRusakTokoPeritem>>($"api/PiditiBR/SugestBarangRusakTokoPerItem", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<SugestBarangRusakToko>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+        [HttpPost("UpdateReadBarangRusakDC")]
+        public async Task<IActionResult> UpdateReadBarangRusakDC([FromHeader(Name = "Authorization")] string token, QueryModel<AllApprovedModelcs> File)
+        {
+
+            ResultModel<QueryModel<AllApprovedModelcs>> res = new ResultModel<QueryModel<AllApprovedModelcs>>();
+            IActionResult actionResult = null;
+
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<AllApprovedModelcs>>("api/PiditiBR/UpdateReadBarangRusakDC", File);
+
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<AllApprovedModelcs>>>();
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+                actionResult = Ok(res);
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+        [HttpPost("SendDocumentData")]
+        public async Task<IActionResult> SendDocumentData([FromHeader(Name = "Authorization")] string token, [FromBody] List<Document> data)
+        {
+            // Buat objek ResultModel untuk mengembalikan hasil
+            ResultModel<Root> res = new ResultModel<Root>();
+            //ResultModel<Root> bapakkau = new ResultModel<Root>();
+            IActionResult actionResult;
+
+            string tol;
+            ReqTokenItRespModel resTok = new ReqTokenItRespModel();
+            ReqTokenItModel reqTok = new ReqTokenItModel();
+
+            reqTok.Username = UserName.ToString();
+            reqTok.Password = Password.ToString();
+            reqTok.CompanyId = 1;
+            reqTok.LocationId = "";
+            reqTok.FromApplicationId = "52";
+            reqTok.FromApplicationSession = "";
+            reqTok.ipClient = "";
+            reqTok.macAddress = "";
+
+            using (var httprequesttoken = new HttpClient())
+            {
+                httprequesttoken.BaseAddress = new Uri(APIIT);
+                httprequesttoken.DefaultRequestHeaders.Clear();
+
+                var requesttoken = await httprequesttoken.PostAsJsonAsync<ReqTokenItModel>("Api/Login/AuthenticatebyUserNamePassword", reqTok);
+                var responserequesttoken = await requesttoken.Content.ReadAsStringAsync();
+
+                string json = responserequesttoken.ToString();
+
+                resTok = JsonConvert.DeserializeObject<ReqTokenItRespModel>(json);
+                tol = resTok.Token;
+            }
+
+
+
+
+            try
+            {
+                using (var httpClient = new HttpClient())
+                {
+                    httpClient.BaseAddress = new Uri(APIIT);
+                    httpClient.DefaultRequestHeaders.Clear();
+                    httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer " + tol + "");
+
+
+                    // Serialisasi data ke JSON
+                    string jsonString = JsonConvert.SerializeObject(data);
+
+                    // Kirim data menggunakan HTTP POST
+                    var result = await httpClient.PostAsJsonAsync("api/Bridge/SynctoBridgePOTR", data);
+
+                    // Baca respon dari API dan deserialisasi ke model Root
+                    var respBody = await result.Content.ReadFromJsonAsync<Root>();
+
+
+
+                    if (result.IsSuccessStatusCode)
+                    {
+                        // Jika sukses, periksa errorResult dalam respon
+                        if (respBody != null && respBody.ErrorResult != null && respBody.ErrorResult.ErrorCode == "00")
+                        {
+                            res.isSuccess = true;
+                            res.Data = respBody;
+                            actionResult = Ok(res);
+                        }
+                        else
+                        {
+                            res.isSuccess = false;
+                            res.Data = respBody;
+                            actionResult = BadRequest(res);
+                        }
+                    }
+                    else
+                    {
+                        res.isSuccess = false;
+
+                        res.Data = respBody;
+                        actionResult = BadRequest(res);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // Tangani exception
+                res.isSuccess = false;
+                res.Data = null;
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+        [HttpGet("GetDataByBarcode/{barcode}")]
+        public async Task<IActionResult> GetDataByBarcode([FromHeader(Name = "Authorization")] string token, string barcode)
+        {
+            ResultModel<List<AddOn>> res = new ResultModel<List<AddOn>>();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<AddOn>>>($"api/PiditiBR/GetDataByBarcode/{barcode}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+        [HttpPost("InsertHeaderAndDetailDataTokoPicklistTampungan")]
+        public async Task<IActionResult> InsertHeaderAndDetailDataTokoPicklistTampungan([FromHeader(Name = "Authorization")] string token, QueryModel<AHeaderDetailDataTokoModelInsertPicklistTampungan> File)
+        {
+            IActionResult actionResult = null;
+            ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
+
+            try
+            {
+
+                var re = await _http.PostAsJsonAsync<QueryModel<AHeaderDetailDataTokoModelInsertPicklistTampungan>>("api/PiditiBR/InsertHeaderAndDetailDataTokoPicklistTampungan", File);
+                var result = await re.Content.ReadFromJsonAsync<ResultModel<ReturnMessageInsertDC>>();
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+            }
+
+
+            return actionResult;
+        }
+        [HttpPost("UpdateShipmentIDToko")]
+        public async Task<IActionResult> UpdateShipmentIDToko([FromHeader(Name = "Authorization")] string token, QueryModel<EditItemName> data)
+        {
+
+            ResultModel<QueryModel<EditItemName>> res = new ResultModel<QueryModel<EditItemName>>();
+            IActionResult actionResult = null;
+
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<EditItemName>>("api/PiditiBR/UpdateShipmentIDToko", data);
+
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<EditItemName>>>();
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+                actionResult = Ok(res);
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("SendDataTR")]
+        public async Task<IActionResult> SendDataTR([FromHeader(Name = "Authorization")] string token, QueryModel<AllHeaderDetailTrackingSendTR> File)
+        {
+            IActionResult actionResult = null;
+            ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
+
+            try
+            {
+
+                var re = await _http.PostAsJsonAsync<QueryModel<AllHeaderDetailTrackingSendTR>>("api/PiditiBR/SendDataTR", File);
+                var result = await re.Content.ReadFromJsonAsync<ResultModel<ReturnMessageInsertDC>>();
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+            }
+
+
+            return actionResult;
+        }
+
+        [HttpPost("InsertTrackingUser")]
+        public async Task<IActionResult> InsertTrackingUser([FromHeader(Name = "Authorization")] string token, QueryModel<HeaderDetaiTrackingUserInsert> File)
+        {
+            IActionResult actionResult = null;
+            ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
+
+            try
+            {
+
+                var re = await _http.PostAsJsonAsync<QueryModel<HeaderDetaiTrackingUserInsert>>("api/PiditiBR/InsertTrackingUser", File);
+                var result = await re.Content.ReadFromJsonAsync<ResultModel<ReturnMessageInsertDC>>();
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+            }
+
+
+            return actionResult;
+        }
+        [HttpGet("TrackingUser/{toSiteId}")]
+        public async Task<IActionResult> TrackingUser([FromHeader(Name = "Authorization")] string token, string toSiteId)
+        {
+            ResultModel<List<GetHeaderTrackingUser>> res = new ResultModel<List<GetHeaderTrackingUser>>();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<GetHeaderTrackingUser>>>($"api/PiditiBR/TrackingUser/{toSiteId}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+        [HttpGet("GetDetailTrackingUser/{toSideId}")]
+        public async Task<IActionResult> GetDetailTrackingUser([FromHeader(Name = "Authorization")] string token, string toSideId)
+        {
+            ResultModel<List<GetDetailTrackingUserModel>> res = new ResultModel<List<GetDetailTrackingUserModel>>();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<GetDetailTrackingUserModel>>>($"api/PiditiBR/GetDetailTrackingUser/{toSideId}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+        [HttpGet("GetDetailDataBarsakToko/{tosideid}/{initials}/{itemNo}")]
+        public async Task<IActionResult> GetDetailDataBarsakToko([FromHeader(Name = "Authorization")] string token, Int32 tosideid, string initials, string itemNo)
+        {
+            ResultModel<List<DetailDataBarsakToko>> res = new ResultModel<List<DetailDataBarsakToko>>();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<DetailDataBarsakToko>>>($"api/PiditiBR/GetDetailDataBarsakToko/{tosideid}/{initials}/{itemNo}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+        [HttpPost("UpdateApprovedBarangRusakDC")]
+        public async Task<IActionResult> UpdateApprovedBarangRusakDC([FromHeader(Name = "Authorization")] string token, QueryModel<AllApprovedModelcs> File)
+        {
+
+            ResultModel<QueryModel<AllApprovedModelcs>> res = new ResultModel<QueryModel<AllApprovedModelcs>>();
+            IActionResult actionResult = null;
+
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<AllApprovedModelcs>>("api/PiditiBR/UpdateApprovedBarangRusakDC", File);
+
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<AllApprovedModelcs>>>();
                 res.Data = respBody.Data;
                 res.isSuccess = respBody.isSuccess;
                 res.ErrorCode = respBody.ErrorCode;
