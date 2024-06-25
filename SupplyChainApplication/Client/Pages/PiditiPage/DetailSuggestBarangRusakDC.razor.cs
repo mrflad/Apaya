@@ -334,18 +334,18 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                             };
 
                             var detailsInsertTrackingUser = new List<AInsertDetailTrackingUser>
-                    {
-                        new AInsertDetailTrackingUser
-                        {
-                            ItemNo = item.ItemNo,
-                            TotalQty = item.Quantity,
-                            Lottable2 = item.LotNo,
-                            sourceofSupplied = loginService.activeUser?.location ?? string.Empty,
-                            store = ToSiteId ?? string.Empty,
-                            NoBA = externalDocumentNo,
-                            StatusSend = negativeQtyDocumentResult.isSuccess.ToString()
-                        }
-                    };
+                            {
+                                new AInsertDetailTrackingUser
+                                {
+                                    ItemNo = item.ItemNo,
+                                    TotalQty = item.Quantity,
+                                    Lottable2 = item.LotNo,
+                                    sourceofSupplied = loginService.activeUser?.location ?? string.Empty,
+                                    store = ToSiteId ?? string.Empty,
+                                    NoBA = externalDocumentNo,
+                                    StatusSend = negativeQtyDocumentResult.isSuccess.ToString()
+                                }
+                            };
 
                             var dataInsertTrackingUser = new HeaderDetaiTrackingUserInsert
                             {
@@ -513,6 +513,20 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
             var result = await PiditiService.SendDataTR(token, DatanyaIni);
             string msg = result.Data.message.ToString();
+            if (DataItemErr.Count() == 0)
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "Behasil");
+
+                //itemLottable2.Clear();
+
+
+            }
+            else
+            {
+                await JSRuntime.InvokeVoidAsync("alert", msg + " Melebihi QTY Atau Lottable Tidak Sesuai ");
+            }
+
+            StateHasChanged();
         }
 
         private async Task SubmitDataInsertTrackingUser(HeaderDetaiTrackingUserInsert dataInsertTrackingUser)
@@ -526,6 +540,21 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
             var result = await PiditiService.InsertTrackingUser(token, DatanyaIni);
             string msg = result.Data.message.ToString();
+
+            if (DataItemErr.Count() == 0)
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "Behasil");
+
+                //itemLottable2.Clear();
+
+
+            }
+            else
+            {
+                await JSRuntime.InvokeVoidAsync("alert", msg + " Melebihi QTY Atau Lottable Tidak Sesuai ");
+            }
+
+            StateHasChanged();
         }
 
 
