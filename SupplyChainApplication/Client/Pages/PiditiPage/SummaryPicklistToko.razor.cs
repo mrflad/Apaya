@@ -49,7 +49,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
             var updateModel = new GetHeaderPicklistTokoModel
             {
-                IdStatus = "0"
+                IdStatus = "4"
             };
 
             QueryModel<GetHeaderPicklistTokoModel> acong = new QueryModel<GetHeaderPicklistTokoModel>();
@@ -73,7 +73,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             if (FileResult != null)
             {
                 var filteredData = FileResult
-                   .Where(item => item.IdStatus != 1 &&
+                   .Where(item => item.IdStatus != 2 &&
                                   (item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true ||
                                    item.WaveNumber.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) ||
                                    item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true));
