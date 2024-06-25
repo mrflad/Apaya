@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Components;
 using SupplyChainApplication.Shared.MainModel.Piditi;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using SupplyChainApplication.Client.Services.PiditiServices;
 using Microsoft.JSInterop;
@@ -22,7 +23,6 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         public List<GetHeaderPicklistToko> FileResult { get; set; }
 
         private bool showMessageModal = false;
-
         private bool isRejectPopupVisible = false;
 
         public IEnumerable<IGrouping<string, GetHeaderPicklistToko>> groupedFileResults;
@@ -46,12 +46,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         public List<GetHeaderPicklistToko> GetHeaderPicklistsToko { get; set; }
 
-
         private List<GetHeaderPicklistToko> selectedItems = new List<GetHeaderPicklistToko>();
-        private int currentPage = 1;
-        private int pageSize = 10;
-        private int _totalItems;
-        private int _totalPages;
+
         protected override async Task OnInitializedAsync()
         {
             token = sessionStorage.GetItem<string>("token");
@@ -59,8 +55,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
             var updateModel = new GetHeaderPicklistTokoModel
             {
-
-               IdStatus = "2"
+                IdStatus = "2"
             };
 
             QueryModel<GetHeaderPicklistTokoModel> acong = new QueryModel<GetHeaderPicklistTokoModel>();
@@ -68,7 +63,6 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.Data = new GetHeaderPicklistTokoModel();
             acong.Data = updateModel;
             acong.locationid = Convert.ToInt32(loginService.activeUser.location);
-
 
             var result = await PiditiService.GetHeaderPicklistToko(acong, token);
 
@@ -80,41 +74,6 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
             isLoading = false;
         }
-
-        private void NextPage()
-        {
-            if (CanNext)
-            {
-                currentPage++;
-                UpdateGroupedFileResults();
-            }
-        }
-
-        private void PrevPage()
-        {
-            if (CanPrev)
-            {
-                currentPage--;
-                UpdateGroupedFileResults();
-            }
-        }
-
-        private bool CanNext => currentPage < totalPages;
-        private bool CanPrev => currentPage > 1;
-
-        public int totalItems
-        {
-            get => _totalItems;
-            private set => _totalItems = value;
-        }
-
-        public int totalPages
-        {
-            get => _totalPages;
-            private set => _totalPages = value;
-        }
-
-
 
         private void UpdateGroupedFileResults()
         {
@@ -129,69 +88,47 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 // Sort by descending order to get newest data first
                 var sortedData = filteredData.OrderByDescending(x => x.IdHeaderPicklist);
 
-                // Paginate the sorted data
-                var paginatedData = sortedData
-                    .Skip((currentPage - 1) * pageSize)
-                    .Take(pageSize)
+                groupedFileResults = sortedData
                     .GroupBy(x => x.Initial)
-                    .OrderByDescending(group => group.Max(x => x.IdHeaderPicklist)); // Keep the sorting consistent within groups
-
-                groupedFileResults = paginatedData;
-
-                // Update totalItems after filtering to ensure correct pagination calculation
-                totalItems = filteredData.Count();
-                totalPages = (int)Math.Ceiling((decimal)totalItems / pageSize);
+                    .OrderByDescending(group => group.Max(x => x.IdHeaderPicklist));
             }
             else
             {
-                // Set totalItems to 0 if FileResult is null
-                totalItems = 0;
-                totalPages = 0;
                 groupedFileResults = null;
             }
         }
-
-
-
 
         public void NavigateToReconsileDC(string initial)
         {
             string tempurl = Base64Encode(loginService.activeUser.location.ToString() + ";" + initial);
             NavigationManager.NavigateTo($"/ReconsileToko/{tempurl}");
         }
+
         private static string Base64Encode(string plainText)
         {
             var plainTextBytes = System.Text.Encoding.UTF8.GetBytes(plainText);
             return Convert.ToBase64String(plainTextBytes);
         }
 
-        
-       
-
         private void SelectRow(GetHeaderPicklistToko item)
         {
-            selectedIds.Clear(); // Kosongkan list
+            selectedIds.Clear();
             if (item != null)
             {
-                selectedIds.Add(item.IdHeaderPicklist); // Tambahkan item baru ke list
+                selectedIds.Add(item.IdHeaderPicklist);
             }
         }
-
 
         private void OpenApprovedPopup(GetHeaderPicklistToko item)
         {
             currentItemForApproved = item;
-            isApprovedPopupVisible = true; // Assuming isRejectPopupVisible is a boolean field controlling the visibility of the popup
+            isApprovedPopupVisible = true;
         }
 
         public async Task SaveEditApproved()
         {
-           
             var updateModel = new AllApprovedModelcs
             {
-              
-               
-      
                 Initial = currentItemForApproved.Initial
             };
 
@@ -201,7 +138,6 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.Data = updateModel;
             acong.userEmail = loginService.activeUser.userName.ToString();
             acong.locationid = Convert.ToInt32(loginService.activeUser.location);
-
 
             var queryModel = acong;
             var result = await PiditiService.UpdateApprovedStatusToko(token, queryModel);
@@ -224,8 +160,6 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         {
             var HistoryInitialnya = new KoliDataModel
             {
-
-
                 Initial = initial
             };
 
@@ -236,20 +170,16 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.userEmail = loginService.activeUser.userName.ToString();
             acong.locationid = Convert.ToInt32(loginService.activeUser.location);
 
-
-
             var result = await PiditiService.GetHistoryInitialWithStatus(acong, token);
 
             if (result.isSuccess && result.Data != null)
             {
-
                 historyData = result.Data;
                 isHistoryPopupVisible = true;
             }
             else
             {
-
-
+                // Handle the case where fetching history fails
             }
         }
     }
