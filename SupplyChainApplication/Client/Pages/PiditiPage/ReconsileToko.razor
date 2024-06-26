@@ -563,7 +563,7 @@
                                     <span style="font-size: 14px;"><strong>Initial :</strong> </span>
                                     <span style="font-size: 14px;">@Initial</span>
                                     <br />
-                                    <button class="btn btn-primary mt-2" @onclick="ConfirmSuggest">View Result</button>
+                                 
                                     <br />
                                     <table class="table table-striped mt-3">
                                         <thead>
@@ -574,6 +574,7 @@
                                                 <th>Lottable2</th>
                                                 <th>Keterangan Barang</th>
                                                 <th>Barang Bermasalah</th>
+                                                <th>UOM</th>
                                                 <th>Option</th>
                                             </tr>
                                         </thead>
@@ -618,6 +619,7 @@
                                                             }
                                                         </td>
                                                         <td>@detail.BARANGBERMASALAH</td>
+                                                        <td>@detail.UOM</td>
                                                         <td>
                                                             <select @attributes=GetAttributes(detail) @onchange="@(e => SelectData(e, detail))" class="form-select form-select-sm">
                                                                 <option value="Terima" selected=@(detail.Decision == "Terima")>Terima</option>
@@ -678,6 +680,7 @@
                                                 <th>Item No</th>
                                                 <th>Description</th>
                                                 <th>Lottable2</th>
+                                                <th>UOM</th>
                                                 <th>Keterangan Barang</th>
                                                 <th>Barang Bermasalah</th>
                                             </tr>
@@ -692,6 +695,7 @@
                                                         <td>@detail.ItemNo</td>
                                                         <td>@detail.Description</td>
                                                         <td>@detail.Lottable2</td>
+                                                        <td>@detail.UOM</td>
                                                         <td>
                                                             @if (detail.KeteranganBarang.Contains("BARANG NORMAL") && detail.BARANGBERMASALAH < 0 && detail.Remark == "BEDA SERI")
                                                             {

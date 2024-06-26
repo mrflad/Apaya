@@ -3039,8 +3039,8 @@ namespace SupplyChainApplication.Server.Controllers
             }
             return actionResult;
         }
-        [HttpGet("GetDetailTrackingUser/{toSideId}")]
-        public async Task<IActionResult> GetDetailTrackingUser([FromHeader(Name = "Authorization")] string token, string toSideId)
+        [HttpGet("GetDetailTrackingUser/{toSideId}/{noBA}")]
+        public async Task<IActionResult> GetDetailTrackingUser([FromHeader(Name = "Authorization")] string token, string toSideId, string noBA)
         {
             ResultModel<List<GetDetailTrackingUserModel>> res = new ResultModel<List<GetDetailTrackingUserModel>>();
             IActionResult actionResult = null;
@@ -3050,7 +3050,7 @@ namespace SupplyChainApplication.Server.Controllers
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<GetDetailTrackingUserModel>>>($"api/PiditiFACADE/GetDetailTrackingUser/{toSideId}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<GetDetailTrackingUserModel>>>($"api/PiditiFACADE/GetDetailTrackingUser/{toSideId}/{noBA}");
 
                 if (result.isSuccess)
                 {

@@ -3073,15 +3073,15 @@ namespace SCFacade.Controllers
 
             return actionResult;
         }
-        [HttpGet("GetDetailTrackingUser/{toSideId}")]
-        public async Task<IActionResult> GetDetailTrackingUser([FromHeader(Name = "Authorization")] string token, string toSideId)
+        [HttpGet("GetDetailTrackingUser/{toSideId}/{noBA}")]
+        public async Task<IActionResult> GetDetailTrackingUser([FromHeader(Name = "Authorization")] string token, string toSideId, string noBA)
         {
             ResultModel<List<GetDetailTrackingUserModel>> res = new ResultModel<List<GetDetailTrackingUserModel>>();
             IActionResult actionResult;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<GetDetailTrackingUserModel>>>($"api/PiditiBR/GetDetailTrackingUser/{toSideId}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<GetDetailTrackingUserModel>>>($"api/PiditiBR/GetDetailTrackingUser/{toSideId}/{noBA}");
 
                 if (result.isSuccess)
                 {

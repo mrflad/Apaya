@@ -181,6 +181,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     ItemNo = x.ItemNo,
                     Description = x.Description,
                     Lottable2 = x.Lottable2,
+                    UOM =  x.UOM,
                     BARANGBERMASALAH = x.BARANGBERMASALAH,
                     KeteranganBarang = x.KeteranganBarang,
                     Decision = "Terima"
@@ -342,6 +343,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     Description = x.Description,
                     Lottable2 = x.Lottable2,
                     BARANGBERMASALAH = x.BARANGBERMASALAH,
+                    UOM = x.UOM,
                     KeteranganBarang = x.KeteranganBarang
 
                 }).ToList();
@@ -547,6 +549,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     Description = item.Description,
                     Lottable2 = item.Lottable2,
                     TotalQty = Convert.ToDecimal(item.BARANGBERMASALAH),
+                    UOM = item.UOM,
                     KeteranganBarang = item.KeteranganBarang,
                     Decision = item.Decision
                 };

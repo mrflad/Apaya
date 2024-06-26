@@ -152,7 +152,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
         Task<ResultModel<List<GetHeaderTrackingUser>>> TrackingUser(string token, string toSiteId);
 
-        Task<ResultModel<List<GetDetailTrackingUserModel>>> GetDetailTrackingUser(string token, string toSideId);
+        Task<ResultModel<List<GetDetailTrackingUserModel>>> GetDetailTrackingUser(string token, string toSideId, string noBA);
 
         Task<ResultModel<List<DetailDataBarsakToko>>> GetDetailDataBarsakToko(string token, Int32 ToSideId, string Initial, string ItemNo);
 

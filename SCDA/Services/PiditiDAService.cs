@@ -1165,6 +1165,7 @@ namespace SCDA.Services
                         dtDetails.Columns.Add("Description", typeof(string));
                         dtDetails.Columns.Add("Lottable2", typeof(string));
                         dtDetails.Columns.Add("TotalQty", typeof(int));
+                        dtDetails.Columns.Add("UOM", typeof(string));
                         dtDetails.Columns.Add("tanggalkadaluarsa", typeof(DateTime));
                         dtDetails.Columns.Add("KeteranganBarang", typeof(string));
                         dtDetails.Columns.Add("Remark", typeof(string));
@@ -1178,6 +1179,7 @@ namespace SCDA.Services
                                detail.Description,
                                detail.Lottable2,
                                detail.TotalQty,
+                               detail.UOM,
                                detail.TanggalKadaluarsa,
                                ReplaceKeterangan(detail.Keterangan), // Panggil fungsi pengganti keterangan di sini
 
@@ -1917,12 +1919,13 @@ namespace SCDA.Services
             dtDetails.Columns.Add("Description", typeof(string));
             dtDetails.Columns.Add("Lottable2", typeof(string));
             dtDetails.Columns.Add("TotalQty", typeof(decimal));
+            dtDetails.Columns.Add("UOM", typeof(string));
             dtDetails.Columns.Add("KeteranganBarang", typeof(string));
             dtDetails.Columns.Add("StatusBarang", typeof(string));
 
             foreach (var detail in details)
             {
-                dtDetails.Rows.Add(detail.WaveNumber, detail.ShipmentId, detail.ItemNo, detail.Description, detail.Lottable2, detail.TotalQty, detail.KeteranganBarang, detail.Decision);
+                dtDetails.Rows.Add(detail.WaveNumber, detail.ShipmentId, detail.ItemNo, detail.Description, detail.Lottable2, detail.TotalQty, detail.UOM, detail.KeteranganBarang, detail.Decision);
             }
 
             return dtDetails;
@@ -2411,7 +2414,7 @@ namespace SCDA.Services
             }
             return data;
         }
-        internal DataTable GetDetailTrackingUser(string _conString, string toSideId)
+        internal DataTable GetDetailTrackingUser(string _conString, string toSideId, string noBA)
         {
             DataTable data = new DataTable();
             using (SqlConnection con = new SqlConnection(_conString))
@@ -2422,6 +2425,7 @@ namespace SCDA.Services
                 command.CommandTimeout = 1000;  // Adjust timeout as per your requirement
 
                 command.Parameters.AddWithValue("@ToSiteId", toSideId);
+                command.Parameters.AddWithValue("@NoBA", noBA);
 
 
                 SqlDataAdapter da = new SqlDataAdapter();

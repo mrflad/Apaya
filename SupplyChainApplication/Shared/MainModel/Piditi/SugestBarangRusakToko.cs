@@ -14,6 +14,8 @@
         public string Remark { get; set; }
 
         public int BARANGBERMASALAH { get; set; }
+
+        public string UOM { get; set; }
         public string Decision { get; set; }
         public bool ShouldDisplay { get; set; } = true;
 

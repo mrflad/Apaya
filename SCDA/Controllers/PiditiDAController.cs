@@ -343,6 +343,7 @@ public class PiditiDAController : Controller
                     tmp.Description = dt["Description"].ToString();
                     tmp.Initial = dt["Initial"].ToString();
                     tmp.Lottable2 = dt["Lottable2"].ToString();
+                    tmp.UOM = dt["UOM"].ToString();
 
                     Data.Add(tmp);
 
@@ -2263,6 +2264,7 @@ public class PiditiDAController : Controller
                         ShipmentId = row["ShipmentId"].ToString(),
                         WaveNumber = row["WaveNumber"].ToString(),
                         Lottable2 = row["Lottable2"].ToString(),
+                        UOM = row["UOM"].ToString(),
                         Status = Convert.ToInt16(row["Status"]),
                         PicklistTotalQty = Convert.ToInt32(row["PicklistTotalQty"]),
                         KeteranganBarang = row["KeteranganBarang"].ToString(),
@@ -2455,6 +2457,7 @@ public class PiditiDAController : Controller
                         Description = row["Description"].ToString(),
                         Lottable2 = row["Lottable2"].ToString(),
                         TotalQty = Convert.ToInt32(row["TotalQty"]),
+                        UOM = row["UOM"].ToString(),
                         KeteranganBarang = row["KeteranganBarang"].ToString(),
                         Decision = row["StatusBarang"].ToString()
 
@@ -2511,6 +2514,7 @@ public class PiditiDAController : Controller
                         Description = row["Description"].ToString(),
                         Lottable2 = row["Lottable2"].ToString(),
                         TotalQty = Convert.ToInt32(row["TotalQty"]),
+                        UOM = row["UOM"].ToString(),
                         KeteranganBarang = row["KeteranganBarang"].ToString(),
                         Decision = row["StatusBarang"].ToString(),
                         StatusName = row["StatusName"].ToString()
@@ -2659,7 +2663,7 @@ public class PiditiDAController : Controller
                     tmp.PicklistTotalQty = Convert.ToInt32(dt["PicklistTotalQty"]);
                     tmp.KeteranganBarang = dt["KeteranganBarang"].ToString();
                     tmp.BARANGBERMASALAH = dt.IsNull("BARANGBERMASALAH") ? 0 : Convert.ToInt32(dt["BARANGBERMASALAH"]);
-
+                    tmp.UOM = dt["UOM"].ToString();
                     Data.Add(tmp);
 
                 }
@@ -2949,13 +2953,13 @@ public class PiditiDAController : Controller
             return BadRequest(new ResultModel<List<GetHeaderTrackingUser>> { Data = null, isSuccess = false, ErrorCode = "99", ErrorMessage = ex.Message });
         }
     }
-    [HttpGet("GetDetailTrackingUser/{toSideId}")]
-    public async Task<IActionResult> GetDetailTrackingUser(string toSideId)
+    [HttpGet("GetDetailTrackingUser/{toSideId}/{noBA}")]
+    public async Task<IActionResult> GetDetailTrackingUser(string toSideId, string noBA)
     {
         ResultModel<List<GetDetailTrackingUserModel>> res = new ResultModel<List<GetDetailTrackingUserModel>>();
         try
         {
-            DataTable dataTable = PiditiDAService.GetDetailTrackingUser(_conString, toSideId);
+            DataTable dataTable = PiditiDAService.GetDetailTrackingUser(_conString, toSideId, noBA);
             List<GetDetailTrackingUserModel> dataList = new List<GetDetailTrackingUserModel>();
 
             if (dataTable.Rows.Count > 0)

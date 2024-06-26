@@ -2447,7 +2447,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             }
             return res;
         }
-        public async Task<ResultModel<List<GetDetailTrackingUserModel>>> GetDetailTrackingUser(string token, string toSideId)
+        public async Task<ResultModel<List<GetDetailTrackingUserModel>>> GetDetailTrackingUser(string token, string toSideId, string noBA)
         {
             ResultModel<List<GetDetailTrackingUserModel>> res = new ResultModel<List<GetDetailTrackingUserModel>>();
 
@@ -2456,7 +2456,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<GetDetailTrackingUserModel>>>($"api/PiditiToFacade/GetDetailTrackingUser/{toSideId}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<GetDetailTrackingUserModel>>>($"api/PiditiToFacade/GetDetailTrackingUser/{toSideId}/{noBA}");
 
                 if (result.isSuccess)
                 {

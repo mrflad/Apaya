@@ -60,6 +60,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                         Description = x.Description,
                         Lottable2 = x.Lottable2,
                         TotalQty = x.TotalQty,
+                        UOM = x.UOM,
                         KeteranganBarang = x.KeteranganBarang,
                         Decision = x.Decision
                     }).ToList();

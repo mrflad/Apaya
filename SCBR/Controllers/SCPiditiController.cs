@@ -2828,15 +2828,15 @@ namespace SCBR.Controllers
 
             return actionResult;
         }
-        [HttpGet("GetDetailTrackingUser/{toSideId}")]
-        public async Task<IActionResult> GetDetailTrackingUser(string toSideId)
+        [HttpGet("GetDetailTrackingUser/{toSideId}/{noBA}")]
+        public async Task<IActionResult> GetDetailTrackingUser(string toSideId, string noBA)
         {
             ResultModel<List<GetDetailTrackingUserModel>> res = new ResultModel<List<GetDetailTrackingUserModel>>();
             IActionResult actionResult;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<GetDetailTrackingUserModel>>>($"api/PiditiDA/GetDetailTrackingUser/{toSideId}");
+                var result = await _http.GetFromJsonAsync<ResultModel<List<GetDetailTrackingUserModel>>>($"api/PiditiDA/GetDetailTrackingUser/{toSideId}/{noBA}");
 
                 if (result.isSuccess)
                 {

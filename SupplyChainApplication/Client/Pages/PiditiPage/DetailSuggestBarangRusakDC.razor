@@ -125,6 +125,8 @@
                
                 <button class="btn btn-danger m-1" @onclick="ConfirmSelected">Cancel</button>
                 <button class="btn btn-success m-1" @onclick="ConfirmSelected">Confirm</button>
+              
+
             </div>
         }
     </div>
@@ -284,6 +286,7 @@
                                         <th>Item No</th>
                                         <th>Description</th>
                                         <th>Lottable</th>
+                                        <th>UOM</th>
                                         <th>QTY</th>
                                     </tr>
                                 </thead>
@@ -295,6 +298,7 @@
                                             <td>@detail.ItemNo</td>
                                             <td>@detail.Description</td>
                                             <td>@detail.Lottable2</td>
+                                            <td>@detail.UOM</td>
                                             <td>@detail.TotalQty</td>
                                         </tr>
                                     }

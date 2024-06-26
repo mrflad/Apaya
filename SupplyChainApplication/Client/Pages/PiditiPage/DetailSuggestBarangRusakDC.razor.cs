@@ -77,6 +77,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                         Description = x.Description,
                         Lottable2 = x.Lottable2,
                         TotalQty = x.TotalQty,
+                        UOM = x.UOM,
                         KeteranganBarang = x.KeteranganBarang,
                         Decision = x.Decision,
                         StatusName = x.StatusName,
@@ -102,7 +103,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             var results = new List<ADetailSuggestBarangRusak>();
 
             var groupedDatas = BarangRusak
-                .GroupBy(item => new { item.ShipmentId, item.ItemNo, item.WaveNumber, item.Description, item.Lottable2 })
+                .Where(item => item.IdStatus != 3)
+                .GroupBy(item => new { item.ShipmentId, item.ItemNo, item.WaveNumber, item.Description, item.Lottable2, item.UOM })
                 .ToList();
 
             foreach (var group in groupedDatas)
@@ -114,7 +116,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     Description = group.Key.Description,
                     ShipmentId = group.Key.ShipmentId,
                     Lottable2 = group.Key.Lottable2,
-
+                    UOM = group.Key.UOM,
                     TotalQty = 0
                 };
 
@@ -129,77 +131,50 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     {
                         case "BARANG CACAT":
                             if (decision == "Tolak")
-
                                 suggestResult.TotalQty += qty;
-
                             break;
 
                         case "BARANG RUSAK":
                             if (decision == "Terima")
-
                                 suggestResult.TotalQty += qty;
-
-                            //}else if (decision == "Tolak")
-                            //{
-                            //    suggestResult.TotalQty -= qty;
-                            //}
-
-
                             break;
-
 
                         case "BARANG CACAT, BEDA SERI":
                             if (decision == "Tolak")
-
                                 suggestResult.TotalQty -= qty;
-
-
                             break;
 
                         case "BARANG RUSAK, BEDA SERI":
                             if (decision == "Tolak")
-
                                 suggestResult.TotalQty -= qty;
-
-
-
-
                             break;
 
                         case "BARANG NORMAL":
                             if (decision == "Terima")
-
+                            {
                                 if (qty < 0)
                                     suggestResult.TotalQty += qty;
                                 else if (qty > 0)
                                     suggestResult.TotalQty += qty;
-
-                            //else if (qty > 0)  // Jika qty positif dan keputusan bukan "Terima", mengurangi jumlah
-                            //    suggestResult.TotalQty -= qty;
-                            break;
-
-                        case "BARANG NORMAL, BEDA SERI":
-
-                            if (decision == "Tolak")
-                            {
-
-                                if (qty > 0)
-                                {
-                                    suggestResult.TotalQty -= qty;  // Mengurangi jumlah jika qty positif
-                                }
                             }
                             break;
 
+                        case "BARANG NORMAL, BEDA SERI":
+                            if (decision == "Tolak")
+                            {
+                                if (qty > 0)
+                                    suggestResult.TotalQty -= qty;  // Mengurangi jumlah jika qty positif
+                            }
+                            break;
 
                         case "TIDAK ADA":
                             if (decision == "Terima")  // Memproses hanya jika keputusan adalah "Terima"
-
+                            {
                                 if (qty < 0)
                                     suggestResult.TotalQty += qty;  // Mengurangi jumlah karena qty negatif
                                 else if (qty > 0)
                                     suggestResult.TotalQty += qty;  // Menambah jumlah jika qty positif
-
-
+                            }
                             break;
 
                         default:
@@ -211,9 +186,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
 
             TempData = results; // Simpan hasilnya untuk ditampilkan
-
+            ShowPopup = true;
             StateHasChanged(); // Pemicu pembaruan UI
         }
+
 
         private void ConfirmSelected()
         {
@@ -225,8 +201,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         public async Task SaveEditApproved()
         {
-            ConfirmSuggest();
             isLoading = true; // Menandakan bahwa proses sedang berjalan
+
             try
             {
                 // Membuat model update dengan data yang diperlukan
@@ -248,8 +224,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 if (result.isSuccess)
                 {
                     int runningNumber = 1;
+                    ConfirmSuggest();
 
-                    // Proses dokumen dengan Quantity < 0
+                    // Mengecek dokumen dengan Quantity < 0 terlebih dahulu
                     var negativeQtyDocuments = TempData?
                         .Where(item => item.TotalQty < 0)
                         .Select(item => new SourceLine
@@ -257,7 +234,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                             LineType = 2,
                             ItemNo = item.ItemNo ?? string.Empty,
                             Quantity = item.TotalQty < 0 ? (item.TotalQty * -1) : item.TotalQty,
-                            UnitofMeasureCode = "PCS",
+                            UnitofMeasureCode = item.UOM ?? string.Empty,
                             ItemBonus = false,
                             LotNo = item.Lottable2 ?? string.Empty
                         }).ToList();
@@ -334,18 +311,18 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                             };
 
                             var detailsInsertTrackingUser = new List<AInsertDetailTrackingUser>
-                            {
-                                new AInsertDetailTrackingUser
-                                {
-                                    ItemNo = item.ItemNo,
-                                    TotalQty = item.Quantity,
-                                    Lottable2 = item.LotNo,
-                                    sourceofSupplied = loginService.activeUser?.location ?? string.Empty,
-                                    store = ToSiteId ?? string.Empty,
-                                    NoBA = externalDocumentNo,
-                                    StatusSend = negativeQtyDocumentResult.isSuccess.ToString()
-                                }
-                            };
+                    {
+                        new AInsertDetailTrackingUser
+                        {
+                            ItemNo = item.ItemNo,
+                            TotalQty = item.Quantity,
+                            Lottable2 = item.LotNo,
+                            sourceofSupplied = loginService.activeUser?.location ?? string.Empty,
+                            store = ToSiteId ?? string.Empty,
+                            NoBA = externalDocumentNo,
+                            StatusSend = negativeQtyDocumentResult.isSuccess.ToString()
+                        }
+                    };
 
                             var dataInsertTrackingUser = new HeaderDetaiTrackingUserInsert
                             {
@@ -362,16 +339,18 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                                 return;
                             }
                         }
-
-                        // BERHASIL DIKIRIM, LAKUKAN PENGECEKAN KEMBALI, APAKAH ADA DATA UNTUK BAGIAN INI:
+                    }
+                    else
+                    {
+                        // Jika tidak ada data Quantity < 0, langsung kirim data Quantity > 0
                         var positiveQtyDocuments = TempData?
-                            .Where(item => item.TotalQty > 0)  // Mengambil data yang TotalQty > 0
+                            .Where(item => item.TotalQty > 0 && item.IdStatus != 3)  // Mengambil data yang TotalQty > 0
                             .Select(item => new SourceLine
                             {
                                 LineType = 2,
                                 ItemNo = item.ItemNo ?? string.Empty,
                                 Quantity = item.TotalQty,
-                                UnitofMeasureCode = "PCS",
+                                UnitofMeasureCode = item.UOM ?? string.Empty,
                                 ItemBonus = false,
                                 LotNo = item.Lottable2 ?? string.Empty
                             }).ToList();
@@ -443,7 +422,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                                     ToSiteId = ToSiteId,
                                     Initial = Initial,
                                     externalDocumentNo = NomorBa,
-                                    store = loginService.activeUser?.location ?? string.Empty
+                                    store = ToSiteId ?? string.Empty
 
                                 };
 
@@ -500,6 +479,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 isLoading = false; // Menandakan bahwa proses telah selesai
             }
         }
+
 
 
         private async Task SubmitDataTrackingSendTR(AllHeaderDetailTrackingSendTR data)

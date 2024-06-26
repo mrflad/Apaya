@@ -45,7 +45,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 token = sessionStorage.GetItem<string>("token");
                 GetDataDO(Base64Decode(toSideId));
 
-                var result = await PiditiService.GetDetailTrackingUser(token, toSideId);
+                var result = await PiditiService.GetDetailTrackingUser(token, toSideId, NoBA);
                 if (result.isSuccess)
                 {
                     TrackingUser = result.Data.Select(x => new GetDetailTrackingUserModel()

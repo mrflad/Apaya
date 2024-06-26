@@ -238,6 +238,7 @@
                         <th>Item Name</th>
                         <th>Lottable2</th>
                         <th>TotalQty </th>
+                        <th>UOM</th>
                         <th>Item Description</th>
                         <th>Decision</th>
                     </tr>
@@ -253,6 +254,7 @@
                             <td>@item.Description</td>
                             <td>@item.Lottable2</td>
                             <td>@item.TotalQty</td>
+                            <td>@item.UOM</td>
                             <td>
                                 @if (@item.KeteranganBarang == "BARANG NORMAL" && @item.TotalQty < 0)
                                 {
