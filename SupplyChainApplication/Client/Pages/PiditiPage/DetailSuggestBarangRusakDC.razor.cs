@@ -131,11 +131,11 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     {
                         case "BARANG CACAT":
                             if (decision == "Tolak")
-                                suggestResult.TotalQty += qty;
+                                suggestResult.TotalQty -= qty;
                             break;
 
                         case "BARANG RUSAK":
-                            if (decision == "Terima")
+                            if (decision == "Tolak")
                                 suggestResult.TotalQty -= qty;
                             break;
 
