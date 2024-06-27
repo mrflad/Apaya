@@ -438,9 +438,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     switch (description)
                     {
                         case "BARANG CACAT":
-                            if (decision == "Tolak")
+                            if (decision == "Terima")
 
-                                suggestResult.BARANGBERMASALAH -= qty;
+                                suggestResult.BARANGBERMASALAH += qty;
 
                             break;
 
