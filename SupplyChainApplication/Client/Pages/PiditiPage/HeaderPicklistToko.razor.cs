@@ -98,6 +98,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
         }
 
+
         public void NavigateToReconsileDC(string initial)
         {
             string tempurl = Base64Encode(loginService.activeUser.location.ToString() + ";" + initial);

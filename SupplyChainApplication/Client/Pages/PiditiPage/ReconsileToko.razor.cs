@@ -438,16 +438,16 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     switch (description)
                     {
                         case "BARANG CACAT":
-                            if (decision == "Terima")
+                            if (decision == "Tolak")
 
-                                suggestResult.BARANGBERMASALAH += qty;
+                                suggestResult.BARANGBERMASALAH -= qty;
 
                             break;
 
                         case "BARANG RUSAK":
-                            if (decision == "Terima")
+                            if (decision == "Tolak")
 
-                                suggestResult.BARANGBERMASALAH += qty;
+                                suggestResult.BARANGBERMASALAH -= qty;
 
                             //}else if (decision == "Tolak")
                             //{
@@ -521,7 +521,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
 
             TempData = results; // Simpan hasilnya untuk ditampilkan
-
+            ShowPopup = true;
             StateHasChanged(); // Pemicu pembaruan UI
         }
 
