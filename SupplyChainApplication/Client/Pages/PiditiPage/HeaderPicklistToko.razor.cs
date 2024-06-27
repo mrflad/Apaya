@@ -83,12 +83,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     .Where(item => item.IdStatus == 2 &&
                                    (item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true ||
                                     item.WaveNumber.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) ||
-                                    item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true));
+                                    item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true))
+                    .OrderByDescending(x => x.IdHeaderPicklist); // Sort by descending order to get newest data first
 
-                // Sort by descending order to get newest data first
-                var sortedData = filteredData.OrderByDescending(x => x.IdHeaderPicklist);
-
-                groupedFileResults = sortedData
+                groupedFileResults = filteredData
                     .GroupBy(x => x.Initial)
                     .OrderByDescending(group => group.Max(x => x.IdHeaderPicklist));
             }
@@ -97,6 +95,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 groupedFileResults = null;
             }
         }
+
 
 
         public void NavigateToReconsileDC(string initial)
