@@ -166,38 +166,32 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private async Task ShowBarangRusak()
         {
+            isLoading = true; // Menambahkan ini untuk menampilkan progress bar
 
-            var result = await PiditiService.GetDataSugestBarangRusakToko(token, Convert.ToInt16(loginService.activeUser.location), Initial);
-
+            var result = await PiditiService.GetDataSugestBarangRusakToko(token, Convert.ToInt32(loginService.activeUser.location), Initial);
 
             if (result.isSuccess)
             {
                 DetailDataSugestBarangRusakToko = result.Data.Select(x => new SugestBarangRusakToko()
                 {
-
                     Initial = x.Initial,
                     WaveNumber = x.WaveNumber,
                     ShipmentId = x.ShipmentId,
                     ItemNo = x.ItemNo,
                     Description = x.Description,
                     Lottable2 = x.Lottable2,
-                    UOM =  x.UOM,
+                    UOM = x.UOM,
                     BARANGBERMASALAH = x.BARANGBERMASALAH,
                     KeteranganBarang = x.KeteranganBarang,
                     Decision = "Terima"
                 }).ToList();
 
-
                 IsDetailSugestBarangRusakToko = true;
-
-
-
             }
 
-
-
-
+            isLoading = false; // Menambahkan ini untuk menonaktifkan progress bar
         }
+
 
         private Dictionary<string, object> GetAttributes(SugestBarangRusakToko item)
         {
@@ -438,21 +432,26 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     switch (description)
                     {
                         case "BARANG CACAT":
-                            if (decision == "Terima")
+                            if (decision == "Tolak")
+                            {
 
-                                suggestResult.BARANGBERMASALAH += qty;
+
+                                if (qty > 0)
+                                    suggestResult.BARANGBERMASALAH -= qty;  // Menambah jumlah jika qty positif
+                            }
 
                             break;
 
                         case "BARANG RUSAK":
                             if (decision == "Tolak")
+                            {
 
-                                suggestResult.BARANGBERMASALAH -= qty;
 
-                            //}else if (decision == "Tolak")
-                            //{
-                            //    suggestResult.TotalQty -= qty;
-                            //}
+                                if (qty > 0)
+                                    suggestResult.BARANGBERMASALAH -= qty;  // Menambah jumlah jika qty positif
+                            }
+
+
 
 
                             break;
@@ -460,16 +459,24 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
                         case "BARANG CACAT, BEDA SERI":
                             if (decision == "Tolak")
+                            {
 
-                                suggestResult.BARANGBERMASALAH -= qty;
+
+                                if (qty > 0)
+                                    suggestResult.BARANGBERMASALAH -= qty;  // Menambah jumlah jika qty positif
+                            }
 
 
                             break;
 
                         case "BARANG RUSAK, BEDA SERI":
-                            if (decision == "Tolak")
+                            if (decision == "Terima")
+                            {
 
-                                suggestResult.BARANGBERMASALAH -= qty;
+
+                                if (qty > 0)
+                                    suggestResult.BARANGBERMASALAH += qty;  // Menambah jumlah jika qty positif
+                            }
 
 
 
@@ -489,17 +496,14 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                             break;
 
                         case "BARANG NORMAL, BEDA SERI":
-
                             if (decision == "Tolak")
                             {
 
+                              
                                 if (qty > 0)
-                                {
-                                    suggestResult.BARANGBERMASALAH -= qty;  // Mengurangi jumlah jika qty positif
-                                }
+                                    suggestResult.BARANGBERMASALAH -= qty;  // Menambah jumlah jika qty positif
                             }
                             break;
-
 
                         case "TIDAK ADA":
                             if (decision == "Terima")  // Memproses hanya jika keputusan adalah "Terima"

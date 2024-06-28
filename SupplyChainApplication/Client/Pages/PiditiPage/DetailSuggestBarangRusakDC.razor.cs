@@ -130,7 +130,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     switch (description)
                     {
                         case "BARANG CACAT":
-                            if (decision == "Terima")
+                            if (decision == "Tolak")
 
                                 suggestResult.TotalQty += qty;
 
@@ -162,10 +162,13 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                             break;
 
                         case "BARANG NORMAL, BEDA SERI":
-                            if (decision == "Tolak")
+                            if (decision == "Terima")
                             {
-                                if (qty > 0)
-                                    suggestResult.TotalQty -= qty;  // Mengurangi jumlah jika qty positif
+
+                                if (qty < 0)
+                                    suggestResult.TotalQty += qty;  // Mengurangi jumlah karena qty negatif
+                                else if (qty > 0)
+                                    suggestResult.TotalQty += qty;  // Menambah jumlah jika qty positif
                             }
                             break;
 

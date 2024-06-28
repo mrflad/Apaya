@@ -1847,18 +1847,14 @@ namespace SCDA.Services
 
         internal DataTable GetDataSugestBarangRusakToko(string _conString, Int32 tosideid, string initials)
         {
-
-
+            
             DataTable data = new DataTable();
             using (SqlConnection con = new SqlConnection(_conString))
             {
                 con.Open();
-                SqlCommand command = new SqlCommand("[Piditi].[SugestBarangRusakToko]", con)
-                {
-                    CommandType = CommandType.StoredProcedure
-                };
-
-                // Menambahkan parameter yang diperlukan untuk stored procedure
+                SqlCommand command = new SqlCommand("[Piditi].[SugestBarangRusakToko]", con);
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 10000;
                 command.Parameters.AddWithValue("@ToSiteId", Convert.ToInt32(tosideid));
                 command.Parameters.AddWithValue("@Initial", initials);
 
