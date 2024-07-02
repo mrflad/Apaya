@@ -452,7 +452,7 @@ namespace SCDA.Services
             return Data;
         }
 
-        internal DataTable GetHeaderPicklist(string _conString, Int32 departureSite)
+        internal DataTable GetHeaderPicklist(string _conString, Int32 departureSite, int IdStatus, int PageNumber, int RowsOfPage, string Condition)
         {
             DataTable Data = new DataTable(); ;
             using (SqlConnection con = new SqlConnection(_conString))
@@ -469,8 +469,49 @@ namespace SCDA.Services
 
                     command.Parameters.Clear();
                     command.Parameters.AddWithValue("@DepartureSite", departureSite);
+                    command.Parameters.AddWithValue("@IdStatus", IdStatus);
+                    command.Parameters.AddWithValue("@PageNumber", PageNumber);
+                    command.Parameters.AddWithValue("@RowsOfPage", RowsOfPage);
+                    command.Parameters.AddWithValue("@Condition", Condition);
 
 
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
+        internal DataTable GetHeaderPicklistALL(string _conString, Int32 departureSite, int IdStatus, int RowsOfPage, string Condition)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetHeaderPicklistALL]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@DepartureSite", departureSite);
+                    command.Parameters.AddWithValue("@IdStatus", IdStatus);
+                    command.Parameters.AddWithValue("@RowsOfPage", RowsOfPage);
+                    command.Parameters.AddWithValue("@Condition", Condition);
 
                     SqlDataAdapter da = new SqlDataAdapter();
                     da.SelectCommand = command;
@@ -506,6 +547,7 @@ namespace SCDA.Services
             }
             return data;
         }
+
         //internal DataTable GetHeaderDataDC(string _conString, decimal departureSite)
         //{
         //    DataTable data = new DataTable();

@@ -14,6 +14,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         //Task<ResultModel<List<GetDetailDataDC>>> GetDetailPicklist(int idHeaderPicklist);
         Task<ResultModel<List<GetHeaderPicklist>>> GetHeaderPicklist(QueryModel<GetHeaderPicklistModel> data, string Token);
 
+        Task<ResultModel<int?>> GetHeaderPicklistALL(QueryModel<GetHeaderPicklistModel> data, string Token);
         Task<ResultModel<List<HistoryInitialWithStatus>>> GetHistoryInitialWithStatus(QueryModel<KoliDataModel> data, string Token);
 
 

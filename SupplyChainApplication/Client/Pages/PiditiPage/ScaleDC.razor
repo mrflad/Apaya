@@ -4,6 +4,7 @@
 @inject IPiditiService PiditiServices
 @inject NavigationManager navigate
 @inject ILoginServices loginService
+@inject IJSRuntime iJSRuntime;
 @inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
 
 <style>
@@ -42,12 +43,35 @@
     else
     {
         <h3>Scale Data</h3>
-        <div class="row">
-            <div class="col-md-4 ms-auto mb-3">
-                <input type="text" class="form-control" placeholder="Search..." @bind="Filter" @bind:event="oninput" />
+        <br />
+        <form class="mt-2" style="margin-bottom:2%">
+            @foreach (var advFilter in advanceFilter)
+            {
+                <div class="input-group my-1">
+                    <div class="input-group-prepend">
+                        <select class="form-select" @bind="advFilter.type">
+                            <option hidden disabled value="">Filter By</option>
+                            <option value="Initial">Initial</option>
+                            <option value="WaveNumber">Wave Number</option>
+                            <option value="ToSiteName">To SiteName</option>
+                        </select>
+                    </div>
+                    <input type="text" class="form-control" aria-label="Text input with dropdown button" @bind-value="advFilter.value">
+                    <div class="input-group-append">
+                        <button class="btn btn-outline-danger fw-bold" type="button" @onclick="@(() => advanceFilter.Remove(advFilter))"><i class="oi oi-x"></i></button>
+                    </div>
+                </div>
+            }
+        </form>
+        <div class="row mt-1 mb-3">
+            <div class="col">
+                <button class="btn btn-outline-info fw-bold m-0" type="button" @onclick="@(() => { if (advanceFilter.Count() < 3) {advanceFilter.Add(new());}})"><i class="oi oi-plus"></i> Add Filter</button>
+                <button class="btn btn-outline-primary fw-bold m-0" type="button" @onclick="fundReturnAdvanceFilter"><i class="oi oi-magnifying-glass"></i> Filter</button>
+                <button class="btn btn-outline-secondary fw-bold m-0" type="button" @onclick="resetFundReturnFilter"><i class="oi oi-reload"></i> Reset</button>
             </div>
         </div>
-        <br>
+
+        <br />
 
         <div class="table-responsive">
             <table class="table table-striped table-hover align-middle">
@@ -57,51 +81,33 @@
                         <th scope="col">Wave Number</th>
                         <th scope="col">Site Name</th>
                         <th scope="col">Status</th>
-                        @*<th scope="col">Status Picking</th>*@
                         <th hidden scope="col">IdStatus</th>
                         <th scope="col" class="text-center">Action</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @if (TmpFileResult != null && TmpFileResult.Any())
+                    @if (FileResult != null && FileResult.Any())
                     {
-                        @foreach (var group in TmpFileResult)
+                        @foreach (var group in FileResult)
                         {
-                            if (!IsVisible(group))
-                            {
-                                continue;
-                            }
-                            else
-                            {
-                                <tr>
-                                    @if (group.IdHeaderPicklist != lastIdHeaderPicklist)
-                                    {
-                                        <td>
-                                            @group.Initial
-                                        </td>
-                                        <td>
-                                            @foreach (var waveNumber in waveNumbersByHeaderPicklist[group.IdHeaderPicklist])
-                                            {
-                                                <span>@waveNumber</span>
-                                                <br />
-                                            }
-                                        </td>
-                                        <td>@group.ToSiteName</td>
-                                        <td>@group.StatusName</td>
-                                        @*<td>@(group.IsBalanced == true ? "Selesai" : "Proses")</td>*@
-                                        <td hidden>@group.IdStatus</td>
-                                        <td class="text-center">
-                                            <button class="btn btn-warning" @onclick="() => NavigateToReconsileDC(group.IdHeaderPicklist.ToString())">Detail</button>
-                                        </td>
+                            <tr>
+
+                                <td>
+                                    @group.Initial
+                                </td>
+                                <td>
+                                    @group.WaveNumber
+                                </td>
+                                <td>@group.ToSiteName</td>
+                                <td>@group.StatusName</td>
+                                <td hidden>@group.IdStatus</td>
+                                <td class="text-center">
+                                    <button class="btn btn-warning" @onclick="() => NavigateToReconsileDC(group.IdHeaderPicklist.ToString())">Detail</button>
+                                </td>
                                        
-                                    }
-                                    @{
-                                        lastIdHeaderPicklist = group.IdHeaderPicklist;
-                                    }
-                                </tr>
-                            }
+
+                            </tr>
                         }
-                        
                     }
                     else
                     {
@@ -191,6 +197,49 @@
 
 
         </div>
+
+
+        <nav aria-label="Fuel Stock Pagination">
+            <ul class="pagination pagination-sm justify-content-center my-2">
+                @if ((fuelStockPageActive - 2) > 0)
+                {
+                    <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+                    <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 2)))"><span class="page-link">@(fuelStockPageActive - 2)</span></li>
+                    <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+                }
+                else if ((fuelStockPageActive - 1) > 0)
+                {
+                    <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+                    <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+                }
+                else
+                {
+                    <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Previous</span></li>
+                    <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+                }
+
+                <li class="page-item active dis-paging-style"><span class="page-link">@fuelStockPageActive</span></li>
+
+                @if ((fuelStockPageActive + 1) < fuelStockNumberofPages)
+                {
+                    <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                    <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 2)))"><span class="page-link">@(fuelStockPageActive + 2)</span></li>
+                    <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+                }
+                else if (fuelStockPageActive < fuelStockNumberofPages)
+                {
+                    <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                    <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+                }
+                else
+                {
+                    <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+                    <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Next</span></li>
+                }
+            </ul>
+        </nav>
+
+
         @if (isRejectPopupVisible && currentItemForReject != null)
         {
             <div class="modal d-block">
