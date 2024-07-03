@@ -1504,6 +1504,7 @@ public class PiditiDAController : Controller
                     tmp.Description = dt["Description"].ToString();
                     tmp.Lottable2 = dt["Lottable2"].ToString();
                     tmp.KeteranganBarang = dt["KeteranganBarang"].ToString();
+                    tmp.Remark = dt["Remark"].ToString();
                     tmp.TotalQty = Convert.ToDecimal(dt["TotalQty"]);
                     tmp.tanggalkadaluarsa = dt["tanggalkadaluarsa"].ToString();
                     tmp.AuditUsername = dt["AuditUsername"].ToString();

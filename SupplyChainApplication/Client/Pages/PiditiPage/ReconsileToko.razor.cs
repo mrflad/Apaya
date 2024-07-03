@@ -433,55 +433,60 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     {
                         case "BARANG CACAT":
                             if (decision == "Tolak")
-                            {
 
+                                if (qty < 0)
+                                    suggestResult.BARANGBERMASALAH -= qty;
+                                else if (qty > 0)
+                                    suggestResult.BARANGBERMASALAH -= qty;
 
-                                if (qty > 0)
-                                    suggestResult.BARANGBERMASALAH -= qty;  // Menambah jumlah jika qty positif
-                            }
-
+                          
                             break;
 
                         case "BARANG RUSAK":
                             if (decision == "Tolak")
-                            {
 
+                                if (qty < 0)
+                                    suggestResult.BARANGBERMASALAH -= qty;
+                                else if (qty > 0)
+                                    suggestResult.BARANGBERMASALAH -= qty;
 
-                                if (qty > 0)
-                                    suggestResult.BARANGBERMASALAH -= qty;  // Menambah jumlah jika qty positif
-                            }
-
-
-
-
+                            
                             break;
+
+
+                            
 
 
                         case "BARANG CACAT, BEDA SERI":
                             if (decision == "Tolak")
-                            {
 
+                                if (qty < 0)
+                                    suggestResult.BARANGBERMASALAH -= qty;
+                                else if (qty > 0)
+                                    suggestResult.BARANGBERMASALAH -= qty;
 
-                                if (qty > 0)
-                                    suggestResult.BARANGBERMASALAH -= qty;  // Menambah jumlah jika qty positif
-                            }
-
-
+                            //else if (qty > 0)  // Jika qty positif dan keputusan bukan "Terima", mengurangi jumlah
+                            //    suggestResult.TotalQty -= qty;
                             break;
+
+                            
 
                         case "BARANG RUSAK, BEDA SERI":
-                            if (decision == "Terima")
-                            {
+                            if (decision == "Tolak")
 
+                                if (qty < 0)
+                                    suggestResult.BARANGBERMASALAH -= qty;
+                                else if (qty > 0)
+                                    suggestResult.BARANGBERMASALAH -= qty;
 
-                                if (qty > 0)
-                                    suggestResult.BARANGBERMASALAH += qty;  // Menambah jumlah jika qty positif
-                            }
-
-
-
-
+                            //else if (qty > 0)  // Jika qty positif dan keputusan bukan "Terima", mengurangi jumlah
+                            //    suggestResult.TotalQty -= qty;
                             break;
+
+
+
+
+                            
 
                         case "BARANG NORMAL":
                             if (decision == "Terima")
@@ -497,12 +502,13 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
                         case "BARANG NORMAL, BEDA SERI":
                             if (decision == "Tolak")
-                            {
 
-                              
-                                if (qty > 0)
-                                    suggestResult.BARANGBERMASALAH -= qty;  // Menambah jumlah jika qty positif
-                            }
+                                if (qty < 0)
+                                    suggestResult.BARANGBERMASALAH -= qty;
+                                else if (qty > 0)
+                                    suggestResult.BARANGBERMASALAH -= qty;
+
+
                             break;
 
                         case "TIDAK ADA":

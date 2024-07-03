@@ -423,7 +423,7 @@
                                                 <td>@detail.TotalQty</td>
                                                 <td>@detail.tanggalkadaluarsa</td>
                                                 <td>@detail.KeteranganBarang</td>
-                                                <td>@detail.Remark</td>
+                                                <td>@(detail.Remark == "keteranganLottable" ? "SERI SAMA" : detail.Remark)</td>
                                                 <td>@detail.AuditUsername</td>
                                                 <td>@detail.StatusName</td>
                                                 <td>
@@ -431,6 +431,7 @@
                                                     {
                                                         <button class="btn btn-danger btn-sm" @onclick="(() => UpdateSingleDetailData(detail))">Reject</button>
                                                     }
+
                                                 </td>
                                             </tr>
                                         }
@@ -446,6 +447,7 @@
                 </div>
             </div>
         }
+
 
         @if (showMessageModal)
         {
