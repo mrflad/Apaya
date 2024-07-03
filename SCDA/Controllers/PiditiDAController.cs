@@ -28,7 +28,7 @@ public class PiditiDAController : Controller
     {
         _http = http;
         _conString = config.GetValue<string>("ConnectionStrings:SCPiditi");
-        _RowsOfPage = config.GetValue<string>("Paging:RowsOfPage");
+        _RowsOfPage = config.GetValue<string>("Paging:RowsOfPagePiditi");
         PiditiDAService = new PiditiDAService();
     }
 
@@ -518,7 +518,7 @@ public class PiditiDAController : Controller
 
         try
         {
-            HeaderData = PiditiDAService.GetHeaderPicklist(_conString, data.locationid);
+            HeaderData = PiditiDAService.GetHeaderPicklist(_conString, data.locationid,data.Data.IdStatus, data.Data.PageNumber, Convert.ToInt32(_RowsOfPage), data.Data.Condition);
             if (HeaderData.Rows.Count > 0)
             {
                 foreach (DataRow dt in HeaderData.Rows)
@@ -534,13 +534,61 @@ public class PiditiDAController : Controller
                     tmp.AuditUsername = dt["AuditUsername"].ToString();
                     tmp.AuditDateTime = Convert.ToDateTime(dt["AuditDateTime"]);
                     tmp.AuditActivity = Convert.ToString(dt["AuditActivity"])[0]; // Konversi ke char
-                    tmp.WaveNumber = Convert.ToInt32(dt["WaveNumber"]);
+                    tmp.WaveNumber = dt["WaveNumber"].ToString();
 
                     Data.Add(tmp);
 
                 }
 
                 res.Data = Data;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
+            }
+            else
+            {
+                res.Data = null;
+                res.isSuccess = true;
+                res.ErrorCode = "01";
+                res.ErrorMessage = "Fetch Empty";
+
+                actionResult = Ok(res);
+            }
+        }
+        catch (Exception ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+
+            actionResult = BadRequest(res);
+        }
+        return actionResult;
+    }
+
+    [HttpPost("GetHeaderPicklistALL")]
+    public async Task<IActionResult> GetHeaderPicklistALL(QueryModel<GetHeaderPicklistModel> data)
+    {
+        ResultModel<int?> res = new ResultModel<int?>();
+        DataTable HeaderData = new DataTable();
+        IActionResult actionResult = null;
+        int ListData = 0;
+
+        try
+        {
+            HeaderData = PiditiDAService.GetHeaderPicklistALL(_conString, data.locationid, data.Data.IdStatus, Convert.ToInt32(_RowsOfPage), data.Data.Condition);
+            if (HeaderData.Rows.Count > 0)
+            {
+                foreach (DataRow dt in HeaderData.Rows)
+                {
+                    ListData = Convert.ToInt32(dt["NumberRows"]);
+
+                }
+
+                res.Data = ListData;
                 res.isSuccess = true;
                 res.ErrorCode = "00";
                 res.ErrorMessage = "";
@@ -769,7 +817,7 @@ public class PiditiDAController : Controller
 
     //    return Ok(res);
     //}
-    
+
     [HttpPost("GetDetailDataByItemNoAndWaveNumber")]
     public async Task<IActionResult> GetDetailDataByItemNoAndWaveNumber(QueryModel<DetailDataDataDC> data)
     {

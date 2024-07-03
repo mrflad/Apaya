@@ -12,7 +12,8 @@
         public string AuditUsername { get; set; }
         public DateTime AuditDateTime { get; set; }
         public char AuditActivity { get; set; }
-        public int WaveNumber { get; set; }
+        public string WaveNumber { get; set; } = string.Empty;
         public bool IsBalanced { get; set; }
+
     }
-    }
+}
