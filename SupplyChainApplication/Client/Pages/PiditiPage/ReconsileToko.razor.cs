@@ -626,7 +626,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 await JSRuntime.InvokeVoidAsync("alert", "Behasil");
                 IsDetailSugestBarangRusakToko = false;
+                ShowPopup = false;
                 await OnInitializedAsync();
+                
             }
             else
             {

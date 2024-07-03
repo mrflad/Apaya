@@ -642,9 +642,9 @@
                                         {
                                             <button class="btn btn-primary mt-2" @onclick="PrepareAndSubmitData">Approved</button>
                                         }
-                                        else
+                                        else if(ReconciledTokoHeaders.Any(item => item.IdStatusApproved == null))
                                         {
-                                            <!-- No button displayed -->
+                                            <button class="btn btn-primary mt-2" @onclick="PrepareAndSubmitData">Approved</button>
                                         }
                                     </div>
                                 }
