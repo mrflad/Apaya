@@ -1,0 +1,364 @@
+﻿@inject NavigationManager navigate
+@inject ICrossDockServices CrossDockServices
+@inject ILoginServices loginService
+@inject IJSRuntime iJSRuntime;
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/KoliDetailTransitInbond/{Id}/{FromSiteId}/{Priv}"
+
+
+<div class="row">
+    <div class="col-8">
+        <figure style="height: 40px;">
+            <blockquote class="blockquote">
+                <h3>CrossDock Detail Transit <Icon Type="reload" Theme="outline" OnClick="OnInitializedAsync" /></h3>
+            </blockquote>
+            <figcaption class="blockquote-footer">
+                Distribution Center
+            </figcaption>
+        </figure>
+    </div>
+    <div class="col-4 d-flex justify-content-end">
+        <button class="btn btn-danger m-1" @onclick="@(() => CancelAsync())">Cancel</button>
+        @if (CrossDockHeader.ToSiteId == loginService.activeUser.location)
+        {
+            <button class="btn btn-warning m-1" @onclick="@(() => ConfirmAsync())">Finish</button>
+        }
+        else
+        {
+            <button class="btn btn-success m-1" @onclick="@(() => ConfirmAsync())">Confirm</button>
+        }
+    </div>
+</div>
+
+
+<hr />
+<br />
+
+@if (!string.IsNullOrEmpty(alertMessage))
+{
+    <div class="alert alert-danger">
+        @alertMessage
+    </div>
+}
+
+
+<div class="row">
+    <div class="col-md-12">
+        <table class="table">
+            <tbody>
+                <tr>
+                    <td><strong>ID System</strong></td>
+                    <td>:</td>
+                    <td>@CrossDockHeader.IdCode</td>
+                </tr>
+                <tr>
+                    <td><strong>Tanggal Pembuatan</strong></td>
+                    <td>:</td>
+                    <td>@CrossDockHeader.CreateDate.ToString("dd-MM-yyyy HH:mm:ss")</td>
+                </tr>
+                <tr>
+                    <td><strong>Pengirim</strong></td>
+                    <td>:</td>
+                    <td>@CrossDockHeader.VendorName</td>
+                </tr>
+                <tr>
+                    <td><strong>Tujuan</strong></td>
+                    <td>:</td>
+                    <td>@CrossDockHeader.ToSiteName</td>
+                </tr>
+                <tr>
+                    <td><strong>Surat Jalan</strong></td>
+                    <td>:</td>
+                    <td>
+                        <label for="exampleFormControlInput1" class="form-label">
+                            @CrossDockHeader.NoLMVendor <span style="margin-left: 5px;">
+                                <a data-toggle="modal" data-target="#incidentAccidentPreviewModalTR" class="text-decoration-none">View Details..</a>
+                            </span>
+                        </label>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Total</strong></td>
+                    <td>:</td>
+                    <td>@FileResult.Sum(x => x.Total).ToString("N2")</td>
+                </tr>
+                <tr>
+                    <td><strong>Status</strong></td>
+                    <td>:</td>
+                    <td>
+                        <a style="color:blue;" data-toggle="modal" data-target="#incidentAccidentPreviewModalTrackingStatus">@CrossDockHeader.StatusName.ToString()</a>
+                    </td>
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<br />
+
+
+<div class="d-flex">
+    <div class="dropdown">
+        <button class="btn btn-secondary dropdown-toggle me-2" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            Download File
+        </button>
+        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+            <a class="dropdown-item btn btn-secondary" @onclick="ReportResi">Download Resi</a>
+            <a class="dropdown-item btn btn-secondary" @onclick="ReportKoli">Download Koli</a>
+            <a class="dropdown-item btn btn-secondary" @onclick="SuratJalan">Download Surat Jalan</a>
+        </div>
+    </div>
+    <button class="btn btn-primary" data-toggle="modal" @onclick="() => TrackingImage(CrossDockHeader.Id)" data-target="#incidentAccidentPreviewModalImages">Images</button>
+</div>
+
+<hr />
+<div class="table-responsive-sm">
+    <table class="table table-striped ">
+        <thead>
+            <tr class="align-text-top">
+                <th class="d-none">Id</th>
+                <th style="text-align:center">Action</th>
+                <th style="text-align:center">Check Koli</th>
+                <th>No Koli</th>
+                <th>Type</th>
+                <th style="text-align:right">Berat</th>
+                <th style="text-align:right">Panjang</th>
+                <th style="text-align:right">Lebar</th>
+                <th style="text-align:right">Tinggi</th>
+                <th style="text-align:right">Kubikasi</th>
+                <th style="text-align:right">Total</th>
+                <th style="text-align:center">Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in FileResult)
+            {
+                if (item.IdStatus == 11)
+                {
+                    <tr>
+                        <td class="d-none">@item.Id.ToString()</td>
+                        <td style="text-align:center">
+                            <button class="btn btn-outline-danger btn" @onclick="@(() => UpdateStatusAsync(item.Id,12))">Reject</button>
+                        </td>
+                        <td style="text-align:center">
+                            @{
+                                var check = FileResultOutbond.Where(x => x.CrossDockInbondDetailId == item.Id && x.IdStatus == 11).FirstOrDefault();
+                                if (check != null)
+                                {
+                                    <Icon Type="check-circle" Theme="twotone" TwotoneColor="#13fc03" Height="2em" Width="2em" />
+                                }
+                                else
+                                {
+                                    <Icon Type="close-circle" Theme="twotone" TwotoneColor="#fc0303" Height="2em" Width="2em" />
+                                }
+                            }
+
+                        </td>
+                        <td>@item.NoKoli</td>
+
+                        @if (item.Type == 1)
+                        {
+                            <td>Koli</td>
+                        }
+                        else
+                        {
+                            <td>Document</td>
+                        }
+                        <td style="text-align:right">@item.Berat.ToString("0.00")</td>
+                        <td style="text-align:right">@item.Panjang.ToString("0.00")</td>
+                        <td style="text-align:right">@item.Lebar.ToString("0.00")</td>
+                        <td style="text-align:right">@item.Tinggi.ToString("0.00")</td>
+                        <td style="text-align:right">@item.Kubikasi.ToString("0.00")</td>
+                        <td style="text-align:right">@item.Total.ToString("N2")</td>
+                        <td style="text-align:center; color:green">@item.StatusName</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+
+<div id="incidentAccidentPreviewModalImages" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Tracking File Images</h5>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-striped ">
+                        <thead>
+                            <tr class="align-text-top">
+                                <th>Nama Site</th>
+                                <th>Lokasi</th>
+                                <th>No Koli</th>
+                                <th>File</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var data in CrossDockTrackingFile)
+                            {
+                                <tr>
+                                    <td>@data.FromSiteName</td>
+                                    <td>@data.Location</td>
+                                    <td>@data.NoKoli</td>
+                                    <td>
+                                        <a @onclick="() => DownloadFileAllFiles(data)" class="link-primary">@data.FileName.ToString()</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="incidentAccidentPreviewModalTrackingStatus" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Tracking Status</h5>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-striped ">
+                        <thead>
+                            <tr class="align-text-top">
+                                <th class="d-none">Id</th>
+                                <th class="d-none">CrossDockHeaderId</th>
+                                <th>Pengirim</th>
+                                <th>Tujuan</th>
+                                <th>No LD</th>
+                                <th>Status</th>
+                                <th>User</th>
+                                <th>Tanggal Proses</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var data in CrossDockHeaderTracking)
+                            {
+                                <tr>
+                                    <td class="d-none">@data.Id.ToString()</td>
+                                    <td class="d-none">@data.CrossDockHeaderId.ToString()</td>
+                                    <td>@data.FromSiteName</td>
+                                    <td>@data.ToTransitName</td>
+                                    <td>@data.NoLM</td>
+                                    <td>@data.StatusName</td>
+                                    <td>@data.AuditUsername</td>
+                                    <td>@data.AuditDateTime.ToString("dd-MM-yyyy HH:mm:ss")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+
+
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="incidentAccidentPreviewModalTR" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">LM Details..</h5>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-striped ">
+                        <thead>
+                            <tr class="align-text-top">
+                                <th>No TR</th>
+                                <th>Item No</th>
+                                <th>Item Name</th>
+                                <th style="text-align:right">Qty</th>
+                                <th style="text-align:right">Cost Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var data in TR)
+                            {
+                                <tr>
+                                    <td>@data.NoTR</td>
+                                    <td>@data.ItemNo</td>
+                                    <td>@data.Description</td>
+                                    <td style="text-align:right">@data.Qty.ToString()</td>
+                                    <td style="text-align:right">@data.CostAmount.ToString("N2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@if (isModalVisible)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Konfirmasi</h5>
+                    <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsync(false))"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Apakah anda yakin untuk memproses data ini ?</p>
+                    <br>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsync(false))">No</button>
+                    <button type="button" class="btn btn-primary" @onclick="@(() =>  HandleUserChoiceAsync(true))">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (isModalVisibleStatus)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Konfirmasi</h5>
+                    <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsyncStatus(false))"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Apakah anda yakin untuk memproses data ini ?</p>
+                    <br />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsyncStatus(false))">No</button>
+                    <button type="button" class="btn btn-primary" @onclick="@(() => HandleUserChoiceAsyncStatus(true))">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}

@@ -1085,6 +1085,7 @@ namespace SCDA.Services
                 {
                     CommandType = CommandType.StoredProcedure
                 };
+                 command.CommandTimeout = 2000;
 
 
 

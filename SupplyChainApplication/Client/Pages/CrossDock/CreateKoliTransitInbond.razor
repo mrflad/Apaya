@@ -1,0 +1,177 @@
+﻿@using System.Globalization;
+@using Microsoft.AspNetCore.Components.Web
+@inject ICrossDockServices CrossDockServices
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/CreateKoliTransitInbond"
+
+@if (userPriv.Contains("VW"))
+{
+<figure>
+    <blockquote class="blockquote">
+        <h3>Check Koli Transit Inbond</h3>
+    </blockquote>
+    <figcaption class="blockquote-footer">
+        Distribution Center
+    </figcaption>
+</figure>
+<hr />
+<br />
+
+<div class="form-container mb-3">
+    <label for="exampleFormControlInput1" class="form-label">Penerima</label>
+    <input type="email" class="form-control" id="exampleFormControlInput1" value="@loginService.locationName" readonly />
+</div>
+<div class="form-container mb-3">
+    <label for="exampleFormControlInput1" class="form-label">Id System</label>
+    <input type="email" class="form-control" id="exampleFormControlInput1" value="@CrossDockHeader.IdCode" readonly />
+</div>
+<div class="form-container mb-3">
+    <label for="exampleFormControlInput1" class="form-label">
+        No Koli<span style="margin-left: 5px;">
+            <a data-toggle="modal" data-target="#incidentAccidentPreviewModal" class="text-decoration-none">More info..</a>
+        </span>
+    </label>
+    <input type="text" class="form-control" value="@nokoli" @onchange="HandleInputIdSystem" id="exampleFormControlInput1" />
+</div>
+
+<div class="form-container mb-3">
+    <label for="procedureNoInput" class="form-label"></label>
+    <button type="button" class="btn btn-warning" @onclick="addLine">Add Picture</button>
+    <hr />
+</div>
+
+@if (CrossDockTypeFile.Any())
+{
+    @foreach (var line in CrossDockTypeFile)
+    {
+        <div class="form-container mb-3">
+            <label for="exampleFormControlInput1" class="form-label">Image (.jpeg/.jpg/.img/.png)</label>
+            <InputFile class="form-control" @key=@(inputFileId) OnChange="@((e) => OnInputFileChange(e, line.Id))" accept=".jpeg,.jpg,.img,.png" maxFileSize="5242880" capture required />
+            <button type="button" class="form-label btn btn-danger" @onclick="(() => deleteTask(line))">
+                <i class="oi oi-delete"></i> Delete
+            </button>
+        </div>
+    }
+}
+
+<div class="form-container mb-3">
+    <hr />
+    <button type="button" class="btn btn-primary mx-1" @onclick="() => SaveAsync()">Save</button>
+    <button type="button" class="btn btn-danger mx-1" @onclick="() => Clearsync()">Clear</button>
+</div>
+
+<div id="incidentAccidentPreviewModal" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">@CrossDockHeader.IdCode</h5>
+            </div>
+            <div class="modal-body">
+                <div class="form-container mb-3">
+                    <label for="exampleFormControlInput1" class="form-label">Tanggal Pembuatan</label>
+                    <input type="email" class="form-control" id="exampleFormControlInput1" value="@CrossDockHeader.CreateDate.ToString("dd-MM-yyyy HH:mm:ss")" readonly />
+                </div>
+                <div class="form-container mb-3">
+                    <label for="exampleFormControlInput1" class="form-label">Pengirim</label>
+                    <input type="email" class="form-control" id="exampleFormControlInput1" value="@CrossDockHeader.VendorName" readonly />
+                </div>
+                <div class="form-container mb-3">
+                    <label for="exampleFormControlInput1" class="form-label">Tujuan</label>
+                    <input type="email" class="form-control" id="exampleFormControlInput1" value="@CrossDockHeader.ToSiteName" readonly />
+                </div>
+                <div class="form-container mb-3">
+                    <label for="exampleFormControlInput1" class="form-label">Surat Jalan</label>
+                    <input type="email" class="form-control" id="exampleFormControlInput1" value="@CrossDockHeader.NoLMVendor" readonly />
+                </div>
+                <div class="form-container mb-3">
+                    <label for="exampleFormControlInput1" class="form-label">No Koli</label>
+                    <input type="email" class="form-control" id="exampleFormControlInput1" value="@CrossDockInbondDetailTmp.NoKoli" readonly />
+                </div>
+                <div class="form-container mb-3">
+                    <label for="exampleFormControlInput1" class="form-label">Tipe</label>
+                    @if (CrossDockInbondDetailTmp.Type == 1)
+                    {
+                        <input type="email" class="form-control" id="exampleFormControlInput1" value="Koli" readonly />
+                    }
+                    else
+                    {
+                        <input type="email" class="form-control" id="exampleFormControlInput1" value="Document" readonly />
+                    }
+
+                </div>
+                <div class="form-container mb-3">
+                    <div class="row">
+                        <div class="col">
+                            <label for="exampleFormControlInput1" class="form-label">Berat (Kg)</label>
+                            <input type="email" class="form-control" id="exampleFormControlInput1" value="@CrossDockInbondDetailTmp.Berat" readonly />
+                        </div>
+                        <div class="col mb-3">
+                            <label for="exampleFormControlInput1" class="form-label">Panjang (Cm)</label>
+                            <input type="email" class="form-control" id="exampleFormControlInput1" value="@CrossDockInbondDetailTmp.Panjang" readonly />
+                        </div>
+                    </div>
+                </div>
+                <div class="form-container mb-3">
+                    <div class="row">
+                        <div class="col">
+                            <label for="exampleFormControlInput1" class="form-label">Lebar (Cm)</label>
+                            <input type="email" class="form-control" id="exampleFormControlInput1" value="@CrossDockInbondDetailTmp.Lebar" readonly />
+                        </div>
+                        <div class="col mb-3">
+                            <label for="exampleFormControlInput1" class="form-label">Tinggi (Cm)</label>
+                            <input type="email" class="form-control" id="exampleFormControlInput1" value="@CrossDockInbondDetailTmp.Tinggi" readonly />
+                        </div>
+                    </div>
+                </div>
+                <div class="form-container mb-3">
+                    <label for="exampleFormControlInput1" class="form-label">Kubikasi (M3)</label>
+                    <input type="email" class="form-control" id="exampleFormControlInput1" value="@CrossDockInbondDetailTmp.Kubikasi" readonly />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (isModalVisible)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Konfirmasi</h5>
+                    <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsync(false))"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Apakah anda yakin untuk memproses data ini ?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsync(false))">No</button>
+                    <button type="button" class="btn btn-primary" @onclick="@(() =>  HandleUserChoiceAsync(true))">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+}
+else
+{
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <h3>User Verification Process...</h3>
+        </div>
+    </div>
+}
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}
