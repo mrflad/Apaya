@@ -415,7 +415,7 @@ namespace SCDA.Services
 
 
 
-        internal DataTable GetHeaderPicklistToko(string _conString, string idstatus, Int32 toSiteId)
+        internal DataTable GetHeaderPicklistToko(string _conString, string idstatus, string currentPage, string pageSize, Int32 toSiteId)
         {
             DataTable Data = new DataTable(); ;
             using (SqlConnection con = new SqlConnection(_conString))
@@ -433,6 +433,8 @@ namespace SCDA.Services
                     command.Parameters.Clear();
                     command.Parameters.AddWithValue("@ToSiteId", toSiteId);
                     command.Parameters.AddWithValue("@IdStatus", idstatus);
+                    command.Parameters.AddWithValue("@PageNumber", currentPage);
+                    command.Parameters.AddWithValue("@RowsPerPage", pageSize);
 
 
 
@@ -2531,6 +2533,128 @@ namespace SCDA.Services
                     con.Close();
                 }
             }
+        }
+
+        internal DataTable GetTotalPagesForPicklistToko(string idstatus, string toSiteId, Int32 pageSize, string _conString)
+        {
+
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetTotalPagesForPicklistToko]", con);
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 1000;
+                command.Parameters.AddWithValue("@IdStatus", idstatus);
+                command.Parameters.AddWithValue("@ToSiteId", toSiteId);
+                command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
+
+        internal DataTable GetTotalPagesForPicklistTokoSearch(string idstatus, string toSiteId, Int32 pageSize, string initial, string _conString)
+        {
+
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetTotalPagesForPicklistTokoSearch]", con);
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 1000;
+                command.Parameters.AddWithValue("@IdStatus", idstatus);
+                command.Parameters.AddWithValue("@ToSiteId", toSiteId);
+                command.Parameters.AddWithValue("@Initial", initial); ;
+                command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
+
+        internal DataTable GetHeaderPicklistTokoSearch(string _conString, string idstatus, string initial, string currentPage, string pageSize, Int32 toSiteId)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetHeaderPicklistTokoSearch]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@ToSiteId", toSiteId);
+                    command.Parameters.AddWithValue("@IdStatus", idstatus);
+                    command.Parameters.AddWithValue("@Initial", initial);
+                    command.Parameters.AddWithValue("@PageNumber", currentPage);
+                    command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+        internal DataTable GetItemDetailsByNoBANya(string _conString, Int32 IdSite)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GenerateNoBA]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@ToSiteId", IdSite);
+
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
         }
 
     }

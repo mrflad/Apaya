@@ -752,7 +752,6 @@ namespace SCBR.Services
                 return new string('.', numberOfDots);
             }
 
-
             int z = 50;  // Margin kiri
             int rightMargin = (int)page.Width - z - maxDecisionWidth;  // Kurangi margin kanan juga
 
@@ -773,7 +772,6 @@ namespace SCBR.Services
             gfx.DrawString($"Nomor SJ: {dottedLineSJ}", font, XBrushes.Black, new XRect(z, y, page.Width, headerHeight), XStringFormats.TopLeft);
             y += 150;
 
-
             int textMargin = 3;
 
             int totalWidth = maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth + maxDecisionWidth;
@@ -788,23 +786,23 @@ namespace SCBR.Services
                 maxDecisionWidth = (int)(maxDecisionWidth * scaleFactor);
             }
 
-            gfx.DrawString("Shipment Id", font, XBrushes.Black, new XRect(x + textMargin, tableStartY, maxShipmentIdWidth, headerHeight), XStringFormats.TopLeft);
-            gfx.DrawRectangle(XPens.Black, x, tableStartY, maxShipmentIdWidth, headerHeight);
+            gfx.DrawString("Shipment Id", boldFont, XBrushes.Black, new XRect(x + textMargin, tableStartY, maxShipmentIdWidth, headerHeight), XStringFormats.TopLeft);
+            gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x, tableStartY, maxShipmentIdWidth, headerHeight);
 
-            gfx.DrawString("Item No", font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + textMargin, tableStartY, maxItemNoWidth, headerHeight), XStringFormats.TopLeft);
-            gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth, tableStartY, maxItemNoWidth, headerHeight);
+            gfx.DrawString("Item No", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + textMargin, tableStartY, maxItemNoWidth, headerHeight), XStringFormats.TopLeft);
+            gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth, tableStartY, maxItemNoWidth, headerHeight);
 
-            gfx.DrawString("Description", font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + textMargin, tableStartY, maxDescriptionWidth, headerHeight), XStringFormats.TopLeft);
-            gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth + maxItemNoWidth, tableStartY, maxDescriptionWidth, headerHeight);
+            gfx.DrawString("Description", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + textMargin, tableStartY, maxDescriptionWidth, headerHeight), XStringFormats.TopLeft);
+            gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth + maxItemNoWidth, tableStartY, maxDescriptionWidth, headerHeight);
 
-            gfx.DrawString("Qty", font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + textMargin, tableStartY, maxQTYWidth, headerHeight), XStringFormats.TopLeft);
-            gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth, tableStartY, maxQTYWidth, headerHeight);
+            gfx.DrawString("Qty", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + textMargin, tableStartY, maxQTYWidth, headerHeight), XStringFormats.TopLeft);
+            gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth, tableStartY, maxQTYWidth, headerHeight);
 
-            gfx.DrawString("KeteranganBarang", font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + textMargin, tableStartY, maxKeteranganBarangWidth, headerHeight), XStringFormats.TopLeft);
-            gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth, tableStartY, maxKeteranganBarangWidth, headerHeight);
+            gfx.DrawString("KeteranganBarang", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + textMargin, tableStartY, maxKeteranganBarangWidth, headerHeight), XStringFormats.TopLeft);
+            gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth, tableStartY, maxKeteranganBarangWidth, headerHeight);
 
-            gfx.DrawString("Decision", font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth + textMargin, tableStartY, maxDecisionWidth, headerHeight), XStringFormats.TopLeft);
-            gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth, tableStartY, maxDecisionWidth, headerHeight);
+            gfx.DrawString("Decision", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth + textMargin, tableStartY, maxDecisionWidth, headerHeight), XStringFormats.TopLeft);
+            gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth, tableStartY, maxDecisionWidth, headerHeight);
 
             tableStartY += headerHeight;
 
@@ -817,25 +815,85 @@ namespace SCBR.Services
                     keteranganBarang = totalQty < 0 && keteranganBarang == "BARANG NORMAL" ? "BARANG KURANG" :
                                        totalQty > 0 && keteranganBarang == "BARANG NORMAL" ? "BARANG LEBIH" : keteranganBarang;
 
-                    gfx.DrawString(item["ShipmentId"].ToString(), font, XBrushes.Black, new XRect(x + textMargin, tableStartY, maxShipmentIdWidth, rowHeight), XStringFormats.TopLeft);
-                    gfx.DrawRectangle(XPens.Black, x, tableStartY, maxShipmentIdWidth, rowHeight);
+                    // Handle text wrapping for each column
+                    string shipmentIdText = item["ShipmentId"].ToString();
+                    var shipmentIdLines = WrapText(gfx, shipmentIdText, font, maxShipmentIdWidth);
+                    int shipmentIdHeight = shipmentIdLines.Count * rowHeight;
 
-                    gfx.DrawString(item["ItemNo"].ToString(), font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + textMargin, tableStartY, maxItemNoWidth, rowHeight), XStringFormats.TopLeft);
-                    gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth, tableStartY, maxItemNoWidth, rowHeight);
+                    string itemNoText = item["ItemNo"].ToString();
+                    var itemNoLines = WrapText(gfx, itemNoText, font, maxItemNoWidth);
+                    int itemNoHeight = itemNoLines.Count * rowHeight;
 
-                    gfx.DrawString(item["Description"].ToString(), font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + textMargin, tableStartY, maxDescriptionWidth, rowHeight), XStringFormats.TopLeft);
-                    gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth + maxItemNoWidth, tableStartY, maxDescriptionWidth, rowHeight);
+                    string descriptionText = item["Description"].ToString();
+                    var descriptionLines = WrapText(gfx, descriptionText, font, maxDescriptionWidth);
+                    int descriptionHeight = descriptionLines.Count * rowHeight;
 
-                    gfx.DrawString(item["TotalQty"].ToString(), font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + textMargin, tableStartY, maxQTYWidth, rowHeight), XStringFormats.TopLeft);
-                    gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth, tableStartY, maxQTYWidth, rowHeight);
+                    string totalQtyText = item["TotalQty"].ToString();
+                    var totalQtyLines = WrapText(gfx, totalQtyText, font, maxQTYWidth);
+                    int totalQtyHeight = totalQtyLines.Count * rowHeight;
 
-                    gfx.DrawString(keteranganBarang, font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + textMargin, tableStartY, maxKeteranganBarangWidth, rowHeight), XStringFormats.TopLeft);
-                    gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth, tableStartY, maxKeteranganBarangWidth, rowHeight);
+                    string keteranganText = item["KeteranganBarang"].ToString();
+                    var keteranganLines = WrapText(gfx, keteranganText, font, maxKeteranganBarangWidth);
+                    int keteranganHeight = keteranganLines.Count * rowHeight;
 
-                    gfx.DrawString(item["Decision"].ToString(), font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth + textMargin, tableStartY, maxDecisionWidth, rowHeight), XStringFormats.TopLeft);
-                    gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth, tableStartY, maxDecisionWidth, rowHeight);
+                    string decisionText = item["Decision"].ToString();
+                    var decisionLines = WrapText(gfx, decisionText, font, maxDecisionWidth);
+                    int decisionHeight = decisionLines.Count * rowHeight;
 
-                    tableStartY += rowHeight;
+                    // Determine the maximum height of the row
+                    int maxHeight = Math.Max(Math.Max(Math.Max(shipmentIdHeight, itemNoHeight), Math.Max(descriptionHeight, totalQtyHeight)), Math.Max(keteranganHeight, decisionHeight));
+
+                    // Draw each column with the same height
+                    int currentY = tableStartY;
+
+                    foreach (var line in shipmentIdLines)
+                    {
+                        gfx.DrawString(line, font, XBrushes.Black, new XRect(x + textMargin, currentY, maxShipmentIdWidth, rowHeight), XStringFormats.TopLeft);
+                        currentY += rowHeight;
+                    }
+
+                    currentY = tableStartY;
+                    foreach (var line in itemNoLines)
+                    {
+                        gfx.DrawString(line, font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + textMargin, currentY, maxItemNoWidth, rowHeight), XStringFormats.TopLeft);
+                    }
+
+                    currentY = tableStartY;
+                    foreach (var line in descriptionLines)
+                    {
+                        gfx.DrawString(line, font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + textMargin, currentY, maxDescriptionWidth, rowHeight), XStringFormats.TopLeft);
+                        currentY += rowHeight;
+                    }
+
+                    currentY = tableStartY;
+                    foreach (var line in totalQtyLines)
+                    {
+                        gfx.DrawString(line, font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + textMargin, currentY, maxQTYWidth, rowHeight), XStringFormats.TopLeft);
+                    }
+
+                    currentY = tableStartY;
+                    foreach (var line in keteranganLines)
+                    {
+                        gfx.DrawString(line, font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + textMargin, currentY, maxKeteranganBarangWidth, rowHeight), XStringFormats.TopLeft);
+                        currentY += rowHeight;
+                    }
+
+                    currentY = tableStartY;
+                    foreach (var line in decisionLines)
+                    {
+                        gfx.DrawString(line, font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth + textMargin, currentY, maxDecisionWidth, rowHeight), XStringFormats.TopLeft);
+                        currentY += rowHeight;
+                    }
+
+                    // Draw a single border for each cell that encompasses all lines of text
+                    gfx.DrawRectangle(XPens.Black, x, tableStartY, maxShipmentIdWidth, maxHeight);
+                    gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth, tableStartY, maxItemNoWidth, maxHeight);
+                    gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth + maxItemNoWidth, tableStartY, maxDescriptionWidth, maxHeight);
+                    gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth, tableStartY, maxQTYWidth, maxHeight);
+                    gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth, tableStartY, maxKeteranganBarangWidth, maxHeight);
+                    gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth, tableStartY, maxDecisionWidth, maxHeight);
+
+                    tableStartY += maxHeight; // Adjust row height based on the wrapped text height
                 }
             }
 
@@ -860,6 +918,44 @@ namespace SCBR.Services
             }
 
             return result;
+        }
+
+        private List<string> WrapText(XGraphics gfx, string text, XFont font, int maxWidth)
+        {
+            List<string> lines = new List<string>();
+            string[] words = text.Split(' ');
+            string currentLine = "";
+
+            foreach (var word in words)
+            {
+                string testLine = (currentLine.Length == 0) ? word : currentLine + " " + word;
+                double testWidth = gfx.MeasureString(testLine, font).Width;
+
+                if (testWidth < maxWidth)
+                {
+                    currentLine = testLine;
+                }
+                else
+                {
+                    lines.Add(currentLine);
+                    currentLine = word;
+                }
+            }
+
+            if (currentLine.Length > 0)
+            {
+                lines.Add(currentLine);
+            }
+
+            return lines;
+        }
+
+        
+
+        public string GenerateNoBA(int idSite, string runningNumber)
+        {
+            var timestamp = DateTime.Now.ToString("yyyyMMddHHmm");
+            return $"BA{idSite}{timestamp}{runningNumber:D4}";
         }
 
 

@@ -322,6 +322,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.locationid = Convert.ToInt32(loginService.activeUser.location);
 
 
+            isLoading = true;
             var result = await PiditiService.SugestBarangRusakTokoPerItem(acong, token);
 
 
@@ -344,7 +345,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
                 IsDetailSugestBarangRusakTokoPerItem = true;
 
-
+                isLoading = false;
 
 
             }

@@ -9,7 +9,7 @@ using SupplyChainApplication.Shared.DbModel;
 
 namespace SupplyChainApplication.Client.Pages.PiditiPage
 {
-    public partial class SummaryPicklistToko : ComponentBase
+    public partial class SummaryPicklistToko: ComponentBase
     {
         [Inject]
         public IPiditiService PiditiService { get; set; }
@@ -20,7 +20,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         [Inject]
         public IJSRuntime JSRuntime { get; set; }
 
-        public List<GetHeaderPicklistToko> FileResult { get; set; }
+        public List<GetHeaderPicklistToko> FileResult { get; set; } = new List<GetHeaderPicklistToko>();
 
         private bool showMessageModal = false;
         private bool isRejectPopupVisible = false;
@@ -35,12 +35,24 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private string message = "";
 
+        private string iDStatus = "4";
+
         private bool isApprovedPopupVisible = false;
         private string reasonnya;
 
-        private List<HistoryInitialWithStatus> historyData;
+        private List<HistoryInitialWithStatus> historyData = new List<HistoryInitialWithStatus>();
         private bool isHistoryPopupVisible = false;
         public string token;
+
+        public List<GetHeaderPicklistToko> GetHeaderPicklistsToko { get; set; }
+
+        private List<GetHeaderPicklistToko> selectedItems = new List<GetHeaderPicklistToko>();
+
+        private GetTotalPagesForPicklistToko totalnyass = new GetTotalPagesForPicklistToko { TotalPages = 1 };
+
+        private int currentPage = 1;
+        private int pageSize = 10;
+        private int totalPages;
 
         protected override async Task OnInitializedAsync()
         {
@@ -49,46 +61,174 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
             var updateModel = new GetHeaderPicklistTokoModel
             {
-                IdStatus = "4"
+                IdStatus = iDStatus,
+                currentPage = currentPage.ToString(),
+                pageSize = pageSize.ToString()
             };
 
-            QueryModel<GetHeaderPicklistTokoModel> acong = new QueryModel<GetHeaderPicklistTokoModel>();
-            acong = new QueryModel<GetHeaderPicklistTokoModel>();
-            acong.Data = new GetHeaderPicklistTokoModel();
-            acong.Data = updateModel;
-            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+            QueryModel<GetHeaderPicklistTokoModel> acong = new QueryModel<GetHeaderPicklistTokoModel>
+            {
+                Data = updateModel,
+                locationid = Convert.ToInt32(loginService.activeUser.location)
+            };
 
             var result = await PiditiService.GetHeaderPicklistToko(acong, token);
 
-            if (result.isSuccess)
+            if (result.isSuccess && result.Data != null)
             {
                 FileResult = result.Data;
+                GetHeaderPicklistsToko = FileResult;
                 UpdateGroupedFileResults();
             }
+            else
+            {
+                FileResult = new List<GetHeaderPicklistToko>(); // Set to empty list if failed or null
+                groupedFileResults = Enumerable.Empty<IGrouping<string, GetHeaderPicklistToko>>(); // Initialize as empty collection
+            }
+
+            if (FileResult != null && FileResult.Any())
+            {
+                var totalPagesResult = await PiditiService.GetTotalPagesForPicklistToko(iDStatus, loginService.activeUser.location, pageSize, token);
+                if (totalPagesResult.isSuccess && totalPagesResult.Data != null && totalPagesResult.Data.Any())
+                {
+                    totalnyass = totalPagesResult.Data.First(); // Ambil total halaman dari server jika tersedia
+                }
+                else
+                {
+                    totalnyass = new GetTotalPagesForPicklistToko { TotalPages = totalPages }; // Gunakan perhitungan lokal jika gagal
+                }
+            }
+
             isLoading = false;
+        }
+
+
+
+        private async Task GoToPreviousPage()
+        {
+            if (currentPage > 1)
+            {
+                currentPage--;
+                await OnInitializedAsync();  // Muat data untuk halaman yang baru
+            }
+        }
+
+        private async Task GoToNextPage()
+        {
+            if (currentPage < totalnyass.TotalPages)
+            {
+                currentPage++;
+                await OnInitializedAsync();
+            }
         }
 
         private void UpdateGroupedFileResults()
         {
-            if (FileResult != null)
+            if (FileResult != null && FileResult.Any())
             {
-                var filteredData = FileResult
-                   .Where(item => item.IdStatus != 2 &&
-                                  (item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true ||
-                                   item.WaveNumber.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) ||
-                                   item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true));
-
-                var sortedData = filteredData.OrderByDescending(x => x.IdHeaderPicklist);
-
-                groupedFileResults = sortedData
+                groupedFileResults = FileResult
                     .GroupBy(x => x.Initial)
                     .OrderByDescending(group => group.Max(x => x.IdHeaderPicklist));
             }
             else
             {
-                groupedFileResults = null;
+                groupedFileResults = Enumerable.Empty<IGrouping<string, GetHeaderPicklistToko>>();
             }
         }
+
+
+
+        private async Task HandleSearchInputAsync(ChangeEventArgs e)
+        {
+            SearchTerm = e.Value?.ToString();
+            currentPage = 1; // Reset currentPage ke 1 setiap kali pencarian
+
+            if (string.IsNullOrWhiteSpace(SearchTerm))
+            {
+                await OnInitializedAsync();
+            }
+            else
+            {
+                await UpdateGroupedFileResultsForSearch();
+            }
+
+            StateHasChanged();
+        }
+
+
+
+
+
+        private async Task UpdateGroupedFileResultsForSearch()
+        {
+            // Ambil total halaman untuk pencarian
+            var totalPagesResult = await PiditiService.GetTotalPagesForPicklistTokoSearch(iDStatus, loginService.activeUser.location, pageSize, SearchTerm, token);
+
+            if (totalPagesResult.isSuccess && totalPagesResult.Data != null && totalPagesResult.Data.Any())
+            {
+                var totalPagesFromServer = totalPagesResult.Data.First(); // Ambil total halaman dari server jika tersedia
+                totalnyass = totalPagesFromServer; // Update totalnyass dengan data dari server
+                totalPages = totalnyass.TotalPages; // Sesuaikan penggunaan properti dari objek yang diambil
+            }
+            else
+            {
+                totalnyass = new GetTotalPagesForPicklistToko { TotalPages = 1 }; // Gunakan perhitungan lokal jika gagal
+                totalPages = totalnyass.TotalPages;
+            }
+
+            // Buat model untuk pencarian
+            var searchModel = new QueryModel<GetHeaderPicklistTokoModel>
+            {
+                Data = new GetHeaderPicklistTokoModel
+                {
+                    IdStatus = iDStatus,
+                    currentPage = currentPage.ToString(),
+                    pageSize = pageSize.ToString()
+                },
+                locationid = Convert.ToInt32(loginService.activeUser.location)
+            };
+
+            var updateModel = new GetHeaderPicklistTokoModelSearch
+            {
+                IdStatus = iDStatus,
+                currentPage = currentPage.ToString(),
+                initial = SearchTerm,
+                pageSize = pageSize.ToString()
+            };
+
+            QueryModel<GetHeaderPicklistTokoModelSearch> acong = new QueryModel<GetHeaderPicklistTokoModelSearch>();
+            acong = new QueryModel<GetHeaderPicklistTokoModelSearch>();
+            acong.Data = new GetHeaderPicklistTokoModelSearch();
+            acong.Data = updateModel;
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+            // Lakukan pencarian berdasarkan model
+            var result = await PiditiService.GetHeaderPicklistTokoSearch(acong, token);
+
+            if (result.isSuccess && result.Data != null)
+            {
+                FileResult = result.Data
+                    .Where(item => item.IdStatus == 4 &&
+                                   (item.Initial?.Contains(SearchTerm) == true ||
+                                    item.WaveNumber.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) ||
+                                    item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true))
+                    .ToList();
+            }
+            else
+            {
+                FileResult = new List<GetHeaderPicklistToko>(); // Set ke list kosong jika pencarian gagal
+            }
+
+            var pagedData = FileResult
+                .GroupBy(x => x.Initial)
+                .OrderByDescending(group => group.Max(x => x.IdHeaderPicklist));
+
+            groupedFileResults = pagedData;
+        }
+
+
+
+
 
         public void NavigateToReconsileDC(string initial)
         {
@@ -102,6 +242,15 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             return Convert.ToBase64String(plainTextBytes);
         }
 
+        private void SelectRow(GetHeaderPicklistToko item)
+        {
+            selectedIds.Clear();
+            if (item != null)
+            {
+                selectedIds.Add(item.IdHeaderPicklist);
+            }
+        }
+
         private void OpenApprovedPopup(GetHeaderPicklistToko item)
         {
             currentItemForApproved = item;
@@ -110,11 +259,6 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         public async Task SaveEditApproved()
         {
-            if (string.IsNullOrWhiteSpace(reasonnya))
-            {
-                await JSRuntime.InvokeVoidAsync("alert", "Alasan harus diisi.");
-                return;
-            }
             var updateModel = new AllApprovedModelcs
             {
                 Initial = currentItemForApproved.Initial
