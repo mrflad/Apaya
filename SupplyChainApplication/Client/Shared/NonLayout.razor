@@ -1,0 +1,142 @@
+﻿@inherits LayoutComponentBase
+@using SupplyChainApplication.Shared.MainModel.Login
+@using Location = SupplyChainApplication.Shared.MainModel.Location;
+@inject ILoginServices LoginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+
+
+<div class="content">
+    @Body
+</div>
+
+
+@code {
+    private LoginUser user { get; set; } = new LoginUser();
+    private bool sessionActive;
+    private ActiveUser activeUser = new();
+
+
+    private bool _iconMenuActive { get; set; }
+    private string? IconMenuCssClass => _iconMenuActive ? "width: 80px;" : null;
+    private FacadeUserModule moduleData = new();
+
+    private List<UserPrivileges> privilegeDataParam = new();
+    private Location locationData = new();
+
+    protected void ToggleIconMenu(bool iconMenuActive)
+    {
+        _iconMenuActive = iconMenuActive;
+    }
+
+    private static string Base64Decode(string base64EncodedData)
+    {
+        var base64EncodedBytes = Convert.FromBase64String(base64EncodedData);
+        return System.Text.Encoding.UTF8.GetString(base64EncodedBytes);
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (LoginService.activeUser == null)
+        {
+            LoginService.activeUser = new ActiveUser();
+            LoginService.userModuleCategories = new List<ModuleCategory>();
+            LoginService.moduleList = new List<FacadeUserModuleResp>();
+            LoginService.childApplications = new List<ChildApplication>();
+            LoginService.locationsList = new();
+
+        }
+
+        if (sessionStorage.ContainKey("userName"))
+        {
+            sessionActive = true;
+
+            LoginService.activeUser.userName = sessionStorage.GetItem<string>("userName");
+            LoginService.activeUser.location = sessionStorage.GetItem<string>("CompLoc").Split("_")[1];
+            LoginService.activeUser.token = sessionStorage.GetItem<string>("token");
+            LoginService.activeUser.company = sessionStorage.GetItem<string>("CompLoc").Split("_")[0];
+            LoginService.activeUser.sessionId = sessionStorage.GetItem<string>("SessionId");
+            LoginService.activeUser.appV = Convert.ToInt32(sessionStorage.GetItem<string>("AppV"));
+            await getLocationsByCompany();
+
+            if (LoginService.activeUser.location.Equals(""))
+            {
+                LoginService.locationName = "HEAD OFFICE";
+            }
+            else
+            {
+                LoginService.locationName = LoginService.locationsList.SingleOrDefault(x => x.locationId.Equals(LoginService.activeUser.location)).locationName;
+            }
+
+            StateHasChanged();
+        }
+    }
+
+    private async Task getLocationsByCompany()
+    {
+        try
+        {
+            user.companyId = 1;
+
+            locationData.Condition = $"a.CompanyId=1";
+            locationData.PageIndex = 1;
+            locationData.PageSize = 100;
+            locationData.FieldOrder = "a.CompanyId";
+            locationData.MethodOrder = "ASC";
+
+            var res = await LoginService.getCompanyLocation(locationData);
+
+            if (res.isSuccess)
+            {
+                user.locationId = "99999";
+                LoginService.locationsList = res.Data;
+            }
+            else
+            {
+                //alertMessage = "Fetch Data Location Failed ! Please Refresh your page and Relogin";
+            }
+        }
+        catch (Exception ex)
+        {
+            ex.ToString();
+        }
+        StateHasChanged();
+    }
+
+
+    //protected override async Task OnInitializedAsync()
+    //{
+    //    if (LoginService.activeUser == null)
+    //    {
+    //        LoginService.activeUser = new ActiveUser();
+    //        LoginService.userModuleCategories = new List<ModuleCategory>();
+    //        LoginService.moduleList = new List<FacadeUserModuleResp>();
+    //        LoginService.childApplications = new List<ChildApplication>();
+
+    //    }
+
+    //    if (sessionStorage.ContainKey("userName"))
+    //    {
+    //        sessionActive = true;
+
+    //        LoginService.activeUser.userName = sessionStorage.GetItem<string>("userName");
+    //        LoginService.activeUser.location = sessionStorage.GetItem<string>("CompLoc").Split("_")[1];
+    //        LoginService.activeUser.token = sessionStorage.GetItem<string>("token");
+    //        LoginService.activeUser.company = sessionStorage.GetItem<string>("CompLoc").Split("_")[0];
+    //        LoginService.activeUser.sessionId = sessionStorage.GetItem<string>("SessionId");
+    //        LoginService.activeUser.appV = Convert.ToInt32(sessionStorage.GetItem<string>("AppV"));
+
+    //        if (LoginService.activeUser.location.Equals(""))
+    //        {
+    //            location = "HEAD OFFICE";
+    //        }
+    //        else
+    //        {
+    //            location = LoginService.locationsList.SingleOrDefault(x => x.locationId.Equals(activeUser.location)).locationName;
+    //        }
+
+    //        StateHasChanged();
+    //    }
+    //}
+
+}
