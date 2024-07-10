@@ -2983,6 +2983,181 @@ namespace SCBR.Controllers
             return actionResult;
         }
 
+        [HttpGet("GetTotalPagesForPicklistToko/{idstatus}/{toSiteId}/{pageSize}")]
+        public async Task<IActionResult> GetTotalPagesForPicklistToko(string idstatus, string toSiteId, Int32 pageSize)
+        {
+            ResultModel<List<GetTotalPagesForPicklistToko>> res = new ResultModel<List<GetTotalPagesForPicklistToko>>();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<GetTotalPagesForPicklistToko>>>($"api/PiditiDA/GetTotalPagesForPicklistToko/{idstatus}/{toSiteId}/{pageSize}");
+
+                if (result.isSuccess && result.Data != null && result.Data.Any())
+                {
+
+                    res.Data = result.Data;
+                }
+                else
+                {
+                    res.Data = new List<GetTotalPagesForPicklistToko>(); // Mengembalikan list kosong
+                }
+
+                res.isSuccess = result.isSuccess;
+                res.ErrorCode = result.ErrorCode;
+                res.ErrorMessage = result.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = new List<GetTotalPagesForPicklistToko>(); // Mengembalikan list kosong
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+
+        [HttpGet("GetTotalPagesForPicklistTokoSearch/{idstatus}/{toSiteId}/{pageSize}/{initial}")]
+        public async Task<IActionResult> GetTotalPagesForPicklistTokoSearch(string idstatus, string toSiteId, Int32 pageSize, string initial)
+        {
+            ResultModel<List<GetTotalPagesForPicklistToko>> res = new ResultModel<List<GetTotalPagesForPicklistToko>>();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<GetTotalPagesForPicklistToko>>>($"api/PiditiDA/GetTotalPagesForPicklistTokoSearch/{idstatus}/{toSiteId}/{pageSize}/{initial}");
+
+                if (result.isSuccess && result.Data != null && result.Data.Any())
+                {
+
+                    res.Data = result.Data;
+                }
+                else
+                {
+                    res.Data = new List<GetTotalPagesForPicklistToko>(); // Mengembalikan list kosong
+                }
+
+                res.isSuccess = result.isSuccess;
+                res.ErrorCode = result.ErrorCode;
+                res.ErrorMessage = result.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = new List<GetTotalPagesForPicklistToko>(); // Mengembalikan list kosong
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+
+        [HttpPost("GetHeaderPicklistTokoSearch")]
+        public async Task<IActionResult> GetHeaderPicklistTokoSearch(QueryModel<GetHeaderPicklistTokoModelSearch> data)
+        {
+            ResultModel<List<GetHeaderPicklistToko>> res = new ResultModel<List<GetHeaderPicklistToko>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<GetHeaderPicklistTokoModelSearch>>($"api/PiditiDA/GetHeaderPicklistTokoSearch", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<GetHeaderPicklistToko>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("GetItemDetailsByNoBANya")]
+        public async Task<IActionResult> GetItemDetailsByNoBANya(QueryModel<NoBaModel> data)
+        {
+            ResultModel<List<ItemNoBA>> res = new ResultModel<List<ItemNoBA>>();
+            IActionResult actionResult = null;
+            PiditiBRService brService = new PiditiBRService();
+            string a = PiditiBRService.GenerateNoBA(data.locationid, data.Data.RunningNumber);
+            try
+            {
+
+
+
+
+
+                if (!a.Equals(string.Empty))
+                {
+                    res.Data = new List<ItemNoBA>();
+                    res.Data.Add(new ItemNoBA()
+                    {
+                        NoBA = a
+                    });
+
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = false;
+                    res.ErrorCode = "99";
+                    res.ErrorMessage = "gagal";
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
     }
 
 

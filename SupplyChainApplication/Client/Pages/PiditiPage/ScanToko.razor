@@ -102,8 +102,7 @@
                                     <div class="col-md-6">
                                         <label for="keterangan" class="form-label">Keterangan</label>
                                         <select class="form-control" id="keterangan" @onchange="@(e => HandleChangeBarcode(e, itembarcode))">
-                                            <option value="keteranganbarsak" selected disabled>Pilih Keterangan</option>
-                                            <option value="barangnormal" selected="@(itembarcode.Keterangan == "barangnormal" ? "selected" : null)">Barang Normal</option>
+                                            <option value="barangnormal" selected disabled>Pilih Keterangan</option>
                                             <option value="barangcacat" selected="@(itembarcode.Keterangan == "barangcacat" ? "selected" : null)">Barang Cacat</option>
                                             <option value="barangKurang" selected="@(itembarcode.Keterangan == "barangKurang" ? "selected" : null)">Barang Rusak</option>
                                         </select>
@@ -195,8 +194,7 @@
                                     <div class="col-md-6">
                                         <label for="keterangan" class="form-label">Keterangan</label>
                                         <select class="form-control" id="keterangan" @onchange="@(e => HandleChange(e, item))">
-                                            <option value="keteranganbarsak" selected disabled>Pilih Keterangan</option>
-                                            <option value="barangnormal" selected="@(item.Keterangan == "barangnormal" ? "selected" : null)">Barang Normal</option>
+                                            <option value="barangnormal" selected disabled>Pilih Keterangan</option>
                                             <option value="barangcacat" selected="@(item.Keterangan == "barangcacat" ? "selected" : null)">Barang Cacat</option>
                                             <option value="barangKurang" selected="@(item.Keterangan == "barangKurang" ? "selected" : null)">Barang Rusak</option>
                                         </select>

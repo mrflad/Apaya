@@ -240,7 +240,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                                             Initial = item.Initial,
                                             Lottable2 = "lottablesss",
 
-                                            Keterangan = "keteranganbarsak",
+                                            Keterangan = "barangnormal",
                                             Remark = "keteranganLottable"
                                         });
                                     }
@@ -256,7 +256,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                                             Initial = item.Initial,
                                             Lottable2 = "",
 
-                                            Keterangan = "keteranganbarsak",
+                                            Keterangan = "barangnormal",
                                             Remark = "keteranganLottable"
                                         });
                                     }
@@ -401,7 +401,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     UOM = item.UOM,
                     TanggalKadaluarsa = item.TanggalKadaluarsa,
                     Keterangan = item.Keterangan,
-                    Remark = item.Remark,
+                    Remark = string.IsNullOrEmpty(item.Remark) ? "" : item.Remark,
                     Comment = "",
                     cek = "1"
                 };

@@ -1105,7 +1105,7 @@ public class PiditiDAController : Controller
 
         try
         {
-            HeaderData = PiditiDAService.GetHeaderPicklistToko(_conString, data.Data.IdStatus,data.locationid);
+            HeaderData = PiditiDAService.GetHeaderPicklistToko(_conString, data.Data.IdStatus, data.Data.currentPage, data.Data.pageSize, data.locationid);
             if (HeaderData.Rows.Count > 0)
             {
                 foreach (DataRow dt in HeaderData.Rows)
@@ -3135,5 +3135,182 @@ public class PiditiDAController : Controller
         {
             return BadRequest(new { success = false, message = ex.Message });
         }
+    }
+
+    [HttpGet("GetTotalPagesForPicklistToko/{idstatus}/{toSiteId}/{pageSize}")]
+    public async Task<IActionResult> GetTotalPagesForPicklistToko(string idstatus, string toSiteId, Int32 pageSize)
+    {
+        try
+        {
+            DataTable dataTable = PiditiDAService.GetTotalPagesForPicklistToko(idstatus, toSiteId, pageSize, _conString);
+            List<GetTotalPagesForPicklistToko> dataList = new List<GetTotalPagesForPicklistToko>();
+
+            if (dataTable.Rows.Count > 0)
+            {
+                foreach (DataRow row in dataTable.Rows)
+                {
+                    dataList.Add(new GetTotalPagesForPicklistToko
+                    {
+
+                        TotalPages = Convert.ToInt32(row["TotalPages"])
+
+                    });
+                }
+                return Ok(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = dataList, isSuccess = true, ErrorCode = "00", ErrorMessage = "" });
+            }
+            else
+            {
+                return Ok(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = null, isSuccess = true, ErrorCode = "01", ErrorMessage = "Fetch Empty" });
+            }
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = null, isSuccess = false, ErrorCode = "99", ErrorMessage = ex.Message });
+        }
+    }
+
+    [HttpGet("GetTotalPagesForPicklistTokoSearch/{idstatus}/{toSiteId}/{pageSize}/{initial}")]
+    public async Task<IActionResult> GetTotalPagesForPicklistTokoSearch(string idstatus, string toSiteId, Int32 pageSize, string initial)
+    {
+        try
+        {
+            DataTable dataTable = PiditiDAService.GetTotalPagesForPicklistTokoSearch(idstatus, toSiteId, pageSize, initial, _conString);
+            List<GetTotalPagesForPicklistToko> dataList = new List<GetTotalPagesForPicklistToko>();
+
+            if (dataTable.Rows.Count > 0)
+            {
+                foreach (DataRow row in dataTable.Rows)
+                {
+                    dataList.Add(new GetTotalPagesForPicklistToko
+                    {
+
+                        TotalPages = Convert.ToInt32(row["TotalPages"])
+
+                    });
+                }
+                return Ok(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = dataList, isSuccess = true, ErrorCode = "00", ErrorMessage = "" });
+            }
+            else
+            {
+                return Ok(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = null, isSuccess = true, ErrorCode = "01", ErrorMessage = "Fetch Empty" });
+            }
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = null, isSuccess = false, ErrorCode = "99", ErrorMessage = ex.Message });
+        }
+    }
+
+    [HttpPost("GetHeaderPicklistTokoSearch")]
+    public async Task<IActionResult> GetHeaderPicklistTokoSearch(QueryModel<GetHeaderPicklistTokoModelSearch> data)
+    {
+        ResultModel<List<GetHeaderPicklistToko>> res = new ResultModel<List<GetHeaderPicklistToko>>();
+        DataTable HeaderData = new DataTable();
+        IActionResult actionResult = null;
+        List<GetHeaderPicklistToko> Data = new List<GetHeaderPicklistToko>();
+
+        try
+        {
+            HeaderData = PiditiDAService.GetHeaderPicklistTokoSearch(_conString, data.Data.IdStatus, data.Data.initial, data.Data.currentPage, data.Data.pageSize, data.locationid);
+            if (HeaderData.Rows.Count > 0)
+            {
+                foreach (DataRow dt in HeaderData.Rows)
+                {
+                    GetHeaderPicklistToko tmp = new GetHeaderPicklistToko();
+                    tmp.IdHeaderPicklist = Convert.ToInt32(dt["IdHeaderPicklist"]);
+                    tmp.IdStatus = Convert.ToInt32(dt["IdStatus"]);
+                    tmp.StatusName = dt["StatusName"].ToString();
+                    tmp.WaveNumber = Convert.ToDecimal(dt["WaveNumber"]);
+                    tmp.ToSiteId = Convert.ToDecimal(dt["ToSiteId"]);
+                    tmp.ToSiteName = dt["ToSiteName"].ToString();
+                    tmp.DepartureSite = Convert.ToDecimal(dt["DepartureSite"]);
+                    tmp.AuditUsername = dt["AuditUsername"].ToString();
+                    tmp.AuditDateTime = Convert.ToDateTime(dt["AuditDateTime"]);
+                    tmp.AuditActivity = Convert.ToString(dt["AuditActivity"])[0];
+                    tmp.Initial = dt["Initial"].ToString();
+
+                    Data.Add(tmp);
+
+                }
+
+                res.Data = Data;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
+            }
+            else
+            {
+                res.Data = null;
+                res.isSuccess = true;
+                res.ErrorCode = "01";
+                res.ErrorMessage = "Fetch Empty";
+
+                actionResult = Ok(res);
+            }
+        }
+        catch (Exception ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+
+            actionResult = BadRequest(res);
+        }
+        return actionResult;
+    }
+
+    [HttpPost("GetItemDetailsByNoBANya")]
+    public async Task<IActionResult> GetItemDetailsByNoBANya(QueryModel<NokoliModel> data)
+    {
+        ResultModel<List<ItemNoBA>> res = new ResultModel<List<ItemNoBA>>();
+        DataTable HeaderData = new DataTable();
+        IActionResult actionResult = null;
+        List<ItemNoBA> Data = new List<ItemNoBA>();
+
+        try
+        {
+            HeaderData = PiditiDAService.GetItemDetailsByNoBANya(_conString, data.Data.IdSite);
+            if (HeaderData.Rows.Count > 0)
+            {
+                foreach (DataRow dt in HeaderData.Rows)
+                {
+                    ItemNoBA tmp = new ItemNoBA();
+
+                    tmp.NoBA = dt["GeneratedNoBA"].ToString();
+
+                    Data.Add(tmp);
+
+                }
+
+                res.Data = Data;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
+            }
+            else
+            {
+                res.Data = null;
+                res.isSuccess = true;
+                res.ErrorCode = "01";
+                res.ErrorMessage = "Fetch Empty";
+
+                actionResult = Ok(res);
+            }
+        }
+        catch (Exception ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+
+            actionResult = BadRequest(res);
+        }
+        return actionResult;
     }
 }

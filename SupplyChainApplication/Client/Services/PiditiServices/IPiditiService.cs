@@ -159,5 +159,10 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
         Task<ResultModel<QueryModel<AllApprovedModelcs>>> UpdateApprovedBarangRusakDC(string token, QueryModel<AllApprovedModelcs> data);
 
+        Task<ResultModel<List<GetTotalPagesForPicklistToko>>> GetTotalPagesForPicklistToko(string idstatus, string toSiteId, Int32 pageSize, string token);
+        Task<ResultModel<List<GetTotalPagesForPicklistToko>>> GetTotalPagesForPicklistTokoSearch(string idstatus, string toSiteId, Int32 pageSize, string initial, string token);
+        Task<ResultModel<List<GetHeaderPicklistToko>>> GetHeaderPicklistTokoSearch(QueryModel<GetHeaderPicklistTokoModelSearch> data, string Token);
+        Task<ResultModel<List<ItemNoBA>>> GetItemDetailsByNoBANya(QueryModel<NoBaModel> data, string Token);
+
     }
 }
