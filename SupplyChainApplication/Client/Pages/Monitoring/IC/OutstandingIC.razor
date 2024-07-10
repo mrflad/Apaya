@@ -40,7 +40,7 @@
 </style>
 
 
-<h3>OutstandingIC</h3>
+<h3>Outstanding Customer Service</h3>
 
 <div class="row">
     
@@ -72,9 +72,9 @@
                                         <h6 style="color:red; font-size:10px; margin-bottom:-3px;float:right;">New</h6>
                                     }@x.FirstOrDefault()?.IdCode
                                 </h6>
-                                <h6 style="width: 40px; margin-right: 5px;">MD: @x.FirstOrDefault()?.New</h6>
-                                <h6 style="width: 60px; margin-right: 5px;">IC: @x.FirstOrDefault()?.Feedback</h6>
-                                <h6 style="width: 40px; margin-right: 5px;">Done: @x.FirstOrDefault()?.FeedbackIc</h6>
+                                <h6 style="width: 50px; margin-right: 5px;">DC: @x.FirstOrDefault()?.New</h6>
+                                <h6 style="width: 60px; margin-right: 5px;">CS: @x.FirstOrDefault()?.Feedback</h6>
+                                <h6 style="width: 60px; margin-right: 5px;">Done: @x.FirstOrDefault()?.FeedbackIc</h6>
                                 <h6>Category: @x.FirstOrDefault()?.Category</h6>
                                     @* <h6 class="mb-1" style="font-size: 20px">@kepo.FirstOrDefault( c => c.IdHeaderMonitoring == x.FirstOrDefault().Id && c.Name == loginService.activeUser.userName).Id</h6> *@
                                 <button type="button" class="btn btn-warning ml-auto"  onclick="@(() => GetDetail((x.FirstOrDefault()?.Id).ToString()))">Details</button>

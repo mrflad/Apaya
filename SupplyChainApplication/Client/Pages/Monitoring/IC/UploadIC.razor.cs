@@ -344,7 +344,7 @@ namespace SupplyChainApplication.Client.Pages.Monitoring.IC
                 successMessage = "Download berhasil";
                 using (var stream = new MemoryStream(a.Data))
                 {
-                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "Monitoring_" + "ICUpload" + "_" + hournow + ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", stream.ToArray());
+                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "Monitoring_" + "CustUpload" + "_" + hournow + ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", stream.ToArray());
                 }
             }
             else
