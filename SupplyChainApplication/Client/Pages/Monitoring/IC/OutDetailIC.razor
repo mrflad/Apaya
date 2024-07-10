@@ -84,9 +84,9 @@
                 <th scope="col" class="kolom">Quantity</th>
                 <th scope="col" class="kolom">Value</th>
                 <th scope="col" class="kolom">Group</th>
-                <th scope="col" class="remarks-column">Remarks From IC</th>
-                <th scope="col" class="feedback-column">Feedback MD/OPS/DC</th>
-                <th scope="col" class="feedback-column">Feedback IC</th>
+                <th scope="col" class="remarks-column">Remarks From Customer Service</th>
+                <th scope="col" class="feedback-column">DC</th>
+                <th scope="col" class="feedback-column">Feedback Cust.Service</th>
                 <th scope="col">Status</th>
                 <th scope="col" class="feedback-column">Reason</th>
             </tr>
@@ -160,11 +160,11 @@
 
                     @if (v.IdStatus == 1)
                     {
-                        <td @onclick="@(()=>showstat(v.Id))" style="cursor: pointer;">IC Review</td>
+                        <td @onclick="@(()=>showstat(v.Id))" style="cursor: pointer;">Customer Service Review</td>
                     }
                     else if (v.IdStatus == 2)
                     {
-                        <td @onclick="@(()=>showstat(v.Id))" style="cursor: pointer;">Feedback MD/OPS/DC</td>
+                        <td @onclick="@(()=>showstat(v.Id))" style="cursor: pointer;">Feedback DC</td>
                     }
                     else if (v.IdStatus == 3)
                     {
@@ -172,11 +172,11 @@
                     }
                     else if (v.IdStatus == 4)
                     {
-                        <td @onclick="@(()=>showstat(v.Id))" style="cursor: pointer;">REJECTED By MD/OPS/DC</td>
+                        <td @onclick="@(()=>showstat(v.Id))" style="cursor: pointer;">REJECTED By DC</td>
                     }
                     else if (v.IdStatus == 5)
                     {
-                        <td @onclick="@(()=>showstat(v.Id))" style="cursor: pointer;">REJECTED By IC</td>
+                        <td @onclick="@(()=>showstat(v.Id))" style="cursor: pointer;">REJECTED By Customer Service</td>
                     }
                     <td class="feedback-column">@v.Reason</td>
                 </tr>
@@ -195,7 +195,7 @@
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Feedback IC</h5>
+                    <h5 class="modal-title">Feedback Customer Service</h5>
                     <button type="button" class="btn-close" @onclick="@(()=> closepopup(false))"></button>
                 </div>
                 <div class="modal-body">

@@ -42,7 +42,7 @@
     }
 </style>
 
-<h3>OutstandingMD</h3>
+<h3>Outstanding DC</h3>
 
 <div class="row">
     @* <div class="row">
@@ -92,8 +92,8 @@
                                         <h6 style="color:red; font-size:10px; margin-bottom:-3px;float:right;">New</h6>
                                     }@x.FirstOrDefault()?.IdCode
                                 </h6>
-                                <h6 class="col-md-1">MD: @x.FirstOrDefault()?.New</h6>
-                                <h6 class="col-md-1">IC: @x.FirstOrDefault()?.Feedback</h6>
+                                <h6 class="col-md-1">DC: @x.FirstOrDefault()?.New</h6>
+                                <h6 class="col-md-1">CS: @x.FirstOrDefault()?.Feedback</h6>
                                 <h6 class="col-md-2">Done: @x.FirstOrDefault()?.FeedbackIc</h6>
                                 <h6 class="col-md-2">Category: @x.FirstOrDefault()?.Category</h6>
                                 <button type="button" class="btn btn-warning ml-auto" onclick="@(() => GetDetail((x.FirstOrDefault()?.Id).ToString()))">Details</button>
