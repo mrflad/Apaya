@@ -1971,26 +1971,43 @@ namespace SCDA.Services
 
             return dtDetails;
         }
-        internal DataTable GetHeaderBarangBermasalahDC(string idstatus, string toSiteId, string _conString)
+        internal DataTable GetHeaderBarangBermasalahDC(string _conString, string idstatus, string currentPage, string pageSize, string toSiteId)
         {
-            string tes = idstatus.ToString();
-            tes = tes.Replace("Rahasia", "");
-            DataTable data = new DataTable();
+            DataTable Data = new DataTable(); ;
             using (SqlConnection con = new SqlConnection(_conString))
             {
                 con.Open();
-                SqlCommand command = new SqlCommand("[Piditi].[GetHeaderSuggestBarsakDC]", con);
-                command.CommandType = CommandType.StoredProcedure;
-                command.CommandTimeout = 1000;
-                command.Parameters.AddWithValue("@DepartureSite", toSiteId);
-                command.Parameters.AddWithValue("@IdStatus", tes);
+                SqlCommand command = new SqlCommand();
 
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = command;
-                da.Fill(data);
-                con.Close();
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetHeaderSuggestBarsakDC]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@DepartureSite", toSiteId);
+                    command.Parameters.AddWithValue("@IdStatus", idstatus);
+                    command.Parameters.AddWithValue("@PageNumber", currentPage);
+                    command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
             }
-            return data;
+            return Data;
         }
         internal DataTable GetHeaderBarangBermasalah(string idstatus, string toSiteId, string _conString)
         {
@@ -2658,6 +2675,69 @@ namespace SCDA.Services
             return Data;
         }
 
+        internal DataTable GetTotalPagesForSuggestBarangRusakDC(string idstatus, string toSiteId, Int32 pageSize, string _conString)
+        {
+
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetTotalPagesForSuggestBarangRusakDC]", con);
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 1000;
+                command.Parameters.AddWithValue("@IdStatus", idstatus);
+                command.Parameters.AddWithValue("@ToSiteId", toSiteId);
+                command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
+
+        internal DataTable GetHeaderSuggestBarangRusakDCSearch(string _conString, string idstatus, string initial, string currentPage, string pageSize, Int32 toSiteId)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetHeaderSuggestBarangRusakDCSearch]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@DepartureSite", toSiteId);
+                    command.Parameters.AddWithValue("@IdStatus", idstatus);
+                    command.Parameters.AddWithValue("@Initial", initial);
+                    command.Parameters.AddWithValue("@PageNumber", currentPage);
+                    command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
     }
+
 
 }

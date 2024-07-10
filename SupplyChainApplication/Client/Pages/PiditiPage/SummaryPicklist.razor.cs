@@ -94,7 +94,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 acong.Data = new GetHeaderPicklistModel();
 
                 acong.locationid = Convert.ToInt32(loginService.activeUser.location);
-                acong.Data.IdStatus = 0;
+                acong.Data.IdStatus = 4;
                 acong.Data.PageNumber = fuelStockPageActive;
                 acong.Data.Condition = FilterData;
 

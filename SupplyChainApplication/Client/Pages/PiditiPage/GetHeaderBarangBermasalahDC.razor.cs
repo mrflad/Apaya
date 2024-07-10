@@ -1,11 +1,11 @@
 ﻿using Microsoft.AspNetCore.Components;
 using SupplyChainApplication.Shared.MainModel.Piditi;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using SupplyChainApplication.Client.Services.PiditiServices;
 using Microsoft.JSInterop;
 using SupplyChainApplication.Shared.DbModel;
-using System.Linq;
 
 namespace SupplyChainApplication.Client.Pages.PiditiPage
 {
@@ -20,11 +20,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         [Inject]
         public IJSRuntime JSRuntime { get; set; }
 
-        public List<GetHeaderBarangBermasalah> FileResult { get; set; }
-
+        public List<GetHeaderBarangBermasalah> FileResult { get; set; } = new List<GetHeaderBarangBermasalah>();
 
         private bool showMessageModal = false;
-
         private bool isRejectPopupVisible = false;
 
         public IEnumerable<IGrouping<string, GetHeaderBarangBermasalah>> groupedFileResults;
@@ -42,89 +40,207 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private bool isApprovedPopupVisible = false;
         private string reasonnya;
 
-        private List<HistoryInitialWithStatus> historyData;
+        private List<HistoryInitialWithStatus> historyData = new List<HistoryInitialWithStatus>();
         private bool isHistoryPopupVisible = false;
         public string token;
+
+        public List<GetHeaderBarangBermasalah> GetHeaderPicklistsToko { get; set; }
+
         private List<GetHeaderBarangBermasalah> selectedItems = new List<GetHeaderBarangBermasalah>();
+
+        private GetTotalPagesForPicklistToko totalnyass = new GetTotalPagesForPicklistToko { TotalPages = 1 };
+
         private int currentPage = 1;
         private int pageSize = 10;
-        private int _totalItems;
-        private int _totalPages;
+        private int totalPages;
 
         protected override async Task OnInitializedAsync()
         {
             token = sessionStorage.GetItem<string>("token");
-
             isLoading = true;
-            string tempurl = Base64Encode(iDStatus);
-            var result = await PiditiService.GetHeaderBarangBermasalahDC(iDStatus, loginService.activeUser.location, token);
-            if (result.isSuccess)
+
+            var updateModel = new GetHeaderBarangBermasalahDCModel
+            {
+                DepartureSite = loginService.activeUser.location,
+                IdStatus = iDStatus,
+                currentPage = currentPage.ToString(),
+                pageSize = pageSize.ToString()
+            };
+
+            QueryModel<GetHeaderBarangBermasalahDCModel> acong = new QueryModel<GetHeaderBarangBermasalahDCModel>
+            {
+                Data = updateModel,
+                locationid = Convert.ToInt32(loginService.activeUser.location)
+            };
+
+            var result = await PiditiService.GetHeaderBarangBermasalahDC(acong, token);
+
+            if (result.isSuccess && result.Data != null)
             {
                 FileResult = result.Data;
+                GetHeaderPicklistsToko = FileResult;
                 UpdateGroupedFileResults();
             }
+            else
+            {
+                FileResult = new List<GetHeaderBarangBermasalah>(); // Set to empty list if failed or null
+                groupedFileResults = Enumerable.Empty<IGrouping<string, GetHeaderBarangBermasalah>>(); // Initialize as empty collection
+            }
+
+            if (FileResult != null && FileResult.Any())
+            {
+                var totalPagesResult = await PiditiService.GetTotalPagesForSuggestBarangRusakDC(iDStatus, loginService.activeUser.location, pageSize, token);
+                if (totalPagesResult.isSuccess && totalPagesResult.Data != null && totalPagesResult.Data.Any())
+                {
+                    totalnyass = totalPagesResult.Data.First(); // Ambil total halaman dari server jika tersedia
+                }
+                else
+                {
+                    totalnyass = new GetTotalPagesForPicklistToko { TotalPages = totalPages }; // Gunakan perhitungan lokal jika gagal
+                }
+            }
+
             isLoading = false;
         }
 
-        private void NextPage()
-        {
-            if (CanNext)
-            {
-                currentPage++;
-                UpdateGroupedFileResults();
-            }
-        }
 
-        private void PrevPage()
+
+        private async Task GoToPreviousPage()
         {
-            if (CanPrev)
+            if (currentPage > 1)
             {
                 currentPage--;
-                UpdateGroupedFileResults();
+                await OnInitializedAsync();  // Muat data untuk halaman yang baru
             }
         }
 
-        private bool CanNext => currentPage < totalPages;
-        private bool CanPrev => currentPage > 1;
-
-        public int totalItems
+        private async Task GoToNextPage()
         {
-            get => _totalItems;
-            private set => _totalItems = value;
-        }
-
-        public int totalPages
-        {
-            get => _totalPages;
-            private set => _totalPages = value;
+            if (currentPage < totalnyass.TotalPages)
+            {
+                currentPage++;
+                await OnInitializedAsync();
+            }
         }
 
         private void UpdateGroupedFileResults()
         {
-            var filteredData = FileResult
-                .Where(item => item.IdStatus == 4 &&
-                               (item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true ||
-                                item.WaveNumber.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) ||
-                                item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true));
+            if (FileResult != null && FileResult.Any())
+            {
+                groupedFileResults = FileResult
+                    .GroupBy(x => x.Initial)
+                    .OrderByDescending(group => group.Max(x => x.AuditDateTime));
+            }
+            else
+            {
+                groupedFileResults = Enumerable.Empty<IGrouping<string, GetHeaderBarangBermasalah>>();
+            }
+        }
 
-            var sortedData = filteredData.OrderByDescending(x => x.IdHeaderPicklist);
 
-            var paginatedData = sortedData
-                .Skip((currentPage - 1) * pageSize)
-                .Take(pageSize)
+
+        private async Task HandleSearchInputAsync(ChangeEventArgs e)
+        {
+            SearchTerm = e.Value?.ToString();
+            currentPage = 1; // Reset currentPage ke 1 setiap kali pencarian
+
+            if (string.IsNullOrWhiteSpace(SearchTerm))
+            {
+                await OnInitializedAsync();
+            }
+            else
+            {
+                await UpdateGroupedFileResultsForSearch();
+            }
+
+            StateHasChanged();
+        }
+
+
+
+
+
+        private async Task UpdateGroupedFileResultsForSearch()
+        {
+            // Ambil total halaman untuk pencarian
+            var totalPagesResult = await PiditiService.GetTotalPagesForPicklistTokoSearch(iDStatus, loginService.activeUser.location, pageSize, SearchTerm, token);
+
+            if (totalPagesResult.isSuccess && totalPagesResult.Data != null && totalPagesResult.Data.Any())
+            {
+                var totalPagesFromServer = totalPagesResult.Data.First(); // Ambil total halaman dari server jika tersedia
+                totalnyass = totalPagesFromServer; // Update totalnyass dengan data dari server
+                totalPages = totalnyass.TotalPages; // Sesuaikan penggunaan properti dari objek yang diambil
+            }
+            else
+            {
+                totalnyass = new GetTotalPagesForPicklistToko { TotalPages = 1 }; // Gunakan perhitungan lokal jika gagal
+                totalPages = totalnyass.TotalPages;
+            }
+
+            // Buat model untuk pencarian
+            var searchModel = new QueryModel<GetHeaderBarangBermasalahDCModel>
+            {
+                Data = new GetHeaderBarangBermasalahDCModel
+                {
+                    DepartureSite = loginService.activeUser.location,
+                    IdStatus = iDStatus,
+                    currentPage = currentPage.ToString(),
+                    pageSize = pageSize.ToString()
+                },
+                locationid = Convert.ToInt32(loginService.activeUser.location)
+            };
+
+            var updateModel = new GetHeaderPicklistTokoModelSearch
+            {
+
+                IdStatus = iDStatus,
+                currentPage = currentPage.ToString(),
+                initial = SearchTerm,
+                pageSize = pageSize.ToString()
+            };
+
+            QueryModel<GetHeaderPicklistTokoModelSearch> acong = new QueryModel<GetHeaderPicklistTokoModelSearch>();
+            acong = new QueryModel<GetHeaderPicklistTokoModelSearch>();
+            acong.Data = new GetHeaderPicklistTokoModelSearch();
+            acong.Data = updateModel;
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+            // Lakukan pencarian berdasarkan model
+            var result = await PiditiService.GetHeaderSuggestBarangRusakDCSearch(acong, token);
+
+            if (result.isSuccess && result.Data != null)
+            {
+                FileResult = result.Data
+                    .Where(item => item.IdStatus == 4 &&
+                                   (item.Initial?.Contains(SearchTerm) == true ||
+                                    item.WaveNumber.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) ||
+                                    item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true))
+                    .ToList();
+            }
+            else
+            {
+                FileResult = new List<GetHeaderBarangBermasalah>(); // Set ke list kosong jika pencarian gagal
+            }
+
+            var pagedData = FileResult
                 .GroupBy(x => x.Initial)
                 .OrderByDescending(group => group.Max(x => x.IdHeaderPicklist));
 
-            groupedFileResults = paginatedData;
+            groupedFileResults = pagedData;
+        }
 
-            totalItems = filteredData.Count();
-            totalPages = (int)Math.Ceiling((decimal)totalItems / pageSize);
+
+
+        private static string Base64Encode(string plainText)
+        {
+            var plainTextBytes = System.Text.Encoding.UTF8.GetBytes(plainText);
+            return Convert.ToBase64String(plainTextBytes);
         }
 
         public async Task NavigateToDetailBarsak(string initial, string nomorBA, string toSiteId)
         {
             string tempurl = Base64Encode($"{loginService.activeUser.location};{initial};{nomorBA};{toSiteId}");
-          
+
             NavigationManager.NavigateTo($"/DetailSuggestBADC/{tempurl}");
 
             var updateModel = new AllApprovedModelcs
@@ -154,14 +270,6 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
-        private static string Base64Encode(string plainText)
-        {
-            var plainTextBytes = System.Text.Encoding.UTF8.GetBytes(plainText);
-            return Convert.ToBase64String(plainTextBytes);
-        }
-
-        private bool IsAnySelectedBalanced => FileResult.Any(x => selectedIds.Contains(x.IdHeaderPicklist));
-
         private string GetRowStyle(IGrouping<string, GetHeaderBarangBermasalah> group)
         {
             var item = group.FirstOrDefault(); // Mengambil item pertama dari grup
@@ -182,5 +290,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
             return "background-color: transparent;";
         }
+
+
     }
 }

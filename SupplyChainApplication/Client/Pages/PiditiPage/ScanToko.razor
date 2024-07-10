@@ -57,6 +57,13 @@
                         <button class="btn btn-danger" @onclick="ClearBarcode">Delete</button>
                     }
                 </div>
+
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <div class="alert alert-warning">
+                        @errorMessage
+                    </div>
+                }
             </div>
 
             @if (IsCheckboxChecked)
@@ -99,14 +106,18 @@
                                         <input type="date" class="form-control" id="tanggalPilih" placeholder="Kadaluarsa" @bind="tanggalPilihan" />
                                     </div>
 
+                                  
+
+
                                     <div class="col-md-6">
                                         <label for="keterangan" class="form-label">Keterangan</label>
                                         <select class="form-control" id="keterangan" @onchange="@(e => HandleChangeBarcode(e, itembarcode))">
-                                            <option value="barangnormal" selected disabled>Pilih Keterangan</option>
-                                            <option value="barangcacat" selected="@(itembarcode.Keterangan == "barangcacat" ? "selected" : null)">Barang Cacat</option>
-                                            <option value="barangKurang" selected="@(itembarcode.Keterangan == "barangKurang" ? "selected" : null)">Barang Rusak</option>
+                                            <option value="" selected="@(string.IsNullOrEmpty(itembarcode.Keterangan))" disabled>Pilih Keterangan</option>
+                                            <option value="barangcacat" selected="@(itembarcode.Keterangan == "barangcacat")">Barang Cacat</option>
+                                            <option value="barangKurang" selected="@(itembarcode.Keterangan == "barangKurang")">Barang Rusak</option>
                                         </select>
                                     </div>
+
                                 </form>
                             </div>
                         </div>
@@ -194,11 +205,14 @@
                                     <div class="col-md-6">
                                         <label for="keterangan" class="form-label">Keterangan</label>
                                         <select class="form-control" id="keterangan" @onchange="@(e => HandleChange(e, item))">
-                                            <option value="barangnormal" selected disabled>Pilih Keterangan</option>
-                                            <option value="barangcacat" selected="@(item.Keterangan == "barangcacat" ? "selected" : null)">Barang Cacat</option>
-                                            <option value="barangKurang" selected="@(item.Keterangan == "barangKurang" ? "selected" : null)">Barang Rusak</option>
+                                            <option value="barangnormal" selected="@(string.IsNullOrEmpty(item.Keterangan) || item.Keterangan == "barangnormal")" disabled>Pilih Keterangan</option>
+                                            <option value="barangcacat" selected="@(item.Keterangan == "barangcacat")">Barang Cacat</option>
+                                            <option value="barangKurang" selected="@(item.Keterangan == "barangKurang")">Barang Rusak</option>
                                         </select>
                                     </div>
+
+
+
                                 </form>
 
 
@@ -233,11 +247,6 @@
         </div>
     </div>
 
-    @if (!string.IsNullOrEmpty(errorMessage))
-    {
-        <div class="alert alert-warning">
-            @errorMessage
-        </div>
-    }
+    
 </div>
 

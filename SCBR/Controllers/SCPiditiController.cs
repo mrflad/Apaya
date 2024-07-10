@@ -2387,42 +2387,48 @@ namespace SCBR.Controllers
 
             return actionResult;
         }
-        [HttpGet("GetHeaderBarangBermasalahDC/{idstatus}/{toSiteId}")]
-        public async Task<IActionResult> GetHeaderBarangBermasalahDC(string idstatus, string toSiteId)
+        [HttpPost("GetHeaderBarangBermasalahDC")]
+        public async Task<IActionResult> GetHeaderBarangBermasalahDC(QueryModel<GetHeaderBarangBermasalahDCModel> data)
         {
             ResultModel<List<GetHeaderBarangBermasalah>> res = new ResultModel<List<GetHeaderBarangBermasalah>>();
-            IActionResult actionResult;
+            IActionResult actionResult = null;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<GetHeaderBarangBermasalah>>>($"api/PiditiDA/GetHeaderBarangBermasalahDC/{idstatus}/{toSiteId}");
+                var result = await _http.PostAsJsonAsync<QueryModel<GetHeaderBarangBermasalahDCModel>>($"api/PiditiDA/GetHeaderBarangBermasalahDC", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<GetHeaderBarangBermasalah>>>();
 
-                if (result.isSuccess && result.Data != null && result.Data.Any())
+                if (respBody.isSuccess)
                 {
+                    res.Data = respBody.Data;
 
-                    res.Data = result.Data;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
                 }
                 else
                 {
-                    res.Data = new List<GetHeaderBarangBermasalah>(); // Mengembalikan list kosong
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
                 }
 
-                res.isSuccess = result.isSuccess;
-                res.ErrorCode = result.ErrorCode;
-                res.ErrorMessage = result.ErrorMessage;
-
-                actionResult = Ok(res);
             }
             catch (Exception ex)
             {
-                res.Data = new List<GetHeaderBarangBermasalah>(); // Mengembalikan list kosong
+                res.Data = null;
                 res.isSuccess = false;
                 res.ErrorCode = "99";
                 res.ErrorMessage = ex.Message;
 
                 actionResult = BadRequest(res);
             }
-
             return actionResult;
         }
         [HttpGet("GetDetailSuggestBarangRusak/{departureSite}/{initials}")]
@@ -3141,6 +3147,90 @@ namespace SCBR.Controllers
                     res.isSuccess = false;
                     res.ErrorCode = "99";
                     res.ErrorMessage = "gagal";
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpGet("GetTotalPagesForSuggestBarangRusakDC/{idstatus}/{toSiteId}/{pageSize}")]
+        public async Task<IActionResult> GetTotalPagesForSuggestBarangRusakDC(string idstatus, string toSiteId, Int32 pageSize)
+        {
+            ResultModel<List<GetTotalPagesForPicklistToko>> res = new ResultModel<List<GetTotalPagesForPicklistToko>>();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<GetTotalPagesForPicklistToko>>>($"api/PiditiDA/GetTotalPagesForSuggestBarangRusakDC/{idstatus}/{toSiteId}/{pageSize}");
+
+                if (result.isSuccess && result.Data != null && result.Data.Any())
+                {
+
+                    res.Data = result.Data;
+                }
+                else
+                {
+                    res.Data = new List<GetTotalPagesForPicklistToko>(); // Mengembalikan list kosong
+                }
+
+                res.isSuccess = result.isSuccess;
+                res.ErrorCode = result.ErrorCode;
+                res.ErrorMessage = result.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = new List<GetTotalPagesForPicklistToko>(); // Mengembalikan list kosong
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+
+        [HttpPost("GetHeaderSuggestBarangRusakDCSearch")]
+        public async Task<IActionResult> GetHeaderSuggestBarangRusakDCSearch(QueryModel<GetHeaderPicklistTokoModelSearch> data)
+        {
+            ResultModel<List<GetHeaderBarangBermasalah>> res = new ResultModel<List<GetHeaderBarangBermasalah>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<GetHeaderPicklistTokoModelSearch>>($"api/PiditiDA/GetHeaderSuggestBarangRusakDCSearch", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<GetHeaderBarangBermasalah>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }

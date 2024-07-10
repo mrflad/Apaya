@@ -172,25 +172,28 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
             if (result.isSuccess)
             {
-                DetailDataSugestBarangRusakToko = result.Data.Select(x => new SugestBarangRusakToko()
-                {
-                    Initial = x.Initial,
-                    WaveNumber = x.WaveNumber,
-                    ShipmentId = x.ShipmentId,
-                    ItemNo = x.ItemNo,
-                    Description = x.Description,
-                    Lottable2 = x.Lottable2,
-                    UOM = x.UOM,
-                    BARANGBERMASALAH = x.BARANGBERMASALAH,
-                    KeteranganBarang = x.KeteranganBarang,
-                    Decision = "Terima"
-                }).ToList();
+                DetailDataSugestBarangRusakToko = result.Data
+                    .OrderBy(x => x.Lottable2)  // Menambahkan pengurutan berdasarkan ItemNo
+                    .Select(x => new SugestBarangRusakToko()
+                    {
+                        Initial = x.Initial,
+                        WaveNumber = x.WaveNumber,
+                        ShipmentId = x.ShipmentId,
+                        ItemNo = x.ItemNo,
+                        Description = x.Description,
+                        Lottable2 = x.Lottable2,
+                        UOM = x.UOM,
+                        BARANGBERMASALAH = x.BARANGBERMASALAH,
+                        KeteranganBarang = x.KeteranganBarang,
+                        Decision = "Terima"
+                    }).ToList();
 
                 IsDetailSugestBarangRusakToko = true;
             }
 
             isLoading = false; // Menambahkan ini untuk menonaktifkan progress bar
         }
+
 
 
         private Dictionary<string, object> GetAttributes(SugestBarangRusakToko item)
