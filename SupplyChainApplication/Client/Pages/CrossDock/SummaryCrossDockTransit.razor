@@ -35,6 +35,8 @@
                     <option value="Pengirim">Pengirim</option>
                     <option value="Tujuan">Tujuan</option>
                     <option value="Status">Status</option>
+                    <option value="SuratJalan">Surat Jalan</option>
+                    <option value="NoTR">No TR</option>
                 </select>
             </div>
             <input type="text" class="form-control" aria-label="Text input with dropdown button" @bind-value="advFilter.value">
@@ -82,7 +84,9 @@
                     <td>@data.FromSiteName.ToString()</td>
                     <td>@data.VendorName.ToString()</td>
                     <td>@data.ToSiteName.ToString()</td>
-                    <td>@data.NoLMVendor.ToString()</td>
+                    <td>
+                        <a data-toggle="modal" data-target="#incidentAccidentPreviewModalTR" @onclick="@(() => GetTR(data.Id, data.FromSiteId))" class="btn btn-link">@data.NoLMVendor.ToString()</a>
+                    </td>
                     <td class="text-center">
                         <a data-toggle="modal" data-target="#incidentAccidentPreviewModalTrackingStatus" @onclick="@(() => GetTrackingStatus(data.Id, data.FromSiteId))" class="btn btn-link">@data.StatusName.ToString()</a>
                     </td>
@@ -184,6 +188,46 @@
         </div>
     </div>
 </div>
+
+ <div id="incidentAccidentPreviewModalTR" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Surat Jalan Details..</h5>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped ">
+                            <thead>
+                                <tr class="align-text-top">
+                                    <th>No TR</th>
+                                    <th>Item No</th>
+                                    <th>Item Name</th>
+                                    <th style="text-align:right">Qty</th>
+                                    <th style="text-align:right">Cost Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var data in TR)
+                                {
+                                    <tr>
+                                        <td>@data.NoTR</td>
+                                        <td>@data.ItemNo</td>
+                                        <td>@data.Description</td>
+                                        <td style="text-align:right">@data.Qty.ToString()</td>
+                                        <td style="text-align:right">@data.CostAmount.ToString("N2")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
 }
 else
 {

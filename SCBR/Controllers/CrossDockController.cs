@@ -184,14 +184,13 @@ namespace SCBR.Controllers
 
             try
             {
-
                 QueryModel<CrossDockInbondDetail> val = new QueryModel<CrossDockInbondDetail>();
                 val.Data = new CrossDockInbondDetail();
-                val.Data.CrossDockHeaderId = data.Data.CrossDockHeaderTransit.Id;
+                val.Data.Id = data.Data.CrossDockHeaderTransit.CrossDockInbondDetailId;
                 val.Data.FromSiteId = data.Data.CrossDockHeaderTransit.FromSiteId;
                 val.Data.SourceSiteId = data.Data.CrossDockHeaderTransit.ToSiteId;
 
-                var CheckData = await _http.PostAsJsonAsync<QueryModel<CrossDockInbondDetail>>($"api/CrossDockDA/GetCrossDockTransitInbondDetailByCrossDockID", val);
+                var CheckData = await _http.PostAsJsonAsync<QueryModel<CrossDockInbondDetail>>($"api/CrossDockDA/GetCrossDockTransitInboundDetail", val);
                 var CheckDataVal = await CheckData.Content.ReadFromJsonAsync<ResultModel<List<CrossDockOutbondDetail>>>();
 
                 if (CheckDataVal.Data == null || CheckDataVal.Data.Count() == 0 || CheckDataVal.Data.Any(x => x.IdStatus == 11) == false )
@@ -256,11 +255,11 @@ namespace SCBR.Controllers
 
                 QueryModel<CrossDockInbondDetail> val = new QueryModel<CrossDockInbondDetail>();
                 val.Data = new CrossDockInbondDetail();
-                val.Data.CrossDockHeaderId = data.Data.CrossDockHeaderTransit.Id;
+                val.Data.Id = data.Data.CrossDockHeaderTransit.CrossDockInbondDetailId;
                 val.Data.FromSiteId = data.Data.CrossDockHeaderTransit.FromSiteId;
                 val.Data.SourceSiteId = data.Data.CrossDockHeaderTransit.ToSiteId;
 
-                var CheckData = await _http.PostAsJsonAsync<QueryModel<CrossDockInbondDetail>>($"api/CrossDockDA/GetCrossDockTransitOutbondDetailByCrossDockID", val);
+                var CheckData = await _http.PostAsJsonAsync<QueryModel<CrossDockInbondDetail>>($"api/CrossDockDA/GetCrossDockTransitOutbondDetail", val);
                 var CheckDataVal = await CheckData.Content.ReadFromJsonAsync<ResultModel<List<CrossDockOutbondDetail>>>();
 
                 if (CheckDataVal.Data == null || CheckDataVal.Data.Count() == 0 || CheckDataVal.Data.Any(x => x.IdStatus == 11) == false)
@@ -1465,6 +1464,96 @@ namespace SCBR.Controllers
                     actionResult = Ok(res);
                 }
 
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("GetCrossDockSummary")]
+        public async Task<IActionResult> GetCrossDockSummary(QueryModel<CrossDockHeaderData> data)
+        {
+            ResultModel<List<CrossDockHeader>> res = new ResultModel<List<CrossDockHeader>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<CrossDockHeaderData>>($"api/CrossDockDA/GetCrossDockSummary", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<CrossDockHeader>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("GetCrossDockSummaryTotalRow")]
+        public async Task<IActionResult> GetCrossDockSummaryTotalRow(QueryModel<CrossDockHeaderData> data)
+        {
+            ResultModel<int?> res = new ResultModel<int?>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<CrossDockHeaderData>>($"api/CrossDockDA/GetCrossDockSummaryTotalRow", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<int?>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
 
             }
             catch (Exception ex)

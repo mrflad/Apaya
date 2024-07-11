@@ -1201,6 +1201,78 @@ namespace SCDA.Services
             return Data;
         }
 
+        internal DataTable GetCrossDockTransitInboundDetail(string _conString, CrossDockInbondDetail CrossDockInbondDetail)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[CrossDock].[GetCrossDockTransitInboundDetail]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@CrossDockInbondDetailId", CrossDockInbondDetail.Id);
+                    command.Parameters.AddWithValue("@FromSite", CrossDockInbondDetail.FromSiteId);
+                    command.Parameters.AddWithValue("@IdSite", CrossDockInbondDetail.SourceSiteId);
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
+        internal DataTable GetCrossDockTransitOutbondDetail(string _conString, CrossDockInbondDetail CrossDockInbondDetail)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[CrossDock].[GetCrossDockTransitOutbondDetail]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@CrossDockInbondDetailId", CrossDockInbondDetail.Id);
+                    command.Parameters.AddWithValue("@FromSite", CrossDockInbondDetail.FromSiteId);
+                    command.Parameters.AddWithValue("@IdSite", CrossDockInbondDetail.SourceSiteId);
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
         internal DataTable GetCrossDockTransitOutbondDetailByCrossDockID(string _conString, CrossDockInbondDetail CrossDockInbondDetail)
         {
             DataTable Data = new DataTable(); ;
@@ -1305,9 +1377,83 @@ namespace SCDA.Services
             return Data;
         }
 
+        internal DataTable GetCrossDockSummary(string _conString, CrossDockHeaderData CrossDockHeaderData, int RowsOfPage)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[CrossDock].[GetCrossDockSummary]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@IdSite", CrossDockHeaderData.CrossDockHeader.FromSiteId);
+                    command.Parameters.AddWithValue("@PageNumber", CrossDockHeaderData.PageNumber);
+                    command.Parameters.AddWithValue("@RowsOfPage", RowsOfPage);
+                    command.Parameters.AddWithValue("@Condition", CrossDockHeaderData.Condition);
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
+        internal DataTable GetCrossDockSummaryTotalRow(string _conString, CrossDockHeaderData CrossDockHeaderData, int RowsOfPage)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[CrossDock].[GetCrossDockSummaryTotalRow]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@IdSite", CrossDockHeaderData.CrossDockHeader.FromSiteId);
+                    command.Parameters.AddWithValue("@RowsOfPage", RowsOfPage);
+                    command.Parameters.AddWithValue("@Condition", CrossDockHeaderData.Condition);
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
         #endregion
 
 
 
     }
+
 }
