@@ -121,6 +121,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private void ClearBarcode()
         {
             Barcode = string.Empty;
+            errorMessage = string.Empty;
         }
 
         private void DeleteItem(ItemDetailsToko item)
@@ -128,7 +129,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             if (item != null)
             {
                 itemDetailssss.Remove(item);
+                
             }
+            
         }
 
         private HashSet<string> processedItemNos = new HashSet<string>();
@@ -184,118 +187,77 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 if (long.TryParse(Barcode, out long barcodeValue))
                 {
-
                     var barcodescan = new ItemDetailsTokoModel
                     {
                         Barcodes = Barcode,
                         NoKoli = NoKoli,
-
                     };
 
-                    QueryModel<ItemDetailsTokoModel> acong = new QueryModel<ItemDetailsTokoModel>();
-                    acong = new QueryModel<ItemDetailsTokoModel>();
-                    acong.Data = new ItemDetailsTokoModel();
-                    acong.Data = barcodescan;
-                    acong.locationid = Convert.ToInt32(loginService.activeUser.location);
-
+                    QueryModel<ItemDetailsTokoModel> acong = new QueryModel<ItemDetailsTokoModel>
+                    {
+                        Data = barcodescan,
+                        locationid = Convert.ToInt32(loginService.activeUser.location)
+                    };
 
                     var result = await PiditiService.GetItemDetailsToko(acong, token);
-
-
-
-
 
                     if (result.isSuccess && result.Data != null && result.Data.Any())
                     {
                         Barcode = string.Empty;
+                        message = string.Empty;
                         foreach (var item in result.Data)
                         {
-
                             TempLotables dataLot = new TempLotables
                             {
                                 itemNo = item.ItemNo,
                                 Lottable = item.Lottable2
                             };
 
-
                             if (!DataLottables.Any(dl => dl.itemNo == dataLot.itemNo && dl.Lottable == dataLot.Lottable))
                             {
                                 DataLottables.Add(dataLot);
                             }
 
-
                             if (!processedItemNos.Contains(item.ItemNo))
                             {
                                 if (DataLottables.Any(x => x.itemNo.Equals(item.ItemNo)))
                                 {
-                                    if (HasLottabless(item.ItemNo))
+                                    var newItem = new ItemDetailsToko()
                                     {
-                                        itemDetailssss.Insert(0, new ItemDetailsToko()
-                                        {
-                                            ItemNo = item.ItemNo,
-                                            Description = item.Description,
-                                            UOM = item.UOM,
-                                            Qty = item.Qty,
-                                            NoKoli = item.NoKoli,
-                                            Initial = item.Initial,
-                                            Lottable2 = "lottablesss",
+                                        ItemNo = item.ItemNo,
+                                        Description = item.Description,
+                                        UOM = item.UOM,
+                                        Qty = item.Qty,
+                                        NoKoli = item.NoKoli,
+                                        Initial = item.Initial,
+                                        Lottable2 = HasLottabless(item.ItemNo) ? "lottablesss" : "",
+                                        Keterangan = "barangnormal", // Set Keterangan to "barangnormal"
+                                        Remark = "keteranganLottable"
+                                    };
 
-                                            Keterangan = "barangnormal",
-                                            Remark = "keteranganLottable"
-                                        });
-                                    }
-                                    else
-                                    {
-                                        itemDetailssss.Insert(0, new ItemDetailsToko()
-                                        {
-                                            ItemNo = item.ItemNo,
-                                            Description = item.Description,
-                                            UOM = item.UOM,
-                                            Qty = item.Qty,
-                                            NoKoli = item.NoKoli,
-                                            Initial = item.Initial,
-                                            Lottable2 = "",
-
-                                            Keterangan = "barangnormal",
-                                            Remark = "keteranganLottable"
-                                        });
-                                    }
-
-
+                                    itemDetailssss.Insert(0, newItem);
+                                    processedItemNos.Add(item.ItemNo);
                                 }
-                                //if (HasLottable(item.ItemNo))
-                                //{
-
-                                //    item.Lottable2 = "lottablesss";
-                                //}
-
-                                //itemDetails.Add(item);
-                                processedItemNos.Add(item.ItemNo);
                             }
                         }
-
-
-
                     }
                     else
                     {
-                        errorMessage = "Data tidak ditemukan: " + result.ErrorMessage;
-
+                        errorMessage = "Data tidak ditemukan. ";
                     }
                 }
                 else
                 {
                     errorMessage = "Barcode tidak valid.";
-
                 }
             }
             else
             {
                 errorMessage = "Barcode atau Initial tidak valid.";
-
             }
             StateHasChanged();
         }
+
 
         private async Task RefreshNoKoli()
         {
@@ -337,7 +299,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 }
                 else
                 {
-                    errorMessage = "Data tidak ditemukan: " + result.ErrorMessage;
+                    errorMessage = "Data tidak ditemukan " ;
                     getDataByNoKoli.Clear();
 
                 }
@@ -365,7 +327,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 }
                 else
                 {
-                    errorMessage = "Data tidak ditemukan: " + result.ErrorMessage;
+                    errorMessage = "Data tidak ditemukan";
                 }
             }
             else

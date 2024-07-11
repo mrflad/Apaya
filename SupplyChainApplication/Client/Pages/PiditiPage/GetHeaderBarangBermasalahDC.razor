@@ -126,56 +126,57 @@
     {
     <h6>Outstanding Barang Bermasalah</h6>
 
-        <div class="row search-input">
-            <div class="col-md-4 ms-auto">
-            <input type="text" class="form-control" placeholder="Search..." @bind="SearchTerm" @bind:event="oninput" />
+        <div class="row">
+            <div class="col-md-4 ms-auto mb-3">
+                <input type="text" class="form-control" placeholder="Search..." value="@SearchTerm" @oninput="HandleSearchInputAsync" />
+            </div>
         </div>
-    </div>
+   
 
         <div class="table-responsive">
             <table class="table table-striped table-bordered table-hover">
             <thead>
-                <tr>
-                    <th scope="col">Nomor Berita Acara</th>
-                    <th scope="col">Initial</th>
-                    <th scope="col">Wave Number</th>
-                    <th scope="col">From Site</th>
-                    <th scope="col">Status</th>
-                    <th scope="col" class="text-center">Action</th>
-                </tr>
+                    <tr>
+                        <th scope="col">Nomor Berita Acara</th>
+                        <th scope="col">Initial</th>
+                        <th scope="col">Wave Number</th>
+                        <th scope="col">From Site</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-center">Action</th>
+                    </tr>
             </thead>
-            <tbody>
-                @if (groupedFileResults != null && groupedFileResults.Any())
-                {
-                    @foreach (var group in groupedFileResults)
+                <tbody>
+                    @if (groupedFileResults != null && groupedFileResults.Any())
                     {
-                        <tr style="@GetRowStyle(group)">
-                            <td>@group.FirstOrDefault()?.NomorBA</td>
-                            <td>@group.Key</td>
-                            <td>@string.Join(", ", group.Select(x => x.WaveNumber).Distinct())</td>
-                            <td>@group.FirstOrDefault()?.ToSiteId</td>
-                            <td hidden>@group.FirstOrDefault()?.IdStatus</td>
-                            <td>@group.FirstOrDefault()?.StatusName</td>
-                            <td class="text-center">
-                                <button class="btn btn-warning" @onclick="() => NavigateToDetailBarsak(group.Key, group.FirstOrDefault()?.NomorBA, group.FirstOrDefault()?.ToSiteId)">Detail</button>
+                        @foreach (var group in groupedFileResults)
+                        {
+                            <tr style="@GetRowStyle(group)">
+                                <td>@group.FirstOrDefault()?.NomorBA</td>
+                                <td>@group.Key</td>
+                                <td>@string.Join(", ", group.Select(x => x.WaveNumber).Distinct())</td>
+                                <td>@group.FirstOrDefault()?.ToSiteId</td>
+                                <td hidden>@group.FirstOrDefault()?.IdStatus</td>
+                                <td>@group.FirstOrDefault()?.StatusName</td>
+                                <td class="text-center">
+                                    <button class="btn btn-warning" @onclick="() => NavigateToDetailBarsak(group.Key, group.FirstOrDefault()?.NomorBA, group.FirstOrDefault()?.ToSiteId)">Detail</button>
 
 
-                            </td>
+                                </td>
 
-                        </tr>
+                            </tr>
+                        }
                     }
-                }
-                else
-                {
-                    <tr><td colspan="6" class="text-center">Tidak ada data</td></tr>
-                }
-            </tbody>
+                    else
+                    {
+                        <tr><td colspan="6" class="text-center">Tidak ada data</td></tr>
+                    }
+                </tbody>
         </table>
     </div>
-        <div class="pagination">
-        <button class="btn btn-secondary" @onclick="PrevPage" disabled="@(!CanPrev)">Previous</button>
-        <span>Page @currentPage of @totalPages</span>
-        <button class="btn btn-secondary" @onclick="NextPage" disabled="@(!CanNext)">Next</button>
-    </div>
+        <div class="paging-controls">
+            <button class="btn btn-secondary" @onclick="GoToPreviousPage" disabled="@(currentPage <= 1)">Back</button>
+            <span>Page @currentPage of @(totalnyass?.TotalPages ?? 0)</span>
+            <button class="btn btn-primary" @onclick="GoToNextPage" disabled="@(currentPage >= (totalnyass?.TotalPages ?? 0))">Next</button>
+        </div>
 }
 </div>
