@@ -599,21 +599,6 @@ namespace SCBR.Services
                 }
             }
 
-            // Ensure the signature section is placed correctly after the table
-            int signatureYFinal = currentY + 50;
-            int signatureWidthFinal = (int)(page.Width - 2 * x) / 4;
-            int signatureSpaceFinal = 20; // Or use 50 for larger space
-            int signatureXAdjustmentFinal = 150; // Additional space to the right
-            int signatureXFinal = x + numberColumnWidth + noKoliColumnWidth + kosongColumnWidth + signatureXAdjustmentFinal;
-            int signatureHeightFinal = 60;
-            string[] labelsFinal = { "Di Buat Oleh", "Diperiksa Oleh", "Disaksikan Oleh", "Penerima" };
-
-            for (int i = 0; i < labelsFinal.Length; i++)
-            {
-                gfx.DrawRectangle(XPens.Black, signatureXFinal, signatureYFinal + i * (signatureHeightFinal + signatureSpaceFinal), signatureWidthFinal, signatureHeightFinal);
-                gfx.DrawString(labelsFinal[i], font, XBrushes.Black, new XRect(signatureXFinal + 2, signatureYFinal + i * (signatureHeightFinal + signatureSpaceFinal) - 15, signatureWidthFinal, 15), XStringFormats.TopLeft);
-            }
-
             using (MemoryStream stream = new MemoryStream())
             {
                 document.Save(stream, false);
