@@ -7,7 +7,7 @@ using System.Data;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
-
+using System.Text;
 
 namespace SCBR.Services
 {
@@ -488,6 +488,7 @@ namespace SCBR.Services
             int startY = 0;
             int pageHeight = 0;
             int currentY = 0;
+            int maxLineWidth = 500; // Adjust this to match the width available for text
 
             void CreateNewPage()
             {
@@ -526,6 +527,40 @@ namespace SCBR.Services
                 }
             }
 
+            void DrawWrappedText(string text, int maxWidth, ref int yPos)
+            {
+                int lineHeight = 20;
+                string[] words = text.Split(' ');
+                StringBuilder line = new StringBuilder();
+                foreach (string word in words)
+                {
+                    string testLine = line.Length == 0 ? word : line + " " + word;
+                    XSize size = gfx.MeasureString(testLine, font);
+                    if (size.Width > maxWidth)
+                    {
+                        gfx.DrawString(line.ToString(), font, XBrushes.Black, new XRect(x, yPos, page.Width, lineHeight), XStringFormats.TopLeft);
+                        line.Clear();
+                        line.Append(word);
+                        yPos += lineHeight;
+
+                        if (yPos + lineHeight > pageHeight - 60)
+                        {
+                            CreateNewPage();
+                            yPos = startY;
+                        }
+                    }
+                    else
+                    {
+                        line.Append(line.Length == 0 ? word : " " + word);
+                    }
+                }
+                if (line.Length > 0)
+                {
+                    gfx.DrawString(line.ToString(), font, XBrushes.Black, new XRect(x, yPos, page.Width, lineHeight), XStringFormats.TopLeft);
+                    yPos += lineHeight;
+                }
+            }
+
             CreateNewPage();  // Create the first page immediately
 
             HashSet<string> displayedWaveNumbers = new HashSet<string>();
@@ -541,9 +576,8 @@ namespace SCBR.Services
                 string waveNumber = dr["WaveNumber"].ToString();
                 if (!displayedWaveNumbers.Contains(waveNumber))
                 {
-                    gfx.DrawString($"Wave Number: {waveNumber}", font, XBrushes.Black, new XRect(x, currentY, page.Width, 20), XStringFormats.TopLeft);
+                    DrawWrappedText($"Wave Number: {waveNumber}", maxLineWidth, ref currentY);
                     displayedWaveNumbers.Add(waveNumber);
-                    currentY += 20;
                 }
 
                 string[] noKolis = dr["NoKoli"].ToString().Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
@@ -565,6 +599,21 @@ namespace SCBR.Services
                 }
             }
 
+            // Ensure the signature section is placed correctly after the table
+            int signatureYFinal = currentY + 50;
+            int signatureWidthFinal = (int)(page.Width - 2 * x) / 4;
+            int signatureSpaceFinal = 20; // Or use 50 for larger space
+            int signatureXAdjustmentFinal = 150; // Additional space to the right
+            int signatureXFinal = x + numberColumnWidth + noKoliColumnWidth + kosongColumnWidth + signatureXAdjustmentFinal;
+            int signatureHeightFinal = 60;
+            string[] labelsFinal = { "Di Buat Oleh", "Diperiksa Oleh", "Disaksikan Oleh", "Penerima" };
+
+            for (int i = 0; i < labelsFinal.Length; i++)
+            {
+                gfx.DrawRectangle(XPens.Black, signatureXFinal, signatureYFinal + i * (signatureHeightFinal + signatureSpaceFinal), signatureWidthFinal, signatureHeightFinal);
+                gfx.DrawString(labelsFinal[i], font, XBrushes.Black, new XRect(signatureXFinal + 2, signatureYFinal + i * (signatureHeightFinal + signatureSpaceFinal) - 15, signatureWidthFinal, 15), XStringFormats.TopLeft);
+            }
+
             using (MemoryStream stream = new MemoryStream())
             {
                 document.Save(stream, false);
@@ -573,6 +622,7 @@ namespace SCBR.Services
 
             return result;
         }
+
 
 
 
