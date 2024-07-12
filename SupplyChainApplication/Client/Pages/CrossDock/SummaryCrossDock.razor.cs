@@ -15,6 +15,7 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
         // public List<ImportTracking> StatusResult = new List<ImportTracking>();
         private List<fundReturnFilterValue> advanceFilter = new();
         List<CrossDockHeaderTracking> CrossDockHeaderTracking = new List<CrossDockHeaderTracking>();
+        List<CrossDockHeaderTR> TR = new List<CrossDockHeaderTR>();
 
 
         public string? alertMessage;
@@ -70,7 +71,7 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
                 CrossDockHeaderData.Data.CrossDockHeader.IdStatus = 0;
                 CrossDockHeaderData.Data.Condition = filter;
 
-                var restRow = await CrossDockServices.GetCrossDockHeaderTotalRow(loginService.activeUser.token, CrossDockHeaderData);
+                var restRow = await CrossDockServices.GetCrossDockSummaryTotalRow(loginService.activeUser.token, CrossDockHeaderData);
                 fuelStockNumberofPages = restRow.Data;
             }
             catch (Exception ex)
@@ -93,7 +94,7 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
             CrossDockHeaderData.Data.PageNumber = PageNumber;
             CrossDockHeaderData.Data.Condition = filter;
 
-            var data = await CrossDockServices.GetCrossDockHeader(loginService.activeUser.token, CrossDockHeaderData);
+            var data = await CrossDockServices.GetCrossDockSummary(loginService.activeUser.token, CrossDockHeaderData);
             if (data.Data != null)
             {
                 FileResult = data.Data;
@@ -201,6 +202,28 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
             }
         }
 
+        private async Task GetTR(int Id, string FromSiteId)
+        {
+            try
+            {
+                TR.Clear();
+                QueryModel<CrossDockHeaderData> dataDetail = new QueryModel<CrossDockHeaderData>();
+                dataDetail.Data = new CrossDockHeaderData();
+                dataDetail.Data.CrossDockHeader.Id = Id;
+                dataDetail.Data.CrossDockHeader.FromSiteId = FromSiteId;
+
+                var result = await CrossDockServices.GetCrossDockHeaderTR(loginService.activeUser.token, dataDetail);
+                if (result.Data != null)
+                {
+                    TR = result.Data;
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.ToString();
+            }
+        }
+
         private void ShowModal()
         {
             showModal = true;
@@ -231,27 +254,35 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
                 {
                     if (fil.type.Equals("IdSystem"))
                     {
-                        compileCond += $"cdh.IdCode LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                        compileCond += $"chd.IdCode LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                     }
                     else if (fil.type.Equals("Tanggal Pembuatan"))
                     {
-                        compileCond += $"cdh.CreateDate LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                        compileCond += $"chd.CreateDate LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                     }
                     else if (fil.type.Equals("Penerima"))
                     {
-                        compileCond += $"cdh.FromSiteName LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                        compileCond += $"chd.FromSiteName LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                     }
                     else if (fil.type.Equals("Pengirim"))
                     {
-                        compileCond += $"cdh.VendorName LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                        compileCond += $"chd.VendorName LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                     }
                     else if (fil.type.Equals("Tujuan"))
                     {
-                        compileCond += $"cdh.ToSiteName LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                        compileCond += $"chd.ToSiteName LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                     }
                     else if (fil.type.Equals("Status"))
                     {
                         compileCond += $"cds.StatusName LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                    }
+                    else if (fil.type.Equals("SuratJalan"))
+                    {
+                        compileCond += $"chd.NoLMVendor LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                    }
+                    else if (fil.type.Equals("NoTR"))
+                    {
+                        compileCond += $"tr.NoTR LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                     }
                 }
 
@@ -297,27 +328,35 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
                     {
                         if (fil.type.Equals("IdSystem"))
                         {
-                            compileCond += $"cdh.IdCode LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                            compileCond += $"chd.IdCode LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                         }
-                        else if (fil.type.Equals("TanggalPembuatan"))
+                        else if (fil.type.Equals("Tanggal Pembuatan"))
                         {
-                            compileCond += $"cdh.CreateDate LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                            compileCond += $"chd.CreateDate LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                         }
                         else if (fil.type.Equals("Penerima"))
                         {
-                            compileCond += $"cdh.FromSiteName LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                            compileCond += $"chd.FromSiteName LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                         }
                         else if (fil.type.Equals("Pengirim"))
                         {
-                            compileCond += $"cdh.VendorName LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                            compileCond += $"chd.VendorName LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                         }
                         else if (fil.type.Equals("Tujuan"))
                         {
-                            compileCond += $"cdh.ToSiteName LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                            compileCond += $"chd.ToSiteName LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                         }
                         else if (fil.type.Equals("Status"))
                         {
                             compileCond += $"cds.StatusName LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                        }
+                        else if (fil.type.Equals("SuratJalan"))
+                        {
+                            compileCond += $"chd.NoLMVendor LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                        }
+                        else if (fil.type.Equals("NoTR"))
+                        {
+                            compileCond += $"tr.NoTR LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                         }
                     }
 

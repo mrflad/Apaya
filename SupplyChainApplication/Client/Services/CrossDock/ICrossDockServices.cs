@@ -59,6 +59,8 @@ namespace SupplyChainApplication.Client.Services.CrossDock
         Task<ResultModel<List<CrossDockVendor>>> GetCrossDockVendor(string token);
         Task<ResultModel<CrossDockPrice>> GetCrossDockPrice(string token, QueryModel<CrossDockHeaderData> data);
         Task<ResultModel<List<CrossDockHeaderTR>>> GetDataDOWithValue(string token, QueryModel<CrossDockLMData> data);
+        Task<ResultModel<List<CrossDockHeader>>> GetCrossDockSummary(string token, QueryModel<CrossDockHeaderData> data);
+        Task<ResultModel<int?>> GetCrossDockSummaryTotalRow(string token, QueryModel<CrossDockHeaderData> data);
 
         #endregion
 
