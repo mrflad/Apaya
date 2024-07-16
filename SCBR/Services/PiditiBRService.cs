@@ -1021,8 +1021,6 @@ namespace SCBR.Services
             return lines;
         }
 
-        
-
         public string GenerateNoBA(int idSite, string runningNumber)
         {
             var timestamp = DateTime.Now.ToString("yyyyMMddHHmm");
