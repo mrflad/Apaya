@@ -3537,6 +3537,51 @@ namespace SCBR.Controllers
             }
             return actionResult;
         }
+
+        [HttpPost("GetHeaderTrackingUserDC")]
+        public async Task<IActionResult> GetHeaderTrackingUserDC(QueryModel<GetHeaderPicklistTokoModel> data)
+        {
+            ResultModel<List<GetHeaderTrackingUser>> res = new ResultModel<List<GetHeaderTrackingUser>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<GetHeaderPicklistTokoModel>>($"api/PiditiDA/GetHeaderTrackingUserDC", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<GetHeaderTrackingUser>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
     }
 }
 
