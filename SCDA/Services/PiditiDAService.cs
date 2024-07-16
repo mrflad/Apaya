@@ -2453,24 +2453,43 @@ namespace SCDA.Services
                 return data;
             }
         }
-        internal DataTable TrackingUser(string _conString, string toSiteId)
+        internal DataTable TrackingUser(string _conString, string currentPage, string pageSize, Int32 toSiteId)
         {
-
-            DataTable data = new DataTable();
+            DataTable Data = new DataTable(); ;
             using (SqlConnection con = new SqlConnection(_conString))
             {
                 con.Open();
-                SqlCommand command = new SqlCommand("[Piditi].[GetHeaderTrackingUser]", con);
-                command.CommandType = CommandType.StoredProcedure;
-                command.CommandTimeout = 1000;
-                command.Parameters.AddWithValue("@ToSiteId", toSiteId);
+                SqlCommand command = new SqlCommand();
 
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = command;
-                da.Fill(data);
-                con.Close();
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetHeaderTrackingUser]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@ToSiteId", toSiteId);
+                 
+                    command.Parameters.AddWithValue("@PageNumber", currentPage);
+                    command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
             }
-            return data;
+            return Data;
         }
         internal DataTable GetDetailTrackingUser(string _conString, string toSideId, string noBA)
         {
@@ -2715,6 +2734,236 @@ namespace SCDA.Services
                     command.Parameters.Clear();
                     command.Parameters.AddWithValue("@DepartureSite", toSiteId);
                     command.Parameters.AddWithValue("@IdStatus", idstatus);
+                    command.Parameters.AddWithValue("@Initial", initial);
+                    command.Parameters.AddWithValue("@PageNumber", currentPage);
+                    command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
+        internal DataTable GetHeaderTrackingUserDC(string _conString, string idstatus, string currentPage, string pageSize, Int32 toSiteId)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetHeaderTrackingUserDC]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@DepartureSite", toSiteId);
+                    command.Parameters.AddWithValue("@IdStatus", idstatus);
+                    command.Parameters.AddWithValue("@PageNumber", currentPage);
+                    command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
+        internal DataTable GetHeaderTrackingUserDCSearch(string _conString, string idstatus, string initial, string currentPage, string pageSize, Int32 toSiteId)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetHeaderTrackingUserDCSearch]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@DepartureSite", toSiteId);
+                    command.Parameters.AddWithValue("@IdStatus", idstatus);
+                    command.Parameters.AddWithValue("@Initial", initial);
+                    command.Parameters.AddWithValue("@PageNumber", currentPage);
+                    command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
+        internal DataTable GetTotalPagesForPicklistDC(string toSiteId, Int32 pageSize, string _conString)
+        {
+
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetTotalPagesForPicklistDC]", con);
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 1000;
+
+                command.Parameters.AddWithValue("@DepartureSite", toSiteId);
+                command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
+
+        internal DataTable GetTotalPagesForPicklistDCSearch(string toSiteId, Int32 pageSize, string initial, string _conString)
+        {
+
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetTotalPagesForPicklistDCSearch]", con);
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 1000;
+
+                command.Parameters.AddWithValue("@DepartureSite", toSiteId);
+                command.Parameters.AddWithValue("@Initial", initial); ;
+                command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
+
+        internal DataTable GetDetailTrackingUserDC(string _conString, string toSideId, string noBA)
+        {
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetDetailTrackingUserDC]", con);
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 1000;  // Adjust timeout as per your requirement
+
+                command.Parameters.AddWithValue("@DepartureSite", toSideId);
+                command.Parameters.AddWithValue("@NoBA", noBA);
+
+
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
+        internal DataTable GetTotalPagesForTrackingUserTokoNoSearch(string toSiteId, Int32 pageSize, string _conString)
+        {
+
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetTotalPagesForTrackingUserToko]", con);
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 1000;
+
+                command.Parameters.AddWithValue("@ToSiteId", toSiteId);
+                command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
+        internal DataTable GetTotalPagesForTrackingUserTokoSearch(string toSiteId, Int32 pageSize, string initial, string _conString)
+        {
+
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetTotalPagesForTrackingUserTokoSearch]", con);
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 1000;
+
+                command.Parameters.AddWithValue("@ToSiteId", toSiteId);
+                command.Parameters.AddWithValue("@Initial", initial); ;
+                command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
+
+        internal DataTable GetHeaderTrackingUserSearch(string _conString, string idstatus, string initial, string currentPage, string pageSize, Int32 toSiteId)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetHeaderTrackingUserSearch]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@ToSiteId", toSiteId);
                     command.Parameters.AddWithValue("@Initial", initial);
                     command.Parameters.AddWithValue("@PageNumber", currentPage);
                     command.Parameters.AddWithValue("@RowsPerPage", pageSize);

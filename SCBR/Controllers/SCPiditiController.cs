@@ -2836,47 +2836,7 @@ namespace SCBR.Controllers
 
             return actionResult;
         }
-        [HttpGet("TrackingUser/{toSiteId}")]
-        public async Task<IActionResult> TrackingUser(string toSiteId)
-        {
-            ResultModel<List<GetHeaderTrackingUser>> res = new ResultModel<List<GetHeaderTrackingUser>>();
-            IActionResult actionResult;
-
-            try
-            {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<GetHeaderTrackingUser>>>($"api/PiditiDA/TrackingUser/{toSiteId}");
-
-                if (result.isSuccess)
-                {
-                    res.Data = result.Data;
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
-
-                    actionResult = Ok(res);
-                }
-                else
-                {
-                    res.Data = null;
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
-
-                    actionResult = Ok(res);
-                }
-            }
-            catch (Exception ex)
-            {
-                res.Data = null;
-                res.isSuccess = false;
-                res.ErrorCode = "99";
-                res.ErrorMessage = ex.Message;
-
-                actionResult = BadRequest(res);
-            }
-
-            return actionResult;
-        }
+        
         [HttpGet("GetDetailTrackingUser/{toSideId}/{noBA}")]
         public async Task<IActionResult> GetDetailTrackingUser(string toSideId, string noBA)
         {
@@ -3247,10 +3207,337 @@ namespace SCBR.Controllers
             }
             return actionResult;
         }
+        [HttpPost("TrackingUser")]
+        public async Task<IActionResult> TrackingUser(QueryModel<GetHeaderPicklistTokoModel> data)
+        {
+            ResultModel<List<GetHeaderTrackingUser>> res = new ResultModel<List<GetHeaderTrackingUser>>();
+            IActionResult actionResult = null;
 
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<GetHeaderPicklistTokoModel>>($"api/PiditiDA/TrackingUser", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<GetHeaderTrackingUser>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+        [HttpPost("GetHeaderTrackingUserDCSearch")]
+        public async Task<IActionResult> GetHeaderTrackingUserDCSearch(QueryModel<GetHeaderPicklistTokoModelSearch> data)
+        {
+            ResultModel<List<GetHeaderTrackingUser>> res = new ResultModel<List<GetHeaderTrackingUser>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<GetHeaderPicklistTokoModelSearch>>($"api/PiditiDA/GetHeaderTrackingUserDCSearch", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<GetHeaderTrackingUser>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpGet("GetTotalPagesForPicklistDC/{toSiteId}/{pageSize}")]
+        public async Task<IActionResult> GetTotalPagesForPicklistDC(string toSiteId, Int32 pageSize)
+        {
+            ResultModel<List<GetTotalPagesForPicklistToko>> res = new ResultModel<List<GetTotalPagesForPicklistToko>>();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<GetTotalPagesForPicklistToko>>>($"api/PiditiDA/GetTotalPagesForPicklistDC/{toSiteId}/{pageSize}");
+
+                if (result.isSuccess && result.Data != null && result.Data.Any())
+                {
+
+                    res.Data = result.Data;
+                }
+                else
+                {
+                    res.Data = new List<GetTotalPagesForPicklistToko>();
+                }
+
+                res.isSuccess = result.isSuccess;
+                res.ErrorCode = result.ErrorCode;
+                res.ErrorMessage = result.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = new List<GetTotalPagesForPicklistToko>();
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+
+        [HttpGet("GetTotalPagesForPicklistDCSearch/{toSiteId}/{pageSize}/{initial}")]
+        public async Task<IActionResult> GetTotalPagesForPicklistDCSearch(string toSiteId, Int32 pageSize, string initial)
+        {
+            ResultModel<List<GetTotalPagesForPicklistToko>> res = new ResultModel<List<GetTotalPagesForPicklistToko>>();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<GetTotalPagesForPicklistToko>>>($"api/PiditiDA/GetTotalPagesForPicklistDCSearch/{toSiteId}/{pageSize}/{initial}");
+
+                if (result.isSuccess && result.Data != null && result.Data.Any())
+                {
+
+                    res.Data = result.Data;
+                }
+                else
+                {
+                    res.Data = new List<GetTotalPagesForPicklistToko>();
+                }
+
+                res.isSuccess = result.isSuccess;
+                res.ErrorCode = result.ErrorCode;
+                res.ErrorMessage = result.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = new List<GetTotalPagesForPicklistToko>();
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+
+        [HttpGet("GetDetailTrackingUserDC/{toSideId}/{noBA}")]
+        public async Task<IActionResult> GetDetailTrackingUserDC(string toSideId, string noBA)
+        {
+            ResultModel<List<GetDetailTrackingUserModel>> res = new ResultModel<List<GetDetailTrackingUserModel>>();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<GetDetailTrackingUserModel>>>($"api/PiditiDA/GetDetailTrackingUserDC/{toSideId}/{noBA}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+        [HttpGet("GetTotalPagesForTrackingUserTokoNoSearch/{toSiteId}/{pageSize}")]
+        public async Task<IActionResult> GetTotalPagesForTrackingUserTokoNoSearch(string toSiteId, Int32 pageSize)
+        {
+            ResultModel<List<GetTotalPagesForPicklistToko>> res = new ResultModel<List<GetTotalPagesForPicklistToko>>();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<GetTotalPagesForPicklistToko>>>($"api/PiditiDA/GetTotalPagesForTrackingUserTokoNoSearch/{toSiteId}/{pageSize}");
+
+                if (result.isSuccess && result.Data != null && result.Data.Any())
+                {
+
+                    res.Data = result.Data;
+                }
+                else
+                {
+                    res.Data = new List<GetTotalPagesForPicklistToko>();
+                }
+
+                res.isSuccess = result.isSuccess;
+                res.ErrorCode = result.ErrorCode;
+                res.ErrorMessage = result.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = new List<GetTotalPagesForPicklistToko>();
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+
+        [HttpGet("GetTotalPagesForTrackingUserTokoSearch/{toSiteId}/{pageSize}/{initial}")]
+        public async Task<IActionResult> GetTotalPagesForTrackingUserTokoSearch(string toSiteId, Int32 pageSize, string initial)
+        {
+            ResultModel<List<GetTotalPagesForPicklistToko>> res = new ResultModel<List<GetTotalPagesForPicklistToko>>();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<GetTotalPagesForPicklistToko>>>($"api/PiditiDA/GetTotalPagesForTrackingUserTokoSearch/{toSiteId}/{pageSize}/{initial}");
+
+                if (result.isSuccess && result.Data != null && result.Data.Any())
+                {
+
+                    res.Data = result.Data;
+                }
+                else
+                {
+                    res.Data = new List<GetTotalPagesForPicklistToko>();
+                }
+
+                res.isSuccess = result.isSuccess;
+                res.ErrorCode = result.ErrorCode;
+                res.ErrorMessage = result.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = new List<GetTotalPagesForPicklistToko>();
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+
+        [HttpPost("GetHeaderTrackingUserSearch")]
+        public async Task<IActionResult> GetHeaderTrackingUserSearch(QueryModel<GetHeaderPicklistTokoModelSearch> data)
+        {
+            ResultModel<List<GetHeaderTrackingUser>> res = new ResultModel<List<GetHeaderTrackingUser>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<GetHeaderPicklistTokoModelSearch>>($"api/PiditiDA/GetHeaderTrackingUserSearch", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<GetHeaderTrackingUser>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
     }
-
-
 }
 
 

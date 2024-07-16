@@ -151,7 +151,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
         Task<ResultModel<ReturnMessageInsertDC>> InsertTrackingUser(string token, QueryModel<HeaderDetaiTrackingUserInsert> File);
 
-        Task<ResultModel<List<GetHeaderTrackingUser>>> TrackingUser(string token, string toSiteId);
+       
 
         Task<ResultModel<List<GetDetailTrackingUserModel>>> GetDetailTrackingUser(string token, string toSideId, string noBA);
 
@@ -165,5 +165,22 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         Task<ResultModel<List<ItemNoBA>>> GetItemDetailsByNoBANya(QueryModel<NoBaModel> data, string Token);
         Task<ResultModel<List<GetTotalPagesForPicklistToko>>> GetTotalPagesForSuggestBarangRusakDC(string idstatus, string toSiteId, Int32 pageSize, string token);
         Task<ResultModel<List<GetHeaderBarangBermasalah>>> GetHeaderSuggestBarangRusakDCSearch(QueryModel<GetHeaderPicklistTokoModelSearch> data, string Token);
+        Task<ResultModel<List<GetHeaderTrackingUser>>> GetHeaderTrackingUserDCSearch(QueryModel<GetHeaderPicklistTokoModelSearch> data, string Token);
+
+        Task<ResultModel<List<GetHeaderTrackingUser>>> GetHeaderTrackingUserDC(QueryModel<GetHeaderPicklistTokoModel> data, string Token);
+       
+        Task<ResultModel<List<GetTotalPagesForPicklistToko>>> GetTotalPagesForPicklistDCSearch(string toSiteId, Int32 pageSize, string initial, string token);
+        Task<ResultModel<List<GetTotalPagesForPicklistToko>>> GetTotalPagesForPicklistDC(string toSiteId, Int32 pageSize, string token);
+
+        Task<ResultModel<List<GetDetailTrackingUserModel>>> GetDetailTrackingUserDC(string token, string toSideId, string noBA);
+
+ 
+        Task<ResultModel<List<GetHeaderTrackingUser>>> GetHeaderTrackingUserSearch(QueryModel<GetHeaderPicklistTokoModelSearch> data, string Token);
+
+        Task<ResultModel<List<GetTotalPagesForPicklistToko>>> GetTotalPagesForTrackingUserTokoSearch(string toSiteId, Int32 pageSize, string initial, string token);
+        Task<ResultModel<List<GetHeaderTrackingUser>>> TrackingUser(QueryModel<GetHeaderPicklistTokoModel> data, string Token);
+        Task<ResultModel<List<GetTotalPagesForPicklistToko>>> GetTotalPagesForTrackingUserTokoNoSearch(string toSiteId, Int32 pageSize, string token);
+
+
     }
 }

@@ -35,7 +35,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private string message = "";
 
-        private string iDStatus = "4";
+        private string iDStatus = "2";
 
         private bool isApprovedPopupVisible = false;
         private string reasonnya;
@@ -56,8 +56,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         protected override async Task OnInitializedAsync()
         {
-            token = sessionStorage.GetItem<string>("token");
             isLoading = true;
+            token = sessionStorage.GetItem<string>("token");
+           
 
             var updateModel = new GetHeaderPicklistTokoModel
             {
@@ -98,8 +99,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     totalnyass = new GetTotalPagesForPicklistToko { TotalPages = totalPages }; // Gunakan perhitungan lokal jika gagal
                 }
             }
-
             isLoading = false;
+
         }
 
 

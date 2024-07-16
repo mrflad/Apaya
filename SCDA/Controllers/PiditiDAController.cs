@@ -2989,39 +2989,57 @@ public class PiditiDAController : Controller
 
         return actionResult;
     }
-    [HttpGet("TrackingUser/{toSiteId}")]
-    public async Task<IActionResult> TrackingUser(string toSiteId)
+    [HttpPost("TrackingUser")]
+    public async Task<IActionResult> TrackingUser(QueryModel<GetHeaderPicklistTokoModel> data)
     {
+        ResultModel<List<GetHeaderTrackingUser>> res = new ResultModel<List<GetHeaderTrackingUser>>();
+        DataTable HeaderData = new DataTable();
+        IActionResult actionResult = null;
+        List<GetHeaderTrackingUser> Data = new List<GetHeaderTrackingUser>();
+
         try
         {
-            DataTable dataTable = PiditiDAService.TrackingUser(_conString, toSiteId);
-            List<GetHeaderTrackingUser> dataList = new List<GetHeaderTrackingUser>();
-
-            if (dataTable.Rows.Count > 0)
+            HeaderData = PiditiDAService.TrackingUser(_conString, data.Data.currentPage, data.Data.pageSize, data.locationid);
+            if (HeaderData.Rows.Count > 0)
             {
-                foreach (DataRow row in dataTable.Rows)
+                foreach (DataRow dt in HeaderData.Rows)
                 {
-                    dataList.Add(new GetHeaderTrackingUser
-                    {
-                        IdHeaderTrackingUser = Convert.ToInt32(row["IdHeaderTrackingUser"]),
-                        store = row["store"].ToString(),
-                        externalDocumentNo = row["externalDocumentNo"].ToString(),
+                    GetHeaderTrackingUser tmp = new GetHeaderTrackingUser();
+                    tmp.IdHeaderTrackingUser = Convert.ToInt32(dt["IdHeaderTrackingUser"]);
+                    tmp.store = dt["store"].ToString();
+                    tmp.externalDocumentNo = dt["externalDocumentNo"].ToString();
 
+                    Data.Add(tmp);
 
-
-                    });
                 }
-                return Ok(new ResultModel<List<GetHeaderTrackingUser>> { Data = dataList, isSuccess = true, ErrorCode = "00", ErrorMessage = "" });
+
+                res.Data = Data;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
             }
             else
             {
-                return Ok(new ResultModel<List<GetHeaderTrackingUser>> { Data = null, isSuccess = true, ErrorCode = "01", ErrorMessage = "Fetch Empty" });
+                res.Data = null;
+                res.isSuccess = true;
+                res.ErrorCode = "01";
+                res.ErrorMessage = "Fetch Empty";
+
+                actionResult = Ok(res);
             }
         }
         catch (Exception ex)
         {
-            return BadRequest(new ResultModel<List<GetHeaderTrackingUser>> { Data = null, isSuccess = false, ErrorCode = "99", ErrorMessage = ex.Message });
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+
+            actionResult = BadRequest(res);
         }
+        return actionResult;
     }
     [HttpGet("GetDetailTrackingUser/{toSideId}/{noBA}")]
     public async Task<IActionResult> GetDetailTrackingUser(string toSideId, string noBA)
@@ -3394,6 +3412,345 @@ public class PiditiDAController : Controller
                     tmp.AuditDateTime = Convert.ToDateTime(dt["AuditDateTime"]);
                     tmp.AuditActivity = Convert.ToString(dt["AuditActivity"])[0];
                     tmp.Initial = dt["Initial"].ToString();
+
+                    Data.Add(tmp);
+
+                }
+
+                res.Data = Data;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
+            }
+            else
+            {
+                res.Data = null;
+                res.isSuccess = true;
+                res.ErrorCode = "01";
+                res.ErrorMessage = "Fetch Empty";
+
+                actionResult = Ok(res);
+            }
+        }
+        catch (Exception ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+
+            actionResult = BadRequest(res);
+        }
+        return actionResult;
+    }
+
+    [HttpPost("GetHeaderTrackingUserDC")]
+    public async Task<IActionResult> GetHeaderTrackingUserDC(QueryModel<GetHeaderPicklistTokoModel> data)
+    {
+        ResultModel<List<GetHeaderTrackingUser>> res = new ResultModel<List<GetHeaderTrackingUser>>();
+        DataTable HeaderData = new DataTable();
+        IActionResult actionResult = null;
+        List<GetHeaderTrackingUser> Data = new List<GetHeaderTrackingUser>();
+
+        try
+        {
+            HeaderData = PiditiDAService.GetHeaderTrackingUserDC(_conString, data.Data.IdStatus, data.Data.currentPage, data.Data.pageSize, data.locationid);
+            if (HeaderData.Rows.Count > 0)
+            {
+                foreach (DataRow dt in HeaderData.Rows)
+                {
+                    GetHeaderTrackingUser tmp = new GetHeaderTrackingUser();
+                    tmp.IdHeaderTrackingUser = Convert.ToInt32(dt["IdHeaderTrackingUser"]);
+                    tmp.store = dt["store"].ToString();
+                    tmp.externalDocumentNo = dt["externalDocumentNo"].ToString();
+
+                    Data.Add(tmp);
+
+                }
+
+                res.Data = Data;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
+            }
+            else
+            {
+                res.Data = null;
+                res.isSuccess = true;
+                res.ErrorCode = "01";
+                res.ErrorMessage = "Fetch Empty";
+
+                actionResult = Ok(res);
+            }
+        }
+        catch (Exception ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+
+            actionResult = BadRequest(res);
+        }
+        return actionResult;
+    }
+
+    [HttpPost("GetHeaderTrackingUserDCSearch")]
+    public async Task<IActionResult> GetHeaderTrackingUserDCSearch(QueryModel<GetHeaderPicklistTokoModelSearch> data)
+    {
+        ResultModel<List<GetHeaderTrackingUser>> res = new ResultModel<List<GetHeaderTrackingUser>>();
+        DataTable HeaderData = new DataTable();
+        IActionResult actionResult = null;
+        List<GetHeaderTrackingUser> Data = new List<GetHeaderTrackingUser>();
+
+        try
+        {
+            HeaderData = PiditiDAService.GetHeaderTrackingUserDCSearch(_conString, data.Data.IdStatus, data.Data.initial, data.Data.currentPage, data.Data.pageSize, data.locationid);
+            if (HeaderData.Rows.Count > 0)
+            {
+                foreach (DataRow dt in HeaderData.Rows)
+                {
+                    GetHeaderTrackingUser tmp = new GetHeaderTrackingUser();
+                    tmp.IdHeaderTrackingUser = Convert.ToInt32(dt["IdHeaderTrackingUser"]);
+                    tmp.store = dt["store"].ToString();
+                    tmp.externalDocumentNo = dt["externalDocumentNo"].ToString();
+
+                    Data.Add(tmp);
+
+                }
+
+                res.Data = Data;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
+            }
+            else
+            {
+                res.Data = null;
+                res.isSuccess = true;
+                res.ErrorCode = "01";
+                res.ErrorMessage = "Fetch Empty";
+
+                actionResult = Ok(res);
+            }
+        }
+        catch (Exception ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+
+            actionResult = BadRequest(res);
+        }
+        return actionResult;
+    }
+
+    [HttpGet("GetTotalPagesForPicklistDC/{toSiteId}/{pageSize}")]
+    public async Task<IActionResult> GetTotalPagesForPicklistToko(string toSiteId, Int32 pageSize)
+    {
+        try
+        {
+            DataTable dataTable = PiditiDAService.GetTotalPagesForPicklistDC(toSiteId, pageSize, _conString);
+            List<GetTotalPagesForPicklistToko> dataList = new List<GetTotalPagesForPicklistToko>();
+
+            if (dataTable.Rows.Count > 0)
+            {
+                foreach (DataRow row in dataTable.Rows)
+                {
+                    dataList.Add(new GetTotalPagesForPicklistToko
+                    {
+
+                        TotalPages = Convert.ToInt32(row["TotalPages"])
+
+                    });
+                }
+                return Ok(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = dataList, isSuccess = true, ErrorCode = "00", ErrorMessage = "" });
+            }
+            else
+            {
+                return Ok(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = null, isSuccess = true, ErrorCode = "01", ErrorMessage = "Fetch Empty" });
+            }
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = null, isSuccess = false, ErrorCode = "99", ErrorMessage = ex.Message });
+        }
+    }
+
+    [HttpGet("GetTotalPagesForPicklistDCSearch/{toSiteId}/{pageSize}/{initial}")]
+    public async Task<IActionResult> GetTotalPagesForPicklistDCSearch(string idstatus, string toSiteId, Int32 pageSize, string initial)
+    {
+        try
+        {
+            DataTable dataTable = PiditiDAService.GetTotalPagesForPicklistDCSearch(toSiteId, pageSize, initial, _conString);
+            List<GetTotalPagesForPicklistToko> dataList = new List<GetTotalPagesForPicklistToko>();
+
+            if (dataTable.Rows.Count > 0)
+            {
+                foreach (DataRow row in dataTable.Rows)
+                {
+                    dataList.Add(new GetTotalPagesForPicklistToko
+                    {
+
+                        TotalPages = Convert.ToInt32(row["TotalPages"])
+
+                    });
+                }
+                return Ok(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = dataList, isSuccess = true, ErrorCode = "00", ErrorMessage = "" });
+            }
+            else
+            {
+                return Ok(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = null, isSuccess = true, ErrorCode = "01", ErrorMessage = "Fetch Empty" });
+            }
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = null, isSuccess = false, ErrorCode = "99", ErrorMessage = ex.Message });
+        }
+    }
+
+    [HttpGet("GetDetailTrackingUserDC/{toSideId}/{noBA}")]
+    public async Task<IActionResult> GetDetailTrackingUserDC(string toSideId, string noBA)
+    {
+        ResultModel<List<GetDetailTrackingUserModel>> res = new ResultModel<List<GetDetailTrackingUserModel>>();
+        try
+        {
+            DataTable dataTable = PiditiDAService.GetDetailTrackingUserDC(_conString, toSideId, noBA);
+            List<GetDetailTrackingUserModel> dataList = new List<GetDetailTrackingUserModel>();
+
+            if (dataTable.Rows.Count > 0)
+            {
+                foreach (DataRow row in dataTable.Rows)
+                {
+                    dataList.Add(new GetDetailTrackingUserModel
+                    {
+
+                        itemNo = row["itemNo"].ToString(),
+                        lotNo = row["lotNo"].ToString(),
+
+                        sourceofSupplied = row["sourceofSupplied"].ToString(),
+                        quantity = Convert.ToInt32(row["quantity"]),
+                        store = row["store"].ToString(),
+                        NoBA = row["NoBA"].ToString(),
+                        StatusSend = row["StatusSend"].ToString()
+
+
+                    });
+                }
+
+                res.Data = dataList;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+            }
+            else
+            {
+                res.Data = null;
+                res.isSuccess = true;
+                res.ErrorCode = "01";
+                res.ErrorMessage = "";
+            }
+        }
+        catch (Exception ex)
+        {
+            res.Data = null;
+            res.isSuccess = true;
+            res.ErrorCode = "01";
+            res.ErrorMessage = ex.Message;
+        }
+
+
+        return Ok(res);
+    }
+    [HttpGet("GetTotalPagesForTrackingUserTokoNoSearch/{toSiteId}/{pageSize}")]
+    public async Task<IActionResult> GetTotalPagesForTrackingUserTokoNoSearch(string toSiteId, Int32 pageSize)
+    {
+        try
+        {
+            DataTable dataTable = PiditiDAService.GetTotalPagesForTrackingUserTokoNoSearch(toSiteId, pageSize, _conString);
+            List<GetTotalPagesForPicklistToko> dataList = new List<GetTotalPagesForPicklistToko>();
+
+            if (dataTable.Rows.Count > 0)
+            {
+                foreach (DataRow row in dataTable.Rows)
+                {
+                    dataList.Add(new GetTotalPagesForPicklistToko
+                    {
+
+                        TotalPages = Convert.ToInt32(row["TotalPages"])
+
+                    });
+                }
+                return Ok(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = dataList, isSuccess = true, ErrorCode = "00", ErrorMessage = "" });
+            }
+            else
+            {
+                return Ok(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = null, isSuccess = true, ErrorCode = "01", ErrorMessage = "Fetch Empty" });
+            }
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = null, isSuccess = false, ErrorCode = "99", ErrorMessage = ex.Message });
+        }
+    }
+
+    [HttpGet("GetTotalPagesForTrackingUserTokoSearch/{toSiteId}/{pageSize}/{initial}")]
+    public async Task<IActionResult> GetTotalPagesForTrackingUserTokoSearch(string idstatus, string toSiteId, Int32 pageSize, string initial)
+    {
+        try
+        {
+            DataTable dataTable = PiditiDAService.GetTotalPagesForTrackingUserTokoSearch(toSiteId, pageSize, initial, _conString);
+            List<GetTotalPagesForPicklistToko> dataList = new List<GetTotalPagesForPicklistToko>();
+
+            if (dataTable.Rows.Count > 0)
+            {
+                foreach (DataRow row in dataTable.Rows)
+                {
+                    dataList.Add(new GetTotalPagesForPicklistToko
+                    {
+
+                        TotalPages = Convert.ToInt32(row["TotalPages"])
+
+                    });
+                }
+                return Ok(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = dataList, isSuccess = true, ErrorCode = "00", ErrorMessage = "" });
+            }
+            else
+            {
+                return Ok(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = null, isSuccess = true, ErrorCode = "01", ErrorMessage = "Fetch Empty" });
+            }
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = null, isSuccess = false, ErrorCode = "99", ErrorMessage = ex.Message });
+        }
+    }
+    [HttpPost("GetHeaderTrackingUserSearch")]
+    public async Task<IActionResult> GetHeaderTrackingUserSearch(QueryModel<GetHeaderPicklistTokoModelSearch> data)
+    {
+        ResultModel<List<GetHeaderTrackingUser>> res = new ResultModel<List<GetHeaderTrackingUser>>();
+        DataTable HeaderData = new DataTable();
+        IActionResult actionResult = null;
+        List<GetHeaderTrackingUser> Data = new List<GetHeaderTrackingUser>();
+
+        try
+        {
+            HeaderData = PiditiDAService.GetHeaderTrackingUserSearch(_conString, data.Data.IdStatus, data.Data.initial, data.Data.currentPage, data.Data.pageSize, data.locationid);
+            if (HeaderData.Rows.Count > 0)
+            {
+                foreach (DataRow dt in HeaderData.Rows)
+                {
+                    GetHeaderTrackingUser tmp = new GetHeaderTrackingUser();
+                    tmp.IdHeaderTrackingUser = Convert.ToInt32(dt["IdHeaderTrackingUser"]);
+                    tmp.store = dt["store"].ToString();
+                    tmp.externalDocumentNo = dt["externalDocumentNo"].ToString();
 
                     Data.Add(tmp);
 

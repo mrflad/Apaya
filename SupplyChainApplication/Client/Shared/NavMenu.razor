@@ -98,8 +98,26 @@
             }
 
         </div>
+        <div id="OtherMenu" class="nav-item px-2" @onclick="(() => ToggleNavMenu(new()))">
+            <NavLink class="nav-link" href="SummaryHeaderBarangBermasalah">
+                <span class="oi oi-home" aria-hidden="true"></span>
+                @if (!@IconMenuActive)
+                {
+                    <label>Summary BA Toko</label>
+                }
+            </NavLink>
+        </div>
 
-      
+        <div id="OtherMenu" class="nav-item px-2" @onclick="(() => ToggleNavMenu(new()))">
+            <NavLink class="nav-link" href="HeaderTrackingBADC">
+                <span class="oi oi-home" aria-hidden="true"></span>
+                @if (!@IconMenuActive)
+                {
+                    <label>Tracking BA </label>
+                }
+            </NavLink>
+        </div>
+
         <div id="OtherMenu" class="nav-item px-2 logoutlink trigger-button">
             <NavLink class="nav-link" @onclick="confirmLogout">
                 <span class="oi oi-account-logout" aria-hidden="true"></span> 

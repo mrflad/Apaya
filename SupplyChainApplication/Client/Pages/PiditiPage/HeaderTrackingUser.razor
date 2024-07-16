@@ -14,11 +14,11 @@
 }
 else
 {
-    <h3>History No BA</h3>
+    <h3>Tracking Berita Acara</h3>
 
     <div class="row">
         <div class="col-md-4 ms-auto mb-3">
-            <input type="text" class="form-control" placeholder="Search..." @bind="SearchTerm" @bind:event="oninput" />
+            <input type="text" class="form-control" placeholder="Search..." value="@SearchTerm" @oninput="HandleSearchInputAsync" />
         </div>
     </div>
 
@@ -29,7 +29,7 @@ else
 
                     <th scope="col">Nomor Berita Acara</th>
                     <th scope="col">Store</th>
-                    
+
                     <th scope="col" class="text-center">Action</th>
                 </tr>
             </thead>
@@ -39,16 +39,16 @@ else
                     @foreach (var group in groupedFileResults)
                     {
                         <tr>
-                           
+
                             <td>@group.Key</td>
-                           
+
                             <td>@group.FirstOrDefault()?.store</td>
-                           
-                           
-           
+
+
+
                             <td class="text-center">
                                 <button class="btn btn-warning" @onclick="() => NavigateToReconsileDC(group.Key)">Detail</button>
-                                </td>
+                            </td>
                         </tr>
                     }
                 }
@@ -60,11 +60,11 @@ else
         </table>
     </div>
 
-    <div class="d-flex justify-content-between mt-3">
-        <button class="btn btn-secondary" @onclick="PrevPage" disabled="@(!CanPrev)">Previous</button>
-        <span>Page @currentPage of @totalPages</span>
-        <button class="btn btn-secondary" @onclick="NextPage" disabled="@(!CanNext)">Next</button>
+    <div class="paging-controls">
+        <button class="btn btn-secondary" @onclick="GoToPreviousPage" disabled="@(currentPage <= 1)">Back</button>
+        <span>Page @currentPage of @(totalnyass?.TotalPages ?? 0)</span>
+        <button class="btn btn-primary" @onclick="GoToNextPage" disabled="@(currentPage >= (totalnyass?.TotalPages ?? 0))">Next</button>
     </div>
 
-   
+
 }

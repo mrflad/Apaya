@@ -561,7 +561,7 @@ namespace SCBR.Services
                 }
             }
 
-            CreateNewPage();  // Create the first page immediately
+            CreateNewPage();  
 
             HashSet<string> displayedWaveNumbers = new HashSet<string>();
             int rowNum = 1;
@@ -754,12 +754,15 @@ namespace SCBR.Services
             XFont font = new XFont("Arial", 10, XFontStyle.Regular);
             XFont boldFont = new XFont("Arial", 10, XFontStyle.Bold);
             DataRow firstRowBarsak = data.Rows[0];
-            PdfPage page = document.AddPage();
-            page.Orientation = PageOrientation.Landscape;
-            XGraphics gfx = XGraphics.FromPdfPage(page);
 
             int x = 50, y = 50, headerHeight = 20, rowHeight = 15, spacing = 30;
             int tableStartY = y + 30 + 15 + spacing + 80;
+
+            // Initialize a new page
+            PdfPage page = document.AddPage();
+            page.Orientation = PageOrientation.Landscape;
+            XGraphics gfx = XGraphics.FromPdfPage(page);
+            int pageHeight = (int)page.Height;
             int tableWidth = (int)(page.Width - 2 * x);
 
             gfx.DrawString("BERITA ACARA ", font, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopCenter);
@@ -779,7 +782,6 @@ namespace SCBR.Services
             string DottedLine(int startX, int endX, string prefixText)
             {
                 int textWidth = (int)gfx.MeasureString(prefixText, font).Width;
-
                 int adjustedWidth = 2 * maxDecisionWidth;
                 int availableWidth = endX - startX - textWidth - adjustedWidth;
                 int dotWidth = (int)gfx.MeasureString(".", font).Width;
@@ -878,6 +880,37 @@ namespace SCBR.Services
                     // Determine the maximum height of the row
                     int maxHeight = Math.Max(Math.Max(Math.Max(shipmentIdHeight, itemNoHeight), Math.Max(descriptionHeight, totalQtyHeight)), Math.Max(keteranganHeight, decisionHeight));
 
+                    // Check if adding the current row will exceed the page height
+                    if (tableStartY + maxHeight > pageHeight - 50) // Leave some space at the bottom
+                    {
+                        // Add a new page
+                        page = document.AddPage();
+                        page.Orientation = PageOrientation.Landscape;
+                        gfx = XGraphics.FromPdfPage(page);
+                        tableStartY = 50; // Reset tableStartY to a smaller value for the new page
+
+                        // Re-draw the table header on the new page
+                        gfx.DrawString("Shipment Id", boldFont, XBrushes.Black, new XRect(x + textMargin, tableStartY, maxShipmentIdWidth, headerHeight), XStringFormats.TopLeft);
+                        gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x, tableStartY, maxShipmentIdWidth, headerHeight);
+
+                        gfx.DrawString("Item No", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + textMargin, tableStartY, maxItemNoWidth, headerHeight), XStringFormats.TopLeft);
+                        gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth, tableStartY, maxItemNoWidth, headerHeight);
+
+                        gfx.DrawString("Description", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + textMargin, tableStartY, maxDescriptionWidth, headerHeight), XStringFormats.TopLeft);
+                        gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth + maxItemNoWidth, tableStartY, maxDescriptionWidth, headerHeight);
+
+                        gfx.DrawString("Qty", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + textMargin, tableStartY, maxQTYWidth, headerHeight), XStringFormats.TopLeft);
+                        gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth, tableStartY, maxQTYWidth, headerHeight);
+
+                        gfx.DrawString("KeteranganBarang", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + textMargin, tableStartY, maxKeteranganBarangWidth, headerHeight), XStringFormats.TopLeft);
+                        gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth, tableStartY, maxKeteranganBarangWidth, headerHeight);
+
+                        gfx.DrawString("Decision", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth + textMargin, tableStartY, maxDecisionWidth, headerHeight), XStringFormats.TopLeft);
+                        gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth, tableStartY, maxDecisionWidth, headerHeight);
+
+                        tableStartY += headerHeight;
+                    }
+
                     // Draw each column with the same height
                     int currentY = tableStartY;
 
@@ -954,6 +987,9 @@ namespace SCBR.Services
 
             return result;
         }
+
+
+
 
         private List<string> WrapText(XGraphics gfx, string text, XFont font, int maxWidth)
         {
