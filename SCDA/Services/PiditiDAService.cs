@@ -2657,42 +2657,7 @@ namespace SCDA.Services
             }
             return Data;
         }
-        internal DataTable GetItemDetailsByNoBANya(string _conString, Int32 IdSite)
-        {
-            DataTable Data = new DataTable(); ;
-            using (SqlConnection con = new SqlConnection(_conString))
-            {
-                con.Open();
-                SqlCommand command = new SqlCommand();
-
-                try
-                {
-                    command.Connection = con;
-                    command.CommandType = CommandType.StoredProcedure;
-                    command.CommandText = "[Piditi].[GenerateNoBA]";
-                    command.CommandTimeout = 1000;
-
-                    command.Parameters.Clear();
-                    command.Parameters.AddWithValue("@ToSiteId", IdSite);
-
-
-
-
-                    SqlDataAdapter da = new SqlDataAdapter();
-                    da.SelectCommand = command;
-                    da.Fill(Data);
-                }
-                catch (SqlException ex)
-                {
-                    throw ex;
-                }
-                finally
-                {
-                    con.Close();
-                }
-            }
-            return Data;
-        }
+       
 
         internal DataTable GetTotalPagesForSuggestBarangRusakDC(string idstatus, string toSiteId, Int32 pageSize, string _conString)
         {

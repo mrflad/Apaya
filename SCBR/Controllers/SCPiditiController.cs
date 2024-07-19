@@ -3083,9 +3083,6 @@ namespace SCBR.Controllers
             {
 
 
-
-
-
                 if (!a.Equals(string.Empty))
                 {
                     res.Data = new List<ItemNoBA>();
