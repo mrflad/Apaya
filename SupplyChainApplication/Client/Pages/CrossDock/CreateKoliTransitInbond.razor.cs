@@ -197,7 +197,8 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
         {
             try
             {
-                if (CrossDockTypeFile.Count() != 0)
+                var data = CrossDockTypeFile.Where(type => type.FileName == string.Empty).ToList();
+                if (data.Count() == 0 && CrossDockTypeFile.Count != 0)
                 {
                     isConfirmButtonClicked = true;
                     isModalVisible = true;

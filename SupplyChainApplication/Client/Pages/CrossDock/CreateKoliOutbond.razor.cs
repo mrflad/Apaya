@@ -195,7 +195,8 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
         {
             try
             {
-                if (CrossDockTypeFile.Count() != 0)
+                var data = CrossDockTypeFile.Where(type => type.FileName == string.Empty).ToList();
+                if (data.Count() == 0 && CrossDockTypeFile.Count != 0)
                 {
                     isConfirmButtonClicked = true;
                     isModalVisible = true;
@@ -204,7 +205,6 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
                 {
                     await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "File kosong..!");
                 }
-
             }
             catch (Exception ex)
             {
