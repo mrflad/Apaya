@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using SupplyChainApplication.Client.Services.PiditiServices;
-// Add the necessary using directive for QueryModel<>
 using SupplyChainApplication.Shared.DbModel; // Adjust this if the namespace is different
 using SupplyChainApplication.Shared.MainModel.Login;
 using SupplyChainApplication.Shared.MainModel.Piditi;
@@ -32,26 +31,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         public int ToSideId { get; set; }
         public string ToSiteName { get; set; }
 
-
         protected override async Task OnInitializedAsync()
         {
-
-
             token = sessionStorage.GetItem<string>("token");
             GetDataDO(Base64Decode(Initial));
-
-            //    isLoading = true;
-            //    var initialResult = await PiditiService.GenerateInitial();
-            //    if (initialResult.isSuccess && initialResult.Data != null)
-            //    {
-            //        // Konversi initialResult.Data ke string
-            //        initialDataText = initialResult.Data.NewInitial;
-            //    }
-            //    else
-            //    {
-            //        initialDataText = "Failed to load initial data";
-            //    }
-            //    isLoading = false;
         }
 
         internal string Base64Decode(string base64EncodedData)
@@ -78,6 +61,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 return null; // Atau kembalikan nilai default yang sesuai
             }
         }
+
         private void GetDataDO(string dataURL)
         {
             try
@@ -96,14 +80,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
         }
 
-
         private async Task LoadAndDisplayData()
         {
             isLoading = true;
             loadedData.Clear();
             try
             {
-
                 var result = await PiditiService.LoadData(token, waveNumber.ToString(), Convert.ToInt32(loginService.activeUser.location));
 
                 if (result.Count != 0)
@@ -122,19 +104,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 ex.ToString();
             }
             isLoading = false;
-
         }
-
 
         private async Task ClearData()
         {
             loadedData.Clear();
-
         }
-
-       
-
-
 
         private async Task InsertData()
         {
@@ -144,14 +119,6 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 message = "No data loaded to process.";
                 return;
             }
-
-            var firstItem = loadedData.First();
-            var header = new GetNewHeaderPicklist
-            {
-
-                Initial = Initial, // Menambahkan nilai initialDataText ke header
-                ToSiteId = Convert.ToInt32(firstItem.ToSiteId)
-            };
 
             var filteredData = loadedData.Where(x => x.ToSiteId == selectedToSiteId).ToList();
 
@@ -163,11 +130,14 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 return;
             }
 
+            var header = new GetNewHeaderPicklist
+            {
+                Initial = Initial,
+                ToSiteId = Convert.ToInt32(selectedToSiteId) // Mengambil ToSiteId dari pilihan pengguna
+            };
 
             var details = filteredData.Select(item => new DetailPicklist
             {
-
-            
                 InternalShipmentLineNumber = Convert.ToInt32(item.InternalShipmentLineNumber),
                 InternalShipmentNumber = Convert.ToInt32(item.InternalShipmentNumber),
                 ShipmentId = item.ShipmentId,
@@ -198,25 +168,19 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.locationid = Convert.ToInt32(loginService.activeUser.location);
 
             var result = await PiditiService.InsertHeaderAndDetailPicklistTambahan(token, acong);
-            
 
             string msg = result.Data.message.ToString();
-            
 
             if (!result.isSuccess)
             {
                 await JSRuntime.InvokeVoidAsync("alert", msg);
-
             }
             else
             {
                 await JSRuntime.InvokeVoidAsync("alert", msg);
                 loadedData.Clear();
-
-
             }
             isLoading = false; // Ini dipindahkan ke luar blok if-else untuk menghindari redundansi
-
         }
     }
 }
