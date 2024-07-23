@@ -3078,7 +3078,7 @@ namespace SCBR.Controllers
             ResultModel<List<ItemNoBA>> res = new ResultModel<List<ItemNoBA>>();
             IActionResult actionResult = null;
             PiditiBRService brService = new PiditiBRService();
-            string a = PiditiBRService.GenerateNoBA(data.locationid, data.Data.RunningNumber);
+            string a = PiditiBRService.GenerateNoBA(data.Data.IdSite, data.Data.RunningNumber);
             try
             {
 
@@ -3578,6 +3578,90 @@ namespace SCBR.Controllers
                 actionResult = BadRequest(res);
             }
             return actionResult;
+        }
+
+        [HttpPost("GetHeaderSuggestBarsakTokoReport")]
+        public async Task<IActionResult> GetHeaderSuggestBarsakTokoReport(QueryModel<BAReportParam> data)
+        {
+            ResultModel<byte[]> res = new ResultModel<byte[]>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<BAReportParam>>($"api/PiditiDA/GetHeaderSuggestBarsakTokoReport", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<BAReport>>>();
+
+                if (respBody.isSuccess)
+                {
+                    byte[] DataStream = await PiditiBRService.ExportBeritaAcara(ConvertToDataTableExportBeritaAcara(respBody.Data));
+                    res.Data = DataStream;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        private DataTable ConvertToDataTableExportBeritaAcara(List<BAReport> data)
+        {
+            DataTable dataTable = new DataTable();
+
+            dataTable.Columns.Add("Initial", typeof(string));
+            dataTable.Columns.Add("WaveNumber", typeof(string));
+            dataTable.Columns.Add("NomorBA", typeof(string));
+            dataTable.Columns.Add("ShipmentId", typeof(string));
+            dataTable.Columns.Add("ItemNo", typeof(string));
+            dataTable.Columns.Add("Description", typeof(string));
+            dataTable.Columns.Add("Lottable2", typeof(string));
+            dataTable.Columns.Add("TotalQty", typeof(int));
+            dataTable.Columns.Add("UOM", typeof(string));
+            dataTable.Columns.Add("KeteranganBarang", typeof(string));
+            dataTable.Columns.Add("StatusBarang", typeof(string));
+            dataTable.Columns.Add("AuditDateTime", typeof(string));
+
+            // Mengisi data ke DataTable
+            foreach (var item in data)
+            {
+                dataTable.Rows.Add(
+                item.Initial,
+                item.WaveNumber,
+                item.NomorBA,
+                item.ShipmentId,
+                item.ItemNo,
+                item.Description,
+                item.Lottable2,
+                item.TotalQty,
+                item.UOM,
+                item.KeteranganBarang,
+                item.StatusBarang,
+                item.AuditDateTime);
+            }
+
+            return dataTable;
         }
     }
 }

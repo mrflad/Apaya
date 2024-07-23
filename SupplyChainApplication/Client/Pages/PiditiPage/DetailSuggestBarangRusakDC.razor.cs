@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using System.Text.Json;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
+using System.ComponentModel;
 
 namespace SupplyChainApplication.Client.Pages.PiditiPage
 {
@@ -242,6 +243,323 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             StateHasChanged();
         }
 
+        //public async Task SaveEditApproved()
+        //{
+        //    isLoading = true; // Menandakan bahwa proses sedang berjalan
+
+        //    try
+        //    {
+        //        // Membuat model update dengan data yang diperlukan
+        //        var updateModel = new AllApprovedModelcs
+        //        {
+        //            Initial = Initial
+        //        };
+
+        //        var acong = new QueryModel<AllApprovedModelcs>
+        //        {
+        //            Data = updateModel,
+        //            userEmail = loginService.activeUser?.userName?.ToString(),
+        //            locationid = Convert.ToInt32(loginService.activeUser?.location)
+        //        };
+
+        //        // Memanggil service untuk memperbarui barang rusak
+        //        var result = await PiditiService.UpdateApprovedBarangRusakDC(token, acong);
+
+        //        if (result.isSuccess)
+        //        {
+        //            int runningNumber = 1;
+        //            ConfirmSuggest();
+
+        //            // Mengecek dokumen dengan Quantity < 0 terlebih dahulu
+        //            var negativeQtyDocuments = TempData?
+        //                .Where(item => item.TotalQty < 0)
+        //                .Select(item => new SourceLine
+        //                {
+        //                    LineType = 2,
+        //                    ItemNo = item.ItemNo ?? string.Empty,
+        //                    Quantity = item.TotalQty < 0 ? (item.TotalQty * -1) : item.TotalQty,
+        //                    UnitofMeasureCode = item.UOM ?? string.Empty,
+        //                    ItemBonus = false,
+        //                    LotNo = item.Lottable2 ?? string.Empty
+        //                }).ToList();
+
+        //            if (negativeQtyDocuments != null && negativeQtyDocuments.Any())
+        //            {
+        //                foreach (var item in negativeQtyDocuments)
+        //                {
+        //                    var noBANya = new NoBaModel
+        //                    {
+        //                        IdSite = ToSiteId ?? string.Empty,
+        //                        RunningNumber = runningNumber.ToString("")
+        //                    };
+
+        //                    QueryModel<NoBaModel> acongNoBA = new QueryModel<NoBaModel>
+        //                    {
+        //                        Data = noBANya
+        //                    };
+
+        //                    var resultNoBA = await PiditiService.GetItemDetailsByNoBANya(acongNoBA, token);
+        //                    foreach (var itemBA in resultNoBA.Data)
+        //                    {
+        //                        noBANyas = itemBA.NoBA.ToString();
+        //                    }
+
+        //                    var negativeQtyDocument = new Document
+        //                    {
+        //                        Id = Guid.NewGuid(),
+        //                        DocumentNo = string.Empty,
+        //                        Store = ToSiteId ?? string.Empty,
+        //                        SourceId = 6,
+        //                        SourceofSupplied = loginService.activeUser?.location ?? string.Empty,
+        //                        CategoryCode = item.ItemNo.Substring(0, 2),
+        //                        ReplenishmentNo = string.Empty,
+        //                        ReceiptNo = string.Empty,
+        //                        NotaPenjualanNo = string.Empty,
+        //                        RfqNo = string.Empty,
+        //                        AssortmentNo = string.Empty,
+        //                        ExternalDocumentNo = noBANyas,
+        //                        IsXDock = false,
+        //                        SourceofSuppliedType = 0,
+        //                        SourceLines = new List<SourceLine> { item },
+        //                        VendorShipmentNo = string.Empty,
+        //                        VendorInvoiceNo = string.Empty
+        //                    };
+
+        //                    var negativeQtyDocumentList = new List<Document> { negativeQtyDocument };
+
+        //                    // Mengubah JsonIsiData menjadi format string
+        //                    var jsonIsiData = JsonConvert.SerializeObject(negativeQtyDocumentList).ToString();
+
+        //                    // Memanggil service untuk mengirim data dokumen dengan Quantity < 0
+        //                    var negativeQtyDocumentResult = await PiditiService.SendDocumentData(token, negativeQtyDocumentList);
+
+        //                    if (negativeQtyDocumentResult.isSuccess)
+        //                    {
+        //                        string API = JsonConvert.SerializeObject(negativeQtyDocumentResult.Data.Data.TR).ToString();
+
+        //                        var header = new AHeaderTrackingSendTRStatusTypeModel
+        //                        {
+        //                            ToSiteId = ToSiteId,
+        //                            Initial = Initial
+        //                        };
+
+        //                        List<ADetailTrackingSendTRStatusTypeModelInsert> details = new List<ADetailTrackingSendTRStatusTypeModelInsert>();
+
+        //                        ADetailTrackingSendTRStatusTypeModelInsert detail = new ADetailTrackingSendTRStatusTypeModelInsert
+        //                        {
+        //                            JsonIsiData = jsonIsiData,
+        //                            StatusSend = API
+        //                        };
+
+        //                        details.Add(detail);
+
+        //                        var data = new AllHeaderDetailTrackingSendTR
+        //                        {
+        //                            HeaderTrackingSend = header,
+        //                            DetailTrackingSend = details
+        //                        };
+
+        //                        await SubmitDataTrackingSendTR(data);
+
+        //                        var headerInsertTrackingUser = new AInsertHeaderTrackingUser
+        //                        {
+        //                            ToSiteId = ToSiteId,
+        //                            Initial = Initial,
+        //                            externalDocumentNo = NomorBa,
+        //                            store = ToSiteId ?? string.Empty
+        //                        };
+
+        //                        var detailsInsertTrackingUser = new List<AInsertDetailTrackingUser>
+        //                {
+        //                    new AInsertDetailTrackingUser
+        //                    {
+        //                        ItemNo = item.ItemNo,
+        //                        TotalQty = item.Quantity,
+        //                        Lottable2 = item.LotNo,
+        //                        sourceofSupplied = loginService.activeUser?.location ?? string.Empty,
+        //                        store = ToSiteId ?? string.Empty,
+        //                        NoBA = noBANyas,
+        //                        StatusSend = negativeQtyDocumentResult.isSuccess.ToString()
+        //                    }
+        //                };
+
+        //                        var dataInsertTrackingUser = new HeaderDetaiTrackingUserInsert
+        //                        {
+        //                            HeaderTrackingUserInsert = headerInsertTrackingUser,
+        //                            DetailTrackingUserInsert = detailsInsertTrackingUser
+        //                        };
+
+        //                        await SubmitDataInsertTrackingUser(dataInsertTrackingUser);
+        //                    }
+        //                    else
+        //                    {
+        //                        message = "Error occurred while sending negative quantity data: " + negativeQtyDocumentResult.ErrorMessage;
+        //                        showMessageModal = true;
+        //                    }
+        //                    runningNumber++;
+        //                }
+        //            }
+
+        //            // Mengirim data Quantity > 0
+        //            var positiveQtyDocuments = TempData?
+        //                .Where(item => item.TotalQty > 0)  // Mengambil data yang TotalQty > 0
+        //                .Select(item => new SourceLine
+        //                {
+        //                    LineType = 2,
+        //                    ItemNo = item.ItemNo ?? string.Empty,
+        //                    Quantity = item.TotalQty,
+        //                    UnitofMeasureCode = item.UOM ?? string.Empty,
+        //                    ItemBonus = false,
+        //                    LotNo = item.Lottable2 ?? string.Empty
+        //                }).ToList();
+
+        //            if (positiveQtyDocuments != null && positiveQtyDocuments.Any())
+        //            {
+        //                foreach (var item in positiveQtyDocuments)
+        //                {
+        //                    var noBANya = new NoBaModel
+        //                    {
+        //                        IdSite = ToSiteId ?? string.Empty,
+        //                        RunningNumber = runningNumber.ToString()
+
+        //                    };
+
+        //                    QueryModel<NoBaModel> acongNoBA = new QueryModel<NoBaModel>
+        //                    {
+        //                        Data = noBANya
+        //                    };
+
+        //                    var resultNoBA = await PiditiService.GetItemDetailsByNoBANya(acongNoBA, token);
+        //                    foreach (var itemBA in resultNoBA.Data)
+        //                    {
+        //                        noBANyas = itemBA.NoBA.ToString();
+        //                    }
+
+        //                    var positiveQtyDocument = new Document
+        //                    {
+        //                        Id = Guid.NewGuid(),
+        //                        DocumentNo = string.Empty,
+        //                        Store = loginService.activeUser?.location ?? string.Empty,
+        //                        SourceId = 6,
+        //                        SourceofSupplied = ToSiteId ?? string.Empty,
+        //                        CategoryCode = item.ItemNo.Substring(0, 2),
+        //                        ReplenishmentNo = string.Empty,
+        //                        ReceiptNo = string.Empty,
+        //                        NotaPenjualanNo = string.Empty,
+        //                        RfqNo = string.Empty,
+        //                        AssortmentNo = string.Empty,
+        //                        ExternalDocumentNo = noBANyas,
+        //                        IsXDock = false,
+        //                        SourceofSuppliedType = 0,
+        //                        SourceLines = new List<SourceLine> { item },
+        //                        VendorShipmentNo = string.Empty,
+        //                        VendorInvoiceNo = string.Empty
+        //                    };
+
+        //                    var positiveQtyDocumentList = new List<Document> { positiveQtyDocument };
+
+        //                    // Mengubah JsonIsiData menjadi format string
+        //                    var jsonIsiDataPositif = JsonConvert.SerializeObject(positiveQtyDocumentList).ToString();
+
+        //                    // Memanggil service untuk mengirim data dokumen dengan Quantity > 0
+        //                    var positiveQtyDocumentResult = await PiditiService.SendDocumentData(token, positiveQtyDocumentList);
+
+        //                    if (positiveQtyDocumentResult.isSuccess)
+        //                    {
+        //                        string APIPositif = JsonConvert.SerializeObject(positiveQtyDocumentResult.Data.Data.TR).ToString();
+        //                        var header = new AHeaderTrackingSendTRStatusTypeModel
+        //                        {
+        //                            ToSiteId = ToSiteId,
+        //                            Initial = Initial
+        //                        };
+
+        //                        List<ADetailTrackingSendTRStatusTypeModelInsert> details = new List<ADetailTrackingSendTRStatusTypeModelInsert>();
+
+        //                        ADetailTrackingSendTRStatusTypeModelInsert detail = new ADetailTrackingSendTRStatusTypeModelInsert
+        //                        {
+        //                            JsonIsiData = jsonIsiDataPositif,
+        //                            StatusSend = APIPositif
+        //                        };
+
+        //                        details.Add(detail);
+
+        //                        var data = new AllHeaderDetailTrackingSendTR
+        //                        {
+        //                            HeaderTrackingSend = header,
+        //                            DetailTrackingSend = details
+        //                        };
+
+        //                        await SubmitDataTrackingSendTR(data);
+
+        //                        var headerInsertTrackingUser = new AInsertHeaderTrackingUser
+        //                        {
+        //                            ToSiteId = ToSiteId,
+        //                            Initial = Initial,
+        //                            externalDocumentNo = NomorBa,
+        //                            store = ToSiteId ?? string.Empty
+        //                        };
+
+        //                        var detailsInsertTrackingUser = new List<AInsertDetailTrackingUser>
+        //                {
+        //                    new AInsertDetailTrackingUser
+        //                    {
+        //                        ItemNo = item.ItemNo,
+        //                        TotalQty = item.Quantity,
+        //                        Lottable2 = item.LotNo,
+        //                        sourceofSupplied = ToSiteId ?? string.Empty,
+        //                        store = loginService.activeUser?.location ?? string.Empty,
+        //                        NoBA = noBANyas,
+        //                        StatusSend = positiveQtyDocumentResult.isSuccess.ToString()
+        //                    }
+        //                };
+
+        //                        var dataInsertTrackingUser = new HeaderDetaiTrackingUserInsert
+        //                        {
+        //                            HeaderTrackingUserInsert = headerInsertTrackingUser,
+        //                            DetailTrackingUserInsert = detailsInsertTrackingUser
+        //                        };
+
+        //                        await SubmitDataInsertTrackingUser(dataInsertTrackingUser);
+        //                    }
+        //                    else
+        //                    {
+        //                        message = "Error occurred while sending positive quantity data: " + positiveQtyDocumentResult.ErrorMessage;
+        //                        showMessageModal = true;
+        //                    }
+        //                    runningNumber++;
+        //                }
+        //            }
+
+        //            // Jika semua pengiriman sukses
+        //            isModalVisible = false;
+        //            message = "Data successfully updated and sent.";
+        //            showMessageModal = true;
+        //            ShowPopup = false;
+        //            OnInitializedAsync();
+        //        }
+        //        else
+        //        {
+        //            message = "Error occurred: " + result.ErrorMessage;
+        //            showMessageModal = true;
+        //            ShowPopup = false;
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        message = "Exception occurred: " + ex.Message;
+        //        showMessageModal = true;
+        //        ShowPopup = false;
+        //    }
+        //    finally
+        //    {
+        //        isLoading = false; // Menandakan bahwa proses telah selesai
+        //    }
+        //}
+
+
+        ////SEMENTARA
+
+
         public async Task SaveEditApproved()
         {
             isLoading = true; // Menandakan bahwa proses sedang berjalan
@@ -288,9 +606,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                         {
                             var noBANya = new NoBaModel
                             {
-                                IdSite = Convert.ToInt32(loginService.activeUser.location),
-                                RunningNumber = runningNumber.ToString("D4")
-                        };
+                                IdSite = ToSiteId ?? string.Empty,
+                                RunningNumber = runningNumber.ToString()
+                            };
 
                             QueryModel<NoBaModel> acongNoBA = new QueryModel<NoBaModel>
                             {
@@ -302,8 +620,6 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                             {
                                 noBANyas = itemBA.NoBA.ToString();
                             }
-
-                            
 
                             var negativeQtyDocument = new Document
                             {
@@ -334,78 +650,78 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                             // Memanggil service untuk mengirim data dokumen dengan Quantity < 0
                             var negativeQtyDocumentResult = await PiditiService.SendDocumentData(token, negativeQtyDocumentList);
 
-                            if (negativeQtyDocumentResult.isSuccess)
+                            // Tetap mengirim data ke tracking meskipun gagal
+                            string API = negativeQtyDocumentResult.isSuccess
+                                ? JsonConvert.SerializeObject(negativeQtyDocumentResult.Data.Data.TR).ToString()
+                                : string.Empty;
+
+                            var header = new AHeaderTrackingSendTRStatusTypeModel
                             {
-                                string API = JsonConvert.SerializeObject(negativeQtyDocumentResult.Data.Data.TR).ToString();
+                                ToSiteId = ToSiteId,
+                                Initial = Initial
+                            };
 
-                                var header = new AHeaderTrackingSendTRStatusTypeModel
-                                {
-                                    ToSiteId = ToSiteId,
-                                    Initial = Initial
-                                };
+                            List<ADetailTrackingSendTRStatusTypeModelInsert> details = new List<ADetailTrackingSendTRStatusTypeModelInsert>();
 
-                                List<ADetailTrackingSendTRStatusTypeModelInsert> details = new List<ADetailTrackingSendTRStatusTypeModelInsert>();
+                            ADetailTrackingSendTRStatusTypeModelInsert detail = new ADetailTrackingSendTRStatusTypeModelInsert
+                            {
+                                JsonIsiData = jsonIsiData,
+                                StatusSend = API
+                            };
 
-                                ADetailTrackingSendTRStatusTypeModelInsert detail = new ADetailTrackingSendTRStatusTypeModelInsert
-                                {
-                                    JsonIsiData = jsonIsiData,
-                                    StatusSend = API
-                                };
+                            details.Add(detail);
 
-                                details.Add(detail);
+                            var data = new AllHeaderDetailTrackingSendTR
+                            {
+                                HeaderTrackingSend = header,
+                                DetailTrackingSend = details
+                            };
 
-                                var data = new AllHeaderDetailTrackingSendTR
-                                {
-                                    HeaderTrackingSend = header,
-                                    DetailTrackingSend = details
-                                };
+                            await SubmitDataTrackingSendTR(data);
 
-                                await SubmitDataTrackingSendTR(data);
+                            var headerInsertTrackingUser = new AInsertHeaderTrackingUser
+                            {
+                                ToSiteId = ToSiteId,
+                                Initial = Initial,
+                                externalDocumentNo = NomorBa,
+                                store = ToSiteId ?? string.Empty
+                            };
 
-                                var headerInsertTrackingUser = new AInsertHeaderTrackingUser
-                                {
-                                    ToSiteId = ToSiteId,
-                                    Initial = Initial,
-                                    externalDocumentNo = NomorBa,
-                                    store = ToSiteId ?? string.Empty
-                                };
-
-                                var detailsInsertTrackingUser = new List<AInsertDetailTrackingUser>
+                            var detailsInsertTrackingUser = new List<AInsertDetailTrackingUser>
+                    {
+                        new AInsertDetailTrackingUser
                         {
-                            new AInsertDetailTrackingUser
+                            ItemNo = item.ItemNo,
+                            TotalQty = item.Quantity,
+                            Lottable2 = item.LotNo,
+                            sourceofSupplied = loginService.activeUser?.location ?? string.Empty,
+                            store = ToSiteId ?? string.Empty,
+                            NoBA = noBANyas,
+                            StatusSend = negativeQtyDocumentResult.isSuccess.ToString()
+                        }
+                    };
+
+                            var dataInsertTrackingUser = new HeaderDetaiTrackingUserInsert
                             {
-                                ItemNo = item.ItemNo,
-                                TotalQty = item.Quantity,
-                                Lottable2 = item.LotNo,
-                                sourceofSupplied = loginService.activeUser?.location ?? string.Empty,
-                                store = ToSiteId ?? string.Empty,
-                                NoBA = noBANyas,
-                                StatusSend = negativeQtyDocumentResult.isSuccess.ToString()
-                            }
-                        };
+                                HeaderTrackingUserInsert = headerInsertTrackingUser,
+                                DetailTrackingUserInsert = detailsInsertTrackingUser
+                            };
 
-                                var dataInsertTrackingUser = new HeaderDetaiTrackingUserInsert
-                                {
-                                    HeaderTrackingUserInsert = headerInsertTrackingUser,
-                                    DetailTrackingUserInsert = detailsInsertTrackingUser
-                                };
+                            await SubmitDataInsertTrackingUser(dataInsertTrackingUser);
 
-                                await SubmitDataInsertTrackingUser(dataInsertTrackingUser);
-
-                                runningNumber++;
-                            }
-                            else
+                            if (!negativeQtyDocumentResult.isSuccess)
                             {
                                 message = "Error occurred while sending negative quantity data: " + negativeQtyDocumentResult.ErrorMessage;
                                 showMessageModal = true;
-                                return;
                             }
+
+                            runningNumber++;
                         }
                     }
 
                     // Mengirim data Quantity > 0
                     var positiveQtyDocuments = TempData?
-                        .Where(item => item.TotalQty > 0)  // Mengambil data yang TotalQty > 0
+                        .Where(item => item.TotalQty > 0)
                         .Select(item => new SourceLine
                         {
                             LineType = 2,
@@ -422,9 +738,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                         {
                             var noBANya = new NoBaModel
                             {
-                                IdSite = Convert.ToInt32(loginService.activeUser.location),
-                                RunningNumber = runningNumber.ToString("D4")
-
+                                IdSite = ToSiteId ?? string.Empty,
+                                RunningNumber = runningNumber.ToString()
                             };
 
                             QueryModel<NoBaModel> acongNoBA = new QueryModel<NoBaModel>
@@ -437,8 +752,6 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                             {
                                 noBANyas = itemBA.NoBA.ToString();
                             }
-
-                            
 
                             var positiveQtyDocument = new Document
                             {
@@ -469,71 +782,72 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                             // Memanggil service untuk mengirim data dokumen dengan Quantity > 0
                             var positiveQtyDocumentResult = await PiditiService.SendDocumentData(token, positiveQtyDocumentList);
 
-                            if (positiveQtyDocumentResult.isSuccess)
+                            // Tetap mengirim data ke tracking meskipun gagal
+                            string APIPositif = positiveQtyDocumentResult.isSuccess
+                                ? JsonConvert.SerializeObject(positiveQtyDocumentResult.Data.Data.TR).ToString()
+                                : string.Empty;
+
+                            var header = new AHeaderTrackingSendTRStatusTypeModel
                             {
-                                string APIPositif = JsonConvert.SerializeObject(positiveQtyDocumentResult.Data.Data.TR).ToString();
-                                var header = new AHeaderTrackingSendTRStatusTypeModel
-                                {
-                                    ToSiteId = ToSiteId,
-                                    Initial = Initial
-                                };
+                                ToSiteId = ToSiteId,
+                                Initial = Initial
+                            };
 
-                                List<ADetailTrackingSendTRStatusTypeModelInsert> details = new List<ADetailTrackingSendTRStatusTypeModelInsert>();
+                            List<ADetailTrackingSendTRStatusTypeModelInsert> details = new List<ADetailTrackingSendTRStatusTypeModelInsert>();
 
-                                ADetailTrackingSendTRStatusTypeModelInsert detail = new ADetailTrackingSendTRStatusTypeModelInsert
-                                {
-                                    JsonIsiData = jsonIsiDataPositif,
-                                    StatusSend = APIPositif
-                                };
+                            ADetailTrackingSendTRStatusTypeModelInsert detail = new ADetailTrackingSendTRStatusTypeModelInsert
+                            {
+                                JsonIsiData = jsonIsiDataPositif,
+                                StatusSend = APIPositif
+                            };
 
-                                details.Add(detail);
+                            details.Add(detail);
 
-                                var data = new AllHeaderDetailTrackingSendTR
-                                {
-                                    HeaderTrackingSend = header,
-                                    DetailTrackingSend = details
-                                };
+                            var data = new AllHeaderDetailTrackingSendTR
+                            {
+                                HeaderTrackingSend = header,
+                                DetailTrackingSend = details
+                            };
 
-                                await SubmitDataTrackingSendTR(data);
+                            await SubmitDataTrackingSendTR(data);
 
-                                var headerInsertTrackingUser = new AInsertHeaderTrackingUser
-                                {
-                                    ToSiteId = ToSiteId,
-                                    Initial = Initial,
-                                    externalDocumentNo = NomorBa,
-                                    store = ToSiteId ?? string.Empty
-                                };
+                            var headerInsertTrackingUser = new AInsertHeaderTrackingUser
+                            {
+                                ToSiteId = ToSiteId,
+                                Initial = Initial,
+                                externalDocumentNo = NomorBa,
+                                store = ToSiteId ?? string.Empty
+                            };
 
-                                var detailsInsertTrackingUser = new List<AInsertDetailTrackingUser>
+                            var detailsInsertTrackingUser = new List<AInsertDetailTrackingUser>
+                    {
+                        new AInsertDetailTrackingUser
                         {
-                            new AInsertDetailTrackingUser
+                            ItemNo = item.ItemNo,
+                            TotalQty = item.Quantity,
+                            Lottable2 = item.LotNo,
+                            sourceofSupplied = ToSiteId ?? string.Empty,
+                            store = loginService.activeUser?.location ?? string.Empty,
+                            NoBA = noBANyas,
+                            StatusSend = positiveQtyDocumentResult.isSuccess.ToString()
+                        }
+                    };
+
+                            var dataInsertTrackingUser = new HeaderDetaiTrackingUserInsert
                             {
-                                ItemNo = item.ItemNo,
-                                TotalQty = item.Quantity,
-                                Lottable2 = item.LotNo,
-                                sourceofSupplied = ToSiteId ?? string.Empty,
-                                store = loginService.activeUser?.location ?? string.Empty,
-                                NoBA = noBANyas,
-                                StatusSend = positiveQtyDocumentResult.isSuccess.ToString()
-                            }
-                        };
+                                HeaderTrackingUserInsert = headerInsertTrackingUser,
+                                DetailTrackingUserInsert = detailsInsertTrackingUser
+                            };
 
-                                var dataInsertTrackingUser = new HeaderDetaiTrackingUserInsert
-                                {
-                                    HeaderTrackingUserInsert = headerInsertTrackingUser,
-                                    DetailTrackingUserInsert = detailsInsertTrackingUser
-                                };
+                            await SubmitDataInsertTrackingUser(dataInsertTrackingUser);
 
-                                await SubmitDataInsertTrackingUser(dataInsertTrackingUser);
-
-                                runningNumber++;
-                            }
-                            else
+                            if (!positiveQtyDocumentResult.isSuccess)
                             {
                                 message = "Error occurred while sending positive quantity data: " + positiveQtyDocumentResult.ErrorMessage;
                                 showMessageModal = true;
-                                return;
                             }
+
+                            runningNumber++;
                         }
                     }
 
@@ -563,6 +877,320 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
         }
 
+
+        //public async Task SaveEditApproved()
+        //{
+        //    isLoading = true; // Menandakan bahwa proses sedang berjalan
+
+        //    try
+        //    {
+        //        // Membuat model update dengan data yang diperlukan
+        //        var updateModel = new AllApprovedModelcs
+        //        {
+        //            Initial = Initial
+        //        };
+
+        //        var acong = new QueryModel<AllApprovedModelcs>
+        //        {
+        //            Data = updateModel,
+        //            userEmail = loginService.activeUser?.userName?.ToString(),
+        //            locationid = Convert.ToInt32(loginService.activeUser?.location)
+        //        };
+
+        //        // Memanggil service untuk memperbarui barang rusak
+        //        var result = await PiditiService.UpdateApprovedBarangRusakDC(token, acong);
+
+        //        if (result.isSuccess)
+        //        {
+        //            int runningNumber = 1;
+        //            ConfirmSuggest();
+
+        //            // Mengecek dokumen dengan Quantity < 0 terlebih dahulu
+        //            var negativeQtyDocuments = TempData?
+        //                .Where(item => item.TotalQty < 0)
+        //                .Select(item => new SourceLine
+        //                {
+        //                    LineType = 2,
+        //                    ItemNo = item.ItemNo ?? string.Empty,
+        //                    Quantity = item.TotalQty < 0 ? (item.TotalQty * -1) : item.TotalQty,
+        //                    UnitofMeasureCode = item.UOM ?? string.Empty,
+        //                    ItemBonus = false,
+        //                    LotNo = item.Lottable2 ?? string.Empty
+        //                }).ToList();
+
+        //            if (negativeQtyDocuments != null && negativeQtyDocuments.Any())
+        //            {
+        //                foreach (var item in negativeQtyDocuments)
+        //                {
+        //                    var noBANya = new NoBaModel
+        //                    {
+        //                        IdSite = ToSiteId ?? string.Empty,
+        //                        RunningNumber = runningNumber.ToString()
+        //                    };
+
+        //                    QueryModel<NoBaModel> acongNoBA = new QueryModel<NoBaModel>
+        //                    {
+        //                        Data = noBANya
+        //                    };
+
+        //                    var resultNoBA = await PiditiService.GetItemDetailsByNoBANya(acongNoBA, token);
+        //                    foreach (var itemBA in resultNoBA.Data)
+        //                    {
+        //                        noBANyas = itemBA.NoBA.ToString();
+        //                    }
+
+        //                    var negativeQtyDocument = new Document
+        //                    {
+        //                        Id = Guid.NewGuid(),
+        //                        DocumentNo = string.Empty,
+        //                        Store = ToSiteId ?? string.Empty,
+        //                        SourceId = 6,
+        //                        SourceofSupplied = loginService.activeUser?.location ?? string.Empty,
+        //                        CategoryCode = item.ItemNo.Substring(0, 2),
+        //                        ReplenishmentNo = string.Empty,
+        //                        ReceiptNo = string.Empty,
+        //                        NotaPenjualanNo = string.Empty,
+        //                        RfqNo = string.Empty,
+        //                        AssortmentNo = string.Empty,
+        //                        ExternalDocumentNo = noBANyas,
+        //                        IsXDock = false,
+        //                        SourceofSuppliedType = 0,
+        //                        SourceLines = new List<SourceLine> { item },
+        //                        VendorShipmentNo = string.Empty,
+        //                        VendorInvoiceNo = string.Empty
+        //                    };
+
+        //                    var negativeQtyDocumentList = new List<Document> { negativeQtyDocument };
+
+        //                    // Mengubah JsonIsiData menjadi format string
+        //                    var jsonIsiData = JsonConvert.SerializeObject(negativeQtyDocumentList).ToString();
+
+        //                    // Memanggil service untuk mengirim data dokumen dengan Quantity < 0
+        //                    var negativeQtyDocumentResult = await PiditiService.SendDocumentData(token, negativeQtyDocumentList);
+
+        //                    if (negativeQtyDocumentResult.isSuccess)
+        //                    {
+        //                        string API = JsonConvert.SerializeObject(negativeQtyDocumentResult.Data.Data.TR).ToString();
+
+        //                        var header = new AHeaderTrackingSendTRStatusTypeModel
+        //                        {
+        //                            ToSiteId = ToSiteId,
+        //                            Initial = Initial
+        //                        };
+
+        //                        List<ADetailTrackingSendTRStatusTypeModelInsert> details = new List<ADetailTrackingSendTRStatusTypeModelInsert>();
+
+        //                        ADetailTrackingSendTRStatusTypeModelInsert detail = new ADetailTrackingSendTRStatusTypeModelInsert
+        //                        {
+        //                            JsonIsiData = jsonIsiData,
+        //                            StatusSend = API
+        //                        };
+
+        //                        details.Add(detail);
+
+        //                        var data = new AllHeaderDetailTrackingSendTR
+        //                        {
+        //                            HeaderTrackingSend = header,
+        //                            DetailTrackingSend = details
+        //                        };
+
+        //                        await SubmitDataTrackingSendTR(data);
+
+        //                        var headerInsertTrackingUser = new AInsertHeaderTrackingUser
+        //                        {
+        //                            ToSiteId = ToSiteId,
+        //                            Initial = Initial,
+        //                            externalDocumentNo = NomorBa,
+        //                            store = ToSiteId ?? string.Empty
+        //                        };
+
+        //                        var detailsInsertTrackingUser = new List<AInsertDetailTrackingUser>
+        //                {
+        //                    new AInsertDetailTrackingUser
+        //                    {
+        //                        ItemNo = item.ItemNo,
+        //                        TotalQty = item.Quantity,
+        //                        Lottable2 = item.LotNo,
+        //                        sourceofSupplied = loginService.activeUser?.location ?? string.Empty,
+        //                        store = ToSiteId ?? string.Empty,
+        //                        NoBA = noBANyas,
+        //                        StatusSend = negativeQtyDocumentResult.isSuccess.ToString()
+        //                    }
+        //                };
+
+        //                        var dataInsertTrackingUser = new HeaderDetaiTrackingUserInsert
+        //                        {
+        //                            HeaderTrackingUserInsert = headerInsertTrackingUser,
+        //                            DetailTrackingUserInsert = detailsInsertTrackingUser
+        //                        };
+
+        //                        await SubmitDataInsertTrackingUser(dataInsertTrackingUser);
+
+        //                        runningNumber++;
+        //                    }
+        //                    else
+        //                    {
+        //                        message = "Error occurred while sending negative quantity data: " + negativeQtyDocumentResult.ErrorMessage;
+        //                        showMessageModal = true;
+        //                    }
+        //                }
+        //            }
+
+        //            // Mengirim data Quantity > 0
+        //            var positiveQtyDocuments = TempData?
+        //                .Where(item => item.TotalQty > 0)
+        //                .Select(item => new SourceLine
+        //                {
+        //                    LineType = 2,
+        //                    ItemNo = item.ItemNo ?? string.Empty,
+        //                    Quantity = item.TotalQty,
+        //                    UnitofMeasureCode = item.UOM ?? string.Empty,
+        //                    ItemBonus = false,
+        //                    LotNo = item.Lottable2 ?? string.Empty
+        //                }).ToList();
+
+        //            if (positiveQtyDocuments != null && positiveQtyDocuments.Any())
+        //            {
+        //                foreach (var item in positiveQtyDocuments)
+        //                {
+        //                    var noBANya = new NoBaModel
+        //                    {
+        //                        IdSite = ToSiteId ?? string.Empty,
+        //                        RunningNumber = runningNumber.ToString()
+        //                    };
+
+        //                    QueryModel<NoBaModel> acongNoBA = new QueryModel<NoBaModel>
+        //                    {
+        //                        Data = noBANya
+        //                    };
+
+        //                    var resultNoBA = await PiditiService.GetItemDetailsByNoBANya(acongNoBA, token);
+        //                    foreach (var itemBA in resultNoBA.Data)
+        //                    {
+        //                        noBANyas = itemBA.NoBA.ToString();
+        //                    }
+
+        //                    var positiveQtyDocument = new Document
+        //                    {
+        //                        Id = Guid.NewGuid(),
+        //                        DocumentNo = string.Empty,
+        //                        Store = loginService.activeUser?.location ?? string.Empty,
+        //                        SourceId = 6,
+        //                        SourceofSupplied = ToSiteId ?? string.Empty,
+        //                        CategoryCode = item.ItemNo.Substring(0, 2),
+        //                        ReplenishmentNo = string.Empty,
+        //                        ReceiptNo = string.Empty,
+        //                        NotaPenjualanNo = string.Empty,
+        //                        RfqNo = string.Empty,
+        //                        AssortmentNo = string.Empty,
+        //                        ExternalDocumentNo = noBANyas,
+        //                        IsXDock = false,
+        //                        SourceofSuppliedType = 0,
+        //                        SourceLines = new List<SourceLine> { item },
+        //                        VendorShipmentNo = string.Empty,
+        //                        VendorInvoiceNo = string.Empty
+        //                    };
+
+        //                    var positiveQtyDocumentList = new List<Document> { positiveQtyDocument };
+
+        //                    // Mengubah JsonIsiData menjadi format string
+        //                    var jsonIsiDataPositif = JsonConvert.SerializeObject(positiveQtyDocumentList).ToString();
+
+        //                    // Memanggil service untuk mengirim data dokumen dengan Quantity > 0
+        //                    var positiveQtyDocumentResult = await PiditiService.SendDocumentData(token, positiveQtyDocumentList);
+
+        //                    if (positiveQtyDocumentResult.isSuccess)
+        //                    {
+        //                        string APIPositif = JsonConvert.SerializeObject(positiveQtyDocumentResult.Data.Data.TR).ToString();
+        //                        var header = new AHeaderTrackingSendTRStatusTypeModel
+        //                        {
+        //                            ToSiteId = ToSiteId,
+        //                            Initial = Initial
+        //                        };
+
+        //                        List<ADetailTrackingSendTRStatusTypeModelInsert> details = new List<ADetailTrackingSendTRStatusTypeModelInsert>();
+
+        //                        ADetailTrackingSendTRStatusTypeModelInsert detail = new ADetailTrackingSendTRStatusTypeModelInsert
+        //                        {
+        //                            JsonIsiData = jsonIsiDataPositif,
+        //                            StatusSend = APIPositif
+        //                        };
+
+        //                        details.Add(detail);
+
+        //                        var data = new AllHeaderDetailTrackingSendTR
+        //                        {
+        //                            HeaderTrackingSend = header,
+        //                            DetailTrackingSend = details
+        //                        };
+
+        //                        await SubmitDataTrackingSendTR(data);
+
+        //                        var headerInsertTrackingUser = new AInsertHeaderTrackingUser
+        //                        {
+        //                            ToSiteId = ToSiteId,
+        //                            Initial = Initial,
+        //                            externalDocumentNo = NomorBa,
+        //                            store = ToSiteId ?? string.Empty
+        //                        };
+
+        //                        var detailsInsertTrackingUser = new List<AInsertDetailTrackingUser>
+        //                {
+        //                    new AInsertDetailTrackingUser
+        //                    {
+        //                        ItemNo = item.ItemNo,
+        //                        TotalQty = item.Quantity,
+        //                        Lottable2 = item.LotNo,
+        //                        sourceofSupplied = ToSiteId ?? string.Empty,
+        //                        store = loginService.activeUser?.location ?? string.Empty,
+        //                        NoBA = noBANyas,
+        //                        StatusSend = positiveQtyDocumentResult.isSuccess.ToString()
+        //                    }
+        //                };
+
+        //                        var dataInsertTrackingUser = new HeaderDetaiTrackingUserInsert
+        //                        {
+        //                            HeaderTrackingUserInsert = headerInsertTrackingUser,
+        //                            DetailTrackingUserInsert = detailsInsertTrackingUser
+        //                        };
+
+        //                        await SubmitDataInsertTrackingUser(dataInsertTrackingUser);
+
+        //                        runningNumber++;
+        //                    }
+        //                    else
+        //                    {
+        //                        message = "Error occurred while sending positive quantity data: " + positiveQtyDocumentResult.ErrorMessage;
+        //                        showMessageModal = true;
+        //                    }
+        //                }
+        //            }
+
+        //            // Jika semua pengiriman sukses
+        //            isModalVisible = false;
+        //            message = "Data successfully updated and sent.";
+        //            showMessageModal = true;
+        //            ShowPopup = false;
+        //            OnInitializedAsync();
+        //        }
+        //        else
+        //        {
+        //            message = "Error occurred: " + result.ErrorMessage;
+        //            showMessageModal = true;
+        //            ShowPopup = false;
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        message = "Exception occurred: " + ex.Message;
+        //        showMessageModal = true;
+        //        ShowPopup = false;
+        //    }
+        //    finally
+        //    {
+        //        isLoading = false; // Menandakan bahwa proses telah selesai
+        //    }
+        //}
 
 
         private async Task SubmitDataTrackingSendTR(AllHeaderDetailTrackingSendTR data)

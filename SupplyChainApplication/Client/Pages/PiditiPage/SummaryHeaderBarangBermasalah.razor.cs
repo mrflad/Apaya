@@ -49,6 +49,13 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private int pageSize = 10;
         private int _totalItems;
         private int _totalPages;
+
+        public DateTime StartDate { get; set; } = DateTime.Today.AddMonths(-1);
+        public DateTime EndDate { get; set; } = DateTime.Today;
+        public string NomorBa { get; set; }
+        public string IdStatusnya = "2";
+
+
         protected override async Task OnInitializedAsync()
         {
             token = sessionStorage.GetItem<string>("token");
@@ -140,7 +147,36 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private bool IsAnySelectedBalanced => FileResult.Any(x => selectedIds.Contains(x.IdHeaderPicklist));
 
 
+        public async Task ProcessData()
+        {
+            var updateModel = new BAReportParam
+            {
+                ToSiteId = loginService.activeUser?.location ?? string.Empty,
+                IdStatus = IdStatusnya,
+                Initial = NomorBa ?? string.Empty,
+                StartDate = StartDate.ToString("yyy-MM-dd"),
+                EndDate = EndDate.ToString("yyy-MM-dd")
+            };
 
+            QueryModel<BAReportParam> acong = new QueryModel<BAReportParam>();
+            acong = new QueryModel<BAReportParam>();
+            acong.Data = new BAReportParam();
+            acong.Data = updateModel;
+            acong.userEmail = loginService.activeUser.userName.ToString();
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+            var queryModel = acong;
+            var result = await PiditiService.GetHeaderSuggestBarsakTokoReport(token, queryModel);
+
+            if (result.isSuccess && result.Data != null)
+            {
+                using (var stream = new MemoryStream(result.Data))
+                {
+                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "Barang Bermasalah "+"("+StartDate.ToString("dd-MM-yyy")+" - "+EndDate.ToString("dd-MM-yyy")+")"+ ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", stream.ToArray());
+                }
+            }
+            else Console.WriteLine("Error: " + result.ErrorMessage);
+        }
 
 
 

@@ -2950,6 +2950,47 @@ namespace SCDA.Services
             }
             return Data;
         }
+        internal DataTable GetHeaderSuggestBarsakTokoReport(string _conString, string ToSiteId, string IdStatus, string initials, string StartDate, string EndDate)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetHeaderSuggestBarsakTokoReport]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+
+                    command.Parameters.AddWithValue("@ToSiteId", ToSiteId);
+                    command.Parameters.AddWithValue("@IdStatus", IdStatus);
+                    command.Parameters.AddWithValue("@Initial", initials);
+                    command.Parameters.AddWithValue("@StartDate", StartDate);
+                    command.Parameters.AddWithValue("@EndDate", EndDate);
+
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
 
     }
 

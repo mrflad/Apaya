@@ -79,6 +79,10 @@ namespace SCBR.Services
             return result;
         }
 
+
+
+
+
         public async Task<byte[]> KertasKoliToPdf(DataTable data)
         {
             byte[]? result = null;
@@ -1023,8 +1027,75 @@ namespace SCBR.Services
 
         public string GenerateNoBA(int idSite, string runningNumber)
         {
-            var timestamp = DateTime.Now.ToString("yyyyMMddHHmm");
-            return $"BA{idSite}{runningNumber:D4}";
+            var timestamp = DateTime.Now.ToString("yyyyMMddhhmmss");
+            return $"{idSite}{timestamp}{runningNumber:D1}";
+        }
+
+
+        public async Task<byte[]> ExportBeritaAcara(DataTable data)
+        {
+            byte[]? result = null;
+            int row = 1;
+            try
+            {
+                using (XLWorkbook wb = new XLWorkbook())
+                {
+                    var worksheet = wb.Worksheets.Add("Report Berita Acara");
+
+
+
+                    worksheet.Cell(row, 1).Value = "Initial";
+                    worksheet.Cell(row, 2).Value = "Wave Number";
+                    worksheet.Cell(row, 3).Value = "Nomor Berita Acara";
+                    worksheet.Cell(row, 4).Value = "Shipment ID";
+                    worksheet.Cell(row, 5).Value = "Item No";
+                    worksheet.Cell(row, 6).Value = "Description";
+                    //worksheet.Cell(row, 7).Value = "Adjusted QtyPicklist";
+                    worksheet.Cell(row, 7).Value = "Seri";
+                    worksheet.Cell(row, 8).Value = "Total Qty";
+                    worksheet.Cell(row, 9).Value = "UOM";
+                    worksheet.Cell(row, 10).Value = "Keterangan Barang";
+                    worksheet.Cell(row, 11).Value = "Status Barang";
+                    worksheet.Cell(row, 12).Value = "Tanggal";
+                    
+
+
+
+                    //(dt["ReceiveDCDate"] != DBNull.Value) ? Convert.ToDateTime(dt["ReceiveDCDate"]) : DateTime.MinValue;
+                    foreach (DataRow item in data.Rows)
+                    {
+                        row++;
+                        worksheet.Cell(row, 1).Value = item["Initial"].ToString();
+                        worksheet.Cell(row, 2).Value = item["WaveNumber"].ToString();
+                        worksheet.Cell(row, 3).Value = item["NomorBA"].ToString();
+                        worksheet.Cell(row, 4).Value = item["ShipmentId"].ToString();
+                        worksheet.Cell(row, 5).Value = item["ItemNo"].ToString();
+                        worksheet.Cell(row, 6).Value = item["Description"].ToString();
+                        worksheet.Cell(row, 7).Value = item["Lottable2"].ToString();
+                        worksheet.Cell(row, 8).Value = Convert.ToInt32(item["TotalQty"]);
+                        worksheet.Cell(row, 9).Value = item["UOM"].ToString();
+                        worksheet.Cell(row, 10).Value = item["KeteranganBarang"].ToString();
+                        worksheet.Cell(row, 11).Value = item["StatusBarang"].ToString();
+                        worksheet.Cell(row, 12).Value = item["AuditDateTime"].ToString();
+                       
+                    }
+
+                    worksheet.Columns().AdjustToContents();
+
+                    using (MemoryStream stream = new MemoryStream())
+                    {
+                        wb.SaveAs(stream);
+                        stream.Position = 0;
+                        result = stream.ToArray();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+                throw;
+            }
+            return result;
         }
 
 
