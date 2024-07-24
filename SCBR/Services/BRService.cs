@@ -1637,6 +1637,10 @@ namespace SCBR.Services
                     worksheet.Cell(row, 20).Value = "ETA";
                     worksheet.Cell(row, 21).Value = "Receive DC Date";
                     worksheet.Cell(row, 22).Value = "Note";
+                    worksheet.Cell(row, 23).Value = "Start Date";
+                    worksheet.Cell(row, 24).Value = "Last Date";
+                    worksheet.Cell(row, 25).Value = "Total Days";
+                    worksheet.Cell(row, 26).Value = "Status Name";
 
 
                     //(dt["ReceiveDCDate"] != DBNull.Value) ? Convert.ToDateTime(dt["ReceiveDCDate"]) : DateTime.MinValue;
@@ -1658,42 +1662,45 @@ namespace SCBR.Services
                         worksheet.Cell(row, 12).Value = item.ImportPIRemarks.TotalParty;
 
                         string CountContainer = "";
-                        string getCount = item.ImportPIRemarks.TotalParty.Replace(" ","").Substring(0, 2);
-                        if (int.TryParse(getCount, out int value) == true)
+                        string Container = "";
+
+                        if (item.ImportPIRemarks.TotalParty != "")
                         {
-                            CountContainer = getCount;
-                        }
-                        else
-                        {
-                            string tmpVal = getCount.Substring(0, 1);
-                            if (int.TryParse(tmpVal, out int valuedata) == true)
+                            string getCount = item.ImportPIRemarks.TotalParty.Replace(" ", "").Substring(0, 2);
+                            if (int.TryParse(getCount, out int value) == true)
                             {
-                                CountContainer = tmpVal;
+                                CountContainer = getCount;
                             }
                             else
                             {
-                                CountContainer = "";
+                                string tmpVal = getCount.Substring(0, 1);
+                                if (int.TryParse(tmpVal, out int valuedata) == true)
+                                {
+                                    CountContainer = tmpVal;
+                                }
+                                else
+                                {
+                                    CountContainer = "";
+                                }
+                            }
+
+                            if (item.ImportPIRemarks.TotalParty.Contains("20") && item.ImportPIRemarks.TotalParty.Contains("40"))
+                            {
+                                Container = "20/40";
+                            }
+                            else if (item.ImportPIRemarks.TotalParty.Contains("20"))
+                            {
+                                Container = "20";
+                            }
+                            else if (item.ImportPIRemarks.TotalParty.Contains("40"))
+                            {
+                                Container = "40";
+                            }
+                            else
+                            {
+                                Container = "";
                             }
                         }
-
-                        string Container = "";
-                        if (item.ImportPIRemarks.TotalParty.Contains("20") && item.ImportPIRemarks.TotalParty.Contains("40"))
-                        {
-                            Container = "20/40";
-                        }
-                        else if (item.ImportPIRemarks.TotalParty.Contains("20"))
-                        {
-                            Container = "20";
-                        }
-                        else if (item.ImportPIRemarks.TotalParty.Contains("40"))
-                        {
-                            Container = "40";
-                        }
-                        else
-                        {
-                            Container = "";
-                        }
-
 
                         worksheet.Cell(row, 13).Value = CountContainer;
                         worksheet.Cell(row, 14).Value = Container;
@@ -1708,6 +1715,10 @@ namespace SCBR.Services
                         worksheet.Cell(row, 20).Value = (item.ImportHeaders.ETD != DateTime.MinValue) ? Convert.ToDateTime(item.ImportHeaders.ETA) : "";
                         worksheet.Cell(row, 21).Value = (item.ReceiveDCDate != DateTime.MinValue) ? Convert.ToDateTime(item.ReceiveDCDate) : "";
                         worksheet.Cell(row, 22).Value = item.ImportHeaders.Note;
+                        worksheet.Cell(row, 23).Value = (item.StartDate != DateTime.MinValue) ? Convert.ToDateTime(item.StartDate) : "";
+                        worksheet.Cell(row, 24).Value = (item.LastDate != DateTime.MinValue) ? Convert.ToDateTime(item.LastDate) : "";
+                        worksheet.Cell(row, 25).Value = item.TotalDays.ToString();
+                        worksheet.Cell(row, 26).Value = item.ImportHeaders.StatusName;
 
                     }
 
