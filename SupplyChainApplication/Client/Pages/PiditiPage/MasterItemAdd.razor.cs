@@ -303,7 +303,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 IdItem = itemId,
                 NewItemName = newItemName,
-                AuditUsername = loginService.activeUser.userName.ToString() // Sesuaikan pengambilan auditUsername
+                AuditUsername = loginService.activeUser.userName.ToString()
             };
 
             var queryData = new QueryModel<EditItemName>

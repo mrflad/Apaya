@@ -239,8 +239,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 IdItem = itemId,
                 NewItemName = newItemName,
-                AuditUsername = loginService.activeUser.userName.ToString(), // Sesuaikan pengambilan auditUsername
-                Side = loginService.activeUser.location.ToString(),
+                AuditUsername = loginService.activeUser.userName.ToString()
+                
             };
 
             var queryData = new QueryModel<EditItemName>

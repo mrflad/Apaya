@@ -2,10 +2,10 @@
 {
     public class EditItemName
     {
-        public int IdItem { get; set; }
-        public string NewItemName { get; set; }
-        public string AuditUsername { get; set; }
-        public string Side { get; set; }
+        public int IdItem { get; set; } = 0;
+        public string NewItemName { get; set; } = string.Empty;
+        public string AuditUsername { get; set; } = string.Empty;
+        public string Side { get; set; } = string.Empty;
     }
 
 
