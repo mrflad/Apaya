@@ -44,6 +44,8 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
         bool typeSiteVendor = true;
         private IJSObjectReference _jsModule;
 
+        private ElementReference fileInput;
+        private string imageDataUrl;
         public decimal tinggi
         {
             get => Tinggi;
@@ -584,6 +586,21 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
 
 
             StateHasChanged();
+        }
+
+
+
+        private async Task HandleFileChange(ChangeEventArgs e)
+        {
+            var files = ((Microsoft.AspNetCore.Components.Forms.InputFileChangeEventArgs)e).File;
+            var file = files.Files.FirstOrDefault();
+
+            if (file != null)
+            {
+                var buffer = new byte[file.Size];
+                await file.OpenReadStream().ReadAsync(buffer);
+                imageDataUrl = $"data:{file.ContentType};base64,{Convert.ToBase64String(buffer)}";
+            }
         }
 
 

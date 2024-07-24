@@ -4542,6 +4542,9 @@ namespace SCDA.Controllers
                         temp1.ImportPIRemarks.TotalParty = dt["TotalParty"].ToString();
                         temp1.ImportPIRemarks.EBSCIC = dt["EBSCIC"].ToString();
                         temp1.ImportPIRemarks.DeliveryTime = dt["DeliveryTime"].ToString();
+                        temp1.StartDate = (dt["StartDate"] != DBNull.Value) ? Convert.ToDateTime(dt["StartDate"]) : DateTime.MinValue;
+                        temp1.LastDate = (dt["LastDate"] != DBNull.Value) ? Convert.ToDateTime(dt["LastDate"]) : DateTime.MinValue;
+                        temp1.TotalDays = (dt["TotalDays"] != DBNull.Value) ? Convert.ToInt32(dt["TotalDays"]) : 0;
 
                         ListData.Add(temp1);
                     }

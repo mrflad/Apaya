@@ -117,7 +117,8 @@
     {
         <div class="form-container mb-3">
             <label for="exampleFormControlInput1" class="form-label">Image (.jpeg/.jpg/.img/.png)</label>
-            <InputFile class="form-control" @key=@(inputFileId) OnChange="@((e) => OnInputFileChange(e, line.Id))" accept=".jpeg,.jpg,.img,.png" maxFileSize="5242880" capture required />
+        @*    <InputFile class="form-control" @key=@(inputFileId) OnChange="@((e) => OnInputFileChange(e, line.Id))" accept=".jpeg,.jpg,.img,.png" maxFileSize="5242880" capture required />*@
+            <input type="file" accept="image/*" capture @ref="fileInput" @onchange="HandleFileChange">
             <button type="button" class="form-label btn btn-danger" @onclick="(() => deleteTask(line))">
                 <i class="oi oi-delete"></i> Delete
             </button>
