@@ -1028,7 +1028,7 @@ namespace SCBR.Services
         public string GenerateNoBA(int idSite, string runningNumber)
         {
             var timestamp = DateTime.Now.ToString("yyyyMMddhhmmss");
-            return $"{idSite}{timestamp}{runningNumber:D1}";
+            return $"{idSite}{timestamp}";
         }
 
 

@@ -3077,23 +3077,19 @@ namespace SCBR.Controllers
         {
             ResultModel<List<ItemNoBA>> res = new ResultModel<List<ItemNoBA>>();
             IActionResult actionResult = null;
-            PiditiBRService brService = new PiditiBRService();
-            string a = PiditiBRService.GenerateNoBA(data.Data.IdSite, data.Data.RunningNumber);
+
             try
             {
+                var result = await _http.PostAsJsonAsync<QueryModel<NoBaModel>>($"api/PiditiDA/GetItemDetailsByNoBANya", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ItemNoBA>>>();
 
-
-                if (!a.Equals(string.Empty))
+                if (respBody.isSuccess)
                 {
-                    res.Data = new List<ItemNoBA>();
-                    res.Data.Add(new ItemNoBA()
-                    {
-                        NoBA = a
-                    });
+                    res.Data = respBody.Data;
 
-                    res.isSuccess = true;
-                    res.ErrorCode = "00";
-                    res.ErrorMessage = "";
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -3101,9 +3097,9 @@ namespace SCBR.Controllers
                 {
                     res.Data = null;
 
-                    res.isSuccess = false;
-                    res.ErrorCode = "99";
-                    res.ErrorMessage = "gagal";
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }

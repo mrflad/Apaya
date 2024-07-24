@@ -3815,6 +3815,56 @@ public class PiditiDAController : Controller
         }
         return actionResult;
     }
+    [HttpPost("GetItemDetailsByNoBANya")]
+    public async Task<IActionResult> GetItemDetailsByNoBANya(QueryModel<NoBaModel> data)
+    {
+        ResultModel<List<ItemNoBA>> res = new ResultModel<List<ItemNoBA>>();
+        DataTable HeaderData = new DataTable();
+        IActionResult actionResult = null;
+        List<ItemNoBA> Data = new List<ItemNoBA>();
+
+        try
+        {
+            HeaderData = PiditiDAService.GetItemDetailsByNoBANya(_conString, data.Data.IdSite);
+            if (HeaderData.Rows.Count > 0)
+            {
+                foreach (DataRow dt in HeaderData.Rows)
+                {
+                    ItemNoBA tmp = new ItemNoBA();
+                    tmp.NoBA = dt["GeneratedNoBA"].ToString();
+
+                    Data.Add(tmp);
+
+                }
+
+                res.Data = Data;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
+            }
+            else
+            {
+                res.Data = null;
+                res.isSuccess = true;
+                res.ErrorCode = "01";
+                res.ErrorMessage = "Fetch Empty";
+
+                actionResult = Ok(res);
+            }
+        }
+        catch (Exception ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+
+            actionResult = BadRequest(res);
+        }
+        return actionResult;
+    }
 
 
 }

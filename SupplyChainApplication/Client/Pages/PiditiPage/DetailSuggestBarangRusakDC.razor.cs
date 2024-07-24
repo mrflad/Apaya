@@ -606,8 +606,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                         {
                             var noBANya = new NoBaModel
                             {
-                                IdSite = ToSiteId ?? string.Empty,
-                                RunningNumber = runningNumber.ToString()
+                                IdSite = ToSiteId ?? string.Empty
+                               
                             };
 
                             QueryModel<NoBaModel> acongNoBA = new QueryModel<NoBaModel>
@@ -738,8 +738,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                         {
                             var noBANya = new NoBaModel
                             {
-                                IdSite = ToSiteId ?? string.Empty,
-                                RunningNumber = runningNumber.ToString()
+                                IdSite = ToSiteId ?? string.Empty
+                               
                             };
 
                             QueryModel<NoBaModel> acongNoBA = new QueryModel<NoBaModel>
