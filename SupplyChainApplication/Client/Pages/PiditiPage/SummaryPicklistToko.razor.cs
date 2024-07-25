@@ -35,7 +35,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private string message = "";
 
-        private string iDStatus = "2";
+        private string iDStatus = "4";
 
         private bool isApprovedPopupVisible = false;
         private string reasonnya;

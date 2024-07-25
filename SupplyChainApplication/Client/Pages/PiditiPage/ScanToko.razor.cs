@@ -343,6 +343,13 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private async Task PrepareAndSubmitData()
         {
 
+            bool hasLottableIssue = itemDetailssss.Any(item => item.Lottable2 == "lottablesss");
+            if (hasLottableIssue)
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "HARAP MEMILIH SERI UNTUK MELANJUTKAN");
+                return;
+            }
+
 
             var header = new InsertHeaderDataToko
             {

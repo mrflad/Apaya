@@ -196,16 +196,53 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
+        //private Dictionary<string, object> GetAttributes(SugestBarangRusakToko item)
+        //{
+        //    var attributes = new Dictionary<string, object>();
+        //    if (item.KeteranganBarang == "BARANG NORMAL" && item.BARANGBERMASALAH < 0 || item.KeteranganBarang == "BARANG CACAT")
+        //    {
+        //        attributes.Add("disabled", "disabled");
+
+        //    }
+        //    return attributes;
+        //}
+
+
         private Dictionary<string, object> GetAttributes(SugestBarangRusakToko item)
         {
             var attributes = new Dictionary<string, object>();
-            if (item.KeteranganBarang == "BARANG NORMAL" && item.BARANGBERMASALAH < 0 || item.KeteranganBarang == "BARANG CACAT")
-            {
-                attributes.Add("disabled", "disabled");
 
+            var itemsWithSameItemNo = DetailDataSugestBarangRusakToko
+                .Where(x => x.ItemNo == item.ItemNo)
+                .ToList();
+
+            if (itemsWithSameItemNo.Count > 1)
+            {
+                if (itemsWithSameItemNo.Any(x => x.KeteranganBarang == "BARANG NORMAL" && x.BARANGBERMASALAH > 0) &&
+                    (itemsWithSameItemNo.Any(x => x.KeteranganBarang == "BARANG CACAT, BEDA SERI") ||
+                     itemsWithSameItemNo.Any(x => x.KeteranganBarang == "BARANG RUSAK, BEDA SERI") ||
+                     itemsWithSameItemNo.Any(x => x.KeteranganBarang == "BARANG CACAT") ||
+                     itemsWithSameItemNo.Any(x => x.KeteranganBarang == "BARANG RUSAK")))
+                {
+                    if (item.KeteranganBarang == "BARANG NORMAL" && item.BARANGBERMASALAH > 0)
+                    {
+                        attributes.Add("disabled", "disabled");
+                    }
+                }
             }
+            else
+            {
+                if (item.KeteranganBarang == "BARANG NORMAL" && item.BARANGBERMASALAH < 0 || item.KeteranganBarang == "BARANG CACAT")
+                {
+                    attributes.Add("disabled", "disabled");
+                }
+            }
+
             return attributes;
         }
+
+
+
         void HandleInputChange(int idItem, string newValue)
         {
             if (ItemEditValues.ContainsKey(idItem))
