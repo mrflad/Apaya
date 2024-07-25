@@ -634,6 +634,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                                 NotaPenjualanNo = string.Empty,
                                 RfqNo = string.Empty,
                                 AssortmentNo = string.Empty,
+                                //ExternalDocumentNo = noBANyas,
                                 ExternalDocumentNo = noBANyas,
                                 IsXDock = false,
                                 SourceofSuppliedType = 0,
@@ -653,7 +654,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                             // Tetap mengirim data ke tracking meskipun gagal
                             string API = negativeQtyDocumentResult.isSuccess
                                 ? JsonConvert.SerializeObject(negativeQtyDocumentResult.Data.Data.TR).ToString()
-                                : string.Empty;
+                                : JsonConvert.SerializeObject(negativeQtyDocumentResult.Data.ErrorResult).ToString();
 
                             var header = new AHeaderTrackingSendTRStatusTypeModel
                             {
@@ -785,7 +786,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                             // Tetap mengirim data ke tracking meskipun gagal
                             string APIPositif = positiveQtyDocumentResult.isSuccess
                                 ? JsonConvert.SerializeObject(positiveQtyDocumentResult.Data.Data.TR).ToString()
-                                : string.Empty;
+                                : JsonConvert.SerializeObject(positiveQtyDocumentResult.Data.ErrorResult).ToString();
 
                             var header = new AHeaderTrackingSendTRStatusTypeModel
                             {

@@ -2466,7 +2466,7 @@ namespace SCDA.Services
                     command.Connection = con;
                     command.CommandType = CommandType.StoredProcedure;
                     command.CommandText = "[Piditi].[GetHeaderTrackingUser]";
-                    command.CommandTimeout = 1000;
+                    command.CommandTimeout = 10000;
 
                     command.Parameters.Clear();
                     command.Parameters.AddWithValue("@ToSiteId", toSiteId);
