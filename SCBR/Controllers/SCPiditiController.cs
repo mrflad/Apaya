@@ -556,7 +556,7 @@ namespace SCBR.Controllers
 
                 if (respBody.isSuccess)
                 {
-                    byte[] DataStream = await PiditiBRService.KertasKoliToPdf(ConvertToDataTablesssss(respBody.Data));
+                    byte[] DataStream = await PiditiBRService.KertasKoliToPdfToko(ConvertToDataTablesssss(respBody.Data));
                     res.Data = DataStream;
 
                     res.isSuccess = respBody.isSuccess;
@@ -593,7 +593,7 @@ namespace SCBR.Controllers
         {
             DataTable dataTable = new DataTable();
             dataTable.Columns.Add("NoKoli", typeof(string));
-
+            dataTable.Columns.Add("Initial", typeof(string));
             dataTable.Columns.Add("DepartureSite", typeof(decimal));
             dataTable.Columns.Add("ItemNo", typeof(decimal));
             dataTable.Columns.Add("Description", typeof(string));
@@ -602,7 +602,7 @@ namespace SCBR.Controllers
 
             foreach (var item in data)
             {
-                dataTable.Rows.Add(item.NoKoli, item.DepartureSite, item.ItemNo, item.Description, item.Lottable2, item.UOM);
+                dataTable.Rows.Add(item.NoKoli, item.Initial, item.DepartureSite, item.ItemNo, item.Description, item.Lottable2, item.UOM);
             }
 
             return dataTable;

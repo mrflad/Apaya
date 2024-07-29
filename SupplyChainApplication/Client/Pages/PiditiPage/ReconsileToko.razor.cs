@@ -219,7 +219,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             if (itemsWithSameItemNo.Count > 1)
             {
                 if (itemsWithSameItemNo.Any(x => x.KeteranganBarang == "BARANG NORMAL" && x.BARANGBERMASALAH > 0) &&
-                    (itemsWithSameItemNo.Any(x => x.KeteranganBarang == "BARANG CACAT, BEDA SERI") ||
+                    (itemsWithSameItemNo.Any(x => x.KeteranganBarang == "BARANG NORMAL, BEDA SERI") ||
+                     itemsWithSameItemNo.Any(x => x.KeteranganBarang == "BARANG CACAT, BEDA SERI") ||
                      itemsWithSameItemNo.Any(x => x.KeteranganBarang == "BARANG RUSAK, BEDA SERI") ||
                      itemsWithSameItemNo.Any(x => x.KeteranganBarang == "BARANG CACAT") ||
                      itemsWithSameItemNo.Any(x => x.KeteranganBarang == "BARANG RUSAK")))
