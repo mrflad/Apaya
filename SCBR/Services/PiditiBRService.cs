@@ -966,10 +966,6 @@ namespace SCBR.Services
                 int totalQty = Convert.ToInt32(item["TotalQty"]);
                 if (totalQty != 0)
                 {
-                    string keteranganBarang = item["KeteranganBarang"].ToString();
-                    keteranganBarang = totalQty < 0 && keteranganBarang == "BARANG NORMAL" ? "BARANG KURANG" :
-                                       totalQty > 0 && keteranganBarang == "BARANG NORMAL" ? "BARANG LEBIH" : keteranganBarang;
-
                     // Handle text wrapping for each column
                     string shipmentIdText = item["ShipmentId"].ToString();
                     var shipmentIdLines = WrapText(gfx, shipmentIdText, font, maxShipmentIdWidth);
@@ -988,6 +984,20 @@ namespace SCBR.Services
                     int totalQtyHeight = totalQtyLines.Count * rowHeight;
 
                     string keteranganText = item["KeteranganBarang"].ToString();
+
+                    // Check and replace value of "KeteranganBarang"
+                    if (keteranganText == "BARANG NORMAL")
+                    {
+                        if (totalQty < 0)
+                        {
+                            keteranganText = "BARANG KURANG";
+                        }
+                        else if (totalQty > 0)
+                        {
+                            keteranganText = "BARANG LEBIH";
+                        }
+                    }
+
                     var keteranganLines = WrapText(gfx, keteranganText, font, maxKeteranganBarangWidth);
                     int keteranganHeight = keteranganLines.Count * rowHeight;
 
@@ -1106,8 +1116,7 @@ namespace SCBR.Services
             return result;
         }
 
-
-
+       
 
         private List<string> WrapText(XGraphics gfx, string text, XFont font, int maxWidth)
         {

@@ -2644,14 +2644,7 @@ public class PiditiDAController : Controller
                         Decision = row["StatusBarang"].ToString()
                     };
 
-                    if (detail.TotalQty < 0 && detail.KeteranganBarang != "BARANG RUSAK, BEDA SERI" && detail.KeteranganBarang != "BARANG CACAT, BEDA SERI")
-                    {
-                        detail.KeteranganBarang = "BARANG KURANG";
-                    }
-                    else if (detail.TotalQty > 0 && detail.KeteranganBarang != "BARANG RUSAK, BEDA SERI" && detail.KeteranganBarang != "BARANG CACAT, BEDA SERI")
-                    {
-                        detail.KeteranganBarang = "BARANG LEBIH";
-                    }
+                   
 
                     dataList.Add(detail);
                 }
