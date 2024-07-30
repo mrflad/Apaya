@@ -163,7 +163,7 @@
                                         {
                                             <label for="lottable2" class="form-label">Lottable 2</label>
                                             <select class="form-control mb-2 mb-lg-0" style="width: 150px;" @onchange="@(e => SelectDatass(e, item))" @key="item">
-                                                <option value="lottablesss" selected disabled>Pilih Lottable</option>
+                                                <option value="lottablesss" selected>Pilih Lottable</option>
                                                 @foreach (var lottableValue in GetdataLotabless(item.ItemNo))
                                                 {
                                                     <option value="@lottableValue" selected="@(item.Lottable2 == lottableValue ? "selected" : null)">@lottableValue</option>
@@ -187,7 +187,7 @@
                                         <label for="remark" class="form-label">Remark</label>
 
                                         <select class="form-control mb-2 mb-lg-0" style="width: 150px;" @onchange="@(e => HandleChangeRemark(e, item))" @key="item">
-                                            <option value="keteranganLottable" selected disabled>Pilih Keterangan</option>
+                                            <option value="keteranganLottable" selected>Pilih Keterangan</option>
                                             <option value="bedalot" selected="@(item.Remark == "bedalot" ? "selected" : null)">Seri Berbeda</option>
 
                                         </select>
@@ -204,8 +204,8 @@
                                     </div>
                                     <div class="col-md-6">
                                         <label for="keterangan" class="form-label">Keterangan</label>
-                                        <select class="form-control" id="keterangan" @onchange="@(e => HandleChange(e, item))">
-                                            <option value="barangnormal" selected="@(string.IsNullOrEmpty(item.Keterangan) || item.Keterangan == "barangnormal")" disabled>Pilih Keterangan</option>
+                                        <select class="form-control" id="keterangan" @onchange="@(e => HandleChange(e, item))" @key="item">
+                                            <option value="barangnormal" selected="@(string.IsNullOrEmpty(item.Keterangan) || item.Keterangan == "barangnormal")">Pilih Keterangan</option>
                                             <option value="barangcacat" selected="@(item.Keterangan == "barangcacat")">Barang Cacat</option>
                                             <option value="barangKurang" selected="@(item.Keterangan == "barangKurang")">Barang Rusak</option>
                                         </select>
