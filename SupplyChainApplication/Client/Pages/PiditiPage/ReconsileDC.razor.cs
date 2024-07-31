@@ -50,7 +50,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private ReconciledDC currentItemForEdit;
 
 
-        private decimal editedQty; // Untuk menyimpan edited QTY
+        private int editedQty; // Untuk menyimpan edited QTY
         private string reasonnya; // Untuk menyimpan edited QTY
         private string reason; // Untuk menyimpan edited QTY
 
@@ -739,6 +739,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             if (editedQty > currentItemForEdit.OriginalTotalQtyPicklist)
             {
                 await JSRuntime.InvokeVoidAsync("alert", $"Jumlah yang diinput tidak boleh lebih besar dari {currentItemForEdit.OriginalTotalQtyPicklist}.");
+                return;
+            }
+
+            if (editedQty == 0 )
+            {
+                await JSRuntime.InvokeVoidAsync("alert", $"Tidak Boleh 0");
                 return;
             }
 
