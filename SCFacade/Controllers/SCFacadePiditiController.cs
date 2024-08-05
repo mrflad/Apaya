@@ -35,7 +35,8 @@ namespace SCFacade.Controllers
         private string APIIT = string.Empty;
         private string UserName = string.Empty;
         private string Password = string.Empty;
-        private int ApplicationId = 0;
+
+        private string ApplicationId = string.Empty;
 
 
         public SCFacadePiditiController(HttpClient http, IConfiguration config)
@@ -57,7 +58,8 @@ namespace SCFacade.Controllers
             APIIT = config.GetValue<string>("ConnectionStrings:ITAPI");
             UserName = config.GetValue<string>("RequestToken:userName");
             Password = config.GetValue<string>("RequestToken:password");
-            ApplicationId = config.GetValue<int>("RequestToken:fromApplicationId");
+            ApplicationId = config.GetValue<string>("RequestToken:fromApplicationId");
+
 
         }
 
@@ -2803,7 +2805,7 @@ namespace SCFacade.Controllers
             reqTok.Password = Password.ToString();
             reqTok.CompanyId = 1;
             reqTok.LocationId = "";
-            reqTok.FromApplicationId = "52";
+            reqTok.FromApplicationId = ApplicationId.ToString();
             reqTok.FromApplicationSession = "";
             reqTok.ipClient = "";
             reqTok.macAddress = "";
