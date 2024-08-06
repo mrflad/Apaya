@@ -172,9 +172,8 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         Task<ResultModel<List<GetTotalPagesForPicklistToko>>> GetTotalPagesForPicklistDCSearch(string toSiteId, Int32 pageSize, string initial, string token);
         Task<ResultModel<List<GetTotalPagesForPicklistToko>>> GetTotalPagesForPicklistDC(string toSiteId, Int32 pageSize, string token);
 
-        Task<ResultModel<List<GetDetailTrackingUserModel>>> GetDetailTrackingUserDC(string token, string toSideId, string noBA);
+        Task<ResultModel<List<GetDetailTrackingUserModel>>> GetDetailTrackingUserDC(QueryModel<GetDetailTRDC> data, string Token);
 
- 
         Task<ResultModel<List<GetHeaderTrackingUser>>> GetHeaderTrackingUserSearch(QueryModel<GetHeaderPicklistTokoModelSearch> data, string Token);
 
         Task<ResultModel<List<GetTotalPagesForPicklistToko>>> GetTotalPagesForTrackingUserTokoSearch(string toSiteId, Int32 pageSize, string initial, string token);
@@ -182,5 +181,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         Task<ResultModel<List<GetTotalPagesForPicklistToko>>> GetTotalPagesForTrackingUserTokoNoSearch(string toSiteId, Int32 pageSize, string token);
 
         Task<ResultModel<byte[]>> GetHeaderSuggestBarsakTokoReport(string Token, QueryModel<BAReportParam> data);
+        Task<ResultModel<QueryModel<UpdateTRTracking>>> UpdateTRStatus(string token, QueryModel<UpdateTRTracking> data);
+
     }
 }

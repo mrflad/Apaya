@@ -28,6 +28,7 @@ else
                 <tr>
     
 					<th scope="col">Initial</th>
+                    <th scope="col">Nomor BA</th>
 					<th scope="col">Wave Number</th>
 					<th scope="col">From Site</th>
 					<th scope="col">Status</th>
@@ -44,6 +45,7 @@ else
                          <tr>
      
 							 <td>@group.Key</td>
+                            <td>@group.FirstOrDefault()?.NomorBA</td>
 							 <td>@string.Join(", ", group.Select(x => x.WaveNumber).Distinct())</td>
 
 							 <td>@group.FirstOrDefault()?.ToSiteId</td>
