@@ -26,6 +26,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         [Parameter]
         public string NomorBa { get; set; }
         [Parameter]
+        public string NomorBANYA { get; set; }
+
+        
+        [Parameter]
         public string ToSiteId { get; set; }
 
 
@@ -52,7 +56,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private bool isRejectApprove = false;
         private bool isModalVisible = false;
         private string noBANyas;
-
+        private string sourceofSuppliednya;
+        private string storenya;
+        public string IdDetailTrackingUsers = "";
+        private bool SentTR = false;
+   
+        public List<GetDetailTrackingUserModel> TrackingUser { get; set; }
         protected override async Task OnInitializedAsync()
         {
             isLoading = true; // Indikator loading dimulai
@@ -74,16 +83,24 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                         Initial = x.Initial,
                         WaveNumber = x.WaveNumber,
                         ShipmentId = x.ShipmentId,
+                        NomorBA = x.NomorBA,
                         IdStatus = x.IdStatus,
                         ItemNo = x.ItemNo,
                         Description = x.Description,
                         Lottable2 = x.Lottable2,
                         TotalQty = x.TotalQty,
                         UOM = x.UOM,
+                        store = x.store,
                         KeteranganBarang = x.KeteranganBarang,
                         Decision = x.Decision,
                         StatusName = x.StatusName,
                     }).ToList();
+
+                    if (BarangRusak.Any())
+                    {
+                        NomorBANYA = BarangRusak.First().NomorBA;
+                        
+                    }
                 }
             }
             catch (Exception ex)
@@ -93,7 +110,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             finally
             {
                 isLoading = false; // Indikator loading berakhir, baik sukses atau gagal
+                
             }
+            
         }
 
 
@@ -991,6 +1010,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                         var headerInsertTrackingUser = new AInsertHeaderTrackingUser
                         {
                             ToSiteId = ToSiteId,
+                            DepartureSite = loginService.activeUser?.location ?? string.Empty,
                             Initial = Initial,
                             externalDocumentNo = NomorBa,
                             store = ToSiteId ?? string.Empty
@@ -1125,6 +1145,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                         var headerInsertTrackingUser = new AInsertHeaderTrackingUser
                         {
                             ToSiteId = ToSiteId,
+                            DepartureSite = loginService.activeUser?.location ?? string.Empty,
                             Initial = Initial,
                             externalDocumentNo = NomorBa,
                             store = ToSiteId ?? string.Empty
@@ -1529,6 +1550,168 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         //}
 
 
+
+        public async Task SaveSendAgain(string IdDetailTrackingUsernya)
+        {
+            isLoading = true;
+            SentTR = false;
+            try
+            {
+                token = sessionStorage.GetItem<string>("token");
+                var updateModelGetHeaderPicklistToko = new GetDetailTRDC
+                {
+
+                    NoBA = NomorBANYA,
+                    IdDetailTrackingUsers = IdDetailTrackingUsernya
+
+
+                };
+
+
+                QueryModel<GetDetailTRDC> acong = new QueryModel<GetDetailTRDC>();
+                acong = new QueryModel<GetDetailTRDC>();
+                acong.Data = new GetDetailTRDC();
+                acong.Data = updateModelGetHeaderPicklistToko;
+                acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+
+
+
+
+                var result = await PiditiService.GetDetailTrackingUserDC(acong, token);
+                if (result.isSuccess)
+                {
+                    TrackingUser = result.Data;
+                }
+
+
+                var sentulangDocuments = TrackingUser?
+                       .Where(item => item.quantity > 0)
+                       .Select(item => new SourceLine
+                       {
+                           LineType = 2,
+                           ItemNo = item.itemNo ?? string.Empty,
+                           Quantity = item.quantity < 0 ? (item.quantity * -1) : item.quantity,
+                           UnitofMeasureCode = item.Uom ?? string.Empty,
+                           ItemBonus = false,
+                           LotNo = item.lotNo ?? string.Empty
+                       }).ToList();
+
+                if (sentulangDocuments != null && sentulangDocuments.Any())
+                {
+                    foreach (var item in sentulangDocuments)
+                    {
+                        // Mengambil nilai NoBA dari TempData
+                        var correspondingItem = TrackingUser.FirstOrDefault(x => x.itemNo == item.ItemNo && x.lotNo == item.LotNo);
+                        string noBAValue = correspondingItem?.NoBA ?? string.Empty;
+                        string sourceofSuppliednya = correspondingItem?.sourceofSupplied ?? string.Empty;
+                        string storenya = correspondingItem?.store ?? string.Empty;
+
+                        var sentulangDocument = new Document
+                        {
+                            Id = Guid.NewGuid(),
+                            DocumentNo = string.Empty,
+                            Store = storenya,
+                            SourceId = 6,
+                            SourceofSupplied = sourceofSuppliednya,
+                            CategoryCode = item.ItemNo.Substring(0, 2),
+                            ReplenishmentNo = string.Empty,
+                            ReceiptNo = string.Empty,
+                            NotaPenjualanNo = string.Empty,
+                            RfqNo = string.Empty,
+                            AssortmentNo = string.Empty,
+                            ExternalDocumentNo = noBAValue,  // Menggunakan nilai NoBA dari model
+                            IsXDock = false,
+                            SourceofSuppliedType = 0,
+                            SourceLines = new List<SourceLine> { item },
+                            VendorShipmentNo = string.Empty,
+                            VendorInvoiceNo = string.Empty
+                        };
+
+                        var sentulangDocumentList = new List<Document> { sentulangDocument };
+
+                        // Mengubah JsonIsiData menjadi format string
+                        var jsonIsiData = JsonConvert.SerializeObject(sentulangDocumentList).ToString();
+
+                        var sentulangDocumentResult = await PiditiService.SendDocumentData(token, sentulangDocumentList);
+
+
+                        string API = sentulangDocumentResult.isSuccess
+                           ? JsonConvert.SerializeObject(sentulangDocumentResult.Data.Data.TR).ToString()
+                           : JsonConvert.SerializeObject(sentulangDocumentResult.Data.ErrorResult).ToString();
+
+                        var header = new AHeaderTrackingSendTRStatusTypeModel
+                        {
+                            ToSiteId = ToSiteId,
+                            Initial = Initial
+                        };
+
+                        List<ADetailTrackingSendTRStatusTypeModelInsert> details = new List<ADetailTrackingSendTRStatusTypeModelInsert>();
+
+                        ADetailTrackingSendTRStatusTypeModelInsert detail = new ADetailTrackingSendTRStatusTypeModelInsert
+                        {
+                            JsonIsiData = jsonIsiData,
+                            StatusSend = API
+                        };
+
+                        details.Add(detail);
+
+                        var data = new AllHeaderDetailTrackingSendTR
+                        {
+                            HeaderTrackingSend = header,
+                            DetailTrackingSend = details
+                        };
+
+                        await SubmitDataTrackingSendTR(data);
+
+                        var updateModel = new UpdateTRTracking
+                        {
+
+                            StatusSent = sentulangDocumentResult.isSuccess.ToString(),
+                            IdDetailTrackingUser = IdDetailTrackingUsernya
+                        };
+
+                        QueryModel<UpdateTRTracking> sentTR = new QueryModel<UpdateTRTracking>();
+                        sentTR = new QueryModel<UpdateTRTracking>();
+                        sentTR.Data = new UpdateTRTracking();
+                        sentTR.Data = updateModel;
+                        sentTR.userEmail = loginService.activeUser.userName.ToString();
+                        sentTR.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+                        var resultSentTR = await PiditiService.UpdateTRStatus(token, sentTR);
+                        if (resultSentTR.isSuccess)
+                        {
+                            isLoading = false;
+                            await OnInitializedAsync();
+
+                        }
+                        else
+                        {
+                            isLoading = false;
+                            message = "Error occurred: " + result.ErrorMessage;
+                            showMessageModal = true;
+                        }
+
+
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                message = "Exception occurred: " + ex.Message;
+                showMessageModal = true;
+
+                ShowPopup = false;
+            }
+            finally
+            {
+                isLoading = false; // Menandakan bahwa proses telah selesai
+            }
+        }
+
+
         private async Task SubmitDataTrackingSendTR(AllHeaderDetailTrackingSendTR data)
         {
             QueryModel<AllHeaderDetailTrackingSendTR> DatanyaIni = new QueryModel<AllHeaderDetailTrackingSendTR>
@@ -1547,6 +1730,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private async Task SubmitDataInsertTrackingUser(HeaderDetaiTrackingUserInsert dataInsertTrackingUser)
         {
+           
             QueryModel<HeaderDetaiTrackingUserInsert> DatanyaIni = new QueryModel<HeaderDetaiTrackingUserInsert>
             {
                 Data = dataInsertTrackingUser,
@@ -1632,6 +1816,45 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             .Skip((currentPage - 1) * pageSize)
             .Take(pageSize);
 
-       
+        public async Task ResultSentTR()
+        {
+            isLoading = true;
+
+            try
+            {
+                token = sessionStorage.GetItem<string>("token");
+
+                var updateModelGetHeaderPicklistToko = new GetDetailTRDC
+                {
+                    NoBA = NomorBANYA,
+                    IdDetailTrackingUsers = IdDetailTrackingUsers
+                };
+
+                var acong = new QueryModel<GetDetailTRDC>
+                {
+                    Data = updateModelGetHeaderPicklistToko,
+                    locationid = Convert.ToInt32(loginService.activeUser.location)
+                };
+
+                var result = await PiditiService.GetDetailTrackingUserDC(acong, token);
+                if (result.isSuccess)
+                {
+                    TrackingUser = result.Data ?? new List<GetDetailTrackingUserModel>(); 
+                    SentTR = true;
+                    StateHasChanged(); // Pastikan UI terupdate
+                }
+            }
+            catch (Exception ex)
+            {
+                await JSRuntime.InvokeVoidAsync("alert", ex.Message);
+            }
+            finally
+            {
+                isLoading = false;
+            }
+        }
+
+
+
     }
 }

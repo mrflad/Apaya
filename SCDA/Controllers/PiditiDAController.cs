@@ -2585,6 +2585,8 @@ public class PiditiDAController : Controller
                         Lottable2 = row["Lottable2"].ToString(),
                         TotalQty = Convert.ToInt32(row["TotalQty"]),
                         UOM = row["UOM"].ToString(),
+                       
+                        NomorBA = row["NomorBA"].ToString(),
                         KeteranganBarang = row["KeteranganBarang"].ToString(),
                         Decision = row["StatusBarang"].ToString(),
                         StatusName = row["StatusName"].ToString()
@@ -3045,58 +3047,67 @@ public class PiditiDAController : Controller
         }
         return actionResult;
     }
-    [HttpGet("GetDetailTrackingUser/{toSideId}/{noBA}")]
-    public async Task<IActionResult> GetDetailTrackingUser(string toSideId, string noBA)
+    [HttpPost("GetDetailTrackingUser")]
+    public async Task<IActionResult> GetDetailTrackingUser(QueryModel<GetDetailTRDC> data)
     {
         ResultModel<List<GetDetailTrackingUserModel>> res = new ResultModel<List<GetDetailTrackingUserModel>>();
+        DataTable HeaderData = new DataTable();
+        IActionResult actionResult = null;
+        List<GetDetailTrackingUserModel> Data = new List<GetDetailTrackingUserModel>();
+
         try
         {
-            DataTable dataTable = PiditiDAService.GetDetailTrackingUser(_conString, toSideId, noBA);
-            List<GetDetailTrackingUserModel> dataList = new List<GetDetailTrackingUserModel>();
-
-            if (dataTable.Rows.Count > 0)
+            HeaderData = PiditiDAService.GetDetailTrackingUser(_conString, data.locationid, data.Data.NoBA);
+            if (HeaderData.Rows.Count > 0)
             {
-                foreach (DataRow row in dataTable.Rows)
+                foreach (DataRow dt in HeaderData.Rows)
                 {
-                    dataList.Add(new GetDetailTrackingUserModel
-                    {
-
-                        itemNo = row["itemNo"].ToString(),
-                        lotNo = row["lotNo"].ToString(),
-
-                        sourceofSupplied = row["sourceofSupplied"].ToString(),
-                        quantity = Convert.ToInt32(row["quantity"]),
-                        store = row["store"].ToString(),
-                        NoBA = row["NoBA"].ToString(),
-                        StatusSend = row["StatusSend"].ToString()
+                    GetDetailTrackingUserModel tmp = new GetDetailTrackingUserModel();
 
 
-                    });
+                    tmp.itemNo = dt["itemNo"].ToString();
+                    tmp.lotNo = dt["lotNo"].ToString();
+                    tmp.sourceofSupplied = dt["sourceofSupplied"].ToString();
+                    tmp.quantity = Convert.ToInt32(dt["quantity"]);
+                    tmp.store = dt["store"].ToString();
+
+                    tmp.NoBA = dt["NoBA"].ToString();
+                    tmp.StatusSend = dt["StatusSend"].ToString();
+
+
+
+
+                    Data.Add(tmp);
+
                 }
 
-                res.Data = dataList;
+                res.Data = Data;
                 res.isSuccess = true;
                 res.ErrorCode = "00";
                 res.ErrorMessage = "";
+
+                actionResult = Ok(res);
             }
             else
             {
                 res.Data = null;
                 res.isSuccess = true;
                 res.ErrorCode = "01";
-                res.ErrorMessage = "";
+                res.ErrorMessage = "Fetch Empty";
+
+                actionResult = Ok(res);
             }
         }
         catch (Exception ex)
         {
             res.Data = null;
-            res.isSuccess = true;
-            res.ErrorCode = "01";
+            res.isSuccess = false;
+            res.ErrorCode = "99";
             res.ErrorMessage = ex.Message;
+
+            actionResult = BadRequest(res);
         }
-
-
-        return Ok(res);
+        return actionResult;
     }
     [HttpGet("GetDetailDataBarsakToko/{tosideid}/{initials}/{itemNo}")]
     public async Task<IActionResult> GetDetailDataBarsakToko(Int32 tosideid, string initials, string itemNo)

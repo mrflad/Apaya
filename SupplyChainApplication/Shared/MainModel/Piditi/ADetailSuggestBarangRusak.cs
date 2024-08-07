@@ -21,6 +21,8 @@ namespace SupplyChainApplication.Shared.MainModel.Piditi
         public string Lottable2 { get; set; }
         public Int32 TotalQty { get; set; }
         public string UOM { get; set; }
+        public string store { get; set; }
+      
         public string KeteranganBarang { get; set; }
         public string Decision { get; set; }
         public string StatusName { get; set; }

@@ -232,9 +232,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
-        public void NavigateToDetailBarsak(string initial)
+        public void NavigateToDetailBarsak(string initial, string nomorBA, string toSiteId)
         {
-            string tempurl = Base64Encode(loginService.activeUser.location.ToString() + ";" + initial);
+            string tempurl = Base64Encode($"{loginService.activeUser.location};{initial};{nomorBA};{toSiteId}");
             NavigationManager.NavigateTo($"/DetailSuggestBADC/{tempurl}");
         }
 

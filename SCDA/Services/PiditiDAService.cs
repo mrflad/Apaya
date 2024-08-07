@@ -2412,6 +2412,7 @@ namespace SCDA.Services
                         command.Parameters.Add(new SqlParameter("@Initial", SqlDbType.NVarChar) { Value = header.Initial });
                         command.Parameters.Add(new SqlParameter("@externalDocumentNo", SqlDbType.NVarChar) { Value = header.externalDocumentNo });
                         command.Parameters.Add(new SqlParameter("@store", SqlDbType.NVarChar) { Value = header.store });
+                        command.Parameters.Add(new SqlParameter("@DepartureSite", SqlDbType.NVarChar) { Value = header.DepartureSite });
 
                         command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = UserEmail });
 
@@ -2492,7 +2493,7 @@ namespace SCDA.Services
             }
             return Data;
         }
-        internal DataTable GetDetailTrackingUser(string _conString, string toSideId, string noBA)
+        internal DataTable GetDetailTrackingUser(string _conString, Int32 locationid, string noBA)
         {
             DataTable data = new DataTable();
             using (SqlConnection con = new SqlConnection(_conString))
@@ -2502,7 +2503,7 @@ namespace SCDA.Services
                 command.CommandType = CommandType.StoredProcedure;
                 command.CommandTimeout = 1000;  // Adjust timeout as per your requirement
 
-                command.Parameters.AddWithValue("@ToSiteId", toSideId);
+                command.Parameters.AddWithValue("@ToSiteId", locationid);
                 command.Parameters.AddWithValue("@NoBA", noBA);
 
 

@@ -45,22 +45,24 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 token = sessionStorage.GetItem<string>("token");
                 GetDataDO(Base64Decode(toSideId));
 
-                var result = await PiditiService.GetDetailTrackingUser(token, toSideId, NoBA);
+                var updateModelGetHeaderPicklistToko = new GetDetailTRDC
+                {
+                    NoBA = NoBA,
+                    IdDetailTrackingUsers = ""
+                };
+
+                var acong = new QueryModel<GetDetailTRDC>
+                {
+                    Data = updateModelGetHeaderPicklistToko,
+                    locationid = Convert.ToInt32(loginService.activeUser.location)
+                };
+
+                var result = await PiditiService.GetDetailTrackingUser(acong, token);
                 if (result.isSuccess)
                 {
-                    TrackingUser = result.Data.Select(x => new GetDetailTrackingUserModel()
-                    {
-
-                        itemNo = x.itemNo,
-                        lotNo = x.lotNo,
-                        sourceofSupplied = x.sourceofSupplied,
-                        quantity = x.quantity,
-                        store = x.store,
-                        NoBA = x.NoBA,
-                        StatusSend = x.StatusSend
-
-                    }).ToList();
-
+                    TrackingUser = result.Data ?? new List<GetDetailTrackingUserModel>();
+                 
+                    StateHasChanged(); // Pastikan UI terupdate
                 }
 
             }

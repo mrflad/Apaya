@@ -10,7 +10,7 @@
         border-radius: 8px;
     }
 
-    .reconsile-page h6 {
+    .reconsile-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -20,18 +20,16 @@
         border-radius: 8px;
     }
 
-    .reconsile-page h6 Icon {
-        cursor: pointer;
-    }
+        .reconsile-header Icon {
+            cursor: pointer;
+        }
 
     .notes {
         margin-top: 20px;
-        padding: 3px;
+        padding: 15px;
         background-color: #ffffff;
         border-radius: 8px;
         box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-        border-top-left-radius: 8px;
-        border-top-right-radius: 8px;
     }
 
     .modal-body-custom {
@@ -58,8 +56,7 @@
     }
 
     .search-input {
-        margin-bottom: 30px;
-        margin-top: 10px;
+        margin: 20px 0;
     }
 
     .modal-content {
@@ -69,13 +66,11 @@
     .modal-header {
         background-color: #007bff;
         color: white;
-        border-top-left-radius: 8px;
-        border-top-right-radius: 8px;
+        border-radius: 8px 8px 0 0;
     }
 
     .modal-footer {
-        border-bottom-left-radius: 8px;
-        border-bottom-right-radius: 8px;
+        border-radius: 0 0 8px 8px;
     }
 
     .table-responsive {
@@ -94,9 +89,9 @@
         margin-top: 20px;
     }
 
-    .pagination button {
-        min-width: 100px;
-    }
+        .pagination button {
+            min-width: 100px;
+        }
 
     .text-danger {
         color: #dc3545 !important;
@@ -112,22 +107,25 @@
 </style>
 
 <div class="reconsile-page">
-    <h6>
-        Detail Suggest Barang Bermasalah
-        <Icon Type="reload" Theme="outline" OnClick="OnInitializedAsync"/>
-    </h6>
+    <div class="reconsile-header">
+        <h6>Detail Suggest Barang Bermasalah</h6>
+        <Icon Type="reload" Theme="outline" OnClick="OnInitializedAsync" />
+    </div>
+
     <div class="notes">
-        <P class="text-secondary"><strong>Initial:</strong> @Initial</P>
+        <p class="text-secondary"><strong>Initial:</strong> @Initial</p>
+        <p class="text-secondary"><strong>Nomor Berita Acara:</strong> @NomorBANYA</p>
 
         @if (AnyItemNotApproved)
         {
             <div class="action-buttons">
-               
                 <button class="btn btn-danger m-1" @onclick="ConfirmSelected">Cancel</button>
                 <button class="btn btn-success m-1" @onclick="ConfirmSelected">Confirm</button>
             </div>
         }
     </div>
+
+   
 
     @if (isDataNotFoundVisible)
     {
@@ -170,11 +168,20 @@
         </div>
     }
 
-    <div class="row search-input">
-        <div class="col-md-4 ms-auto">
-            <input type="text" class="form-control" placeholder="Search..." @bind="SearchTerm" @bind:event="oninput" />
+    <div class="row align-items-center">
+        <div class="col-md-6">
+            <div class="d-flex justify-content-start">
+                <button class="btn btn-primary me-2" @onclick="@(() => ResultSentTR())">View Respon Sent TR</button>
+            </div>
+        </div>
+        <div class="col-md-3 ms-auto">
+            <div class="search-input">
+                <input type="text" class="form-control" placeholder="Search..." @bind="SearchTerm" @bind:event="oninput" />
+            </div>
         </div>
     </div>
+
+
 
     @if (isLoading)
     {
@@ -261,6 +268,58 @@
                 </div>
             </div>
         }
+    }
+
+    @if (SentTR && TrackingUser != null && TrackingUser.Any())
+    {
+        <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.6);">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" style="color:white;">Result Sent TR</h5>
+                        <button type="button" class="btn-close" @onclick="() => SentTR = false" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body" style="overflow: auto; padding: 20px;">
+                        <div style="max-height: 400px; width: 100%; overflow-y: auto;">
+                            <span style="font-size: 14px;"><strong>Initial :</strong> </span>
+                            <span style="font-size: 14px;">@Initial</span>
+                            <br />
+                            <table class="table table-striped" style="width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th>Item No</th>
+                                        <th>Lottable</th>
+                                        <th>Nomor Berita Acara System</th>
+                                        <th>Qty</th>
+                                        <th>Status Send Data</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var detail in TrackingUser)
+                                    {
+                                        <tr>
+                                            <td>@detail.itemNo</td>
+                                            <td>@detail.lotNo</td>
+                                            <td>@detail.NoBA</td>
+                                            <td>@detail.quantity</td>
+                                            <td>@detail.StatusSend</td>
+                                            <td>
+                                                @if (detail.StatusSend == "False")
+                                                {
+                                                    <div>
+                                                        <button class="btn btn-warning" @onclick="@(() => SaveSendAgain(detail.IdDetailTrackingUser))">SEND AGAIN</button>
+                                                    </div>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     }
 
     @if (ShowPopup)
