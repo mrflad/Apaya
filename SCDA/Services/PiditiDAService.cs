@@ -2994,7 +2994,7 @@ namespace SCDA.Services
             }
             return Data;
         }
-        internal DataTable GetItemDetailsByNoBANya(string _conString, string toSiteId)
+        internal DataTable GetItemDetailsByNoBANya(string _conString, string toSiteId, string initial)
         {
             DataTable Data = new DataTable(); ;
             using (SqlConnection con = new SqlConnection(_conString))
@@ -3011,6 +3011,7 @@ namespace SCDA.Services
 
                     command.Parameters.Clear();
                     command.Parameters.AddWithValue("@ToSiteId", toSiteId);
+                    command.Parameters.AddWithValue("@Initial", initial);
 
 
 
@@ -3030,7 +3031,7 @@ namespace SCDA.Services
             }
             return Data;
         }
-        internal void UpdateTRStatus(string _conString, string auditUsername, int locationid, string StatusSent, string IdDetailTrackingUser)
+        internal void UpdateTRStatus(string _conString, string auditUsername, string sitenya, string StatusSent, string IdDetailTrackingUser)
         {
             using (SqlConnection con = new SqlConnection(_conString))
             {
@@ -3043,7 +3044,7 @@ namespace SCDA.Services
                 // Adding the required parameters for the stored procedure
 
                 command.Parameters.AddWithValue("@AuditUsername", auditUsername);
-                command.Parameters.AddWithValue("@DepartureSite", locationid);
+                command.Parameters.AddWithValue("@DepartureSite", sitenya);
                 command.Parameters.AddWithValue("@StatusSent", StatusSent);
                 command.Parameters.AddWithValue("@IdDetailTrackingUser", IdDetailTrackingUser);
 

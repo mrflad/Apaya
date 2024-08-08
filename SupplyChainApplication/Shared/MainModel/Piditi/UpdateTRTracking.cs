@@ -13,5 +13,7 @@ namespace SupplyChainApplication.Shared.MainModel.Piditi
 
         public string IdDetailTrackingUser { get; set; }
 
+        public string sitenya { get; set;}
+
     }
 }

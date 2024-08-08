@@ -2589,7 +2589,8 @@ public class PiditiDAController : Controller
                         NomorBA = row["NomorBA"].ToString(),
                         KeteranganBarang = row["KeteranganBarang"].ToString(),
                         Decision = row["StatusBarang"].ToString(),
-                        StatusName = row["StatusName"].ToString()
+                        StatusName = row["StatusName"].ToString(),
+                        store = row["ToSiteId"].ToString()
 
                     });
                 }
@@ -3836,7 +3837,7 @@ public class PiditiDAController : Controller
 
         try
         {
-            HeaderData = PiditiDAService.GetItemDetailsByNoBANya(_conString, data.Data.IdSite);
+            HeaderData = PiditiDAService.GetItemDetailsByNoBANya(_conString, data.Data.IdSite, data.Data.Initial);
             if (HeaderData.Rows.Count > 0)
             {
                 foreach (DataRow dt in HeaderData.Rows)
@@ -3885,7 +3886,7 @@ public class PiditiDAController : Controller
             PiditiDAService.UpdateTRStatus(
                 _conString,
                 data.userEmail,
-                data.locationid,
+                data.Data.sitenya,
                 data.Data.StatusSent,
                 data.Data.IdDetailTrackingUser
             );
