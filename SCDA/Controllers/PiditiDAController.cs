@@ -125,6 +125,7 @@ public class PiditiDAController : Controller
                     tmp.Lottable2 = dt["Lottable2"].ToString();
                     tmp.Description = dt["Description"].ToString();
                     tmp.UOM = dt["UOM"].ToString();
+                    tmp.TypeTr = dt["TypeTr"].ToString();
                     tmp.StatusName = dt["StatusName"].ToString();
                     tmp.AuditActivity = Convert.ToString(dt["AuditActivity"])[0];
                     tmp.ShipmentId = dt["ShipmentId"].ToString();
