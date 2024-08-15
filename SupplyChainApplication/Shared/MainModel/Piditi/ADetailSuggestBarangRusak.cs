@@ -1,0 +1,29 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SupplyChainApplication.Shared.MainModel.Piditi
+{
+    public class ADetailSuggestBarangRusak
+    {
+
+        public int IdHeaderSuggestBarangRusak { get; set; }
+        public int IdDetailSuggestBarangRusak { get; set; }
+        public string Initial { get; set; }
+        public string NomorBA { get; set; }
+        public Int32 WaveNumber { get; set; }
+        public string ShipmentId { get; set; }
+        public Int32 IdStatus { get; set; } = 0;
+        public string ItemNo { get; set; }
+        public string Description { get; set; }
+        public string Lottable2 { get; set; }
+        public Int32 TotalQty { get; set; }
+        public string UOM { get; set; }
+        public string KeteranganBarang { get; set; }
+        public string Decision { get; set; }
+        public string StatusName { get; set; }
+
+    }
+}

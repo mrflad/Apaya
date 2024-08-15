@@ -6,42 +6,32 @@
 @inject ILoginServices loginService
 @inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
 
-
 @if (isLoading)
 {
     <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
-        <PiditiApplication.Client.Shared.SplashScreen></PiditiApplication.Client.Shared.SplashScreen>
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
     </div>
 }
-
 else
 {
     <h3>Outstanding Wave Number</h3>
 
     <div class="row">
         <div class="col-md-4 ms-auto mb-3">
-            <input type="text" class="form-control" placeholder="Search..." @bind="SearchTerm" @bind:event="oninput" />
+            <input type="text" class="form-control" placeholder="Search..." value="@SearchTerm" @oninput="HandleSearchInputAsync" />
         </div>
     </div>
 
-    <div class="row mb-3">
-        <div class="col">
-
-            <button class="btn btn-success" @onclick="ConfirmSelected" disabled="@(!IsAnySelectedBalanced)">Confirm Selected</button>
-        </div>
-    </div>
     <div class="table-responsive">
-        <table class="table table-striped table-hover align-middle">
+        <table class="table table-bordered" id="dataTable1" width="100%" cellspacing="0">
             <thead>
                 <tr>
                     <th></th>
                     <th scope="col">Initial</th>
                     <th scope="col">Wave Number</th>
-                   
                     <th scope="col">Departure Site</th>
-                   
                     <th scope="col">Status</th>
-                    <th scope="col">Status Checker</th>
+                    <th hidden scope="col">Status Checker</th>
                     <th scope="col" class="text-center">Action</th>
                 </tr>
             </thead>
@@ -50,27 +40,47 @@ else
                 {
                     @foreach (var group in groupedFileResults)
                     {
-                        <tr>
+                        <tr @key="group.Key">
                             <td>
-                                    <input type="checkbox" value="@group.FirstOrDefault()?.IdHeaderPicklist"
-                                    @onchange="() => SelectRow(group.FirstOrDefault())"
-                                           checked="@selectedIds.Contains(group.FirstOrDefault()?.IdHeaderPicklist ?? -1)" />
-                                </td>
+                                <input type="checkbox" value="@group.FirstOrDefault()?.IdHeaderPicklist"
+                                       @onchange="() => SelectRow(group.FirstOrDefault())"
+                                       checked="@selectedIds.Contains(group.FirstOrDefault()?.IdHeaderPicklist ?? -1)" />
+                            </td>
                             <td>@group.Key</td>
                             <td>@string.Join(", ", group.Select(x => x.WaveNumber).Distinct())</td>
-
-                            <td>@group.FirstOrDefault()?.DepartureSite</td>
-                           @*  <td>@group.FirstOrDefault()?.ToSiteId</td> *@
-
-
-                            <td> <a style="color:cornflowerblue; cursor:pointer" @onclick="() => FetchHistory(group.Key)">@group.FirstOrDefault()?.StatusName</a></td>
-                            <td hidden>@group.FirstOrDefault()?.IdStatus</td>
                             <td>
-                                @(group.FirstOrDefault()?.IsBalanced == true ? "Selesai" : "Proses")
+                                @if(@group.FirstOrDefault()?.DepartureSite == 10062)
+                                {
+                                    <span class="text-success">DC Cikupa</span>
+                                }
+                                else if (@group.FirstOrDefault()?.DepartureSite == 10036)
+                                {
+                                    <span class="text-success">DC CIPEUCANG</span>
+                                }
+                                else if (@group.FirstOrDefault()?.DepartureSite == 30004)
+                                {
+                                    <span class="text-success">DC Binjai</span>
+                                }
+                                else if (@group.FirstOrDefault()?.DepartureSite == 40020)
+                                {
+                                    <span class="text-success">DC Balongbendo</span>
+                                }
+                                else if (@group.FirstOrDefault()?.DepartureSite == 50002)
+                                {
+                                    <span class="text-success">DC Bajataki</span>
+                                }
+                                else if (@group.FirstOrDefault()?.DepartureSite == 70008)
+                                {
+                                    <span class="text-success">DC Tembesu</span>
+                                }
+
+                                
                             </td>
+                            <td><a style="color:cornflowerblue; cursor:pointer" @onclick="() => FetchHistory(group.Key)">@group.FirstOrDefault()?.StatusName</a></td>
+                            <td hidden>@group.FirstOrDefault()?.IdStatus</td>
+                            <td hidden>@(group.FirstOrDefault()?.IsBalanced == true ? "Selesai" : "Proses")</td>
                             <td class="text-center">
                                 <button class="btn btn-warning" @onclick="() => NavigateToReconsileDC(group.Key)">Detail</button>
-                                @* <button class="btn btn-primary" @onclick="() => DownloadInitialQRCode(group.FirstOrDefault()?.IdHeaderPicklist ?? 0)">Print Initial</button> *@
                             </td>
                         </tr>
                     }
@@ -82,12 +92,12 @@ else
             </tbody>
         </table>
     </div>
-    <div class="d-flex justify-content-between mt-3">
-        <button class="btn btn-secondary" @onclick="PrevPage" disabled="@(!CanPrev)">Previous</button>
-        <span>Page @currentPage of @totalPages</span>
-        <button class="btn btn-secondary" @onclick="NextPage" disabled="@(!CanNext)">Next</button>
-
+    <div class="paging-controls">
+        <button class="btn btn-secondary" @onclick="GoToPreviousPage" disabled="@(currentPage <= 1)">Back</button>
+        <span>Page @currentPage of @(totalnyass?.TotalPages ?? 0)</span>
+        <button class="btn btn-primary" @onclick="GoToNextPage" disabled="@(currentPage >= (totalnyass?.TotalPages ?? 0))">Next</button>
     </div>
+
     @if (isApprovedPopupVisible && currentItemForApproved != null)
     {
         <div class="modal d-block">
@@ -102,7 +112,6 @@ else
                     <div class="modal-body modal-body-custom">
                         <div class="info-row"><span class="info-title">Wave Number:</span> @currentItemForApproved.WaveNumber</div>
                         <div class="info-row"><span class="info-title">Initial:</span> @currentItemForApproved.Initial</div>
-                       
                     </div>
                     <div class="modal-footer">
                         <button class="btn btn-primary" @onclick="SaveEditApproved">Save Changes</button>
@@ -132,9 +141,7 @@ else
                                         <th>Initial</th>
                                         <th>Status</th>
                                         <th>User</th>
-
                                         <th>Tanggal </th>
-
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -145,8 +152,6 @@ else
                                             <td>@item.StatusName</td>
                                             <td>@item.AuditUsername</td>
                                             <td>@item.AuditDateTime</td>
-
-
                                         </tr>
                                     }
                                 </tbody>
@@ -162,4 +167,3 @@ else
         </div>
     }
 }
-

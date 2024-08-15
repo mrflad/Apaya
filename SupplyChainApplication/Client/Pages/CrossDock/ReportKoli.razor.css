@@ -1,0 +1,38 @@
+﻿.card {
+    box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2);
+    transition: 0.3s;
+    border-radius: 10px;
+}
+
+    .card:hover {
+        box-shadow: 0 8px 16px 0 rgba(0,0,0,0.2);
+    }
+
+.card-header {
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+}
+
+.card-body .row {
+    border-bottom: 1px solid #ddd;
+    padding: 10px 0;
+}
+
+    .card-body .row:last-child {
+        border-bottom: none;
+    }
+
+.card-body strong {
+    display: inline-block;
+    min-width: 120px;
+}
+
+@media print {
+    .card-container {
+        page-break-before: always;
+    }
+
+    .card {
+        page-break-inside: avoid;
+    }
+}

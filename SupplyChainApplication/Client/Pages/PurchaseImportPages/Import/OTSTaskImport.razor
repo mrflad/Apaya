@@ -81,6 +81,7 @@
                         <option value="CategoryName">Category Name</option>
                         <option value="IdCode">Id System</option>
                         <option value="SiteName">Site Name</option>
+                        <option value="InvoiceNumber">Invoice Number</option>
                         <option value="Status">Status</option>
                     </select>
                 </div>
@@ -109,11 +110,13 @@
                     <th class="d-none">Id</th>
                     <th class="col-3">Action</th>
                     <th>ID System</th>
+                    <th>Invoice Number</th>
                     @*<th>File Name</th>*@
                     <th>Site Name</th>
                     <th>Category Name</th>
                     <th>Vendor Name</th>
                     <th>Total Qty</th>
+                   
                     <th>Submit Finance DP</th>
                     <th>Submit Finance Balance</th>
                     <th>ETD</th>
@@ -159,6 +162,7 @@
                             </div>
                         </td>
                         <td>@data.IdCode.ToString()</td>
+                        <td>@data.InvoiceNumber.ToString()</td>
                         @*<td>
                 <a @onclick="() => DownloadFile(data.IdFile.ToString())" class="link-primary">@data.FileName.ToString()</a>
                 </td>*@

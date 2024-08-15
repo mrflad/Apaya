@@ -1,0 +1,121 @@
+﻿@page "/HeaderBarangBermasalahDCSummary"
+@using Microsoft.AspNetCore.Components.Web
+@using SupplyChainApplication.Client.Services
+@inject IPiditiService IPiditiServices
+@inject NavigationManager navigate
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <PiditiApplication.Client.Shared.SplashScreen></PiditiApplication.Client.Shared.SplashScreen>
+    </div>
+}
+else
+{
+    <h3>Summary Barang Bermasalah </h3>
+
+    <div class="row">
+        <div class="col-md-4 ms-auto mb-3">
+            <input type="text" class="form-control" placeholder="Search..." value="@SearchTerm" @oninput="HandleSearchInputAsync" />
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered" id="dataTable1" width="100%" cellspacing="0">
+            <thead>
+                <tr>
+    
+					<th scope="col">Initial</th>
+					<th scope="col">Wave Number</th>
+					<th scope="col">From Site</th>
+					<th scope="col">Status</th>
+				   
+					
+					<th scope="col" class="text-center">Action</th>
+				</tr>
+            </thead>
+            <tbody>
+                @if (groupedFileResults != null && groupedFileResults.Any())
+                {
+                    @foreach (var group in groupedFileResults)
+                    {
+                         <tr>
+     
+							 <td>@group.Key</td>
+							 <td>@string.Join(", ", group.Select(x => x.WaveNumber).Distinct())</td>
+
+							 <td>@group.FirstOrDefault()?.ToSiteId</td>
+							 @* <td>@group.FirstOrDefault()?.ToSiteId</td> *@
+
+						    <td hidden>@group.FirstOrDefault()?.IdStatus</td>
+						    <td>@group.FirstOrDefault()?.StatusName</td>
+                            <td class="text-center">
+                                <button class="btn btn-warning" @onclick="() => NavigateToDetailBarsak(group.Key)">Detail</button>
+                                @* <button class="btn btn-primary" @onclick="() => DownloadInitialQRCode(group.FirstOrDefault()?.IdHeaderPicklist ?? 0)">Print Initial</button> *@
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="6" class="text-center">Tidak ada data</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="paging-controls">
+        <button class="btn btn-secondary" @onclick="GoToPreviousPage" disabled="@(currentPage <= 1)">Back</button>
+        <span>Page @currentPage of @(totalnyass?.TotalPages ?? 0)</span>
+        <button class="btn btn-primary" @onclick="GoToNextPage" disabled="@(currentPage >= (totalnyass?.TotalPages ?? 0))">Next</button>
+    </div>
+
+    
+
+    @if (isHistoryPopupVisible)
+    {
+        <div class="modal d-block">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">History WaveNumber</h5>
+                        <button type="button" class="close" @onclick="() => isHistoryPopupVisible = false">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        @if (historyData != null && historyData.Any())
+                        {
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Initial</th>
+                                        <th>Status</th>
+                                        <th>User</th>
+                                        <th>Tanggal </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in historyData)
+                                    {
+                                        <tr>
+                                            <td>@item.Initial</td>
+                                            <td>@item.StatusName</td>
+                                            <td>@item.AuditUsername</td>
+                                            <td>@item.AuditDateTime</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <p>No data available.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}

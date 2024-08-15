@@ -37,8 +37,8 @@
             <h3>Hasil Reconsile Checker <Icon Type="reload" Theme="outline" OnClick="OnInitializedAsync" /></h3>
         </div>
         <div class="col-4 d-flex justify-content-end">
-            <button class="btn btn-danger m-1" @onclick="OpenRejectPopupForSelected">Cancel</button>
-            <button class="btn btn-success m-1" @onclick="ConfirmSelected">Confirm</button>
+            <button class="btn btn-danger m-1" @onclick="OpenRejectPopupForSelected" disabled="@(IsAnyItemValid() == false)">Cancel</button>
+            <button class="btn btn-success m-1" @onclick="ConfirmSelected" disabled="@(IsAnyItemValid() == false)">Confirm</button>
         </div>
     </div>
 
@@ -50,13 +50,16 @@
         {
             <span><strong>Site Name:</strong> @ReconsileDcs.First().ToSiteName</span>
         }
-        @if (!IsAnyApprovedDcStatus() && ReconsileDcs != null && ReconsileDcs.Any())
-        {
+        
             <button class="btn btn-primary" style="margin-top: 10px;"
-            @onclick="() => NavigateToUploadPicklistTambahan(Initial, ReconsileDcs.First().ToSiteName)">
+        @onclick="() => NavigateToUploadPicklistTambahan(Initial, ReconsileDcs.First().ToSiteName)" disabled="@(IsAnyItemValid() == false)">
                 Tambah
             </button>
-        }
+       
+
+        <button class="btn btn-secondary" style="margin-top: 10px;" @onclick="LoadWaveNumbers" disabled="@(IsAnyItemValid() == false)">
+            Reject Wave Number
+        </button>
     </div>
     <br /><br />
     <div class="col-md-3 notes info-title ">
@@ -181,6 +184,7 @@
                         <th>Diferent</th>
                         <th>Lottable</th>
                         <th>UOM</th>
+                        <th hidden>IdStatus</th>
                         <th hidden>STATUSMUA</th>
                         <th>Status</th>
                         <th>Action</th>
@@ -226,6 +230,8 @@
                             <td>@item.Lottable2</td>
                             <td>@item.UOM</td>
                             <td hidden>@item.IsBalanced</td>
+
+                            <td hidden>@item.IdStatus</td>
                             <td>@item.StatusName
 
                                 @if (@item.StatusName == "Cancel DC" || @item.StatusName == "Cancel Toko")
@@ -439,7 +445,7 @@
                 <div class="modal-dialog">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title">Edit QTY Picklist</h5>
+                            <h5 class="modal-title">Reject Picklist</h5>
                             <button type="button" class="close" @onclick="() => isEditStatusPopupVisible = false">
                                 <span aria-hidden="true">&times;</span>
                             </button>
@@ -503,6 +509,50 @@
                             {
                                 <p>No data available.</p>
                             }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        @if (isWaveNumberPopupVisible)
+        {
+            <div class="modal d-block" tabindex="-1" role="dialog">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Reject Wave Number</h5>
+                            <button type="button" class="close" @onclick="() => isWaveNumberPopupVisible = false">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            @if (GetWavenumberDCs != null && GetWavenumberDCs.Any())
+                            {
+                                <ul>
+                                    <select class="form-control" @onchange="WaveNumberSelected">
+                                        <option value="WaveUmber" selected>Pilih Wave Number</option>
+                                        @foreach (var waveNumber in GetWavenumberDCs)
+                                        {
+                                            <option value="@waveNumber.WaveNumber">@waveNumber.WaveNumber</option>
+                                        }
+                                    </select>
+
+
+                                    <br>
+
+                                    <input type="text" class="form-control" @bind="ReasonRejectWave" placeholder="Remark">
+
+                                </ul>
+                            }
+                            else
+                            {
+                                <p>No wave numbers available.</p>
+                            }
+                        </div>
+                        <div class="modal-footer">
+
+                            <button class="btn btn-primary" @onclick="UpdateRejectWaveNumberDC">Save Changes</button>
+
                         </div>
                     </div>
                 </div>

@@ -48,6 +48,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private bool isHistoryRejectPopupVisible = false;
 
         private ReconciledDC currentItemForEdit;
+
+
         private decimal editedQty; // Untuk menyimpan edited QTY
         private string reasonnya; // Untuk menyimpan edited QTY
         private string reason; // Untuk menyimpan edited QTY
@@ -64,6 +66,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         public string token;
         private bool isRejectApprove = false;
         private bool isModalVisible = false;
+        private bool isWaveNumberPopupVisible = false;
+
+        private string selectedWaveNumber;
+
+        public List<GetWavenumberDC> GetWavenumberDCs { get; set; }
+        private string ReasonRejectWave;
 
         protected override async Task OnInitializedAsync()
         {
@@ -73,7 +81,28 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 token = sessionStorage.GetItem<string>("token");
 
                 GetDataDO(Base64Decode(DepartureSite));
-                var result = await PiditiService.GetReconciledDCHeader(token, DepartureSite, Initial);
+
+                var updateModelGetHeaderPicklist = new ReconciledDCGet
+                {
+                    
+                    Initial = Initial
+                   
+                    
+                };
+
+
+                QueryModel<ReconciledDCGet> acong = new QueryModel<ReconciledDCGet>();
+                acong = new QueryModel<ReconciledDCGet>();
+                acong.Data = new ReconciledDCGet();
+                acong.Data = updateModelGetHeaderPicklist;
+                acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+
+                
+
+
+                var result = await PiditiService.GetReconciledDCHeader(acong, token);
                 if (result.isSuccess)
                 {
                     ReconsileDcs = result.Data;
@@ -202,6 +231,99 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
         }
 
+
+        public async Task LoadWaveNumbers()
+        {
+            isLoading = true;
+
+            var getWavenumberAllDc = new ReconciledDCGet
+            {
+
+                Initial = Initial
+
+
+            };
+
+
+            QueryModel<ReconciledDCGet> acong = new QueryModel<ReconciledDCGet>();
+            acong = new QueryModel<ReconciledDCGet>();
+            acong.Data = new ReconciledDCGet();
+            acong.Data = getWavenumberAllDc;
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+
+
+
+
+            var result = await PiditiService.GetWavenumberDC(acong, token);
+
+            if (result.isSuccess)
+            {
+                GetWavenumberDCs = result.Data;
+            }
+            else
+            {
+                Console.WriteLine("Error: " + result.ErrorMessage);
+            }
+            isLoading = false;
+            isWaveNumberPopupVisible = true; // Asumsi ada flag untuk menampilkan popup
+            StateHasChanged();
+        }
+        private void WaveNumberSelected(ChangeEventArgs e)
+        {
+            selectedWaveNumber = e.Value.ToString();
+        }
+
+        public async Task UpdateRejectWaveNumberDC()
+        {
+            if (string.IsNullOrWhiteSpace(ReasonRejectWave))
+            {
+                // Tampilkan alert jika 'reasonnya' kosong
+                await JSRuntime.InvokeVoidAsync("alert", "Alasan harus diisi.");
+                return;
+            }
+            var updateModel = new RejectWaveNumberDCModel
+            {
+                WaveNumber = selectedWaveNumber,
+                ReasonReject = ReasonRejectWave,
+                Initial = Initial
+
+            };
+
+
+            QueryModel<RejectWaveNumberDCModel> acong = new QueryModel<RejectWaveNumberDCModel>();
+            acong = new QueryModel<RejectWaveNumberDCModel>();
+            acong.Data = new RejectWaveNumberDCModel();
+            acong.Data = updateModel;
+            acong.userEmail = loginService.activeUser.userName.ToString();
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+
+
+            var result = await PiditiService.RejectWaveNumberDCALL(token, acong);
+
+            if (result.isSuccess)
+            {
+                IsDetailPopupVisible = false;
+                isWaveNumberPopupVisible = false;
+                message = "Data successfully updated.";
+                showMessageModal = true;
+                await OnInitializedAsync();
+                isEditStatusPopupVisible = false;
+
+            }
+            else
+            {
+                IsDetailPopupVisible = false;
+                message = "Error occurred: " + result.ErrorMessage;
+                showMessageModal = true;
+            }
+        }
+
+
+
         private void GetDataDO(string dataURL)
         {
             try
@@ -218,11 +340,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
         }
 
-        public bool IsAnyApprovedDcStatus()
-        {
-            return ReconsileDcs?.Any(x => x.StatusName == "Approved Dc" || x.StatusName == "Approved Toko" || x.StatusName == "Cancel Toko") ?? false;
-        }
-
+       
 
         private void NextPage() => currentPage = currentPage < totalPages ? currentPage + 1 : currentPage;
         private void PrevPage() => currentPage = currentPage > 1 ? currentPage - 1 : currentPage;
@@ -250,68 +368,24 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             selectedItems.Add(item); // Tambahkan item baru ke list
         }
 
-
-
-
-        //public async Task ViewSelectedDetails()
-        //{
-        //    isLoading = true;
-        //    DetailData.Clear();
-        //    bool isDataFound = false;
-        //    foreach (var item in selectedItems)
-        //    {
-        //        string waveNumberDecimal = item.Initial.ToString();
-        //        string lotts = item.Lottable2.ToString();
-
-        //        var dataFound = await ViewDetail(decimal.Parse(item.ItemNo), waveNumberDecimal, lotts, item.NoContainer);
-        //        if (dataFound)
-        //        {
-        //            isDataFound = true;
-        //        }
-        //    }
-
-        //    if (isDataFound)
-        //    {
-        //        IsDetailPopupVisible = true;
-        //    }
-        //    else
-        //    {
-        //        isDataNotFoundVisible = true; 
-        //    }
-        //    isLoading = false;
-        //}
-
-
-
-        //public async Task<bool> ViewDetail(decimal itemNo, string initials, string lotts, string noContainer)
-        //{
-        //    var result = await PiditiService.GetDetailDataByItemNoAndWaveNumber(token, itemNo, initials, Convert.ToInt32(loginService.activeUser.location), lotts);
-        //    if (result.isSuccess && result.Data != null && result.Data.Any())
-        //    {
-        //        foreach (var data in result.Data)
-        //        { 
-        //            data.NoContainer = noContainer;
-        //        }
-
-        //        DetailData.AddRange(result.Data);
-        //        return true;
-        //    }
-        //    return false;
-        //}
-
         public async Task ViewSelectedDetails()
         {
             isLoading = true;
             DetailData.Clear();
             bool isDataFound = false;
+
+
             foreach (var item in selectedItems)
             {
                 string waveNumberDecimal = item.Initial.ToString();
-                string lotts = item.Lottable2?.ToString() ?? "";
+
+                DetailData detailData = new DetailData();
+                detailData.ItemNo = item.ItemNo.ToString();
+                detailData.Initial = item.Initial.ToString();
+                detailData.Lottable2 = item.Lottable2.ToString();
 
 
-
-                var dataFound = await ViewDetail(decimal.Parse(item.ItemNo), waveNumberDecimal, Convert.ToInt32(loginService.activeUser.location), lotts, item.NoContainer);
+                var dataFound = await ViewDetail(detailData);
                 if (dataFound)
                 {
                     isDataFound = true;
@@ -331,31 +405,62 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
-        public async Task<bool> ViewDetail(decimal itemNo, string initials, Int32 IdSite, string lottable2, string noContainer)
+        public async Task<bool> ViewDetail(DetailData detailData)
         {
-            // Mengganti nilai null atau string kosong dengan string kosong secara eksplisit
 
-            lottable2 = Base64Encode(lottable2);
 
-            var result = await PiditiService.GetDetailDataByItemNoAndWaveNumber(token, itemNo, initials, Convert.ToInt32(loginService.activeUser.location), lottable2);
-            if (result.isSuccess && result.Data != null && result.Data.Any())
+            var updateModel = new DetailDataDataDC
             {
-                foreach (var data in result.Data)
-                {
-                    data.NoContainer = noContainer;
-                }
 
-                DetailData.AddRange(result.Data);
-                return true;
+                ItemNo = detailData.ItemNo.ToString(),
+                Initial = detailData.Initial.ToString(),
+                Lottable2 = detailData.Lottable2.ToString(),
+            };
+
+
+            QueryModel<DetailDataDataDC> acong = new QueryModel<DetailDataDataDC>();
+            acong = new QueryModel<DetailDataDataDC>();
+            acong.Data = new DetailDataDataDC();
+            acong.Data = updateModel;
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+           
+
+                var result = await PiditiService.GetDetailDataByItemNoAndWaveNumber(acong, token);
+
+
+                if (result.isSuccess && result.Data != null && result.Data.Any())
+                {
+                    DetailData.AddRange(result.Data);
+                    return true;
+                }
+                return false;
+            
             }
-            return false;
-        }
+
 
 
 
         private async Task DownloadReconciledDC()
         {
-            var result = await PiditiService.GetReconciledDC(token,DepartureSite, Initial);
+
+            var updateModelReconcile = new KoliDataModel
+            {
+
+
+                Initial = Initial
+
+            };
+
+
+            QueryModel<KoliDataModel> ReconciledDCPost = new QueryModel<KoliDataModel>();
+            ReconciledDCPost = new QueryModel<KoliDataModel>();
+            ReconciledDCPost.Data = new KoliDataModel();
+            ReconciledDCPost.Data = updateModelReconcile;
+            ReconciledDCPost.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+            var result = await PiditiService.GetReconciledDC(ReconciledDCPost, token);
+
             if (result.isSuccess && result.Data != null)
             {
                 using (var stream = new MemoryStream(result.Data))
@@ -383,7 +488,28 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private async Task GetDataByWaveNumber()
         {
-            var result = await PiditiService.GetDataByWaveNumber(token, Convert.ToInt32(loginService.activeUser.location), Initial);
+
+            var updateModelNoKoli = new KoliDataModel
+            {
+
+
+                Initial = Initial
+
+            };
+
+
+            QueryModel<KoliDataModel> printkoli = new QueryModel<KoliDataModel>();
+            printkoli = new QueryModel<KoliDataModel>();
+            printkoli.Data = new KoliDataModel();
+            printkoli.Data = updateModelNoKoli;
+            printkoli.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+            var result = await PiditiService.GetDataByWaveNumber(printkoli, token);
+
+
+
+            
             if (result.isSuccess && result.Data != null)
             {
                 using (var stream = new MemoryStream(result.Data))
@@ -396,7 +522,23 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private async Task GetDataSJKoli()
         {
-            var result = await PiditiService.GetDataSJKoli(token, Initial, Convert.ToInt32(loginService.activeUser.location));
+            var updateModelsss = new KoliDataModel
+            {
+
+                
+                Initial = Initial
+               
+            };
+
+
+            QueryModel<KoliDataModel> acong = new QueryModel<KoliDataModel>();
+            acong = new QueryModel<KoliDataModel>();
+            acong.Data = new KoliDataModel();
+            acong.Data = updateModelsss;
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+            var result = await PiditiService.GetDataSJKoli(acong, token);
             if (result.isSuccess && result.Data != null)
             {
                 using (var stream = new MemoryStream(result.Data))
@@ -414,6 +556,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             bool allAdjustedQtyNotZero = ReconsileDcs.All(item => item.IsBalanced != true);
 
             return allAdjustedQtyNotZero ;
+
+
         }
 
 
@@ -506,10 +650,26 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         }
 
 
-        private async Task ShowHistoryEditPicklist(int idDetailPicklist)
+        private async Task ShowHistoryEditPicklist(int id)
         {
-            selectedIdDetailPicklist = idDetailPicklist;
-            var result = await PiditiService.GetHistoryEditPicklistByDetailId(token, idDetailPicklist);
+
+
+            var updateModel = new ReconciledDCModel
+            {
+                IdDetailPicklist = id
+
+            };
+
+            QueryModel<ReconciledDCModel> acong = new QueryModel<ReconciledDCModel>();
+            acong = new QueryModel<ReconciledDCModel>();
+            acong.Data = new ReconciledDCModel();
+            acong.Data = updateModel;
+            acong.userEmail = loginService.activeUser.userName.ToString();
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+           
+            var result = await PiditiService.GetHistoryEditPicklistByDetailId(acong, token);
+           
             if (result.isSuccess && result.Data != null)
             {
                 historyData = result.Data;
@@ -524,8 +684,24 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private async Task ShowHistoryrEJECTPicklist(int idDetailPicklist)
         {
-            selectedIdDetailPicklist = idDetailPicklist;
-            var result = await PiditiService.GetHistoryRejectPicklistByDetailId(token, idDetailPicklist);
+            var updateModel = new ReconciledDCModel
+            {
+                IdDetailPicklist = idDetailPicklist
+
+            };
+
+            QueryModel<ReconciledDCModel> acong = new QueryModel<ReconciledDCModel>();
+            acong = new QueryModel<ReconciledDCModel>();
+            acong.Data = new ReconciledDCModel();
+            acong.Data = updateModel;
+            acong.userEmail = loginService.activeUser.userName.ToString();
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+            var result = await PiditiService.GetHistoryRejectPicklistByDetailId(acong, token);
+
+
+          
             if (result.isSuccess && result.Data != null)
             {
                 historyReject = result.Data;
@@ -559,6 +735,13 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 await JSRuntime.InvokeVoidAsync("alert", "Alasan harus diisi.");
                 return;
             }
+
+            if (editedQty > currentItemForEdit.OriginalTotalQtyPicklist)
+            {
+                await JSRuntime.InvokeVoidAsync("alert", $"Jumlah yang diinput tidak boleh lebih besar dari {currentItemForEdit.OriginalTotalQtyPicklist}.");
+                return;
+            }
+
             var updateModel = new PicklistDetailUpdateModel
             {
                 IdDetailPicklist = currentItemForEdit.IdDetailPicklist, // asumsikan ini ada pada currentItemForEdit
@@ -583,6 +766,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 // Handle jika sukses
                 Console.WriteLine("Update berhasil!");
+                editedQty = 0;
+                reasonnya = string.Empty;
                 isEditPopupVisible = false;
                 // Mungkin refresh data atau tampilkan pesan sukses
 
@@ -609,5 +794,14 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             var plainTextBytes = System.Text.Encoding.UTF8.GetBytes(plainText);
             return Convert.ToBase64String(plainTextBytes);
         }
+
+        public bool IsAnyItemValid()
+        {
+            return ReconsileDcs != null && ReconsileDcs.Any(item => item.IdStatus == 1);
+        }
+
+
+
+
     }
 }

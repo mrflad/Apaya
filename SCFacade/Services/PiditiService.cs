@@ -121,7 +121,7 @@ namespace SCFacade.Services
 
                 foreach (var ValueData in FileResult)
                 {
-                    if (ValueData.IdStatus != 11 && ValueData.IdStatus != 13 && ValueData.IdStatus != 14)
+                    if (ValueData.IdStatus != 11 && ValueData.IdStatus != 13 && ValueData.IdStatus != 14 && ValueData.IdStatus != 15)
                     {
 
                         var checkData = DataScale.Where(data => data.ContainerId == ValueData.NoKoli).FirstOrDefault();

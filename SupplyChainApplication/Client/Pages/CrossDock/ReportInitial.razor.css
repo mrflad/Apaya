@@ -1,0 +1,156 @@
+﻿body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    overflow-x: hidden;
+}
+
+.report-container {
+    font-family: Arial, sans-serif;
+    width: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+    margin: 0 auto;
+    max-width: 1000px;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+    .header img {
+        max-width: 200px;
+    }
+
+    .header h2 {
+        margin: 10px 0;
+        font-size: 1.5em;
+    }
+
+.info {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-top: 20px;
+}
+
+.info-left {
+    width: 70%;
+}
+
+.info-right {
+    width: 28%;
+    text-align: right;
+}
+
+.info-row {
+    display: flex;
+    justify-content: flex-start;
+    margin: 5px 0;
+}
+
+.label {
+    width: 30%;
+    font-weight: bold;
+}
+
+.separator {
+    width: 2%;
+    text-align: center;
+}
+
+.value {
+    width: 58%;
+}
+
+.content {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    table-layout: fixed;
+}
+
+    .content th, .content td {
+        border: 1px solid #000;
+        padding: 10px;
+        text-align: center;
+        font-size: 0.9em;
+    }
+
+    .content th {
+        background-color: #f2f2f2;
+    }
+
+.note {
+    margin-top: 20px;
+    font-style: italic;
+    text-align: center;
+    color: #555;
+}
+
+.footer {
+    margin-top: 40px;
+    display: flex;
+    justify-content: space-between;
+}
+
+    .footer div {
+        text-align: center;
+        width: 45%;
+    }
+
+    .footer p {
+        margin: 0;
+    }
+
+@media print {
+    body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        overflow-x: hidden;
+    }
+
+    .header img {
+        max-width: 185px;
+    }
+
+    .report-container {
+        padding: 0;
+        margin: 0 auto;
+        max-width: 100%;
+        page-break-inside: avoid;
+    }
+
+    .content {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        table-layout: auto; /* Adjust table layout as needed */
+    }
+
+        .content th, .content td {
+            font-size: 0.8em; /* Adjust font size for print */
+            padding: 8px; /* Adjust padding for cells */
+        }
+
+        .content th, .content td {
+            border: 1px solid #000;
+            /*        padding: 10px;*/
+            text-align: center;
+        }
+
+    .footer {
+        flex-direction: row;
+        justify-content: space-between;
+    }
+
+        .footer div {
+            width: 45%;
+        }
+
+        .footer p {
+            margin: 0;
+        }
+}

@@ -2,10 +2,6 @@
 {
     public class AllApprovedModelcs
     {
-        
-        
-       
-
         public string Initial {  get; set; }
 
     }

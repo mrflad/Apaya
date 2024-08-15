@@ -12,6 +12,8 @@
         public string Lottable2 { get; set; }
         public decimal TotalQty { get; set; }
         public string tanggalkadaluarsa { get; set; }
+        public string KeteranganBarang { get; set; }
+        public string Remark { get; set; }
         public string AuditUsername { get; set; }
         public DateTime AuditDateTime { get; set; }
         public string AuditActivity { get; set; }

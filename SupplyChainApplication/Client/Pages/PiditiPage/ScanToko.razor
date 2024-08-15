@@ -4,88 +4,229 @@
 
 <div class="container mt-3">
     <div class="mb-3">
-        <label for="waveNumber" class="form-label">No Koli:</label>
-        <input type="text" class="form-control" id="waveNumber" @bind="NoKoli" @oninput="HandleInputNoKoli" />
+        <div class="d-flex align-items-center">
+            @if (!IsCheckboxChecked)
+            {
+                <div class="mb-3">
+                    <label for="waveNumber" class="form-label">No Koli:</label>
+                    <input type="text" class="form-control" id="waveNumber" @bind="NoKoli" @oninput="HandleInputNoKoli" style="width: 100%;" disabled="@IsCheckboxChecked" />
+                </div>
+            }
+            @if (IsCheckboxChecked)
+            {
+                <div class="mb-3">
+                    <label for="initial" class="form-label">Initial:</label>
+                    <input type="text" class="form-control" id="initial" @bind="Initial" style="width: 100%;" />
+                </div>
+            }
+
+            <div class="form-check ms-3">
+                <input class="form-check-input" type="checkbox" id="checkboxKoli" @onclick="HandleCheckboxChanged">
+                <label class="form-check-label" for="checkboxKoli">
+                    Add On
+                </label>
+            </div>
+        </div>
     </div>
 
     <ul class="nav nav-tabs" id="myTab" role="tablist">
         <li class="nav-item" role="presentation">
-            <button class="nav-link active" id="list-koli-tab" data-bs-toggle="tab" data-bs-target="#list-koli" type="button" role="tab" aria-controls="list-koli" aria-selected="false">LIST KOLI</button>
+            <button class="nav-link @(activeTab == "list-koli" ? "active" : "")" id="list-koli-tab" data-bs-toggle="tab" data-bs-target="#list-koli" type="button" role="tab" aria-controls="list-koli" aria-selected="@(activeTab == "list-koli")">LIST KOLI</button>
         </li>
         <li class="nav-item" role="presentation">
-            <button class="nav-link" id="scan-item-tab" data-bs-toggle="tab" data-bs-target="#scan-item" type="button" role="tab" aria-controls="scan-item" aria-selected="true">SCAN ITEM</button>
+            <button class="nav-link @(activeTab == "scan-item" ? "active" : "")" id="scan-item-tab" data-bs-toggle="tab" data-bs-target="#scan-item" type="button" role="tab" aria-controls="scan-item" aria-selected="@(activeTab == "scan-item")">SCAN ITEM</button>
         </li>
     </ul>
 
     <div class="tab-content" id="myTabContent">
-        <div class="tab-pane fade" id="scan-item" role="tabpanel" aria-labelledby="scan-item-tab">
+        <div class="tab-pane fade @(activeTab == "scan-item" ? "show active" : "")" id="scan-item" role="tabpanel" aria-labelledby="scan-item-tab">
             <div class="mb-3">
                 <br />
                 <label for="barcode" class="form-label">Barcode:</label>
                 <div class="input-group">
-                    <input type="text" class="form-control" id="barcode" @bind="Barcode" @oninput="HandleInput" />
-                    <button class="btn btn-danger" @onclick="ClearBarcode">Delete</button>
+                    @if (!IsCheckboxChecked)
+                    {
+                        <input type="text" class="form-control" id="barcode" @bind="Barcode" @oninput="HandleInput" />
+                        <button class="btn btn-danger" @onclick="ClearBarcode">Delete</button>
+                    }
                 </div>
+                <div class="input-group">
+                    @if (IsCheckboxChecked)
+                    {
+                        <input type="text" class="form-control" id="barcode" @bind="Barcode" @oninput="HandleInputBarcode" placeholder="Remark" />
+                        <button class="btn btn-danger" @onclick="ClearBarcode">Delete</button>
+                    }
+                </div>
+
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <div class="alert alert-warning">
+                        @errorMessage
+                    </div>
+                }
             </div>
-            @foreach (var item in itemDetailssss)
+
+            @if (IsCheckboxChecked)
             {
-                <li class="list-group-item">
-                    <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center">
-                        <div class="flex-grow-1 mb-2 mb-lg-0">
-                            @{
-                                bool showError = DataItemErr.Contains(item.ItemNo);
-                                bool showalert = HasLottabless(item.ItemNo) && (item.Lottable2 == "lottablesss");
+                @foreach (var itembarcode in getDataByBarcode)
+                {
+                    <li class="list-group-item">
+                        <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center">
+                            <div class="flex-grow-1 mb-2 mb-lg-0">
+                                @{
+                                    bool showError = DataItemErr.Contains(itembarcode.ItemNo);
 
-                                if (showError == true)
-                                {
-                                    <div style="color :red"><strong>Item No:</strong> @item.ItemNo</div>
-                                    <div style="color :red"><strong>Item Name:</strong> @item.Description</div>
-                                    <div style="color :red"><strong>Initial:</strong> @item.Initial</div>
-                                }
-                                else if (showalert == true)
-                                {
-                                    <div style="color: blue"><strong>Item No:</strong> @item.ItemNo</div>
-                                    <div style="color: blue"><strong>Item Name:</strong> @item.Description</div>
-                                    <div style="color :blue"><strong>Initial:</strong> @item.Initial</div>
-                                }
-                                else
-                                {
-                                    <div><strong>Item No:</strong> @item.ItemNo</div>
-                                    <div><strong>Item Name:</strong> @item.Description</div>
-                                    <div><strong>Initial:</strong> @item.Initial</div>
-                                }
+                                    if (showError)
+                                    {
+                                        <div style="color :red"><strong>Item No:</strong> @itembarcode.ItemNo</div>
+                                        <div style="color :red"><strong>Item Name:</strong> @itembarcode.Description</div>
 
-                            }
-                            <div class="d-flex flex-column flex-lg-row">
-                                <input type="number" class="form-control mb-2 mb-lg-0 me-lg-2" @bind="item.Qty" placeholder="Qty" style="width: 100px;" />
-
-                                @if (HasLottabless(item.ItemNo))
-                                {
-                                    <select class="form-control mb-2 mb-lg-0" style="width: 150px;" @onchange="@(e => SelectDatass(e, item))">
-                                        <option value="lottablesss" selected>Pilih Lottable</option>
-                                        @foreach (var lottableValue in GetdataLotabless(item.ItemNo))
-                                        {
-                                            <option value="@lottableValue">@lottableValue</option>
-                                        }
-                                    </select>
+                                    }
+                                    else
+                                    {
+                                        <div><strong>Item No:</strong> @itembarcode.ItemNo</div>
+                                        <div><strong>Item Name:</strong> @itembarcode.Description</div>
+                                    }
                                 }
-                                else
-                                {
-                                    <select class="form-control mb-2 mb-lg-0" style="width: 150px; display:none;" @onchange="@(e => SelectDatass(e, item))">
-                                        <option value=""></option>
-                                    </select>
-                                }
-                                <input type="date" class="form-control" id="tanggalPilih" placeholder="Kadaluarsa" @bind="item.TanggalPilihan" style="width: 150px;" />
+                                <br><br>
 
+                                <form class="row g-3">
+                                    <div class="col-md-2">
+                                        <label for="Qty" class="form-label">QTY</label>
+                                        <input type="number" class="form-control" @bind="itembarcode.Qty" placeholder="Qty" />
+                                    </div>
+
+                                    <div class="col-md-2">
+                                        <label for="lottable2" class="form-label">Lottable 2</label>
+                                        <input type="text" class="form-control" id="lottable2" @bind="@itembarcode.Lottable2" placeholder="Lottable" />
+                                    </div>
+
+                                    <div class="col-md-2">
+                                        <label for="tanggalPilih" class="form-label">Kadaluarsa</label>
+                                        <input type="date" class="form-control" id="tanggalPilih" placeholder="Kadaluarsa" @bind="tanggalPilihan" />
+                                    </div>
+
+                                  
+
+
+                                    <div class="col-md-6">
+                                        <label for="keterangan" class="form-label">Keterangan</label>
+                                        <select class="form-control" id="keterangan" @onchange="@(e => HandleChangeBarcode(e, itembarcode))">
+                                            <option value="" selected="@(string.IsNullOrEmpty(itembarcode.Keterangan))" disabled>Pilih Keterangan</option>
+                                            <option value="barangcacat" selected="@(itembarcode.Keterangan == "barangcacat")">Barang Cacat</option>
+                                            <option value="barangKurang" selected="@(itembarcode.Keterangan == "barangKurang")">Barang Rusak</option>
+                                        </select>
+                                    </div>
+
+                                </form>
                             </div>
                         </div>
-                        <button class="btn btn-danger btn-sm" @onclick="() => DeleteItem(item)">Delete</button>
-                    </div>
-                </li>
+                    </li>
+                }
+                <button class="btn btn-primary mt-3" @onclick="PrepareAndSubmitDataBarcode">Submit</button>
             }
-            <button class="btn btn-primary mt-3" @onclick="PrepareAndSubmitData">Submit</button>
+
+            @if (!IsCheckboxChecked)
+            {
+                @foreach (var item in itemDetailssss)
+                {
+                    <li class="list-group-item">
+                        <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center">
+                            <div class="flex-grow-1 mb-2 mb-lg-0">
+                                @{
+                                    bool showError = DataItemErr.Contains(item.ItemNo);
+
+                                    if (showError)
+                                    {
+                                        <div style="color :red"><strong>Item No:</strong> @item.ItemNo</div>
+                                        <div style="color :red"><strong>Item Name:</strong> @item.Description</div>
+                                        <div style="color :red"><strong>Initial:</strong> @item.Initial</div>
+                                        <div style="color :red"><strong>UOM:</strong> @item.UOM</div>
+                                    }
+                                    else
+                                    {
+                                        <div><strong>Item No:</strong> @item.ItemNo</div>
+                                        <div><strong>Item Name:</strong> @item.Description</div>
+                                        <div><strong>Initial:</strong> @item.Initial</div>
+                                        <div><strong>UOM:</strong> @item.UOM</div>
+                                    }
+                                }
+                                <br><br>
+
+                                <form class="row g-3">
+                                    <div class="col-md-2">
+                                        <label for="Qty" class="form-label">QTY</label>
+                                        <input type="number" class="form-control" @bind="item.Qty" placeholder="Qty" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        @if (HasLottabless(item.ItemNo))
+                                        {
+                                            <label for="lottable2" class="form-label">Lottable 2</label>
+                                            <select class="form-control mb-2 mb-lg-0" style="width: 150px;" @onchange="@(e => SelectDatass(e, item))" @key="item">
+                                                <option value="lottablesss" selected disabled>Pilih Lottable</option>
+                                                @foreach (var lottableValue in GetdataLotabless(item.ItemNo))
+                                                {
+                                                    <option value="@lottableValue" selected="@(item.Lottable2 == lottableValue ? "selected" : null)">@lottableValue</option>
+                                                }
+                                            </select>
+                                        }
+                                        else
+                                        {
+                                            <select class="form-control mb-2 mb-lg-0" style="width: 150px; display:none;" @onchange="@(e => SelectDatass(e, item))">
+                                                <option value=""></option>
+                                            </select>
+                                        }
+                                    </div>
+                                    @*  <div class="col-md-6">
+                            <label for="Remark" class="form-label">Remark</label>
+                            <input type="text" class="form-control" placeholder="Remark" @bind="item.Remark" />
+                            </div> *@
+
+
+                                    <div class="col-md-6">
+                                        <label for="remark" class="form-label">Remark</label>
+
+                                        <select class="form-control mb-2 mb-lg-0" style="width: 150px;" @onchange="@(e => HandleChangeRemark(e, item))" @key="item">
+                                            <option value="keteranganLottable" selected disabled>Pilih Keterangan</option>
+                                            <option value="bedalot" selected="@(item.Remark == "bedalot" ? "selected" : null)">Seri Berbeda</option>
+
+                                        </select>
+
+
+                                    </div>
+
+
+
+                                    <div class="col-md-6">
+
+                                        <label for="tanggalPilih" class="form-label">Kadaluarsa</label>
+                                        <input type="date" class="form-control" id="tanggalPilih" placeholder="Kadaluarsa" @bind="tanggalPilihan" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="keterangan" class="form-label">Keterangan</label>
+                                        <select class="form-control" id="keterangan" @onchange="@(e => HandleChange(e, item))">
+                                            <option value="barangnormal" selected="@(string.IsNullOrEmpty(item.Keterangan) || item.Keterangan == "barangnormal")" disabled>Pilih Keterangan</option>
+                                            <option value="barangcacat" selected="@(item.Keterangan == "barangcacat")">Barang Cacat</option>
+                                            <option value="barangKurang" selected="@(item.Keterangan == "barangKurang")">Barang Rusak</option>
+                                        </select>
+                                    </div>
+
+
+
+                                </form>
+
+
+
+
+                            </div>
+                            <button class="btn btn-danger btn-sm" @onclick="() => DeleteItem(item)">Delete</button>
+                        </div>
+                    </li>
+                }
+                <button class="btn btn-primary mt-3" @onclick="PrepareAndSubmitData">Submit</button>
+            }
         </div>
-        <div class="tab-pane fade show active" id="list-koli" role="tabpanel" aria-labelledby="list-koli-tab">
+        <div class="tab-pane fade @(activeTab == "list-koli" ? "show active" : "")" id="list-koli" role="tabpanel" aria-labelledby="list-koli-tab">
             @if (getDataByNoKoli != null && getDataByNoKoli.Count > 0)
             {
                 <ul class="list-group">
@@ -106,10 +247,6 @@
         </div>
     </div>
 
-    @if (!string.IsNullOrEmpty(errorMessage))
-    {
-        <div class="alert alert-warning">
-            @errorMessage
-        </div>
-    }
+    
 </div>
+

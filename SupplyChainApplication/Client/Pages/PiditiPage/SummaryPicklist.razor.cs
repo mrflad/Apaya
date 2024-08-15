@@ -21,7 +21,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         [Inject]
         public IJSRuntime JSRuntime { get; set; }
 
-        public List<GetHeaderPicklist> FileResult { get; set; }
+        List<GetHeaderPicklist> FileResult = new List<GetHeaderPicklist>();
         private bool isLoading = false;
         public IEnumerable<IGrouping<string, GetHeaderPicklist>> groupedFileResults;
         public string SearchTerm { get; set; } = "";
@@ -49,24 +49,71 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private int pageSize = 15;
         private int _totalItems;
         private int _totalPages;
-        protected override async Task OnInitializedAsync()
+        private int fuelStockPageActive = 0;
+        private int? fuelStockNumberofPages = 0;
+        private List<fundReturnFilterValue> advanceFilter = new();
+        private string advanceFilterOperandi = "AND";
+        private int fundReturnPageActive = 0;
+        private bool isAdvancedFilterActive { get; set; } = false;
+
+
+        int IdSiteData = 0; //harus diganti
+        private IJSObjectReference _jsModule;
+
+        private class fundReturnFilterValue
         {
-            token = sessionStorage.GetItem<string>("token");
-            isLoading = true;
-            var result = await PiditiService.GetHeaderPicklist(token, Convert.ToInt32(loginService.activeUser.location));
-            if (result.isSuccess)
-            {
-                FileResult = result.Data;
-                GetHeaderPicklists = FileResult;
-                UpdateGroupedFileResults();
-            }
-            isLoading = false;
+            public string type { get; set; } = string.Empty;
+            public string value { get; set; } = string.Empty;
         }
 
 
-       
+        protected override async Task OnInitializedAsync()
+        {
+            isLoading = true;
+            if (loginService.activeUser.location != string.Empty)
+            {
+                IdSiteData = Convert.ToInt32(loginService.activeUser.location);
+                //SiteNameData = loginService.locationName;
+            }
+            fuelStockPageActive = 1;
+            _jsModule = await iJSRuntime.InvokeAsync<IJSObjectReference>("import", "./Pages/ELogBook/OTSLogBook.razor.js");
+            fuelStockNumberofPages = await GetfuelStockNumberofPages("", Convert.ToInt32(loginService.activeUser.location));
+            await LoadData("");
+            isLoading = false;
 
-       
+        }
+
+        private async Task LoadData(string FilterData)
+        {
+            FileResult.Clear();
+            try
+            {
+                token = sessionStorage.GetItem<string>("token");
+                QueryModel<GetHeaderPicklistModel> acong = new QueryModel<GetHeaderPicklistModel>();
+                acong = new QueryModel<GetHeaderPicklistModel>();
+                acong.Data = new GetHeaderPicklistModel();
+
+                acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+                acong.Data.IdStatus = 0;
+                acong.Data.PageNumber = fuelStockPageActive;
+                acong.Data.Condition = FilterData;
+
+                var result = await PiditiService.GetHeaderPicklist(acong, token);
+                if (result.Data != null)
+                {
+                    FileResult = result.Data;
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+            }
+            StateHasChanged();
+        }
+
+
+
+
 
         public void NavigateToReconsileDC(string initial)
         {
@@ -84,7 +131,23 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private async Task DownloadInitialQRCode(string initial)
         {
             isLoading = true;
-            var result = await PiditiService.GetInitialByIdHeaderPicklist(token, initial, Convert.ToInt32(loginService.activeUser.location));
+            var updateModelsss = new KoliDataModel
+            {
+
+
+                Initial = initial
+
+            };
+
+
+            QueryModel<KoliDataModel> acong = new QueryModel<KoliDataModel>();
+            acong = new QueryModel<KoliDataModel>();
+            acong.Data = new KoliDataModel();
+            acong.Data = updateModelsss;
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+            var result = await PiditiService.GetInitialByIdHeaderPicklist(acong, token);
             if (result.isSuccess && result.Data != null)
             {
                 using (var stream = new MemoryStream(result.Data))
@@ -253,7 +316,24 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         }
         private async Task FetchHistory(string initial)
         {
-            var result = await PiditiService.GetHistoryInitialWithStatus(token, initial);
+            var HistoryInitialnya = new KoliDataModel
+            {
+
+
+                Initial = initial
+            };
+
+            QueryModel<KoliDataModel> acong = new QueryModel<KoliDataModel>();
+            acong = new QueryModel<KoliDataModel>();
+            acong.Data = new KoliDataModel();
+            acong.Data = HistoryInitialnya;
+            acong.userEmail = loginService.activeUser.userName.ToString();
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+
+            var result = await PiditiService.GetHistoryInitialWithStatus(acong, token);
+
             if (result.isSuccess && result.Data != null)
             {
                 historyData = result.Data;
@@ -267,9 +347,23 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         }
         private async Task downloadexcel()
         {
+            var downloadhistoryinitial = new KoliDataModel
+            {
 
 
-            var result = await PiditiService.GetHistoryInitialWithStatusDownload(token, selectedInitial);
+                Initial = selectedInitial
+
+            };
+
+
+            QueryModel<KoliDataModel> printkoli = new QueryModel<KoliDataModel>();
+            printkoli = new QueryModel<KoliDataModel>();
+            printkoli.Data = new KoliDataModel();
+            printkoli.Data = downloadhistoryinitial;
+            printkoli.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+            var result = await PiditiService.GetHistoryInitialWithStatusDownload(printkoli, token);
             if (result.isSuccess && result.Data != null)
             {
                 using (var stream = new MemoryStream(result.Data))
@@ -278,6 +372,169 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 }
             }
             else Console.WriteLine("Error: " + result.ErrorMessage);
+        }
+
+        private async Task<int?> GetfuelStockNumberofPages(string FilterData, int IdSite)
+        {
+            int? val = 0;
+            try
+            {
+                QueryModel<GetHeaderPicklistModel> data = new QueryModel<GetHeaderPicklistModel>();
+                data.Data = new GetHeaderPicklistModel();
+                data.Data.Condition = FilterData;
+                data.Data.IdStatus = 0;
+                data.locationid = IdSite;
+
+                var restRow = await PiditiService.GetHeaderPicklistALL(data, loginService.activeUser.token);
+                if (restRow.isSuccess)
+                {
+                    val = restRow.Data;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+            }
+            return val;
+        }
+
+        private async Task GetPage(int page)
+        {
+            fundReturnPageActive = page;
+            isLoading = true;
+            string getFundReturnDocumentParam = string.Empty;
+
+            if (isAdvancedFilterActive)
+            {
+                string compileCond = "WHERE ";
+
+                foreach (var fil in advanceFilter)
+                {
+                    if (fil.type.Equals("Initial"))
+                    {
+                        compileCond += $"HP.Initial LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                    }
+                    else if (fil.type.Equals("WaveNumber"))
+                    {
+                        compileCond += $"DP.WaveNumber LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                    }
+                    else if (fil.type.Equals("ToSiteName"))
+                    {
+                        compileCond += $"DP.ToSiteName LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                    }
+                }
+
+                compileCond = compileCond.Substring(0, compileCond.Length - (advanceFilterOperandi.Length + 2));
+                fuelStockPageActive = page;
+                await LoadData(compileCond);
+
+            }
+            else
+            {
+                fuelStockPageActive = page;
+                await LoadData("");
+            }
+
+            isLoading = false;
+            StateHasChanged();
+        }
+
+        private async Task fundReturnAdvanceFilter()
+        {
+            isLoading = true;
+            try
+            {
+                if (!advanceFilter.Any(x => x.type.Length < 1))
+                {
+                    if (advanceFilter.Any(x => !validateInputFilter(x.value)))
+                    {
+                        await _jsModule.InvokeVoidAsync("showAlert", "Input Value is not Valid !");
+                        return;
+                    }
+
+                    QueryModel<string> param = new();
+                    //fundReturnFilterActive = true;
+                    isAdvancedFilterActive = true;
+                    //FundReturnService.fundReturns = new();
+                    //FundReturnService.fundReturns.Clear();
+                    fundReturnPageActive = 1;
+
+                    string compileCond = "WHERE ";
+
+                    foreach (var fil in advanceFilter)
+                    {
+                        if (fil.type.Equals("Initial"))
+                        {
+                            compileCond += $"HP.Initial LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                        }
+                        else if (fil.type.Equals("WaveNumber"))
+                        {
+                            compileCond += $"DP.WaveNumber LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                        }
+                        else if (fil.type.Equals("ToSiteName"))
+                        {
+                            compileCond += $"DP.ToSiteName LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                        }
+                    }
+
+                    compileCond = compileCond.Substring(0, compileCond.Length - (advanceFilterOperandi.Length + 2));
+                    //compileCond = $"{activeUser.location}!_!" + compileCond;
+                    fuelStockPageActive = 1;
+                    await LoadData(compileCond);
+
+                    fuelStockNumberofPages = await GetfuelStockNumberofPages(compileCond, IdSiteData);
+                    StateHasChanged();
+                }
+                else
+                {
+                    await _jsModule.InvokeVoidAsync("showAlert", "Please Select Filter Type !");
+                }
+            }
+            catch (Exception ex)
+            {
+                StateHasChanged();
+                await _jsModule.InvokeVoidAsync("showAlert", $"Error : {ex.Message} from {ex.Source} {ex.InnerException} !");
+            }
+            isLoading = false;
+            StateHasChanged();
+        }
+
+        private async Task resetFundReturnFilter()
+        {
+            try
+            {
+                isLoading = true;
+                //fundReturnFilterActive = false;
+                isAdvancedFilterActive = false;
+                fundReturnPageActive = 1;
+                QueryModel<string> param = new();
+
+                fuelStockNumberofPages = await GetfuelStockNumberofPages("", IdSiteData);
+                await LoadData("");
+
+                isLoading = false;
+                advanceFilter.Clear();
+                advanceFilter.Add(new());
+                StateHasChanged();
+            }
+            catch (Exception ex)
+            {
+                isLoading = false;
+                StateHasChanged();
+                await _jsModule.InvokeVoidAsync("showAlert", $"Error : {ex.Message} from {ex.Source} {ex.InnerException} !");
+            }
+        }
+
+        private bool validateInputFilter(string paramValue)
+        {
+            //if (paramValue.Any(x => !char.IsLetterOrDigit(x)))
+            //    return false;
+
+            if (paramValue.Length < 1)
+                return false;
+
+            return true;
         }
 
     }

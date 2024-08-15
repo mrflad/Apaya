@@ -9,6 +9,7 @@ using SupplyChainApplication.Client.Services.ElogBookServices;
 using SupplyChainApplication.Client.Services.ProjectPlanningServices;
 using SupplyChainApplication.Client.Services.PiditiServices;
 using SupplyChainApplication.Client.Services.Monitoring;
+using SupplyChainApplication.Client.Services.CrossDock;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
@@ -19,6 +20,7 @@ builder.Services.AddScoped<IELogBookServices, ELogBookServices>();
 builder.Services.AddScoped<IProjectPlanningServices, ProjectPlanningServices>();
 builder.Services.AddScoped<IPiditiService, PiditiService>();
 builder.Services.AddScoped<IMonitoringServices, MonitoringService>();
+builder.Services.AddScoped<ICrossDockServices, CrossDockServices>();
 
 builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
 

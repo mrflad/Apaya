@@ -47,67 +47,116 @@ namespace SCDA.Services
             }
         }
 
-        internal DataTable GetReconciledDC(string _conString, string departureSite, string initials)
+        internal DataTable GetReconciledDC(string _conString, string initials, int departurSite)
         {
-            DataTable data = new DataTable();
+            DataTable Data = new DataTable(); ;
             using (SqlConnection con = new SqlConnection(_conString))
             {
                 con.Open();
-                SqlCommand command = new SqlCommand("[Piditi].[GetReconciledDC]", con);
-                command.CommandType = CommandType.StoredProcedure;
-                command.CommandTimeout = 1000;
-                command.Parameters.AddWithValue("@DepartureSite", departureSite);
-                command.Parameters.AddWithValue("@Initials", initials);
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetReconciledDC]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@Initials", initials);
+                    command.Parameters.AddWithValue("@DepartureSite", Convert.ToInt32(departurSite));
 
 
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = command;
-                da.Fill(data);
-                con.Close();
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
             }
-            return data;
+            return Data;
         }
 
         internal DataTable GetReconciledDCHeader(string _conString, Int32 departureSite, string initials)
         {
-            DataTable data = new DataTable();
+            DataTable Data = new DataTable(); ;
             using (SqlConnection con = new SqlConnection(_conString))
             {
                 con.Open();
-                SqlCommand command = new SqlCommand("[Piditi].[GetReconciledDCHeader]", con);
-                command.CommandType = CommandType.StoredProcedure;
-                command.CommandTimeout = 1000;  // Adjust timeout as per your requirement
-                command.Parameters.AddWithValue("@DepartureSite", departureSite);
-                command.Parameters.AddWithValue("@Initials", initials);
+                SqlCommand command = new SqlCommand();
 
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = command;
-                da.Fill(data);
-                con.Close();
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetReconciledDCHeader]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@DepartureSite", departureSite);
+                    command.Parameters.AddWithValue("@Initials", initials);
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
             }
-            return data;
+            return Data;
         }
 
-        internal DataTable GetItemDetailsByBarcode(string _conString, Int64 barcode, string initials, int DepartureSite)
+        internal DataTable GetItemDetailsByBarcode(string _conString, string barcode, string initials, Int32 DepartureSite)
         {
-            DataTable data = new DataTable();
+            DataTable Data = new DataTable(); ;
             using (SqlConnection con = new SqlConnection(_conString))
             {
                 con.Open();
-                SqlCommand command = new SqlCommand("[Piditi].[GetItemDetailsByBarcode]", con);
-                command.CommandType = CommandType.StoredProcedure;
-                command.CommandTimeout = 1000;
-                command.Parameters.AddWithValue("@Barcode", barcode);
-                command.Parameters.AddWithValue("@Initial", initials);
-                command.Parameters.AddWithValue("@DepartureSite", DepartureSite);
-                
+                SqlCommand command = new SqlCommand();
 
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = command;
-                da.Fill(data);
-                con.Close();
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetItemDetailsByBarcode]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@Barcode", barcode);
+                    command.Parameters.AddWithValue("@Initial", initials);
+                    command.Parameters.AddWithValue("@DepartureSite", Convert.ToInt32(DepartureSite));
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
             }
-            return data;
+            return Data;
         }
 
         internal DataTable GetItemLottable2ByBarcode(string _conString, Int64 barcode, string initials, int DepartureSite)
@@ -132,46 +181,64 @@ namespace SCDA.Services
             return data;
         }
 
-        internal DataTable GetItemDetailsToko(string _conString, Int64 barcode, string noKoli)
+        internal DataTable GetItemDetailsToko(string _conString, string barcode, string noKoli)
         {
-            DataTable data = new DataTable();
+            DataTable Data = new DataTable(); ;
             using (SqlConnection con = new SqlConnection(_conString))
             {
                 con.Open();
-                SqlCommand command = new SqlCommand("[Piditi].[GetItemDetailsToko]", con);
-                command.CommandType = CommandType.StoredProcedure;
-                command.CommandTimeout = 1000;
-                command.Parameters.AddWithValue("@Barcode", barcode);
-                command.Parameters.AddWithValue("@NoKoli", noKoli);
+                SqlCommand command = new SqlCommand();
 
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = command;
-                da.Fill(data);
-                con.Close();
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetItemDetailsToko]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+
+                    command.Parameters.AddWithValue("@Barcode", barcode);
+                    command.Parameters.AddWithValue("@NoKoli", noKoli);
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
             }
-            return data;
+            return Data;
         }
 
 
-        internal DataTable GetItemDetailsTokoLott(string _conString, Int64 barcode, string noKoli)
-        {
-            DataTable data = new DataTable();
-            using (SqlConnection con = new SqlConnection(_conString))
-            {
-                con.Open();
-                SqlCommand command = new SqlCommand("[Piditi].[GetItemDetailsTokoLott]", con);
-                command.CommandType = CommandType.StoredProcedure;
-                command.CommandTimeout = 1000;
-                command.Parameters.AddWithValue("@Barcode", barcode);
-                command.Parameters.AddWithValue("@NoKoli", noKoli);
+        //internal DataTable GetItemDetailsTokoLott(string _conString, Int64 barcode, string noKoli)
+        //{
+        //    DataTable data = new DataTable();
+        //    using (SqlConnection con = new SqlConnection(_conString))
+        //    {
+        //        con.Open();
+        //        SqlCommand command = new SqlCommand("[Piditi].[GetItemDetailsTokoLott]", con);
+        //        command.CommandType = CommandType.StoredProcedure;
+        //        command.CommandTimeout = 1000;
+        //        command.Parameters.AddWithValue("@Barcode", barcode);
+        //        command.Parameters.AddWithValue("@NoKoli", noKoli);
 
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = command;
-                da.Fill(data);
-                con.Close();
-            }
-            return data;
-        }
+        //        SqlDataAdapter da = new SqlDataAdapter();
+        //        da.SelectCommand = command;
+        //        da.Fill(data);
+        //        con.Close();
+        //    }
+        //    return data;
+        //}
 
         internal DataTable InsertHeaderAndDetailPicklist(string _conString, GetNewHeaderPicklist header, List<DetailPicklist> details, string UserEmail, int locationid)
         {
@@ -346,47 +413,122 @@ namespace SCDA.Services
 
 
 
-      
 
-        internal DataTable GetHeaderPicklistToko(string idstatus, string toSiteId, string _conString )
+
+        internal DataTable GetHeaderPicklistToko(string _conString, string idstatus, string currentPage, string pageSize, Int32 toSiteId)
         {
-            string tes = idstatus.ToString();
-            tes = tes.Replace("Rahasia", "");
-            DataTable data = new DataTable();
+            DataTable Data = new DataTable(); ;
             using (SqlConnection con = new SqlConnection(_conString))
             {
                 con.Open();
-                SqlCommand command = new SqlCommand("[Piditi].[GetHeaderPicklistToko]", con);
-                command.CommandType = CommandType.StoredProcedure;
-                command.CommandTimeout = 1000;
-                command.Parameters.AddWithValue("@ToSiteId", toSiteId);
-                command.Parameters.AddWithValue("@IdStatus", tes);
+                SqlCommand command = new SqlCommand();
 
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = command;
-                da.Fill(data);
-                con.Close();
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetHeaderPicklistToko]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@ToSiteId", toSiteId);
+                    command.Parameters.AddWithValue("@IdStatus", idstatus);
+                    command.Parameters.AddWithValue("@PageNumber", currentPage);
+                    command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
             }
-            return data;
+            return Data;
         }
 
-        public DataTable GetHeaderPicklist(string _conString, Int32 departureSite)
+        internal DataTable GetHeaderPicklist(string _conString, Int32 departureSite, int IdStatus, int PageNumber, int RowsOfPage, string Condition)
         {
-            DataTable data = new DataTable();
+            DataTable Data = new DataTable(); ;
             using (SqlConnection con = new SqlConnection(_conString))
             {
                 con.Open();
-                SqlCommand command = new SqlCommand("[Piditi].[GetHeaderPicklist]", con);
-                command.CommandType = CommandType.StoredProcedure;
-                command.CommandTimeout = 1000;
-                command.Parameters.AddWithValue("@DepartureSite", departureSite);
+                SqlCommand command = new SqlCommand();
 
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = command;
-                da.Fill(data);
-                con.Close();
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetHeaderPicklist]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@DepartureSite", departureSite);
+                    command.Parameters.AddWithValue("@IdStatus", IdStatus);
+                    command.Parameters.AddWithValue("@PageNumber", PageNumber);
+                    command.Parameters.AddWithValue("@RowsOfPage", RowsOfPage);
+                    command.Parameters.AddWithValue("@Condition", Condition);
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
             }
-            return data;
+            return Data;
+        }
+
+        internal DataTable GetHeaderPicklistALL(string _conString, Int32 departureSite, int IdStatus, int RowsOfPage, string Condition)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetHeaderPicklistALL]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@DepartureSite", departureSite);
+                    command.Parameters.AddWithValue("@IdStatus", IdStatus);
+                    command.Parameters.AddWithValue("@RowsOfPage", RowsOfPage);
+                    command.Parameters.AddWithValue("@Condition", Condition);
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
         }
 
         public DataTable GetDetailPicklist(string _conString, int idHeaderPicklist)
@@ -407,146 +549,189 @@ namespace SCDA.Services
             }
             return data;
         }
-        internal DataTable GetHeaderDataDC(string _conString, decimal departureSite)
+
+        //internal DataTable GetHeaderDataDC(string _conString, decimal departureSite)
+        //{
+        //    DataTable data = new DataTable();
+        //    using (SqlConnection con = new SqlConnection(_conString))
+        //    {
+        //        con.Open();
+        //        SqlCommand command = new SqlCommand("[Piditi].[GetHeaderDataDC]", con);
+        //        command.CommandType = CommandType.StoredProcedure;
+        //        command.CommandTimeout = 1000;
+        //        command.Parameters.AddWithValue("@DepartureSite", departureSite);
+
+        //        SqlDataAdapter da = new SqlDataAdapter();
+        //        da.SelectCommand = command;
+        //        da.Fill(data);
+        //        con.Close();
+        //    }
+        //    return data;
+        //}
+        //internal DataTable GetDetailDataDC(string _conString, int idHeaderDataDc)
+        //{
+        //    DataTable data = new DataTable();
+        //    using (SqlConnection con = new SqlConnection(_conString))
+        //    {
+        //        con.Open();
+        //        SqlCommand command = new SqlCommand("[Piditi].[GetDetailDataDC]", con);
+        //        command.CommandType = CommandType.StoredProcedure;
+        //        command.CommandTimeout = 1000;
+        //        command.Parameters.AddWithValue("@IdHeaderDataDc", idHeaderDataDc);
+
+        //        SqlDataAdapter da = new SqlDataAdapter();
+        //        da.SelectCommand = command;
+        //        da.Fill(data);
+        //        con.Close();
+        //    }
+        //    return data;
+        //}
+        //internal DataTable GetHeaderDataToko(string _conString, decimal departureSite)
+        //{
+        //    DataTable data = new DataTable();
+        //    using (SqlConnection con = new SqlConnection(_conString))
+        //    {
+        //        con.Open();
+        //        SqlCommand command = new SqlCommand("[Piditi].[GetHeaderDataToko]", con);
+        //        command.CommandType = CommandType.StoredProcedure;
+        //        command.CommandTimeout = 1000;
+        //        command.Parameters.AddWithValue("@DepartureSite", departureSite);
+
+        //        SqlDataAdapter da = new SqlDataAdapter();
+        //        da.SelectCommand = command;
+        //        da.Fill(data);
+        //        con.Close();
+        //    }
+        //    return data;
+        //}
+        //internal DataTable GetDetailDataToko(string _conString, int idHeaderDataToko)
+        //{
+        //    DataTable data = new DataTable();
+        //    using (SqlConnection con = new SqlConnection(_conString))
+        //    {
+        //        con.Open();
+        //        SqlCommand command = new SqlCommand("[Piditi].[GetDetailDataToko]", con);
+        //        command.CommandType = CommandType.StoredProcedure;
+        //        command.CommandTimeout = 1000;
+        //        command.Parameters.AddWithValue("@IdHeaderDataToko", idHeaderDataToko);
+
+        //        SqlDataAdapter da = new SqlDataAdapter();
+        //        da.SelectCommand = command;
+        //        da.Fill(data);
+        //        con.Close();
+        //    }
+        //    return data;
+        //}
+        internal DataTable GetDetailDataByItemNoAndWaveNumber(string _conString, string itemNo, string initials, Int32 IdSite, string lotts)
         {
-            DataTable data = new DataTable();
+            DataTable Data = new DataTable(); ;
             using (SqlConnection con = new SqlConnection(_conString))
             {
                 con.Open();
-                SqlCommand command = new SqlCommand("[Piditi].[GetHeaderDataDC]", con);
-                command.CommandType = CommandType.StoredProcedure;
-                command.CommandTimeout = 1000;
-                command.Parameters.AddWithValue("@DepartureSite", departureSite);
+                SqlCommand command = new SqlCommand();
 
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = command;
-                da.Fill(data);
-                con.Close();
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetDetailDataByItemNoAndWaveNumber]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@ItemNo", itemNo);
+                    command.Parameters.AddWithValue("@Initials", initials);
+                    command.Parameters.AddWithValue("@DepartureSite", Convert.ToInt32(IdSite));
+                    command.Parameters.AddWithValue("@lottable2", lotts);
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
             }
-            return data;
+            return Data;
         }
-        internal DataTable GetDetailDataDC(string _conString, int idHeaderDataDc)
+        internal DataTable GetDataByWaveNumber(string _conString, string initials, int toSideId)
         {
-            DataTable data = new DataTable();
+            DataTable Data = new DataTable(); ;
             using (SqlConnection con = new SqlConnection(_conString))
             {
                 con.Open();
-                SqlCommand command = new SqlCommand("[Piditi].[GetDetailDataDC]", con);
-                command.CommandType = CommandType.StoredProcedure;
-                command.CommandTimeout = 1000;
-                command.Parameters.AddWithValue("@IdHeaderDataDc", idHeaderDataDc);
+                SqlCommand command = new SqlCommand();
 
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = command;
-                da.Fill(data);
-                con.Close();
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetDataByWaveNumber]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@Initials", initials);
+                    command.Parameters.AddWithValue("@DepartureSite", Convert.ToInt32(toSideId));
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
             }
-            return data;
-        }
-        internal DataTable GetHeaderDataToko(string _conString, decimal departureSite)
-        {
-            DataTable data = new DataTable();
-            using (SqlConnection con = new SqlConnection(_conString))
-            {
-                con.Open();
-                SqlCommand command = new SqlCommand("[Piditi].[GetHeaderDataToko]", con);
-                command.CommandType = CommandType.StoredProcedure;
-                command.CommandTimeout = 1000;
-                command.Parameters.AddWithValue("@DepartureSite", departureSite);
-
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = command;
-                da.Fill(data);
-                con.Close();
-            }
-            return data;
-        }
-        internal DataTable GetDetailDataToko(string _conString, int idHeaderDataToko)
-        {
-            DataTable data = new DataTable();
-            using (SqlConnection con = new SqlConnection(_conString))
-            {
-                con.Open();
-                SqlCommand command = new SqlCommand("[Piditi].[GetDetailDataToko]", con);
-                command.CommandType = CommandType.StoredProcedure;
-                command.CommandTimeout = 1000;
-                command.Parameters.AddWithValue("@IdHeaderDataToko", idHeaderDataToko);
-
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = command;
-                da.Fill(data);
-                con.Close();
-            }
-            return data;
-        }
-        internal DataTable GetDetailDataByItemNoAndWaveNumber(string _conString, decimal itemNo, string initials, Int32 IdSite, string lotts)
-        {
-			lotts = lotts.Replace("lottsnya", "");
-            lotts = Base64Decode(lotts);
-
-            DataTable data = new DataTable();
-            using (SqlConnection con = new SqlConnection(_conString))
-            {
-                con.Open();
-                SqlCommand command = new SqlCommand("[Piditi].[GetDetailDataByItemNoAndWaveNumber]", con);
-                command.CommandType = CommandType.StoredProcedure;
-                command.CommandTimeout = 1000;
-                command.Parameters.AddWithValue("@ItemNo", itemNo);
-                command.Parameters.AddWithValue("@Initials", initials);
-                command.Parameters.AddWithValue("@DepartureSite", IdSite);
-				command.Parameters.AddWithValue("@lottable2", lotts);
-
-				SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = command;
-                da.Fill(data);
-                con.Close();
-            }
-            return data;
-        }
-        internal DataTable GetDataByWaveNumber(string _conString, int toSideId, string initials)
-        {
-            DataTable data = new DataTable();
-            using (SqlConnection con = new SqlConnection(_conString))
-            {
-                con.Open();
-                SqlCommand command = new SqlCommand("[Piditi].[GetDataByWaveNumber]", con);
-                command.CommandType = CommandType.StoredProcedure;
-                command.CommandTimeout = 1000; // Atur sesuai kebutuhan
-                command.Parameters.AddWithValue("@Initials", initials);
-                command.Parameters.AddWithValue("@DepartureSite", toSideId);
-
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = command;
-                da.Fill(data);
-                con.Close();
-            }
-            return data;
+            return Data;
         }
 
-        internal DataTable GetDataByWaveNumbertoko(string _conString, string initials, int toSideId , string noKolis)
+        internal DataTable GetDataByWaveNumbertoko(string _conString, string initials, int toSideId, string noKolisnya)
         {
-            DataTable data = new DataTable();
+            DataTable Data = new DataTable(); ;
             using (SqlConnection con = new SqlConnection(_conString))
             {
                 con.Open();
-                SqlCommand command = new SqlCommand("[Piditi].[GetDataByWaveNumbertoko]", con);
-                command.CommandType = CommandType.StoredProcedure;
-                command.CommandTimeout = 1000;  // Atur timeout sesuai kebutuhan
-                command.Parameters.AddWithValue("@Initials", initials);
-                command.Parameters.AddWithValue("@DepartureSite", toSideId);
-                command.Parameters.AddWithValue("@NoKolis", noKolis);
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetDataByWaveNumbertoko]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@Initials", initials);
+                    command.Parameters.AddWithValue("@DepartureSite", Convert.ToInt32(toSideId));
+                    command.Parameters.AddWithValue("@NoKolis", noKolisnya);
 
 
 
-
-
-
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = command;
-                da.Fill(data);
-                con.Close();
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
             }
-            return data;
+            return Data;
         }
 
 
@@ -618,24 +803,41 @@ namespace SCDA.Services
         }
 
 
-        internal DataTable GetReconciledTokoHeader(string _conString, string toSiteId, string initials)
+        internal DataTable GetReconciledTokoHeader(string _conString, Int32 toSiteId, string initials)
         {
-            DataTable data = new DataTable();
+            DataTable Data = new DataTable(); ;
             using (SqlConnection con = new SqlConnection(_conString))
             {
                 con.Open();
-                SqlCommand command = new SqlCommand("[Piditi].[GetReconciledTokoHeader]", con);
-                command.CommandType = CommandType.StoredProcedure;
-                command.CommandTimeout = 1000;
-                command.Parameters.AddWithValue("@ToSiteId", toSiteId);
-                command.Parameters.AddWithValue("@Initials", initials);
+                SqlCommand command = new SqlCommand();
 
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = command;
-                da.Fill(data);
-                con.Close();
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetReconciledTokoHeader]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@ToSiteId", toSiteId);
+                    command.Parameters.AddWithValue("@Initials", initials);
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
             }
-            return data;
+            return Data;
         }
 
 
@@ -791,21 +993,38 @@ namespace SCDA.Services
 
         internal DataTable GetHistoryEditPicklistByDetailId(string _conString, int idDetailPicklist)
         {
-            DataTable data = new DataTable();
+            DataTable Data = new DataTable(); ;
             using (SqlConnection con = new SqlConnection(_conString))
             {
                 con.Open();
-                SqlCommand command = new SqlCommand("[Piditi].[GetHistoryEditPicklistByDetailId]", con);
-                command.CommandType = CommandType.StoredProcedure;
-                command.CommandTimeout = 1000;  // Atur timeout sesuai kebutuhan
-                command.Parameters.AddWithValue("@IdDetailPicklist", idDetailPicklist);
+                SqlCommand command = new SqlCommand();
 
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = command;
-                da.Fill(data);
-                con.Close();
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetHistoryEditPicklistByDetailId]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@IdDetailPicklist", idDetailPicklist);
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
             }
-            return data;
+            return Data;
         }
 
         internal DataTable GetHistoryRejectPicklistByDetailId(string _conString, int idDetailPicklist)
@@ -838,7 +1057,7 @@ namespace SCDA.Services
                 };
 
                 // Adding the required parameters for the stored procedure
-                
+
                 command.Parameters.AddWithValue("@AuditUsername", auditUsername);
                 command.Parameters.AddWithValue("@Reasonnya", reasonnya);
                 command.Parameters.AddWithValue("@InitialValue", initial);
@@ -868,8 +1087,9 @@ namespace SCDA.Services
                 {
                     CommandType = CommandType.StoredProcedure
                 };
+                 command.CommandTimeout = 2000;
 
-                
+
 
                 command.Parameters.AddWithValue("@AuditUsername", UserEmail);
                 command.Parameters.AddWithValue("@InitialValue", initial);
@@ -902,15 +1122,15 @@ namespace SCDA.Services
                 };
 
                 // Adding the required parameters for the stored procedure
-               
-                
-                
+
+
+
                 command.Parameters.AddWithValue("@InitialValue", initial);
                 command.Parameters.Add(new SqlParameter("@ToSiteId", SqlDbType.Int) { Value = toSideId });
-				command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = UserEmail });
+                command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = UserEmail });
 
 
-				try
+                try
                 {
                     command.ExecuteNonQuery();
                 }
@@ -926,24 +1146,41 @@ namespace SCDA.Services
         }
 
 
-        internal DataTable GetDataNoKoli(string _conString, string initials, Int32 toSideId)
+        internal DataTable GetDataNoKoli(string _conString, string initials, Int32 IdSite)
         {
-            DataTable data = new DataTable();
+            DataTable Data = new DataTable(); ;
             using (SqlConnection con = new SqlConnection(_conString))
             {
                 con.Open();
-                SqlCommand command = new SqlCommand("[Piditi].[GetDataNoKoli]", con);
-                command.CommandType = CommandType.StoredProcedure;
-                command.CommandTimeout = 1000;  // Adjust timeout as per your requirement
-                command.Parameters.AddWithValue("@Initials", initials);
-                command.Parameters.AddWithValue("@DepartureSite", toSideId);
+                SqlCommand command = new SqlCommand();
 
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = command;
-                da.Fill(data);
-                con.Close();
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetDataNoKoli]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@Initials", initials);
+                    command.Parameters.AddWithValue("@DepartureSite", IdSite);
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
             }
-            return data;
+            return Data;
         }
 
         internal DataTable InsertHeaderAndDetailDataToko(InsertHeaderDataToko header, List<InsertDetailDataTokoItem> details, string _conString, string UserEmail, int toSideId)
@@ -968,18 +1205,17 @@ namespace SCDA.Services
                         command.Parameters.Add(new SqlParameter("@Initial", SqlDbType.NVarChar) { Value = header.Initial });
                         command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = UserEmail });
 
-
-
-
                         DataTable dtDetails = new DataTable();
                         dtDetails.Columns.Add("ItemNo", typeof(string));
                         dtDetails.Columns.Add("Description", typeof(string));
                         dtDetails.Columns.Add("Lottable2", typeof(string));
                         dtDetails.Columns.Add("TotalQty", typeof(int));
+                        dtDetails.Columns.Add("UOM", typeof(string));
                         dtDetails.Columns.Add("tanggalkadaluarsa", typeof(DateTime));
-
-
-
+                        dtDetails.Columns.Add("KeteranganBarang", typeof(string));
+                        dtDetails.Columns.Add("Remark", typeof(string));
+                        dtDetails.Columns.Add("Comment", typeof(string));
+                        dtDetails.Columns.Add("cek", typeof(string));
 
                         foreach (var detail in details)
                         {
@@ -988,7 +1224,13 @@ namespace SCDA.Services
                                detail.Description,
                                detail.Lottable2,
                                detail.TotalQty,
-                               detail.TanggalKadaluarsa);
+                               detail.UOM,
+                               detail.TanggalKadaluarsa,
+                               ReplaceKeterangan(detail.Keterangan), // Panggil fungsi pengganti keterangan di sini
+
+                               ReplaceRemark(detail.Remark),
+                               detail.Comment,
+                               detail.cek);
                         }
 
                         SqlParameter paramDetails = new SqlParameter("@DetailDataToko", SqlDbType.Structured)
@@ -1015,36 +1257,70 @@ namespace SCDA.Services
             }
         }
 
-        internal DataTable GetDataByInitialAndItemNo(string _conString, string initials, string itemNo, string tosideid, string lottaw)
+        private string ReplaceKeterangan(string keterangan)
         {
-            tosideid = tosideid.Replace("Token", "");
-            itemNo = itemNo.Replace("Rahasia", "");
-            lottaw = lottaw.Replace("kepo", "");
+            switch (keterangan.ToLower())
+            {
+                case "barangnormal":
+                    return "BARANG NORMAL";
+                case "barangcacat":
+                    return "BARANG CACAT";
+                case "barangkurang":
+                    return "BARANG RUSAK";
+                default:
+                    return keterangan; // Kembali seperti semula jika tidak cocok
+            }
+        }
 
-			lottaw = lottaw.Replace("Rahasia", "");
-			lottaw = Base64Decode(lottaw);
+        private string ReplaceRemark(string remark)
+        {
+            switch (remark.ToLower())
+            {
+                case "bedalot":
+                    return "BEDA SERI";
 
-			DataTable data = new DataTable();
+                default:
+                    return remark; // Kembali seperti semula jika tidak cocok
+            }
+        }
+
+        internal DataTable GetDataByInitialAndItemNo(string _conString, string initials, string itemNo, Int32 IdSite, string lotts)
+        {
+            DataTable Data = new DataTable(); ;
             using (SqlConnection con = new SqlConnection(_conString))
             {
                 con.Open();
-                SqlCommand command = new SqlCommand("[Piditi].[GetDataByInitialAndItemNo]", con)
+                SqlCommand command = new SqlCommand();
+
+                try
                 {
-                    CommandType = CommandType.StoredProcedure
-                };
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetDataByInitialAndItemNo]";
+                    command.CommandTimeout = 1000;
 
-                // Menambahkan parameter yang diperlukan untuk stored procedure
-                command.Parameters.AddWithValue("@Initial", initials);
-                command.Parameters.AddWithValue("@ItemNo", itemNo);
-                command.Parameters.AddWithValue("@ToSideId", Convert.ToInt32(tosideid));
-				command.Parameters.AddWithValue("@lottable2", lottaw);
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@Initial", initials);
+                    command.Parameters.AddWithValue("@ItemNo", itemNo);
 
-				SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = command;
-                da.Fill(data);
-                con.Close();
+                    command.Parameters.AddWithValue("@ToSideId", Convert.ToInt32(IdSite));
+                    command.Parameters.AddWithValue("@lottable2", lotts);
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
             }
-            return data;
+            return Data;
         }
         internal DataTable InsertHeaderAndDetailPicklistTambahan(string _conString, GetNewHeaderPicklist header, List<DetailPicklist> details, string UserEmail, int locationid)
         {
@@ -1067,7 +1343,7 @@ namespace SCDA.Services
                         command.Parameters.Add(new SqlParameter("@Initial", SqlDbType.NVarChar) { Value = header.Initial });
                         command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = UserEmail });
                         command.Parameters.Add(new SqlParameter("@DepartureSite", SqlDbType.Int) { Value = locationid });
-                      
+
 
                         DataTable dtDetails = new DataTable();
                         dtDetails.Columns.Add("InternalShipmentLineNumber", typeof(int));
@@ -1136,44 +1412,43 @@ namespace SCDA.Services
                 return data;
             }
         }
-        internal DataTable GetHeaderPicklistPercentage(string _conString, decimal departureSite)
-        {
-            DataTable data = new DataTable();
-            using (SqlConnection con = new SqlConnection(_conString))
-            {
-                con.Open();
-                SqlCommand command = new SqlCommand("[Piditi].[GetHeaderPicklistPercentage]", con);
-                command.CommandType = CommandType.StoredProcedure;
-                command.CommandTimeout = 1000;
-                command.Parameters.AddWithValue("@DepartureSite", departureSite);
-
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = command;
-                da.Fill(data);
-                con.Close();
-            }
-            return data;
-        }
 
 
         internal DataTable GetDataSJKoli(string _conString, string initials, int departurSite)
         {
-            DataTable data = new DataTable();
+            DataTable Data = new DataTable(); ;
             using (SqlConnection con = new SqlConnection(_conString))
             {
                 con.Open();
-                SqlCommand command = new SqlCommand("[Piditi].[GetDataSJKoli]", con);
-                command.CommandType = CommandType.StoredProcedure;
-                command.CommandTimeout = 1000; // Atur sesuai kebutuhan
-                command.Parameters.AddWithValue("@Initials", initials);
-                command.Parameters.AddWithValue("@DepartureSite", departurSite);
+                SqlCommand command = new SqlCommand();
 
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = command;
-                da.Fill(data);
-                con.Close();
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetDataSJKoli]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@Initials", initials);
+                    command.Parameters.AddWithValue("@DepartureSite", Convert.ToInt32(departurSite));
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
             }
-            return data;
+            return Data;
         }
         internal DataTable GetHistoryInitialWithStatus(string _conString, string initial)
         {
@@ -1377,6 +1652,49 @@ namespace SCDA.Services
                 return conBool;
             }
         }
+
+        internal bool UpdateInternalShimpentScale(QueryModel<DataScale> data, string _conString)
+        {
+            lock (_lockObject)
+            {
+                bool conBool = false;
+                using (SqlConnection con = new SqlConnection(_conString))
+                {
+                    con.Open();
+                    SqlCommand command = new SqlCommand();
+
+                    try
+                    {
+                        command.Connection = con;
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.CommandText = "[Piditi].[UpdateInternalShimpentScale]";
+                        command.CommandTimeout = 1000;
+
+                        command.Parameters.Clear();
+                        command.Parameters.AddWithValue("@IdDetailPicklist", data.Data.IdDetailPicklist);
+                        command.Parameters.AddWithValue("@InternalShipmentLineNumber", data.Data.InternalShipmentLineNumber);
+                        command.Parameters.AddWithValue("@InternalShipmentNumber", data.Data.InternalShipmentNumber);
+                        command.Parameters.AddWithValue("@DepartureSite", data.locationid);
+                        command.Parameters.AddWithValue("@AuditUsername", data.userEmail);
+
+                        int ret = command.ExecuteNonQuery();
+
+                        if (ret >= 0)
+                            conBool = true;
+                    }
+                    catch (SqlException ex)
+                    {
+                        throw ex;
+                    }
+                    finally
+                    {
+                        con.Close();
+                    }
+                }
+                return conBool;
+            }
+        }
+
         internal bool UpdateItemName(string _conString, int idItem, string newItemName, string auditUsername)
         {
             using (SqlConnection con = new SqlConnection(_conString))
@@ -1411,25 +1729,39 @@ namespace SCDA.Services
         }
         internal DataTable GetDataByNoKoli(string _conString, string noKoli)
         {
-            DataTable data = new DataTable();
+            DataTable Data = new DataTable(); ;
             using (SqlConnection con = new SqlConnection(_conString))
             {
                 con.Open();
-                SqlCommand command = new SqlCommand("[Piditi].[GetDataByNoKoli]", con)
+                SqlCommand command = new SqlCommand();
+
+                try
                 {
-                    CommandType = CommandType.StoredProcedure
-                };
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetDataByNoKoli]";
+                    command.CommandTimeout = 1000;
 
-                // Adding the required parameters for the stored procedure
-                command.Parameters.AddWithValue("@NoKoli", noKoli);
-              
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@NoKoli", noKoli);
 
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = command;
-                da.Fill(data);
-                con.Close();
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
             }
-            return data;
+            return Data;
         }
         internal DataTable GetHistoryInitialWithStatusDownload(string _conString, string initial)
         {
@@ -1450,26 +1782,811 @@ namespace SCDA.Services
             return data;
         }
 
-        internal DataTable GetDetailDataByItemNoAndWaveNumberDC(string _conString, decimal itemNo, string initials, Int32 IdSite, string lottable2)
+        internal DataTable GetDetailDataByItemNoAndWaveNumberDC(string _conString, string initials, string itemNo, Int32 IdSite, string lotts)
         {
-			lottable2 = lottable2.Replace("Rahasia", "");
-            lottable2 = Base64Decode(lottable2);
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetDetailDataByItemNoAndWaveNumberDC]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@Initials", initials);
+                    command.Parameters.AddWithValue("@ItemNo", itemNo);
+
+                    command.Parameters.AddWithValue("@ToSiteId", Convert.ToInt32(IdSite));
+                    command.Parameters.AddWithValue("@lottable2", lotts);
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+        internal DataTable GetWavenumberDC(string _conString, Int32 departureSite, string initials)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetWavenumberDC]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@Initial", initials);
+                    command.Parameters.AddWithValue("@DepartureSite", departureSite);
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
+        internal void RejectWaveNumberDCALL(string _conString, string WaveNumber, string ReasonReject, string Initial, string auditUsername, int DepartureSite)
+        {
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[RejectWaveNumberDCALL]", con)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
+
+                // Menambahkan parameter yang diperlukan untuk stored procedure
+                command.Parameters.AddWithValue("@InitialValue", Initial);
+                command.Parameters.AddWithValue("@WaveNumbers", WaveNumber);
+                command.Parameters.AddWithValue("@Reasonnya", ReasonReject);
+                command.Parameters.AddWithValue("@AuditUsername", auditUsername);
+                command.Parameters.AddWithValue("@DepartureSite", DepartureSite);
+
+                try
+                {
+                    command.ExecuteNonQuery();
+                }
+                catch (Exception ex)
+                {
+                    throw ex; // Atau penanganan eksepsi yang lebih spesifik
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+        }
+        //Baru Di tambahkan
+
+        internal DataTable GetDataSugestBarangRusakToko(string _conString, Int32 tosideid, string initials)
+        {
+            
             DataTable data = new DataTable();
             using (SqlConnection con = new SqlConnection(_conString))
             {
                 con.Open();
-                SqlCommand command = new SqlCommand("[Piditi].[GetDetailDataByItemNoAndWaveNumberDC]", con);
+                SqlCommand command = new SqlCommand("[Piditi].[SugestBarangRusakToko]", con);
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 10000;
+                command.Parameters.AddWithValue("@ToSiteId", Convert.ToInt32(tosideid));
+                command.Parameters.AddWithValue("@Initial", initials);
+
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
+        internal DataTable InsertSugestBarangRusakToko(
+           InsertHeaderSuggestBarangRusak header,
+           List<InsertDetailSuggestBarangRusak> details,
+           string _conString,
+           string UserEmail,
+           int Locationid)
+        {
+            lock (_lockObject)
+            {
+                using (var con = new SqlConnection(_conString))
+                {
+                    con.Open();
+                    using (var command = new SqlCommand("[Piditi].[InsertSuggestBarangRusak]", con))
+                    {
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.CommandTimeout = 1000;
+
+                        command.Parameters.Add(new SqlParameter("@ToSiteId", SqlDbType.Int) { Value = Locationid });
+                        command.Parameters.Add(new SqlParameter("@Initial", SqlDbType.NVarChar) { Value = header.Initial });
+                        command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = UserEmail });
+
+                        var dtDetails = CreateDetailsDataTable(details);
+                        var paramDetails = new SqlParameter("@DetailSuggestBarangRusak", SqlDbType.Structured)
+                        {
+                            TypeName = "[Piditi].DetailSuggestBarangRusak",
+                            Value = dtDetails
+                        };
+                        command.Parameters.Add(paramDetails);
+
+                        var data = new DataTable();
+                        using (var da = new SqlDataAdapter(command))
+                        {
+                            da.Fill(data);
+                        }
+
+                        return data;
+                    }
+                }
+            }
+        }
+
+        private DataTable CreateDetailsDataTable(List<InsertDetailSuggestBarangRusak> details)
+        {
+            var dtDetails = new DataTable();
+            dtDetails.Columns.Add("WaveNumber", typeof(int));
+            dtDetails.Columns.Add("ShipmentId", typeof(string));
+            dtDetails.Columns.Add("ItemNo", typeof(string));
+            dtDetails.Columns.Add("Description", typeof(string));
+            dtDetails.Columns.Add("Lottable2", typeof(string));
+            dtDetails.Columns.Add("TotalQty", typeof(decimal));
+            dtDetails.Columns.Add("UOM", typeof(string));
+            dtDetails.Columns.Add("KeteranganBarang", typeof(string));
+            dtDetails.Columns.Add("StatusBarang", typeof(string));
+
+            foreach (var detail in details)
+            {
+                dtDetails.Rows.Add(detail.WaveNumber, detail.ShipmentId, detail.ItemNo, detail.Description, detail.Lottable2, detail.TotalQty, detail.UOM, detail.KeteranganBarang, detail.Decision);
+            }
+
+            return dtDetails;
+        }
+        internal DataTable GetHeaderBarangBermasalahDC(string _conString, string idstatus, string currentPage, string pageSize, string toSiteId)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetHeaderSuggestBarsakDC]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@DepartureSite", toSiteId);
+                    command.Parameters.AddWithValue("@IdStatus", idstatus);
+                    command.Parameters.AddWithValue("@PageNumber", currentPage);
+                    command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+        internal DataTable GetHeaderBarangBermasalah(string idstatus, string toSiteId, string _conString)
+        {
+            string tes = idstatus.ToString();
+            tes = tes.Replace("Rahasia", "");
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetHeaderSuggestBarsakToko]", con);
                 command.CommandType = CommandType.StoredProcedure;
                 command.CommandTimeout = 1000;
-				command.Parameters.Add(new SqlParameter("@Initials", SqlDbType.NVarChar) { Value = initials ?? (object)DBNull.Value });
-				command.Parameters.Add(new SqlParameter("@ItemNo", SqlDbType.Int) { Value = itemNo });
-				command.Parameters.Add(new SqlParameter("@ToSiteId", SqlDbType.Int) { Value = IdSite });
-				command.Parameters.Add(new SqlParameter("@lottable2", SqlDbType.NVarChar) { Value = lottable2 ?? "" });
+                command.Parameters.AddWithValue("@ToSiteId", toSiteId);
+                command.Parameters.AddWithValue("@IdStatus", tes);
 
-				
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
+        internal DataTable GetDetailSuggestBarangRusak(string _conString, string departureSite, string initials)
+        {
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetDetailSuggestBarangRusak]", con);
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 1000;  // Adjust timeout as per your requirement
+                command.Parameters.AddWithValue("@Initial", initials);
+                command.Parameters.AddWithValue("@ToSideId", departureSite);
 
 
-				SqlDataAdapter da = new SqlDataAdapter();
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
+        internal DataTable GetDetailSuggestBarangRusakDC(string _conString, string departureSite, string initials)
+        {
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetDetailSuggestBarangRusakDC]", con);
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 1000;  // Adjust timeout as per your requirement
+                command.Parameters.AddWithValue("@DepartureSite", departureSite);
+                command.Parameters.AddWithValue("@Initial", initials);
+
+
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
+        internal DataTable GetDetailSuggestBarangRusakDownload(string _conString, Int32 departureSite, string initials)
+        {
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetDetailSuggestBarangRusak]", con);
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 1000;  // Adjust timeout as per your requirement
+                command.Parameters.AddWithValue("@Initial", initials);
+                command.Parameters.AddWithValue("@ToSideId", departureSite);
+
+
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
+        internal DataTable InsertBarangRusakToko(InsertHeaderSuggestBarangRusak header, List<InsertDetailBarangRusakToko> details, string _conString, string UserEmail, int Locationid)
+        {
+            lock (_lockObject)
+            {
+                DataTable data = new DataTable();
+                using (SqlConnection con = new SqlConnection(_conString))
+                {
+                    con.Open();
+                    SqlCommand command = new SqlCommand();
+                    try
+                    {
+                        command.Connection = con;
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.CommandText = "[Piditi].[InsertBarangRusakToko]";
+                        command.CommandTimeout = 1000;
+
+                        command.Parameters.Clear();
+                        command.Parameters.Add(new SqlParameter("@ToSiteId", SqlDbType.Int) { Value = Locationid });
+                        command.Parameters.Add(new SqlParameter("@Initial", SqlDbType.NVarChar) { Value = header.Initial });
+                        command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = UserEmail });
+
+
+
+                        DataTable dtDetails = new DataTable();
+                        dtDetails.Columns.Add("WaveNumber", typeof(string));
+                        dtDetails.Columns.Add("ShipmentId", typeof(string));
+                        dtDetails.Columns.Add("ItemNo", typeof(string));
+                        dtDetails.Columns.Add("Description", typeof(string));
+                        dtDetails.Columns.Add("Lottable2", typeof(string));
+                        dtDetails.Columns.Add("TotalQty", typeof(decimal));
+
+
+
+                        foreach (var detail in details)
+                        {
+                            dtDetails.Rows.Add(detail.WaveNumber, detail.ShipmentId, detail.ItemNo, detail.Description, detail.Lottable2, detail.TotalQty);
+                        }
+
+                        SqlParameter paramDetails = new SqlParameter("@DetailBarangRusakToko", SqlDbType.Structured)
+                        {
+                            TypeName = "[Piditi].DetailBarangRusakToko",
+                            Value = dtDetails
+                        };
+                        command.Parameters.Add(paramDetails);
+
+                        SqlDataAdapter da = new SqlDataAdapter();
+                        da.SelectCommand = command;
+                        da.Fill(data);
+                    }
+                    catch (SqlException ex)
+                    {
+                        throw ex;
+                    }
+                    finally
+                    {
+                        con.Close();
+                    }
+                }
+                return data;
+            }
+        }
+        internal DataTable SugestBarangRusakTokoPerItem(string _conString, Int32 IdSite, string initials, string itemNo, string lottable2)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[SugestBarangRusakTokoPerItem]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@ToSiteId", Convert.ToInt32(IdSite));
+                    command.Parameters.AddWithValue("@Initial", initials);
+                    command.Parameters.AddWithValue("@ItemNo", itemNo);
+                    command.Parameters.AddWithValue("@Lottable2", lottable2);
+
+
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+        internal void UpdateReadBarangRusakDC(string _conString, string initial, int locationid)
+        {
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[UpdateReadBarangRusakDC]", con)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
+
+                // Adding the required parameters for the stored procedure
+                command.Parameters.AddWithValue("@InitialValue", initial);
+                command.Parameters.AddWithValue("@DepartureSite", locationid);
+
+                try
+                {
+                    command.ExecuteNonQuery();
+                }
+                catch (Exception ex)
+                {
+                    throw ex; // Or more specific exception handling
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+        }
+        internal DataTable GetDataByBarcode(string _conString, string barcode)
+        {
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetItemByBarcodeMasterItemNoKoli]", con)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
+
+                // Adding the required parameters for the stored procedure
+                command.Parameters.AddWithValue("@Barcode", barcode);
+
+
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
+        internal DataTable InsertHeaderAndDetailDataTokoPicklistTampungan(AInsertHeaderPicklistTokoTampungan HeaderTokoPicklistTampungan, List<AInsertDetailPicklistTokoTampungan> DetailDataTokoPicklistTampungan, string _conString, string UserEmail, int toSideId)
+        {
+            lock (_lockObject)
+            {
+                DataTable data = new DataTable();
+                using (SqlConnection con = new SqlConnection(_conString))
+                {
+                    con.Open();
+                    SqlCommand command = new SqlCommand();
+                    try
+                    {
+                        command.Connection = con;
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.CommandText = "[Piditi].[InsertHeaderAndDetailDataPicklistTokoTampungan]";
+                        command.CommandTimeout = 1000;
+
+                        command.Parameters.Clear();
+
+                        command.Parameters.Add(new SqlParameter("@ToSiteId", SqlDbType.NVarChar) { Value = toSideId });
+                        command.Parameters.Add(new SqlParameter("@Initial", SqlDbType.NVarChar) { Value = HeaderTokoPicklistTampungan.Initial });
+                        command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = UserEmail });
+
+                        DataTable dtDetails = new DataTable();
+                        dtDetails.Columns.Add("ItemNo", typeof(string));
+                        dtDetails.Columns.Add("Description", typeof(string));
+                        dtDetails.Columns.Add("Lottable2", typeof(string));
+                        dtDetails.Columns.Add("TotalQty", typeof(int));
+
+
+                        foreach (var detail in DetailDataTokoPicklistTampungan)
+                        {
+                            dtDetails.Rows.Add(
+                            detail.ItemNo,
+                            detail.Description,
+                            detail.Lottable2,
+                            detail.TotalQty);
+
+                        }
+
+                        SqlParameter paramDetails = new SqlParameter("@DetailPicklistTokoTampungan", SqlDbType.Structured)
+                        {
+                            TypeName = "[Piditi].DetailPicklistTokoTampungan",
+                            Value = dtDetails
+                        };
+                        command.Parameters.Add(paramDetails);
+
+                        SqlDataAdapter da = new SqlDataAdapter();
+                        da.SelectCommand = command;
+                        da.Fill(data);
+                    }
+                    catch (SqlException ex)
+                    {
+                        throw ex;
+                    }
+                    finally
+                    {
+                        con.Close();
+                    }
+                }
+                return data;
+            }
+        }
+        internal bool UpdateShipmentIDToko(string _conString, int idItem, string newItemName, string auditUsername, string side)
+        {
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[UpdateShipmentIDToko]", con)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
+
+                // Adding the required parameters for the stored procedure
+                command.Parameters.AddWithValue("@IdDetailPicklist", idItem);
+                command.Parameters.AddWithValue("@ShipmentIDAdd", newItemName);
+                command.Parameters.AddWithValue("@AuditUsername", auditUsername);
+                command.Parameters.AddWithValue("@ToSiteId", side);
+
+
+                try
+                {
+                    command.ExecuteNonQuery();
+                    return true; // Operation was successful
+                }
+                catch (Exception ex)
+                {
+
+                    Console.WriteLine(ex.Message);
+                    return false;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+        }
+        internal DataTable SendDataTR(AHeaderTrackingSendTRStatusTypeModel header, List<ADetailTrackingSendTRStatusTypeModelInsert> details, string _conString, string UserEmail)
+        {
+            lock (_lockObject)
+            {
+                DataTable data = new DataTable();
+                using (SqlConnection con = new SqlConnection(_conString))
+                {
+                    con.Open();
+                    SqlCommand command = new SqlCommand();
+                    try
+                    {
+                        command.Connection = con;
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.CommandText = "[Piditi].[InsertTrackingSendTRStatus]";
+                        command.CommandTimeout = 1000;
+
+                        command.Parameters.Clear();
+                        command.Parameters.Add(new SqlParameter("@ToSiteId", SqlDbType.NVarChar) { Value = header.ToSiteId });
+                        command.Parameters.Add(new SqlParameter("@Initial", SqlDbType.NVarChar) { Value = header.Initial });
+                        command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = UserEmail });
+
+                        DataTable dtDetails = new DataTable();
+
+                        dtDetails.Columns.Add("JsonIsiData", typeof(string));
+                        dtDetails.Columns.Add("StatusSend", typeof(string));
+
+                        foreach (var detail in details)
+                        {
+                            dtDetails.Rows.Add(detail.JsonIsiData, detail.StatusSend);
+                        }
+
+                        SqlParameter paramDetails = new SqlParameter("@TrackingSendTRStatusData", SqlDbType.Structured)
+                        {
+                            TypeName = "[Piditi].TrackingSendTRStatusType",
+                            Value = dtDetails
+                        };
+                        command.Parameters.Add(paramDetails);
+
+                        SqlDataAdapter da = new SqlDataAdapter();
+                        da.SelectCommand = command;
+                        da.Fill(data);
+                    }
+                    catch (SqlException ex)
+                    {
+                        throw ex;
+                    }
+                    finally
+                    {
+                        con.Close();
+                    }
+                }
+                return data;
+            }
+        }
+        internal DataTable InsertTrackingUser(AInsertHeaderTrackingUser header, List<AInsertDetailTrackingUser> details, string _conString, string UserEmail)
+        {
+            lock (_lockObject)
+            {
+                DataTable data = new DataTable();
+                using (SqlConnection con = new SqlConnection(_conString))
+                {
+                    con.Open();
+                    SqlCommand command = new SqlCommand();
+                    try
+                    {
+                        command.Connection = con;
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.CommandText = "[Piditi].[InsertTrackingUser]";
+                        command.CommandTimeout = 1000;
+
+                        command.Parameters.Clear();
+                        command.Parameters.Add(new SqlParameter("@ToSiteId", SqlDbType.NVarChar) { Value = header.ToSiteId });
+                        command.Parameters.Add(new SqlParameter("@Initial", SqlDbType.NVarChar) { Value = header.Initial });
+                        command.Parameters.Add(new SqlParameter("@externalDocumentNo", SqlDbType.NVarChar) { Value = header.externalDocumentNo });
+                        command.Parameters.Add(new SqlParameter("@store", SqlDbType.NVarChar) { Value = header.store });
+
+                        command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = UserEmail });
+
+                        DataTable dtDetails = new DataTable();
+
+                        dtDetails.Columns.Add("itemNo", typeof(string));
+                        dtDetails.Columns.Add("quantity", typeof(string));
+                        dtDetails.Columns.Add("lotNo", typeof(string));
+                        dtDetails.Columns.Add("sourceofSupplied", typeof(string));
+                        dtDetails.Columns.Add("store", typeof(string));
+                        dtDetails.Columns.Add("NoBA", typeof(string));
+                        dtDetails.Columns.Add("StatusSend", typeof(string));
+
+                        foreach (var detail in details)
+                        {
+                            dtDetails.Rows.Add(detail.ItemNo, detail.TotalQty, detail.Lottable2, detail.sourceofSupplied, detail.store, detail.NoBA, detail.StatusSend);
+                        }
+
+                        SqlParameter paramDetails = new SqlParameter("@TrackingUserTypeData", SqlDbType.Structured)
+                        {
+                            TypeName = "[Piditi].TrackingUserType",
+                            Value = dtDetails
+                        };
+                        command.Parameters.Add(paramDetails);
+
+                        SqlDataAdapter da = new SqlDataAdapter();
+                        da.SelectCommand = command;
+                        da.Fill(data);
+                    }
+                    catch (SqlException ex)
+                    {
+                        throw ex;
+                    }
+                    finally
+                    {
+                        con.Close();
+                    }
+                }
+                return data;
+            }
+        }
+        internal DataTable TrackingUser(string _conString, string currentPage, string pageSize, Int32 toSiteId)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetHeaderTrackingUser]";
+                    command.CommandTimeout = 10000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@ToSiteId", toSiteId);
+                 
+                    command.Parameters.AddWithValue("@PageNumber", currentPage);
+                    command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+        internal DataTable GetDetailTrackingUser(string _conString, string toSideId, string noBA)
+        {
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetDetailTrackingUser]", con);
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 1000;  // Adjust timeout as per your requirement
+
+                command.Parameters.AddWithValue("@ToSiteId", toSideId);
+                command.Parameters.AddWithValue("@NoBA", noBA);
+
+
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
+        internal DataTable GetDetailDataBarsakToko(string _conString, Int32 tosideid, string initials, string itemNo)
+        {
+
+
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetDataBarangRusakToko]", con)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
+
+                // Menambahkan parameter yang diperlukan untuk stored procedure
+                command.Parameters.AddWithValue("@ToSideId", Convert.ToInt32(tosideid));
+                command.Parameters.AddWithValue("@Initial", initials);
+                command.Parameters.AddWithValue("@ItemNo", itemNo);
+
+
+
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
+        internal void UpdateApprovedBarangRusakDC(string _conString, string initial, string UserEmail, int toSideId)
+        {
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[UpdateApprovedBarangRusakDC]", con)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
+
+                // Adding the required parameters for the stored procedure
+
+
+                command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = UserEmail });
+                command.Parameters.AddWithValue("@InitialValue", initial);
+                command.Parameters.Add(new SqlParameter("@DepartureSite", SqlDbType.Int) { Value = toSideId });
+
+
+                try
+                {
+                    command.ExecuteNonQuery();
+                }
+                catch (Exception ex)
+                {
+                    throw ex; // Or more specific exception handling
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+        }
+
+        internal DataTable GetTotalPagesForPicklistToko(string idstatus, string toSiteId, Int32 pageSize, string _conString)
+        {
+
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetTotalPagesForPicklistToko]", con);
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 1000;
+                command.Parameters.AddWithValue("@IdStatus", idstatus);
+                command.Parameters.AddWithValue("@ToSiteId", toSiteId);
+                command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+                SqlDataAdapter da = new SqlDataAdapter();
                 da.SelectCommand = command;
                 da.Fill(data);
                 con.Close();
@@ -1477,6 +2594,441 @@ namespace SCDA.Services
             return data;
         }
 
+        internal DataTable GetTotalPagesForPicklistTokoSearch(string idstatus, string toSiteId, Int32 pageSize, string initial, string _conString)
+        {
+
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetTotalPagesForPicklistTokoSearch]", con);
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 1000;
+                command.Parameters.AddWithValue("@IdStatus", idstatus);
+                command.Parameters.AddWithValue("@ToSiteId", toSiteId);
+                command.Parameters.AddWithValue("@Initial", initial); ;
+                command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
+
+        internal DataTable GetHeaderPicklistTokoSearch(string _conString, string idstatus, string initial, string currentPage, string pageSize, Int32 toSiteId)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetHeaderPicklistTokoSearch]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@ToSiteId", toSiteId);
+                    command.Parameters.AddWithValue("@IdStatus", idstatus);
+                    command.Parameters.AddWithValue("@Initial", initial);
+                    command.Parameters.AddWithValue("@PageNumber", currentPage);
+                    command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+       
+
+        internal DataTable GetTotalPagesForSuggestBarangRusakDC(string idstatus, string toSiteId, Int32 pageSize, string _conString)
+        {
+
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetTotalPagesForSuggestBarangRusakDC]", con);
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 1000;
+                command.Parameters.AddWithValue("@IdStatus", idstatus);
+                command.Parameters.AddWithValue("@ToSiteId", toSiteId);
+                command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
+
+        internal DataTable GetHeaderSuggestBarangRusakDCSearch(string _conString, string idstatus, string initial, string currentPage, string pageSize, Int32 toSiteId)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetHeaderSuggestBarangRusakDCSearch]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@DepartureSite", toSiteId);
+                    command.Parameters.AddWithValue("@IdStatus", idstatus);
+                    command.Parameters.AddWithValue("@Initial", initial);
+                    command.Parameters.AddWithValue("@PageNumber", currentPage);
+                    command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
+        internal DataTable GetHeaderTrackingUserDC(string _conString, string idstatus, string currentPage, string pageSize, Int32 toSiteId)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetHeaderTrackingUserDC]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@DepartureSite", toSiteId);
+                    command.Parameters.AddWithValue("@IdStatus", idstatus);
+                    command.Parameters.AddWithValue("@PageNumber", currentPage);
+                    command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
+        internal DataTable GetHeaderTrackingUserDCSearch(string _conString, string idstatus, string initial, string currentPage, string pageSize, Int32 toSiteId)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetHeaderTrackingUserDCSearch]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@DepartureSite", toSiteId);
+                    command.Parameters.AddWithValue("@IdStatus", idstatus);
+                    command.Parameters.AddWithValue("@Initial", initial);
+                    command.Parameters.AddWithValue("@PageNumber", currentPage);
+                    command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
+        internal DataTable GetTotalPagesForPicklistDC(string toSiteId, Int32 pageSize, string _conString)
+        {
+
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetTotalPagesForPicklistDC]", con);
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 1000;
+
+                command.Parameters.AddWithValue("@DepartureSite", toSiteId);
+                command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
+
+        internal DataTable GetTotalPagesForPicklistDCSearch(string toSiteId, Int32 pageSize, string initial, string _conString)
+        {
+
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetTotalPagesForPicklistDCSearch]", con);
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 1000;
+
+                command.Parameters.AddWithValue("@DepartureSite", toSiteId);
+                command.Parameters.AddWithValue("@Initial", initial); ;
+                command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
+
+        internal DataTable GetDetailTrackingUserDC(string _conString, string toSideId, string noBA)
+        {
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetDetailTrackingUserDC]", con);
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 1000;  // Adjust timeout as per your requirement
+
+                command.Parameters.AddWithValue("@DepartureSite", toSideId);
+                command.Parameters.AddWithValue("@NoBA", noBA);
+
+
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
+        internal DataTable GetTotalPagesForTrackingUserTokoNoSearch(string toSiteId, Int32 pageSize, string _conString)
+        {
+
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetTotalPagesForTrackingUserToko]", con);
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 1000;
+
+                command.Parameters.AddWithValue("@ToSiteId", toSiteId);
+                command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
+        internal DataTable GetTotalPagesForTrackingUserTokoSearch(string toSiteId, Int32 pageSize, string initial, string _conString)
+        {
+
+            DataTable data = new DataTable();
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[GetTotalPagesForTrackingUserTokoSearch]", con);
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 1000;
+
+                command.Parameters.AddWithValue("@ToSiteId", toSiteId);
+                command.Parameters.AddWithValue("@Initial", initial); ;
+                command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+
+                SqlDataAdapter da = new SqlDataAdapter();
+                da.SelectCommand = command;
+                da.Fill(data);
+                con.Close();
+            }
+            return data;
+        }
+
+        internal DataTable GetHeaderTrackingUserSearch(string _conString, string idstatus, string initial, string currentPage, string pageSize, Int32 toSiteId)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetHeaderTrackingUserSearch]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@ToSiteId", toSiteId);
+                    command.Parameters.AddWithValue("@Initial", initial);
+                    command.Parameters.AddWithValue("@PageNumber", currentPage);
+                    command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+        internal DataTable GetHeaderSuggestBarsakTokoReport(string _conString, string ToSiteId, string IdStatus, string initials, string StartDate, string EndDate)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetHeaderSuggestBarsakTokoReport]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+
+                    command.Parameters.AddWithValue("@ToSiteId", ToSiteId);
+                    command.Parameters.AddWithValue("@IdStatus", IdStatus);
+                    command.Parameters.AddWithValue("@Initial", initials);
+                    command.Parameters.AddWithValue("@StartDate", StartDate);
+                    command.Parameters.AddWithValue("@EndDate", EndDate);
+
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+        internal DataTable GetItemDetailsByNoBANya(string _conString, string toSiteId)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GenerateNoBA]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@ToSiteId", toSiteId);
+
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
     }
+
 
 }

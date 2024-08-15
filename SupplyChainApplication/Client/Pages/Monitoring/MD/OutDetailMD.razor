@@ -93,9 +93,9 @@
                 <th scope="col" class="kolom">Quantity</th>
                 <th scope="col" class="kolom">Value</th>
                 <th scope="col" class="kolom">Group</th>
-                <th scope="col" class="remarks-column">Remarks From IC</th>
-                <th scope="col" class="feedback-column">Feedback MD/OPS/DC</th>
-                <th scope="col" class="feedback-column">Feedback IC</th>
+                <th scope="col" class="remarks-column">Remarks From Cust. Service</th>
+                <th scope="col" class="feedback-column">Feedback DC</th>
+                <th scope="col" class="feedback-column">Feedback Cust. Service</th>
                 <th scope="col">Status</th>
                 <th scope="col" class="feedback-column">Reason</th>
             </tr>
@@ -186,28 +186,6 @@
 <br />
 
 
-@* @if (UpdateOutstanding)
-{
-    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Feedback MD</h5>
-                    <button type="button" class="btn-close" @onclick="@(()=> closepopup(false))"></button>
-                </div>
-                <div class="modal-body">
-                    <p>Your Feedback</p>
-                    <textarea class="form-control" style="margin-bottom:10px;" id="exampleFormControlReason" rows="3" @bind="detailpilihan.Feedback"></textarea>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" @onclick="@(()=> closepopup(false))">No</button>
-                    <button type="button" class="btn btn-primary" @onclick="@(()=> UpdateIcId(detailpilihan.Id, detailpilihan.Feedback))">Yes</button>
-                </div>
-            </div>
-        </div>
-    </div>
-} *@
-
 @if (UpdateOutstanding)
 {
     <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
@@ -215,6 +193,28 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">Feedback MD</h5>
+                    <button type="button" class="btn-close" @onclick="@(()=> closeupdateoutstanding())"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Your Feedback</p>
+                    <textarea class="form-control" style="margin-bottom:10px;" id="exampleFormControlReason" rows="3" @bind="detailpilihan.Feedback"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="@(()=> closeupdateoutstanding())">No</button>
+                    <button type="button" class="btn btn-primary" @onclick="@(()=> UpdateIcId(detailpilihan.Id, detailpilihan.Feedback))">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@* @if (UpdateOutstanding)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Feedback DC</h5>
                     <button type="button" class="btn-close" @onclick="@(()=> closeupdateoutstanding())"></button>
                 </div>
                 <div class="modal-body">
@@ -235,6 +235,7 @@
         </div>
     </div>
 }
+*@
 
 
 

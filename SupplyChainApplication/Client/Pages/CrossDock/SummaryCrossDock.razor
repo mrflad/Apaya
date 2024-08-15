@@ -1,0 +1,247 @@
+﻿@using Microsoft.AspNetCore.Components.Web
+@inject ICrossDockServices CrossDockServices
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/SummaryCrossDock"
+
+
+@if (userPriv.Contains("VW"))
+{
+
+<figure>
+    <blockquote class="blockquote">
+        <h3>Summary CrossDock</h3>
+    </blockquote>
+    <figcaption class="blockquote-footer">
+        Distribution Center
+    </figcaption>
+</figure>
+<hr />
+<br />
+
+<form class="mt-2">
+    @foreach (var advFilter in advanceFilter)
+    {
+        <div class="input-group my-1">
+            <div class="input-group-prepend">
+                <select class="form-select" @bind="advFilter.type">
+                    <option hidden disabled value="">Filter By</option>
+                    <option value="IdSystem">IdSystem</option>
+                    <option value="TanggalPembuatan">Tanggal Pembuatan</option>
+                    <option value="Penerima">Penerima</option>
+                    <option value="Pengirim">Pengirim</option>
+                    <option value="Tujuan">Tujuan</option>
+                    <option value="Status">Status</option>
+                    <option value="SuratJalan">Surat Jalan</option>
+                    <option value="NoTR">No TR</option>
+                </select>
+            </div>
+            <input type="text" class="form-control" aria-label="Text input with dropdown button" @bind-value="advFilter.value">
+            <div class="input-group-append">
+                <button class="btn btn-outline-danger fw-bold" type="button" @onclick="@(() => advanceFilter.Remove(advFilter))"><i class="oi oi-x"></i></button>
+            </div>
+        </div>
+    }
+</form>
+<div class="row mt-1 mb-3">
+    <div class="col">
+        <button class="btn btn-outline-info fw-bold" type="button" @onclick="@(() => { if (advanceFilter.Count() < 3) {advanceFilter.Add(new());}})"><i class="oi oi-plus"></i> Add Filter</button>
+        <button class="btn btn-outline-primary fw-bold" type="button" @onclick="fundReturnAdvanceFilter"><i class="oi oi-magnifying-glass"></i> Filter</button>
+        <button class="btn btn-outline-secondary fw-bold" type="button" @onclick="resetFundReturnFilter"><i class="oi oi-reload"></i> Reset</button>
+    </div>
+</div>
+
+<hr />
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr class="align-text-top">
+                <th class="d-none">Id</th>
+                <th>Action</th>
+                <th>ID System</th>
+                <th>Tanggal Pembuatan</th>
+                <th>Penerima</th>
+                <th>Pengirim</th>
+                <th>Tujuan</th>
+                <th>Surat Jalan</th>
+                <th class="text-center">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var data in FileResult)
+            {
+                <tr>
+
+                    <td class="d-none">@data.Id.ToString()</td>
+                    <td>
+                        <button class="btn btn-warning" @onclick="@(() => GetDetail(data.Id.ToString(),data.FromSiteId))">Detail</button>
+                    </td>
+                    <td>@data.IdCode.ToString()</td>
+                    <td>@data.CreateDate.ToString("dd-MM-yyyy HH:mm:ss")</td>
+                    <td>@data.FromSiteName.ToString()</td>
+                    <td>@data.VendorName.ToString()</td>
+                    <td>@data.ToSiteName.ToString()</td>
+                    <td>
+                        <a data-toggle="modal" data-target="#incidentAccidentPreviewModalTR" @onclick="@(() => GetTR(data.Id, data.FromSiteId))" class="btn btn-link">@data.NoLMVendor.ToString()</a>
+                    </td>
+                    <td class="text-center">
+                        <a data-toggle="modal" data-target="#incidentAccidentPreviewModalTrackingStatus" @onclick="@(() => GetTrackingStatus(data.Id, data.FromSiteId))" class="btn btn-link">@data.StatusName.ToString()</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</div>
+
+
+<nav aria-label="Fuel Stock Pagination">
+    <ul class="pagination pagination-sm justify-content-center my-2">
+        @if ((fuelStockPageActive - 2) > 0)
+        {
+            <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+            <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 2)))"><span class="page-link">@(fuelStockPageActive - 2)</span></li>
+            <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+        }
+        else if ((fuelStockPageActive - 1) > 0)
+        {
+            <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+            <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+        }
+        else
+        {
+            <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Previous</span></li>
+            <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+        }
+
+        <li class="page-item active dis-paging-style"><span class="page-link">@fuelStockPageActive</span></li>
+
+        @if ((fuelStockPageActive + 1) < fuelStockNumberofPages)
+        {
+            <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+            <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 2)))"><span class="page-link">@(fuelStockPageActive + 2)</span></li>
+            <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+        }
+        else if (fuelStockPageActive < fuelStockNumberofPages)
+        {
+            <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+            <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+        }
+        else
+        {
+            <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+            <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Next</span></li>
+        }
+    </ul>
+</nav>
+
+
+<div id="incidentAccidentPreviewModalTrackingStatus" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Tracking Status</h5>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-striped ">
+                        <thead>
+                            <tr class="align-text-top">
+                                <th class="d-none">Id</th>
+                                <th class="d-none">CrossDockHeaderId</th>
+                                <th>Pengirim</th>
+                                <th>Tujuan</th>
+                                <th>No LD</th>
+                                <th>Status</th>
+                                <th>User</th>
+                                <th>Tanggal Proses</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var data in CrossDockHeaderTracking)
+                            {
+                                <tr>
+                                    <td class="d-none">@data.Id.ToString()</td>
+                                    <td class="d-none">@data.CrossDockHeaderId.ToString()</td>
+                                    <td>@data.FromSiteName</td>
+                                    <td>@data.ToTransitName</td>
+                                    <td>@data.NoLM</td>
+                                    <td>@data.StatusName</td>
+                                    <td>@data.AuditUsername</td>
+                                    <td>@data.AuditDateTime.ToString("dd-MM-yyyy HH:mm:ss")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+
+
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="incidentAccidentPreviewModalTR" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Surat Jalan Details..</h5>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped ">
+                            <thead>
+                                <tr class="align-text-top">
+                                    <th>No TR</th>
+                                    <th>Item No</th>
+                                    <th>Item Name</th>
+                                    <th style="text-align:right">Qty</th>
+                                    <th style="text-align:right">Cost Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var data in TR)
+                                {
+                                    <tr>
+                                        <td>@data.NoTR</td>
+                                        <td>@data.ItemNo</td>
+                                        <td>@data.Description</td>
+                                        <td style="text-align:right">@data.Qty.ToString()</td>
+                                        <td style="text-align:right">@data.CostAmount.ToString("N2")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+}
+else
+{
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <h3>User Verification Process...</h3>
+        </div>
+    </div>
+}
+
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}

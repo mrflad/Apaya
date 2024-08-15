@@ -3,7 +3,9 @@ using Microsoft.JSInterop;
 using SupplyChainApplication.Client.Services.PiditiServices;
 using SupplyChainApplication.Shared.DbModel;
 using SupplyChainApplication.Shared.MainModel.Piditi;
-using static SupplyChainApplication.Client.Pages.PiditiPage.ScanDC;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace SupplyChainApplication.Client.Pages.PiditiPage
 {
@@ -11,16 +13,25 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
     {
         private string _nokoli;
         private string barcodes;
-        private DateTime? tanggalPilihan = null;
 
+        private string _initial;
+
+        private string Lottables2;
+        private DateTime? tanggalPilihan = null;
+        private bool isCheckboxChecked;
+        private string activeTab = "list-koli";
 
         List<string> DataItemErr = new List<string>();
         public string token;
         private bool areItemsExpanded = true;
-        private string lott;
         private bool isAlertShowns = false;
         private List<TempLotables> DataLottables = new List<TempLotables>();
 
+        public string Initial
+        {
+            get => _initial;
+            set => _initial = value;
+        }
 
         public string NoKoli
         {
@@ -37,8 +48,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         {
             public string itemNo { get; set; } = string.Empty;
             public string Lottable { get; set; } = string.Empty;
-
         }
+
         private string errorMessage;
 
         [Inject]
@@ -52,26 +63,55 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private Dictionary<string, int> itemQty = new Dictionary<string, int>();
 
-
         private List<ItemDetailsToko> itemDetailssss = new List<ItemDetailsToko>();
 
         private List<NoKoliData> getDataByNoKoli = new List<NoKoliData>();
-        public IEnumerable<IGrouping<string, NoKoliData>> groupedFileResults;
+        private List<AddOn> getDataByBarcode = new List<AddOn>();
 
+
+        private bool IsCheckboxChecked
+        {
+            get => isCheckboxChecked;
+            set
+            {
+                isCheckboxChecked = value;
+                HandleCheckboxChanged();
+            }
+        }
 
         protected override async Task OnInitializedAsync()
         {
             token = sessionStorage.GetItem<string>("token");
-
-
         }
 
+        private void HandleChange(ChangeEventArgs e, ItemDetailsToko item)
+        {
+            item.Keterangan = e.Value.ToString();
+            item.ShowInput = item.Keterangan == "barangcacat" || item.Keterangan == "barangKurang";
+        }
+
+
+
+
+        private void HandleChangeBarcode(ChangeEventArgs e, AddOn itembarcode)
+        {
+            itembarcode.Keterangan = e.Value.ToString();
+            itembarcode.ShowInput = itembarcode.Keterangan == "barangcacat" || itembarcode.Keterangan == "barangKurang";
+        }
 
         private async Task HandleInput(ChangeEventArgs e)
         {
             Barcode = e.Value.ToString();
             await RefreshItemDetails();
         }
+
+        private async Task HandleInputBarcode(ChangeEventArgs e)
+        {
+            Barcode = e.Value.ToString();
+            await RefreshBarcode();
+        }
+
+
         private async Task HandleInputNoKoli(ChangeEventArgs e)
         {
             NoKoli = e.Value.ToString();
@@ -81,6 +121,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private void ClearBarcode()
         {
             Barcode = string.Empty;
+            errorMessage = string.Empty;
         }
 
         private void DeleteItem(ItemDetailsToko item)
@@ -88,99 +129,20 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             if (item != null)
             {
                 itemDetailssss.Remove(item);
+                
             }
+            
         }
 
         private HashSet<string> processedItemNos = new HashSet<string>();
+        private HashSet<string> processedItemNoBarcode = new HashSet<string>();
 
-
-
-        private async Task RefreshItemDetails()
+        private bool HasLottabless(string itemNo)
         {
-            processedItemNos.Clear();
-
-            if (!string.IsNullOrWhiteSpace(Barcode) && !string.IsNullOrWhiteSpace(NoKoli))
-            {
-                if (long.TryParse(Barcode, out long barcodeValue))
-                {
-                    var result = await PiditiService.GetItemDetailsToko(token, barcodeValue, NoKoli);
-                    if (result.isSuccess && result.Data != null && result.Data.Any())
-                    {
-                        Barcode = string.Empty;
-                        foreach (var item in result.Data)
-                        {
-
-                            TempLotables dataLot = new TempLotables
-                            {
-                                itemNo = item.ItemNo,
-                                Lottable = item.Lottable2
-                            };
-
-
-                            if (!DataLottables.Any(dl => dl.itemNo == dataLot.itemNo && dl.Lottable == dataLot.Lottable))
-                            {
-                                DataLottables.Add(dataLot);
-                            }
-
-
-                            if (!processedItemNos.Contains(item.ItemNo))
-                            {
-                                if (DataLottables.Any(x => x.itemNo.Equals(item.ItemNo)))
-                                {
-                                    if (HasLottabless(item.ItemNo))
-                                    {
-                                        itemDetailssss.Insert(0, new ItemDetailsToko()
-                                        {
-                                            ItemNo = item.ItemNo,
-                                            Description = item.Description,
-                                            Qty = item.Qty,
-                                            NoKoli = item.NoKoli,
-                                            Initial = item.Initial,
-                                            Lottable2 = "lottablesss"
-                                        });
-                                    }
-                                    else
-                                    {
-                                        itemDetailssss.Insert(0, new ItemDetailsToko()
-                                        {
-                                            ItemNo = item.ItemNo,
-                                            Description = item.Description,
-                                            Qty = item.Qty,
-                                            NoKoli = item.NoKoli,
-                                            Initial = item.Initial,
-                                            Lottable2 = ""
-                                        });
-                                    }
-                                  
-
-                                }
-                                //if (HasLottable(item.ItemNo))
-                                //{
-
-                                //    item.Lottable2 = "lottablesss";
-                                //}
-
-                                //itemDetails.Add(item);
-                                processedItemNos.Add(item.ItemNo);
-                            }
-                        }
-                    }
-                    else
-                    {
-                        errorMessage = "Data tidak ditemukan: " + result.ErrorMessage;
-                    }
-                }
-                else
-                {
-                    errorMessage = "Barcode tidak valid.";
-                }
-            }
-            else
-            {
-                errorMessage = "Barcode atau Initial tidak valid.";
-            }
-            StateHasChanged();
+            DataLottables.Any(dl => dl.itemNo == itemNo && !string.IsNullOrWhiteSpace(dl.Lottable));
+            return DataLottables.Any(dl => dl.itemNo == itemNo && dl.Lottable != null && dl.Lottable != "");
         }
+
         private List<string> GetdataLotabless(string itemNo)
         {
             List<string> val = new List<string>();
@@ -204,49 +166,173 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             return val;
         }
 
-
-        private bool HasLottabless(string itemNo)
-        {
-            DataLottables.Any(dl => dl.itemNo == itemNo && !string.IsNullOrWhiteSpace(dl.Lottable));
-            return DataLottables.Any(dl => dl.itemNo == itemNo && dl.Lottable != null && dl.Lottable != "");
-        }
-
-
         private void SelectDatass(ChangeEventArgs e, ItemDetailsToko item)
         {
             item.Lottable2 = e.Value.ToString();
 
         }
 
+        private void HandleChangeRemark(ChangeEventArgs e, ItemDetailsToko item)
+        {
+            item.Remark = e.Value.ToString();
+            item.ShowInput = item.Remark == "bedalot";
+
+        }
+
+        private async Task RefreshItemDetails()
+        {
+            processedItemNos.Clear();
+
+            if (!string.IsNullOrWhiteSpace(Barcode) && !string.IsNullOrWhiteSpace(NoKoli))
+            {
+                if (long.TryParse(Barcode, out long barcodeValue))
+                {
+                    var barcodescan = new ItemDetailsTokoModel
+                    {
+                        Barcodes = Barcode,
+                        NoKoli = NoKoli,
+                    };
+
+                    QueryModel<ItemDetailsTokoModel> acong = new QueryModel<ItemDetailsTokoModel>
+                    {
+                        Data = barcodescan,
+                        locationid = Convert.ToInt32(loginService.activeUser.location)
+                    };
+
+                    var result = await PiditiService.GetItemDetailsToko(acong, token);
+
+                    if (result.isSuccess && result.Data != null && result.Data.Any())
+                    {
+                        Barcode = string.Empty;
+                        message = string.Empty;
+                        foreach (var item in result.Data)
+                        {
+                            TempLotables dataLot = new TempLotables
+                            {
+                                itemNo = item.ItemNo,
+                                Lottable = item.Lottable2
+                            };
+
+                            if (!DataLottables.Any(dl => dl.itemNo == dataLot.itemNo && dl.Lottable == dataLot.Lottable))
+                            {
+                                DataLottables.Add(dataLot);
+                            }
+
+                            if (!processedItemNos.Contains(item.ItemNo))
+                            {
+                                if (DataLottables.Any(x => x.itemNo.Equals(item.ItemNo)))
+                                {
+                                    var newItem = new ItemDetailsToko()
+                                    {
+                                        ItemNo = item.ItemNo,
+                                        Description = item.Description,
+                                        UOM = item.UOM,
+                                        Qty = item.Qty,
+                                        NoKoli = item.NoKoli,
+                                        Initial = item.Initial,
+                                        Lottable2 = HasLottabless(item.ItemNo) ? "lottablesss" : "",
+                                        Keterangan = "barangnormal", // Set Keterangan to "barangnormal"
+                                        Remark = "keteranganLottable"
+                                    };
+
+                                    itemDetailssss.Insert(0, newItem);
+                                    processedItemNos.Add(item.ItemNo);
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        errorMessage = "Data tidak ditemukan. ";
+                    }
+                }
+                else
+                {
+                    errorMessage = "Barcode tidak valid.";
+                }
+            }
+            else
+            {
+                errorMessage = "Barcode atau Initial tidak valid.";
+            }
+            StateHasChanged();
+        }
+
+
         private async Task RefreshNoKoli()
         {
+
             if (!string.IsNullOrWhiteSpace(NoKoli))
             {
-                var result = await PiditiService.GetDataByNoKoli(token, NoKoli);
+
+                var barcodescankoli = new NoKoliDataModel
+                {
+                    NoKoli = NoKoli
+
+                };
+
+                QueryModel<NoKoliDataModel> acong = new QueryModel<NoKoliDataModel>();
+                acong = new QueryModel<NoKoliDataModel>();
+                acong.Data = new NoKoliDataModel();
+                acong.Data = barcodescankoli;
+                acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+                var result = await PiditiService.GetDataByNoKoli(acong, token);
                 if (result.isSuccess && result.Data != null)
                 {
-                    
+
                     var groupedData = result.Data
                         .GroupBy(x => new { x.ItemNo, x.Lottable2 })
                         .Select(g => new NoKoliData
                         {
                             ItemNo = g.Key.ItemNo,
                             Lottable2 = g.Key.Lottable2,
-                            Description = g.First().Description, 
-                            UOM = g.First().UOM, 
-                            Comment = String.Join(", ", g.Select(x => x.Comment).Distinct()), 
+                            Description = g.First().Description,
+                            UOM = g.First().UOM,
+                            Comment = String.Join(", ", g.Select(x => x.Comment).Distinct()),
                         }).ToList();
 
                     getDataByNoKoli.AddRange(groupedData);
+
+                    errorMessage = string.Empty;
                 }
                 else
                 {
-                    errorMessage = "Data tidak ditemukan: " + result.ErrorMessage;
+                    errorMessage = "Data tidak ditemukan " ;
+                    getDataByNoKoli.Clear();
+
                 }
             }
             else
             {
                 errorMessage = "No Koli tidak valid.";
+                getDataByNoKoli.Clear();
+
+
+            }
+            StateHasChanged();
+        }
+
+        private async Task RefreshBarcode()
+        {
+            if (!string.IsNullOrWhiteSpace(Barcode))
+            {
+                var result = await PiditiService.GetDataByBarcode(token, Barcode);
+                if (result.isSuccess && result.Data != null)
+                {
+                    // Hanya menambahkan data baru tanpa memeriksa duplikat
+                    getDataByBarcode.AddRange(result.Data);
+                    Barcode = string.Empty;
+                }
+                else
+                {
+                    errorMessage = "Data tidak ditemukan";
+                }
+            }
+            else
+            {
+                errorMessage = "Barcode tidak valid.";
             }
             StateHasChanged();
         }
@@ -254,40 +340,23 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
-
         private async Task PrepareAndSubmitData()
         {
-            foreach (var item in itemDetailssss)
-            {
 
-                if (HasLottabless(item.ItemNo) && item.Lottable2 == "lottablesss")
-                {
-                    // Jika ada item yang belum memilih lottable yang valid, tampilkan alert dan hentikan proses.
-                    await JSRuntime.InvokeVoidAsync("alert", "HARAP ISI LOTTABLE");
-                    return;
-                }
+            bool hasLottableIssue = itemDetailssss.Any(item => item.Lottable2 == "lottablesss");
+            if (hasLottableIssue)
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "HARAP MEMILIH SERI UNTUK MELANJUTKAN");
+                return;
             }
+
 
             var header = new InsertHeaderDataToko
             {
                 NoKoli = NoKoli,
-                ToSiteId = Convert.ToInt32(loginService.activeUser.location),
+                ToSiteId = Convert.ToInt16(loginService.activeUser.location),
                 Initial = itemDetailssss.FirstOrDefault()?.Initial
-
-
             };
-
-
-
-            //var details = itemDetails.Select(item => new DetailDataDC
-            //{
-            //    ItemNo = item.ItemNo,
-            //    Description = item.ItemName,
-            //    //Lottable2 = itemLottable2.ContainsKey(item.ItemNo) ? itemLottable2[item.ItemNo] : string.Empty,
-            //    //TotalQty = itemQty.ContainsKey(item.ItemNo) ? decimal.Parse(itemQty[item.ItemNo].ToString()) : 0
-            //}).ToList();
-
-
             List<InsertDetailDataTokoItem> details = new List<InsertDetailDataTokoItem>();
 
             foreach (var item in itemDetailssss)
@@ -298,14 +367,16 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     Description = item.Description,
                     Lottable2 = item.Lottable2,
                     TotalQty = Convert.ToDecimal(item.Qty),
-                    TanggalKadaluarsa = item.TanggalPilihan
-
+                    UOM = item.UOM,
+                    TanggalKadaluarsa = item.TanggalKadaluarsa,
+                    Keterangan = item.Keterangan,
+                    Remark = string.IsNullOrEmpty(item.Remark) ? "" : item.Remark,
+                    Comment = "",
+                    cek = "1"
                 };
 
                 details.Add(detailItem);
             }
-
-
 
             var data = new HeaderDetailDataTokoModelInsert
             {
@@ -319,21 +390,17 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private async Task SubmitData(HeaderDetailDataTokoModelInsert data)
         {
-            // Mengirim data
             DataItemErr.Clear();
 
-            QueryModel<HeaderDetailDataTokoModelInsert> acong = new QueryModel<HeaderDetailDataTokoModelInsert>();
-            acong = new QueryModel<HeaderDetailDataTokoModelInsert>();
-            acong.Data = new HeaderDetailDataTokoModelInsert();
-            acong.Data = data;
-            acong.userEmail = loginService.activeUser.userName.ToString();
-            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+            QueryModel<HeaderDetailDataTokoModelInsert> acong = new QueryModel<HeaderDetailDataTokoModelInsert>
+            {
+                Data = data,
+                userEmail = loginService.activeUser.userName.ToString(),
+                locationid = Convert.ToInt16(loginService.activeUser.location)
+            };
 
-
-            var queryModel = acong;
-            var result = await PiditiService.InsertHeaderAndDetailDataToko(token, queryModel);
+            var result = await PiditiService.InsertHeaderAndDetailDataToko(token, acong);
             string msg = result.Data.message.ToString();
-
 
             string[] valuedata = msg.Split(";");
 
@@ -344,27 +411,19 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     string itemNo = value.Replace(" ", "");
                     itemNo = itemNo.Substring(0, 10);
 
-
-
-                    if (itemDetailssss.Where(data => data.ItemNo == itemNo).Any() == true)
+                    if (itemDetailssss.Any(data => data.ItemNo == itemNo) && !DataItemErr.Contains(itemNo))
                     {
-                        if (DataItemErr.Where(val => val == itemNo).Any() == false)
-                        {
-                            DataItemErr.Add(itemNo);
-                        }
-
+                        DataItemErr.Add(itemNo);
                     }
-
                 }
             }
 
-            if (DataItemErr.Count() == 0)
+            if (!DataItemErr.Any())
             {
                 await JSRuntime.InvokeVoidAsync("alert", "Behasil");
                 itemDetailssss.Clear();
                 getDataByNoKoli.Clear();
                 itemQty.Clear();
-                //itemLottable2.Clear();
 
                 NoKoli = string.Empty;
                 Barcode = string.Empty;
@@ -374,33 +433,174 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 await JSRuntime.InvokeVoidAsync("alert", msg + " Melebihi QTY Atau Lottable Tidak Sesuai ");
             }
 
-
-
-
-
-            // Menampilkan pesan
-            //await JSRuntime.InvokeVoidAsync("alert", msg);
-
-            //if (msg.Contains("BERHASIL"))
-            //{
-            //    // Jika sukses, bersihkan data dan reset variabel
-            //    itemDetails.Clear();
-            //    itemQty.Clear();
-            //    itemLottable2.Clear();
-            //    Initial = string.Empty;
-            //    Barcode = string.Empty;
-            //}
-
-
             StateHasChanged();
         }
-        private void ToggleAllItems()
+
+
+        //Send Data Kirim 
+
+        private async Task PrepareAndSubmitDataBarcode()
         {
-            areItemsExpanded = !areItemsExpanded;
+
+
+
+            var header = new InsertHeaderDataToko
+            {
+                NoKoli = "",
+                ToSiteId = Convert.ToInt16(loginService.activeUser.location),
+                Initial = Initial
+            };
+            List<InsertDetailDataTokoItem> details = new List<InsertDetailDataTokoItem>();
+
+            foreach (var itemsbarcode in getDataByBarcode)
+            {
+                InsertDetailDataTokoItem detailItem = new InsertDetailDataTokoItem
+                {
+                    ItemNo = itemsbarcode.ItemNo,
+                    Description = itemsbarcode.Description,
+                    Lottable2 = itemsbarcode.Lottable2,
+                    TotalQty = Convert.ToDecimal(itemsbarcode.Qty),
+                    UOM = "",
+                    TanggalKadaluarsa = itemsbarcode.TanggalKadaluarsa,
+                    Keterangan = itemsbarcode.Keterangan,
+                    Remark = string.IsNullOrEmpty(itemsbarcode.Remark) ? "" : itemsbarcode.Remark,
+                    Comment = "",
+                    cek = "2"
+                };
+
+                details.Add(detailItem);
+            }
+
+            var data = new HeaderDetailDataTokoModelInsert
+            {
+                HeaderToko = header,
+                DetailDataToko = details
+            };
+
+            var headerPicklistTambahanToko = new AInsertHeaderPicklistTokoTampungan
+            {
+                Initial = Initial,
+                ToSiteId = Convert.ToInt16(loginService.activeUser.location)
+            };
+
+            List<AInsertDetailPicklistTokoTampungan> detailsTampungan = new List<AInsertDetailPicklistTokoTampungan>();
+
+            foreach (var itemsbarcode in getDataByBarcode)
+            {
+                AInsertDetailPicklistTokoTampungan detailItemTampungannya = new AInsertDetailPicklistTokoTampungan
+                {
+                    ItemNo = itemsbarcode.ItemNo,
+                    Description = itemsbarcode.Description,
+                    Lottable2 = itemsbarcode.Lottable2,
+                    TotalQty = Convert.ToDecimal(itemsbarcode.Qty)
+                };
+
+                detailsTampungan.Add(detailItemTampungannya);
+            }
+
+            var dataTampungnya = new AHeaderDetailDataTokoModelInsertPicklistTampungan
+            {
+                HeaderTokoPicklistTampungan = headerPicklistTambahanToko,
+                DetailDataTokoPicklistTampungan = detailsTampungan
+            };
+
+            await SubmitDataBarcode(data, dataTampungnya);
+            StateHasChanged();
+        }
+
+        private async Task SubmitDataBarcode(HeaderDetailDataTokoModelInsert data, AHeaderDetailDataTokoModelInsertPicklistTampungan dataTampungnya)
+        {
+            DataItemErr.Clear();
+
+            QueryModel<HeaderDetailDataTokoModelInsert> acong = new QueryModel<HeaderDetailDataTokoModelInsert>
+            {
+                Data = data,
+                userEmail = loginService.activeUser.userName.ToString(),
+                locationid = Convert.ToInt16(loginService.activeUser.location)
+            };
+
+            var result = await PiditiService.InsertHeaderAndDetailDataToko(token, acong);
+            string msg = result.Data.message.ToString();
+
+            string[] valuedata = msg.Split(";");
+
+            foreach (var value in valuedata)
+            {
+                if (value.Length >= 9)
+                {
+                    string itemNo = value.Replace(" ", "");
+                    itemNo = itemNo.Substring(0, 10);
+
+                    if (getDataByBarcode.Any(data => data.ItemNo == itemNo) && !DataItemErr.Contains(itemNo))
+                    {
+                        DataItemErr.Add(itemNo);
+                    }
+                }
+            }
+
+            QueryModel<AHeaderDetailDataTokoModelInsertPicklistTampungan> acongtampung = new QueryModel<AHeaderDetailDataTokoModelInsertPicklistTampungan>
+            {
+                Data = dataTampungnya,
+                userEmail = loginService.activeUser.userName.ToString(),
+                locationid = Convert.ToInt16(loginService.activeUser.location)
+            };
+
+            var resultTampungannya = await PiditiService.InsertHeaderAndDetailDataTokoPicklistTampungan(token, acongtampung);
+            string msgtampungnya = resultTampungannya.Data.message.ToString();
+
+            string[] valuedatatampung = msgtampungnya.Split(";");
+
+            foreach (var valuetampung in valuedatatampung)
+            {
+                if (valuetampung.Length >= 9)
+                {
+                    string itemNo = valuetampung.Replace(" ", "");
+                    itemNo = itemNo.Substring(0, 10);
+
+                    if (getDataByBarcode.Any(data => data.ItemNo == itemNo) && !DataItemErr.Contains(itemNo))
+                    {
+                        DataItemErr.Add(itemNo);
+                    }
+                }
+            }
+
+            if (!DataItemErr.Any())
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "Behasil");
+                getDataByBarcode.Clear();
+                itemQty.Clear();
+                Initial = string.Empty;
+                Barcode = string.Empty;
+            }
+            else
+            {
+                string combinedMsg = $"{msg} {msgtampungnya} Melebihi QTY Atau Lottable Tidak Sesuai";
+                await JSRuntime.InvokeVoidAsync("alert", combinedMsg);
+            }
+
             StateHasChanged();
         }
 
 
 
+
+
+
+        private void HandleCheckboxChanged()
+        {
+            isCheckboxChecked = !isCheckboxChecked;
+            activeTab = IsCheckboxChecked ? "scan-item" : "list-koli";
+            if (IsCheckboxChecked)
+            {
+                NoKoli = string.Empty;
+                itemDetailssss.Clear();
+                getDataByNoKoli.Clear();
+            }
+            else
+            {
+                getDataByBarcode.Clear();
+                Barcode = string.Empty;
+            }
+        }
     }
 }

@@ -1,0 +1,69 @@
+﻿@inject NavigationManager navigate
+@inject ICrossDockServices CrossDockServices
+@inject ILoginServices loginService
+@inject IJSRuntime iJSRuntime;
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+@layout NonLayout
+@page "/ReportKoli/{Id}/{FromSiteId}"
+
+@foreach(var data in FileResult)
+{
+    if (data.IdStatus == 11)
+    {
+        <div class="container mt-5">
+            <div class="card">
+                <div class="card-header text-center text-white">
+                    <img src="/img/mitra10.png" style="width: 185px;" alt="logo">
+                    <h4>CROSSDOCK KOLI TAG</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>Id System:</strong>
+                        </div>
+                        <div class="col-6">
+                            @CrossDockHeader.IdCode
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>Tempat Penerima:</strong>
+                        </div>
+                        <div class="col-6">
+                            @CrossDockHeader.FromSiteName
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>Pengirim:</strong>
+                        </div>
+                        <div class="col-6">
+                            @CrossDockHeader.VendorName
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>Tujuan:</strong>
+                        </div>
+                        <div class="col-6">
+                            @CrossDockHeader.ToSiteName
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>Tanggal:</strong>
+                        </div>
+                        <div class="col-6">
+                            @CrossDockHeader.CreateDate.ToLongDateString()
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <img src="@data.QrCode" alt="QR Code" style="width: 100px;" class="img-fluid mb-2" />
+                        <p>@data.NoKoli</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+}

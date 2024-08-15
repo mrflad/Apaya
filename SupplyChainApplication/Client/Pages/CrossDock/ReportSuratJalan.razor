@@ -1,0 +1,84 @@
+﻿@page "/ReportSuratJalan/{Id}/{FromSiteId}"
+@inject NavigationManager navigate
+@inject ICrossDockServices CrossDockServices
+@inject ILoginServices loginService
+@inject IJSRuntime iJSRuntime;
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+@layout NonLayout
+
+
+<div class="report-container">
+    <div class="header">
+        <img src="/img/mitra10.png" style="width: 185px;" alt="logo">
+        <h2>SURAT JALAN CROSSDOCK</h2>
+    </div>
+
+    <div class="info">
+        <div class="info-left">
+            <div class="info-row">
+                <span class="label">Id System</span><span class="separator">:</span><span class="value">@CrossDockHeader.IdCode</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Tempat Penerima</span><span class="separator">:</span><span class="value">@CrossDockHeader.FromSiteName</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Pengirim</span><span class="separator">:</span><span class="value">@CrossDockHeader.VendorName</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Tujuan</span><span class="separator">:</span><span class="value">@CrossDockHeader.ToSiteName</span>
+            </div>
+        </div>
+        <div class="info-right">
+            <img src="@CrossDockHeader.QRCode" alt="QR Code" style="width: 100px;" class="img-fluid mb-2" />
+        </div>
+    </div>
+
+    <table class="content">
+        <thead>
+            <tr>
+                <th>No Koli</th>
+                <th>Produk</th>
+                <th>Kubikasi</th>
+                <th>Berat Kg</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var data in FileResult)
+            {
+                if (data.IdStatus == 11)
+                {
+                    <tr>
+                        <td>@data.NoKoli</td>
+                        @if (data.Type == 1)
+                        {
+                            <td>Koli</td>
+                        }
+                        else
+                        {
+                            <td>Dockument</td>
+                        }
+                        <td>@data.Kubikasi</td>
+                        <td>@data.Berat</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+
+    <div class="note">
+        Total Koli : <strong>@FileResult.Where(x => x.IdStatus == 11).Count().ToString()</strong>
+    </div>
+
+    <div class="footer">
+        <div>
+            <p>Pengirim,</p>
+            <br /><br /><br /><br />
+
+        </div>
+        <div>
+            <p>Penerima,</p>
+            <br /><br /><br /><br />
+
+        </div>
+    </div>
+</div>

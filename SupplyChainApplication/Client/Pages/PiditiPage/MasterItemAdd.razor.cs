@@ -105,8 +105,28 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         {
             isLoading = true;
             StateHasChanged();
-            // Asumsi fungsi ini hanya membutuhkan ItemNo sebagai parameter.
-            var searchResults = await PiditiService.GetItemByItemNoMasterItem(token, ItemNoSeacrh);
+
+
+
+            var updateModelsss = new ItemModel
+            {
+
+
+                ItemNo = ItemNoSeacrh
+
+            };
+
+
+            QueryModel<ItemModel> acong = new QueryModel<ItemModel>();
+            acong = new QueryModel<ItemModel>();
+            acong.Data = new ItemModel();
+            acong.Data = updateModelsss;
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+            var searchResults = await PiditiService.GetItemByItemNoMasterItem(acong, token);
+
+           
             isLoading = false;
 
             if (searchResults.isSuccess && searchResults.Data != null)
@@ -283,7 +303,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 IdItem = itemId,
                 NewItemName = newItemName,
-                AuditUsername = loginService.activeUser.userName.ToString() // Sesuaikan pengambilan auditUsername
+                AuditUsername = loginService.activeUser.userName.ToString()
             };
 
             var queryData = new QueryModel<EditItemName>

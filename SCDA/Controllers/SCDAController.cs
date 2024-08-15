@@ -388,6 +388,8 @@ namespace SCDA.Controllers
                         temp1.ETA = (dt["ETA"] != DBNull.Value) ? Convert.ToDateTime(dt["ETA"]) : DateTime.MinValue;
                         temp1.ETD = (dt["ETD"] != DBNull.Value) ? Convert.ToDateTime(dt["ETD"]) : DateTime.MinValue;
                         temp1.Note = dt["Note"].ToString();
+                        temp1.InvoiceNumber = (dt["InvoiceNumber"] != DBNull.Value) ? dt["InvoiceNumber"].ToString() : string.Empty;
+                        temp1.PONumber = (dt["PONumber"] != DBNull.Value) ? dt["PONumber"].ToString() : string.Empty;
 
                         ListData.Add(temp1);
                     }
@@ -4524,6 +4526,7 @@ namespace SCDA.Controllers
                         temp1.ImportHeaders.StatusName = dt["StatusName"].ToString();
                         temp1.ImportHeaders.SumbitFinanceDate = (dt["DP"] != DBNull.Value) ? Convert.ToDateTime(dt["DP"]) : DateTime.MinValue;
                         temp1.ImportHeaders.Payment = (dt["Payment"] != DBNull.Value) ? Convert.ToDateTime(dt["Payment"]) : DateTime.MinValue;
+                        temp1.ImportHeaders.PlanETA = (dt["PlanETA"] != DBNull.Value) ? dt["PlanETA"].ToString() : string.Empty;
                         temp1.ImportHeaders.ETD = (dt["ETD"] != DBNull.Value) ? Convert.ToDateTime(dt["ETD"]) : DateTime.MinValue;
                         temp1.ImportHeaders.ETA = (dt["ETA"] != DBNull.Value) ? Convert.ToDateTime(dt["ETA"]) : DateTime.MinValue;
                         temp1.ImportHeaders.Note = dt["Note"].ToString();
@@ -4539,6 +4542,9 @@ namespace SCDA.Controllers
                         temp1.ImportPIRemarks.TotalParty = dt["TotalParty"].ToString();
                         temp1.ImportPIRemarks.EBSCIC = dt["EBSCIC"].ToString();
                         temp1.ImportPIRemarks.DeliveryTime = dt["DeliveryTime"].ToString();
+                        temp1.StartDate = (dt["StartDate"] != DBNull.Value) ? Convert.ToDateTime(dt["StartDate"]) : DateTime.MinValue;
+                        temp1.LastDate = (dt["LastDate"] != DBNull.Value) ? Convert.ToDateTime(dt["LastDate"]) : DateTime.MinValue;
+                        temp1.TotalDays = (dt["TotalDays"] != DBNull.Value) ? Convert.ToInt32(dt["TotalDays"]) : 0;
 
                         ListData.Add(temp1);
                     }

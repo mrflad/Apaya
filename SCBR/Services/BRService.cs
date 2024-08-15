@@ -1625,15 +1625,22 @@ namespace SCBR.Services
                     worksheet.Cell(row, 10).Value = "Sumbit Finance Balance";
                     worksheet.Cell(row, 11).Value = "Incoterm";
                     worksheet.Cell(row, 12).Value = "Total Party";
-                   // worksheet.Cell(row, 13).Value = "Delivery Time";
+                    worksheet.Cell(row, 13).Value = "Count Container";
+                    worksheet.Cell(row, 14).Value = "Container";
+                    // worksheet.Cell(row, 13).Value = "Delivery Time";
                     //worksheet.Cell(row, 14).Value = "EBS CIC";
-                    worksheet.Cell(row, 13).Value = "TOP";
-                    worksheet.Cell(row, 14).Value = "Port Of Loading";
-                    worksheet.Cell(row, 15).Value = "Destination";
-                    worksheet.Cell(row, 16).Value = "ETD";
-                    worksheet.Cell(row, 17).Value = "ETA";
-                    //worksheet.Cell(row, 20).Value = "Receive DC Date";
-                    worksheet.Cell(row, 18).Value = "Note";
+                    worksheet.Cell(row, 15).Value = "TOP";
+                    worksheet.Cell(row, 16).Value = "Port Of Loading";
+                    worksheet.Cell(row, 17).Value = "Destination";
+                    worksheet.Cell(row, 18).Value = "Plan ETA";
+                    worksheet.Cell(row, 19).Value = "ETD";
+                    worksheet.Cell(row, 20).Value = "ETA";
+                    worksheet.Cell(row, 21).Value = "Receive DC Date";
+                    worksheet.Cell(row, 22).Value = "Note";
+                    worksheet.Cell(row, 23).Value = "Start Date";
+                    worksheet.Cell(row, 24).Value = "Last Date";
+                    worksheet.Cell(row, 25).Value = "Total Days";
+                    worksheet.Cell(row, 26).Value = "Status Name";
 
 
                     //(dt["ReceiveDCDate"] != DBNull.Value) ? Convert.ToDateTime(dt["ReceiveDCDate"]) : DateTime.MinValue;
@@ -1653,15 +1660,65 @@ namespace SCBR.Services
                         worksheet.Cell(row, 10).Value = (item.ImportHeaders.Payment != DateTime.MinValue) ? Convert.ToDateTime(item.ImportHeaders.Payment) : "";
                         worksheet.Cell(row, 11).Value = item.ImportPIRemarks.Incoterm;
                         worksheet.Cell(row, 12).Value = item.ImportPIRemarks.TotalParty;
-                       // worksheet.Cell(row, 13).Value = item.ImportPIRemarks.DeliveryTime;
-                       // worksheet.Cell(row, 14).Value = item.ImportPIRemarks.EBSCIC;
-                        worksheet.Cell(row, 13).Value = item.ImportPIRemarks.TOP;
-                        worksheet.Cell(row, 14).Value = item.ImportPIRemarks.PortOfLoading;
-                        worksheet.Cell(row, 15).Value = item.ImportPIRemarks.Destination;
-                        worksheet.Cell(row, 16).Value = (item.ImportHeaders.ETD != DateTime.MinValue) ? Convert.ToDateTime(item.ImportHeaders.ETD) : "";
-                        worksheet.Cell(row, 17).Value = (item.ImportHeaders.ETD != DateTime.MinValue) ? Convert.ToDateTime(item.ImportHeaders.ETA) : "";
-                        //worksheet.Cell(row, 20).Value = (item.ReceiveDCDate != DateTime.MinValue) ? Convert.ToDateTime(item.ReceiveDCDate) : "";
-                        worksheet.Cell(row, 18).Value = item.ImportHeaders.Note;
+
+                        string CountContainer = "";
+                        string Container = "";
+
+                        if (item.ImportPIRemarks.TotalParty != "")
+                        {
+                            string getCount = item.ImportPIRemarks.TotalParty.Replace(" ", "").Substring(0, 2);
+                            if (int.TryParse(getCount, out int value) == true)
+                            {
+                                CountContainer = getCount;
+                            }
+                            else
+                            {
+                                string tmpVal = getCount.Substring(0, 1);
+                                if (int.TryParse(tmpVal, out int valuedata) == true)
+                                {
+                                    CountContainer = tmpVal;
+                                }
+                                else
+                                {
+                                    CountContainer = "";
+                                }
+                            }
+
+                            if (item.ImportPIRemarks.TotalParty.Contains("20") && item.ImportPIRemarks.TotalParty.Contains("40"))
+                            {
+                                Container = "20/40";
+                            }
+                            else if (item.ImportPIRemarks.TotalParty.Contains("20"))
+                            {
+                                Container = "20";
+                            }
+                            else if (item.ImportPIRemarks.TotalParty.Contains("40"))
+                            {
+                                Container = "40";
+                            }
+                            else
+                            {
+                                Container = "";
+                            }
+                        }
+
+                        worksheet.Cell(row, 13).Value = CountContainer;
+                        worksheet.Cell(row, 14).Value = Container;
+
+                        // worksheet.Cell(row, 13).Value = item.ImportPIRemarks.DeliveryTime;
+                        // worksheet.Cell(row, 14).Value = item.ImportPIRemarks.EBSCIC;
+                        worksheet.Cell(row, 15).Value = item.ImportPIRemarks.TOP;
+                        worksheet.Cell(row, 16).Value = item.ImportPIRemarks.PortOfLoading;
+                        worksheet.Cell(row, 17).Value = item.ImportPIRemarks.Destination;
+                        worksheet.Cell(row, 18).Value = (item.ImportHeaders.PlanETA != string.Empty) ? item.ImportHeaders.PlanETA : "";
+                        worksheet.Cell(row, 19).Value = (item.ImportHeaders.ETD != DateTime.MinValue) ? Convert.ToDateTime(item.ImportHeaders.ETD) : "";
+                        worksheet.Cell(row, 20).Value = (item.ImportHeaders.ETD != DateTime.MinValue) ? Convert.ToDateTime(item.ImportHeaders.ETA) : "";
+                        worksheet.Cell(row, 21).Value = (item.ReceiveDCDate != DateTime.MinValue) ? Convert.ToDateTime(item.ReceiveDCDate) : "";
+                        worksheet.Cell(row, 22).Value = item.ImportHeaders.Note;
+                        worksheet.Cell(row, 23).Value = (item.StartDate != DateTime.MinValue) ? Convert.ToDateTime(item.StartDate) : "";
+                        worksheet.Cell(row, 24).Value = (item.LastDate != DateTime.MinValue) ? Convert.ToDateTime(item.LastDate) : "";
+                        worksheet.Cell(row, 25).Value = item.TotalDays.ToString();
+                        worksheet.Cell(row, 26).Value = item.ImportHeaders.StatusName;
 
                     }
 

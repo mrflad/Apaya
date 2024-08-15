@@ -7,7 +7,7 @@ using System.Data;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
-
+using System.Text;
 
 namespace SCBR.Services
 {
@@ -34,12 +34,12 @@ namespace SCBR.Services
                     worksheet.Cell(row, 4).Value = "Description";
                     worksheet.Cell(row, 5).Value = "Internal Shipment Number";
                     worksheet.Cell(row, 6).Value = "Original Total Qty Picklist";
-                    worksheet.Cell(row, 7).Value = "Adjusted QtyPicklist";
-                    worksheet.Cell(row, 8).Value = "Diferent";
-                    worksheet.Cell(row, 9).Value = "Lottable2";
-                    worksheet.Cell(row, 10).Value = "NoContainer";
-                    worksheet.Cell(row, 11).Value = "NoContainerExcISN";
-                    worksheet.Cell(row, 12).Value = "StatusScaleDC";
+                    //worksheet.Cell(row, 7).Value = "Adjusted QtyPicklist";
+                    worksheet.Cell(row, 7).Value = "Diferent";
+                    worksheet.Cell(row, 8).Value = "Lottable2";
+                    worksheet.Cell(row, 9).Value = "NoContainer";
+                    worksheet.Cell(row, 10).Value = "NoContainerExcISN";
+                    worksheet.Cell(row, 11).Value = "StatusScaleDC";
 
 
 
@@ -53,12 +53,12 @@ namespace SCBR.Services
                         worksheet.Cell(row, 4).Value = item["Description"].ToString();
                         worksheet.Cell(row, 5).Value = item["InternalShipmentNumber"].ToString();
                         worksheet.Cell(row, 6).Value = Convert.ToInt32(item["OriginalTotalQtyPicklist"]);
-                        worksheet.Cell(row, 7).Value = Convert.ToInt32(item["AdjustedQtyPicklist"]);
-                        worksheet.Cell(row, 8).Value = Convert.ToInt32(item["Diferent"]);
-                        worksheet.Cell(row, 9).Value = item["Lottable2"].ToString();
-                        worksheet.Cell(row, 10).Value = item["NoContainer"].ToString();
-                        worksheet.Cell(row, 11).Value = item["NoContainerExcISN"].ToString();
-                        worksheet.Cell(row, 12).Value = item["StatusScaleDC"].ToString();
+                       // worksheet.Cell(row, 7).Value = Convert.ToInt32(item["AdjustedQtyPicklist"]);
+                        worksheet.Cell(row, 7).Value = Convert.ToInt32(item["Diferent"]);
+                        worksheet.Cell(row, 8).Value = item["Lottable2"].ToString();
+                        worksheet.Cell(row, 9).Value = item["NoContainer"].ToString();
+                        worksheet.Cell(row, 10).Value = item["NoContainerExcISN"].ToString();
+                        worksheet.Cell(row, 11).Value = item["StatusScaleDC"].ToString();
                     }
 
                     worksheet.Columns().AdjustToContents();
@@ -78,6 +78,10 @@ namespace SCBR.Services
             }
             return result;
         }
+
+
+
+
 
         public async Task<byte[]> KertasKoliToPdf(DataTable data)
         {
@@ -101,12 +105,17 @@ namespace SCBR.Services
                     page.Orientation = PageOrientation.Landscape;
                     gfx = XGraphics.FromPdfPage(page);
                     tableWidth = (int)(page.Width - 2 * x);
-                    tableStartY = y + qrCodeSize + 30 + 15 + spacing;
+                    tableStartY = y + qrCodeSize + 30 + 25 + spacing;
 
                     string noKoli = group.Key;
                     string firstToSiteName = group.AsEnumerable()
                                    .Select(row => row.Field<string>("ToSiteName"))
                                    .FirstOrDefault();
+                    string Initial = group.AsEnumerable()
+                                  .Select(row => row.Field<string>("Initial"))
+                                  .FirstOrDefault();
+
+
                     using (QRCodeGenerator qrGenerator = new QRCodeGenerator())
                     {
                         using (QRCodeData qrCodeData = qrGenerator.CreateQrCode(noKoli, QRCodeGenerator.ECCLevel.Q))
@@ -127,8 +136,9 @@ namespace SCBR.Services
                         }
                     }
 
-                    gfx.DrawString("No Koli: " + noKoli, font, XBrushes.Black, new XRect(x, y + qrCodeSize + 10, page.Width, page.Height), XStringFormats.TopLeft);
-                    gfx.DrawString("To Site: " + firstToSiteName, font, XBrushes.Black, new XRect(x, y + qrCodeSize + 25, page.Width, page.Height), XStringFormats.TopLeft);
+                    gfx.DrawString("Initial: " + Initial, font, XBrushes.Black, new XRect(x, y + qrCodeSize + 10, page.Width, page.Height), XStringFormats.TopLeft);
+                    gfx.DrawString("No Koli: " + noKoli, font, XBrushes.Black, new XRect(x, y + qrCodeSize + 25, page.Width, page.Height), XStringFormats.TopLeft);
+                    gfx.DrawString("To Site: " + firstToSiteName, font, XBrushes.Black, new XRect(x, y + qrCodeSize + 40, page.Width, page.Height), XStringFormats.TopLeft);
                     DrawHeader();
                 }
 
@@ -269,6 +279,120 @@ namespace SCBR.Services
 
         //    return result;
         //}
+
+
+
+        public async Task<byte[]> KertasKoliToPdfToko(DataTable data)
+        {
+            byte[]? result = null;
+            PdfDocument document = new PdfDocument();
+            XFont font = new XFont("Arial", 10, XFontStyle.Regular);
+
+            var groupedData = data.AsEnumerable().GroupBy(row => row.Field<string>("NoKoli"));
+
+            foreach (var group in groupedData)
+            {
+                PdfPage page = null;
+                XGraphics gfx = null;
+                int x = 50, y = 50, qrCodeSize = 100, headerHeight = 20, rowHeight = 15, spacing = 10;
+                int tableWidth = 0;
+                int tableStartY = 0;
+
+                void CreateNewPage()
+                {
+                    page = document.AddPage();
+                    page.Orientation = PageOrientation.Landscape;
+                    gfx = XGraphics.FromPdfPage(page);
+                    tableWidth = (int)(page.Width - 2 * x);
+                    tableStartY = y + qrCodeSize + 30 + 25 + spacing;
+
+                    string noKoli = group.Key;
+                   
+                    string Initial = group.AsEnumerable()
+                                  .Select(row => row.Field<string>("Initial"))
+                                  .FirstOrDefault();
+
+
+                    using (QRCodeGenerator qrGenerator = new QRCodeGenerator())
+                    {
+                        using (QRCodeData qrCodeData = qrGenerator.CreateQrCode(noKoli, QRCodeGenerator.ECCLevel.Q))
+                        {
+                            using (QRCode qrCode = new QRCode(qrCodeData))
+                            {
+                                using (Bitmap qrCodeImage = qrCode.GetGraphic(20))
+                                {
+                                    using (MemoryStream ms = new MemoryStream())
+                                    {
+                                        qrCodeImage.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
+                                        ms.Position = 0;
+                                        XImage xImage = XImage.FromStream(() => new MemoryStream(ms.ToArray()));
+                                        gfx.DrawImage(xImage, x, y, qrCodeSize, qrCodeSize);
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    gfx.DrawString("Initial: " + Initial, font, XBrushes.Black, new XRect(x, y + qrCodeSize + 10, page.Width, page.Height), XStringFormats.TopLeft);
+                    gfx.DrawString("No Koli: " + noKoli, font, XBrushes.Black, new XRect(x, y + qrCodeSize + 25, page.Width, page.Height), XStringFormats.TopLeft);
+                    DrawHeader();
+                }
+
+                void DrawHeader()
+                {
+                    int itemNoWidth = tableWidth / 6;
+                    int descriptionWidth = tableWidth / 6 * 3;
+                    int lottable2Width = tableWidth / 6;
+                    int uomWidth = tableWidth / 6;
+
+                    // Draw headers with text
+                    gfx.DrawString("ItemNo", font, XBrushes.Black, new XRect(x, tableStartY, itemNoWidth, headerHeight), XStringFormats.TopLeft);
+                    gfx.DrawString("Description", font, XBrushes.Black, new XRect(x + itemNoWidth, tableStartY, descriptionWidth, headerHeight), XStringFormats.TopLeft);
+                    gfx.DrawString("Lottable2", font, XBrushes.Black, new XRect(x + itemNoWidth + descriptionWidth, tableStartY, lottable2Width, headerHeight), XStringFormats.TopLeft);
+                    gfx.DrawString("UOM", font, XBrushes.Black, new XRect(x + itemNoWidth + descriptionWidth + lottable2Width, tableStartY, uomWidth, headerHeight), XStringFormats.TopLeft);
+
+                    // Draw only horizontal lines for the header
+                    gfx.DrawLine(XPens.Black, x, tableStartY, x + tableWidth, tableStartY); // Top line
+                    gfx.DrawLine(XPens.Black, x, tableStartY + headerHeight, x + tableWidth, tableStartY + headerHeight); // Bottom line
+
+                    tableStartY += headerHeight; // Adjust startY position for next row
+                }
+
+
+
+                CreateNewPage();
+
+                foreach (DataRow item in group)
+                {
+                    if (tableStartY + rowHeight > page.Height - 50) // Check if there is enough space to add another row
+                    {
+                        CreateNewPage(); // Create new page if not enough space
+                    }
+
+                    int itemNoWidth = tableWidth / 6;
+                    int descriptionWidth = tableWidth / 6 * 3;
+                    int lottable2Width = tableWidth / 6;
+                    int uomWidth = tableWidth / 6;
+
+                    // Draw text without borders for each cell
+                    gfx.DrawString(item["ItemNo"].ToString(), font, XBrushes.Black, new XRect(x, tableStartY, itemNoWidth, rowHeight), XStringFormats.TopLeft);
+                    gfx.DrawString(item["Description"].ToString(), font, XBrushes.Black, new XRect(x + itemNoWidth, tableStartY, descriptionWidth, rowHeight), XStringFormats.TopLeft);
+                    gfx.DrawString(item["Lottable2"].ToString(), font, XBrushes.Black, new XRect(x + itemNoWidth + descriptionWidth, tableStartY, lottable2Width, rowHeight), XStringFormats.TopLeft);
+                    gfx.DrawString(item["UOM"].ToString(), font, XBrushes.Black, new XRect(x + itemNoWidth + descriptionWidth + lottable2Width, tableStartY, uomWidth, rowHeight), XStringFormats.TopLeft);
+
+                    tableStartY += rowHeight; // Adjust startY position for the next row
+                }
+
+            }
+
+            using (MemoryStream stream = new MemoryStream())
+            {
+                document.Save(stream, false);
+                result = stream.ToArray();
+            }
+
+            return result;
+        }
 
         public async Task<byte[]> CreateQRInitialWavenumber(DataTable data)
         {
@@ -482,6 +606,7 @@ namespace SCBR.Services
             int startY = 0;
             int pageHeight = 0;
             int currentY = 0;
+            int maxLineWidth = 500; // Adjust this to match the width available for text
 
             void CreateNewPage()
             {
@@ -497,10 +622,15 @@ namespace SCBR.Services
                 gfx.DrawString($"SURAT JALAN KOLI : {firstRow["Initial"]}", font, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopLeft);
                 y += spacing;
                 gfx.DrawString($"To Site Name : {firstRow["ToSiteName"]}", font, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopLeft);
+                y += spacing;
+                gfx.DrawString($"Total Qty : {firstRow["TotalQty"]}", font, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopLeft);
+                y += spacing;
+                gfx.DrawString($"Total TR : {firstRow["TotalTR"]}", font, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopLeft);
                 startY = y + 30;
                 currentY = startY;
 
                 // Add signature section
+                int signatureY = currentY + 50;
                 int signatureWidth = (int)(page.Width - 2 * x) / 4;
                 int signatureSpace = 20; // Or use 50 for larger space
                 int signatureXAdjustment = 150; // Additional space to the right
@@ -510,12 +640,46 @@ namespace SCBR.Services
 
                 for (int i = 0; i < labels.Length; i++)
                 {
-                    gfx.DrawRectangle(XPens.Black, signatureX, y + i * (signatureHeight + signatureSpace), signatureWidth, signatureHeight);
-                    gfx.DrawString(labels[i], font, XBrushes.Black, new XRect(signatureX + 2, y + i * (signatureHeight + signatureSpace) - 15, signatureWidth, 15), XStringFormats.TopLeft);
+                    gfx.DrawRectangle(XPens.Black, signatureX, signatureY + i * (signatureHeight + signatureSpace), signatureWidth, signatureHeight);
+                    gfx.DrawString(labels[i], font, XBrushes.Black, new XRect(signatureX + 2, signatureY + i * (signatureHeight + signatureSpace) - 15, signatureWidth, 15), XStringFormats.TopLeft);
                 }
             }
 
-            CreateNewPage();  // Create the first page immediately
+            void DrawWrappedText(string text, int maxWidth, ref int yPos)
+            {
+                int lineHeight = 20;
+                string[] words = text.Split(' ');
+                StringBuilder line = new StringBuilder();
+                foreach (string word in words)
+                {
+                    string testLine = line.Length == 0 ? word : line + " " + word;
+                    XSize size = gfx.MeasureString(testLine, font);
+                    if (size.Width > maxWidth)
+                    {
+                        gfx.DrawString(line.ToString(), font, XBrushes.Black, new XRect(x, yPos, page.Width, lineHeight), XStringFormats.TopLeft);
+                        line.Clear();
+                        line.Append(word);
+                        yPos += lineHeight;
+
+                        if (yPos + lineHeight > pageHeight - 60)
+                        {
+                            CreateNewPage();
+                            yPos = startY;
+                        }
+                    }
+                    else
+                    {
+                        line.Append(line.Length == 0 ? word : " " + word);
+                    }
+                }
+                if (line.Length > 0)
+                {
+                    gfx.DrawString(line.ToString(), font, XBrushes.Black, new XRect(x, yPos, page.Width, lineHeight), XStringFormats.TopLeft);
+                    yPos += lineHeight;
+                }
+            }
+
+            CreateNewPage();  
 
             HashSet<string> displayedWaveNumbers = new HashSet<string>();
             int rowNum = 1;
@@ -530,9 +694,8 @@ namespace SCBR.Services
                 string waveNumber = dr["WaveNumber"].ToString();
                 if (!displayedWaveNumbers.Contains(waveNumber))
                 {
-                    gfx.DrawString($"Wave Number: {waveNumber}", font, XBrushes.Black, new XRect(x, currentY, page.Width, 20), XStringFormats.TopLeft);
+                    DrawWrappedText($"Wave Number: {waveNumber}", maxLineWidth, ref currentY);
                     displayedWaveNumbers.Add(waveNumber);
-                    currentY += 20;
                 }
 
                 string[] noKolis = dr["NoKoli"].ToString().Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
@@ -562,6 +725,7 @@ namespace SCBR.Services
 
             return result;
         }
+
 
 
 
@@ -680,6 +844,354 @@ namespace SCBR.Services
                         worksheet.Cell(row, 3).Value = item["AuditUsername"].ToString();
                         worksheet.Cell(row, 4).Value = item["AuditDateTime"].ToString();
 
+                    }
+
+                    worksheet.Columns().AdjustToContents();
+
+                    using (MemoryStream stream = new MemoryStream())
+                    {
+                        wb.SaveAs(stream);
+                        stream.Position = 0;
+                        result = stream.ToArray();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+                throw;
+            }
+            return result;
+        }
+
+
+        public async Task<byte[]> GetDetailSuggestBarangRusakDownloadPDF(DataTable data)
+        {
+            byte[]? result = null;
+            PdfDocument document = new PdfDocument();
+            XFont font = new XFont("Arial", 10, XFontStyle.Regular);
+            XFont boldFont = new XFont("Arial", 10, XFontStyle.Bold);
+            DataRow firstRowBarsak = data.Rows[0];
+
+            int x = 50, y = 50, headerHeight = 20, rowHeight = 15, spacing = 30;
+            int tableStartY = y + 30 + 15 + spacing + 80;
+
+            // Initialize a new page
+            PdfPage page = document.AddPage();
+            page.Orientation = PageOrientation.Landscape;
+            XGraphics gfx = XGraphics.FromPdfPage(page);
+            int pageHeight = (int)page.Height;
+            int tableWidth = (int)(page.Width - 2 * x);
+
+            gfx.DrawString("BERITA ACARA ", font, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopCenter);
+            y += 20;
+            gfx.DrawString("INVESTIGASI PENERIMAAN BARANG BERMASALAH", font, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopCenter);
+            y += 20;
+            gfx.DrawString($"NOMOR BERITA ACARA : {firstRowBarsak["NomorBA"]}", boldFont, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopCenter);
+            y += 20;
+
+            int maxShipmentIdWidth = 170;
+            int maxItemNoWidth = 70;
+            int maxDescriptionWidth = 280;
+            int maxQTYWidth = 30;
+            int maxKeteranganBarangWidth = 100;
+            int maxDecisionWidth = 50;
+
+            string DottedLine(int startX, int endX, string prefixText)
+            {
+                int textWidth = (int)gfx.MeasureString(prefixText, font).Width;
+                int adjustedWidth = 2 * maxDecisionWidth;
+                int availableWidth = endX - startX - textWidth - adjustedWidth;
+                int dotWidth = (int)gfx.MeasureString(".", font).Width;
+                int numberOfDots = Math.Max(0, availableWidth / dotWidth);
+                return new string('.', numberOfDots);
+            }
+
+            int z = 50;  // Margin kiri
+            int rightMargin = (int)page.Width - z - maxDecisionWidth;  // Kurangi margin kanan juga
+
+            // Implementasi garis putus-putus dengan fungsi yang diperbarui
+            string dottedLineSupplier = DottedLine(z, rightMargin, "Supplier / Vendor: ");
+            gfx.DrawString($"Supplier / Vendor: {dottedLineSupplier}", font, XBrushes.Black, new XRect(z, y, page.Width, headerHeight), XStringFormats.TopLeft);
+            y += 20;
+
+            string dottedLineTransporter = DottedLine(z, rightMargin, "Nama Transporter: ");
+            gfx.DrawString($"Nama Transporter: {dottedLineTransporter}", font, XBrushes.Black, new XRect(z, y, page.Width, headerHeight), XStringFormats.TopLeft);
+            y += 20;
+
+            string dottedLineVehicleNumber = DottedLine(z, rightMargin, "Nomor Kendaraan: ");
+            gfx.DrawString($"Nomor Kendaraan: {dottedLineVehicleNumber}", font, XBrushes.Black, new XRect(z, y, page.Width, headerHeight), XStringFormats.TopLeft);
+            y += 20;
+
+            string dottedLineSJ = DottedLine(z, rightMargin, "Nomor SJ: ");
+            gfx.DrawString($"Nomor SJ: {dottedLineSJ}", font, XBrushes.Black, new XRect(z, y, page.Width, headerHeight), XStringFormats.TopLeft);
+            y += 150;
+
+            int textMargin = 3;
+
+            int totalWidth = maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth + maxDecisionWidth;
+            if (totalWidth > tableWidth)
+            {
+                double scaleFactor = (double)tableWidth / totalWidth;
+                maxShipmentIdWidth = (int)(maxShipmentIdWidth * scaleFactor);
+                maxItemNoWidth = (int)(maxItemNoWidth * scaleFactor);
+                maxDescriptionWidth = (int)(maxDescriptionWidth * scaleFactor);
+                maxQTYWidth = (int)(maxQTYWidth * scaleFactor);
+                maxKeteranganBarangWidth = (int)(maxKeteranganBarangWidth * scaleFactor);
+                maxDecisionWidth = (int)(maxDecisionWidth * scaleFactor);
+            }
+
+            gfx.DrawString("Shipment Id", boldFont, XBrushes.Black, new XRect(x + textMargin, tableStartY, maxShipmentIdWidth, headerHeight), XStringFormats.TopLeft);
+            gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x, tableStartY, maxShipmentIdWidth, headerHeight);
+
+            gfx.DrawString("Item No", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + textMargin, tableStartY, maxItemNoWidth, headerHeight), XStringFormats.TopLeft);
+            gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth, tableStartY, maxItemNoWidth, headerHeight);
+
+            gfx.DrawString("Description", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + textMargin, tableStartY, maxDescriptionWidth, headerHeight), XStringFormats.TopLeft);
+            gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth + maxItemNoWidth, tableStartY, maxDescriptionWidth, headerHeight);
+
+            gfx.DrawString("Qty", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + textMargin, tableStartY, maxQTYWidth, headerHeight), XStringFormats.TopLeft);
+            gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth, tableStartY, maxQTYWidth, headerHeight);
+
+            gfx.DrawString("KeteranganBarang", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + textMargin, tableStartY, maxKeteranganBarangWidth, headerHeight), XStringFormats.TopLeft);
+            gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth, tableStartY, maxKeteranganBarangWidth, headerHeight);
+
+            gfx.DrawString("Decision", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth + textMargin, tableStartY, maxDecisionWidth, headerHeight), XStringFormats.TopLeft);
+            gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth, tableStartY, maxDecisionWidth, headerHeight);
+
+            tableStartY += headerHeight;
+
+            foreach (DataRow item in data.Rows)
+            {
+                int totalQty = Convert.ToInt32(item["TotalQty"]);
+                if (totalQty != 0)
+                {
+                    string keteranganBarang = item["KeteranganBarang"].ToString();
+                    keteranganBarang = totalQty < 0 && keteranganBarang == "BARANG NORMAL" ? "BARANG KURANG" :
+                                       totalQty > 0 && keteranganBarang == "BARANG NORMAL" ? "BARANG LEBIH" : keteranganBarang;
+
+                    // Handle text wrapping for each column
+                    string shipmentIdText = item["ShipmentId"].ToString();
+                    var shipmentIdLines = WrapText(gfx, shipmentIdText, font, maxShipmentIdWidth);
+                    int shipmentIdHeight = shipmentIdLines.Count * rowHeight;
+
+                    string itemNoText = item["ItemNo"].ToString();
+                    var itemNoLines = WrapText(gfx, itemNoText, font, maxItemNoWidth);
+                    int itemNoHeight = itemNoLines.Count * rowHeight;
+
+                    string descriptionText = item["Description"].ToString();
+                    var descriptionLines = WrapText(gfx, descriptionText, font, maxDescriptionWidth);
+                    int descriptionHeight = descriptionLines.Count * rowHeight;
+
+                    string totalQtyText = item["TotalQty"].ToString();
+                    var totalQtyLines = WrapText(gfx, totalQtyText, font, maxQTYWidth);
+                    int totalQtyHeight = totalQtyLines.Count * rowHeight;
+
+                    string keteranganText = item["KeteranganBarang"].ToString();
+                    var keteranganLines = WrapText(gfx, keteranganText, font, maxKeteranganBarangWidth);
+                    int keteranganHeight = keteranganLines.Count * rowHeight;
+
+                    string decisionText = item["Decision"].ToString();
+                    var decisionLines = WrapText(gfx, decisionText, font, maxDecisionWidth);
+                    int decisionHeight = decisionLines.Count * rowHeight;
+
+                    // Determine the maximum height of the row
+                    int maxHeight = Math.Max(Math.Max(Math.Max(shipmentIdHeight, itemNoHeight), Math.Max(descriptionHeight, totalQtyHeight)), Math.Max(keteranganHeight, decisionHeight));
+
+                    // Check if adding the current row will exceed the page height
+                    if (tableStartY + maxHeight > pageHeight - 50) // Leave some space at the bottom
+                    {
+                        // Add a new page
+                        page = document.AddPage();
+                        page.Orientation = PageOrientation.Landscape;
+                        gfx = XGraphics.FromPdfPage(page);
+                        tableStartY = 50; // Reset tableStartY to a smaller value for the new page
+
+                        // Re-draw the table header on the new page
+                        gfx.DrawString("Shipment Id", boldFont, XBrushes.Black, new XRect(x + textMargin, tableStartY, maxShipmentIdWidth, headerHeight), XStringFormats.TopLeft);
+                        gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x, tableStartY, maxShipmentIdWidth, headerHeight);
+
+                        gfx.DrawString("Item No", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + textMargin, tableStartY, maxItemNoWidth, headerHeight), XStringFormats.TopLeft);
+                        gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth, tableStartY, maxItemNoWidth, headerHeight);
+
+                        gfx.DrawString("Description", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + textMargin, tableStartY, maxDescriptionWidth, headerHeight), XStringFormats.TopLeft);
+                        gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth + maxItemNoWidth, tableStartY, maxDescriptionWidth, headerHeight);
+
+                        gfx.DrawString("Qty", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + textMargin, tableStartY, maxQTYWidth, headerHeight), XStringFormats.TopLeft);
+                        gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth, tableStartY, maxQTYWidth, headerHeight);
+
+                        gfx.DrawString("KeteranganBarang", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + textMargin, tableStartY, maxKeteranganBarangWidth, headerHeight), XStringFormats.TopLeft);
+                        gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth, tableStartY, maxKeteranganBarangWidth, headerHeight);
+
+                        gfx.DrawString("Decision", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth + textMargin, tableStartY, maxDecisionWidth, headerHeight), XStringFormats.TopLeft);
+                        gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth, tableStartY, maxDecisionWidth, headerHeight);
+
+                        tableStartY += headerHeight;
+                    }
+
+                    // Draw each column with the same height
+                    int currentY = tableStartY;
+
+                    foreach (var line in shipmentIdLines)
+                    {
+                        gfx.DrawString(line, font, XBrushes.Black, new XRect(x + textMargin, currentY, maxShipmentIdWidth, rowHeight), XStringFormats.TopLeft);
+                        currentY += rowHeight;
+                    }
+
+                    currentY = tableStartY;
+                    foreach (var line in itemNoLines)
+                    {
+                        gfx.DrawString(line, font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + textMargin, currentY, maxItemNoWidth, rowHeight), XStringFormats.TopLeft);
+                    }
+
+                    currentY = tableStartY;
+                    foreach (var line in descriptionLines)
+                    {
+                        gfx.DrawString(line, font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + textMargin, currentY, maxDescriptionWidth, rowHeight), XStringFormats.TopLeft);
+                        currentY += rowHeight;
+                    }
+
+                    currentY = tableStartY;
+                    foreach (var line in totalQtyLines)
+                    {
+                        gfx.DrawString(line, font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + textMargin, currentY, maxQTYWidth, rowHeight), XStringFormats.TopLeft);
+                    }
+
+                    currentY = tableStartY;
+                    foreach (var line in keteranganLines)
+                    {
+                        gfx.DrawString(line, font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + textMargin, currentY, maxKeteranganBarangWidth, rowHeight), XStringFormats.TopLeft);
+                        currentY += rowHeight;
+                    }
+
+                    currentY = tableStartY;
+                    foreach (var line in decisionLines)
+                    {
+                        gfx.DrawString(line, font, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth + textMargin, currentY, maxDecisionWidth, rowHeight), XStringFormats.TopLeft);
+                        currentY += rowHeight;
+                    }
+
+                    // Draw a single border for each cell that encompasses all lines of text
+                    gfx.DrawRectangle(XPens.Black, x, tableStartY, maxShipmentIdWidth, maxHeight);
+                    gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth, tableStartY, maxItemNoWidth, maxHeight);
+                    gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth + maxItemNoWidth, tableStartY, maxDescriptionWidth, maxHeight);
+                    gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth, tableStartY, maxQTYWidth, maxHeight);
+                    gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth, tableStartY, maxKeteranganBarangWidth, maxHeight);
+                    gfx.DrawRectangle(XPens.Black, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth, tableStartY, maxDecisionWidth, maxHeight);
+
+                    tableStartY += maxHeight; // Adjust row height based on the wrapped text height
+                }
+            }
+
+            tableStartY += spacing;
+
+            int signatureCount = 4;
+            int signatureWidth = (int)(page.Width - 2 * x) / signatureCount;
+            int signatureSpace = 10;
+
+            string[] labels = { "Di Buat Oleh", "Diperiksa Oleh", "Diketahui Oleh", "Transporter" };
+            for (int i = 0; i < signatureCount; i++)
+            {
+                int signatureStartX = x + i * (signatureWidth + signatureSpace);
+                gfx.DrawRectangle(XPens.Black, signatureStartX, tableStartY, signatureWidth, 60);
+                gfx.DrawString(labels[i], font, XBrushes.Black, new XRect(signatureStartX + 2, tableStartY + 15, signatureWidth, 15), XStringFormats.TopLeft);
+            }
+
+            using (MemoryStream stream = new MemoryStream())
+            {
+                document.Save(stream, false);
+                result = stream.ToArray();
+            }
+
+            return result;
+        }
+
+
+
+
+        private List<string> WrapText(XGraphics gfx, string text, XFont font, int maxWidth)
+        {
+            List<string> lines = new List<string>();
+            string[] words = text.Split(' ');
+            string currentLine = "";
+
+            foreach (var word in words)
+            {
+                string testLine = (currentLine.Length == 0) ? word : currentLine + " " + word;
+                double testWidth = gfx.MeasureString(testLine, font).Width;
+
+                if (testWidth < maxWidth)
+                {
+                    currentLine = testLine;
+                }
+                else
+                {
+                    lines.Add(currentLine);
+                    currentLine = word;
+                }
+            }
+
+            if (currentLine.Length > 0)
+            {
+                lines.Add(currentLine);
+            }
+
+            return lines;
+        }
+
+        public string GenerateNoBA(int idSite, string runningNumber)
+        {
+            var timestamp = DateTime.Now.ToString("yyyyMMddhhmmss");
+            return $"{idSite}{timestamp}";
+        }
+
+
+        public async Task<byte[]> ExportBeritaAcara(DataTable data)
+        {
+            byte[]? result = null;
+            int row = 1;
+            try
+            {
+                using (XLWorkbook wb = new XLWorkbook())
+                {
+                    var worksheet = wb.Worksheets.Add("Report Berita Acara");
+
+
+
+                    worksheet.Cell(row, 1).Value = "Initial";
+                    worksheet.Cell(row, 2).Value = "Wave Number";
+                    worksheet.Cell(row, 3).Value = "Nomor Berita Acara";
+                    worksheet.Cell(row, 4).Value = "Shipment ID";
+                    worksheet.Cell(row, 5).Value = "Item No";
+                    worksheet.Cell(row, 6).Value = "Description";
+                    //worksheet.Cell(row, 7).Value = "Adjusted QtyPicklist";
+                    worksheet.Cell(row, 7).Value = "Seri";
+                    worksheet.Cell(row, 8).Value = "Total Qty";
+                    worksheet.Cell(row, 9).Value = "UOM";
+                    worksheet.Cell(row, 10).Value = "Keterangan Barang";
+                    worksheet.Cell(row, 11).Value = "Status Barang";
+                    worksheet.Cell(row, 12).Value = "Tanggal";
+                    
+
+
+
+                    //(dt["ReceiveDCDate"] != DBNull.Value) ? Convert.ToDateTime(dt["ReceiveDCDate"]) : DateTime.MinValue;
+                    foreach (DataRow item in data.Rows)
+                    {
+                        row++;
+                        worksheet.Cell(row, 1).Value = item["Initial"].ToString();
+                        worksheet.Cell(row, 2).Value = item["WaveNumber"].ToString();
+                        worksheet.Cell(row, 3).Value = item["NomorBA"].ToString();
+                        worksheet.Cell(row, 4).Value = item["ShipmentId"].ToString();
+                        worksheet.Cell(row, 5).Value = item["ItemNo"].ToString();
+                        worksheet.Cell(row, 6).Value = item["Description"].ToString();
+                        worksheet.Cell(row, 7).Value = item["Lottable2"].ToString();
+                        worksheet.Cell(row, 8).Value = Convert.ToInt32(item["TotalQty"]);
+                        worksheet.Cell(row, 9).Value = item["UOM"].ToString();
+                        worksheet.Cell(row, 10).Value = item["KeteranganBarang"].ToString();
+                        worksheet.Cell(row, 11).Value = item["StatusBarang"].ToString();
+                        worksheet.Cell(row, 12).Value = item["AuditDateTime"].ToString();
+                       
                     }
 
                     worksheet.Columns().AdjustToContents();

@@ -9,6 +9,9 @@ namespace SCDA.Models.PurchaseImport
         public ImportHeaderPO ImportHeadersPO { get; set; } = new ImportHeaderPO();
 
         public DateTime ReceiveDCDate { get; set; }
+        public DateTime StartDate { get; set; }
+        public DateTime LastDate { get; set; }
+        public int TotalDays { get; set; } = 0;
 
     }
 }
