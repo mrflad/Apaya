@@ -83,9 +83,9 @@
                 <th scope="col" class="kolom">Quantity</th>
                 <th scope="col" class="kolom">Value</th>
                 <th scope="col" class="kolom">Group</th>
-                <th scope="col" class="remarks-column">Remarks From Cust. Service</th>
-                <th scope="col" class="feedback-column">Feedback DC</th>
-                <th scope="col" class="feedback-column">Feedback Cust. Service</th>
+                <th scope="col" class="remarks-column">Remarks From IC</th>
+                <th scope="col" class="feedback-column">Feedback MD</th>
+                <th scope="col" class="feedback-column">Feedback IC</th>
                 <th scope="col">Status</th>
                 <th scope="col" class="feedback-column">Reason</th>
             </tr>
@@ -128,7 +128,7 @@
                     <td class="feedback-column">@v.FeedbackIC</td>
                     @if (v.IdStatus == 1)
                     {
-                        <td @onclick="@(()=>showstat(v.Id))" style="cursor: pointer;">Cust.Service Review</td>
+                        <td @onclick="@(()=>showstat(v.Id))" style="cursor: pointer;">IC Review</td>
                     }
                     else if (v.IdStatus == 2)
                     {
@@ -144,7 +144,7 @@
                     }
                     else if (v.IdStatus == 5)
                     {
-                        <td @onclick="@(()=>showstat(v.Id))" style="cursor: pointer;">REJECTED By Cust. Service</td>
+                        <td @onclick="@(()=>showstat(v.Id))" style="cursor: pointer;">REJECTED By IC</td>
                     }
 
                     @if (v.IdStatus == 3)

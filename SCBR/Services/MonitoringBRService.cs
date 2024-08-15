@@ -225,9 +225,9 @@ namespace SCBR.Services
                     worksheet.Cell(row, 9).Value = "Quantity";
                     worksheet.Cell(row, 10).Value = "Value";
                     worksheet.Cell(row, 11).Value = "Groups";
-                    worksheet.Cell(row, 12).Value = "Remarks From Cust. Service";
-                    worksheet.Cell(row, 13).Value = "Feedback DC";
-                    worksheet.Cell(row, 14).Value = "Feedback Cust. Service";
+                    worksheet.Cell(row, 12).Value = "Remarks From IC";
+                    worksheet.Cell(row, 13).Value = "Feedback MD";
+                    worksheet.Cell(row, 14).Value = "Feedback IC";
                     worksheet.Cell(row, 15).Value = "Status";
                     worksheet.Cell(row, 16).Value = "Reason";
 
@@ -266,11 +266,11 @@ namespace SCBR.Services
                         worksheet.Cell(row, 14).Value = item["FeedBackIC"].ToString();
                         if ((Convert.ToInt32(item["IdStatus"])) == 1)
                         {
-                            worksheet.Cell(row, 15).Value = "Cust. Service Review";
+                            worksheet.Cell(row, 15).Value = "IC Review";
                         }
                         else if ((Convert.ToInt32(item["IdStatus"])) == 2)
                         {
-                            worksheet.Cell(row, 15).Value = "Feedback DC";
+                            worksheet.Cell(row, 15).Value = "Feedback MD";
                         }
                         else if ((Convert.ToInt32(item["IdStatus"])) == 3)
                         {
@@ -282,7 +282,7 @@ namespace SCBR.Services
                         }
                         else if ((Convert.ToInt32(item["IdStatus"])) == 5)
                         {
-                            worksheet.Cell(row, 15).Value = "REJECTED by Cust. Service";
+                            worksheet.Cell(row, 15).Value = "REJECTED by IC";
                         }
                         ////////////////////////////////////////////////////////////////
 
@@ -362,9 +362,9 @@ namespace SCBR.Services
                     worksheet.Cell(row, 9).Value = "Quantity";
                     worksheet.Cell(row, 10).Value = "Value";
                     worksheet.Cell(row, 11).Value = "Groups";
-                    worksheet.Cell(row, 12).Value = "Remarks From Cust. Service";
-                    worksheet.Cell(row, 13).Value = "Feedback DC";
-                    worksheet.Cell(row, 14).Value = "Feedback Cust. Service";
+                    worksheet.Cell(row, 12).Value = "Remarks From IC";
+                    worksheet.Cell(row, 13).Value = "Feedback MD";
+                    worksheet.Cell(row, 14).Value = "Feedback IC";
                     worksheet.Cell(row, 15).Value = "Status";
                     worksheet.Cell(row, 16).Value = "Reason";
 
@@ -395,11 +395,11 @@ namespace SCBR.Services
                         //worksheet.Cell(row, 15).Value = item["IdStatus"].ToString();
                         if ((Convert.ToInt32(item["IdStatus"])) == 1)
                         {
-                            worksheet.Cell(row, 15).Value = "Cust. Service Review";
+                            worksheet.Cell(row, 15).Value = "IC Review";
                         }
                         else if ((Convert.ToInt32(item["IdStatus"])) == 2)
                         {
-                            worksheet.Cell(row, 15).Value = "Feedback DC";
+                            worksheet.Cell(row, 15).Value = "Feedback MD";
                         }
                         else if ((Convert.ToInt32(item["IdStatus"])) == 3)
                         {
@@ -411,7 +411,7 @@ namespace SCBR.Services
                         }
                         else if ((Convert.ToInt32(item["IdStatus"])) == 5)
                         {
-                            worksheet.Cell(row, 15).Value = "REJECTED by Cust. Service";
+                            worksheet.Cell(row, 15).Value = "REJECTED by IC";
                         }
                         ////////////////////////////////////////////////////////////////
 
@@ -483,9 +483,9 @@ namespace SCBR.Services
                     worksheet.Cell(row, 10).Value = "Quantity";
                     worksheet.Cell(row, 11).Value = "Value";
                     worksheet.Cell(row, 12).Value = "Groups";
-                    worksheet.Cell(row, 13).Value = "Remarks From Cust. Service";
-                    worksheet.Cell(row, 14).Value = "Feedback DC";
-                    worksheet.Cell(row, 15).Value = "Feedback Cust. Service";
+                    worksheet.Cell(row, 13).Value = "Remarks From IC";
+                    worksheet.Cell(row, 14).Value = "Feedback MD";
+                    worksheet.Cell(row, 15).Value = "Feedback IC";
                     worksheet.Cell(row, 16).Value = "Status";
                     worksheet.Cell(row, 17).Value = "Reason";
                     worksheet.Cell(row, 18).Value = "Edit Status";
@@ -520,11 +520,11 @@ namespace SCBR.Services
                         worksheet.Cell(row, 15).Value = item["FeedBackIC"].ToString();
                         if ((Convert.ToInt32(item["IdStatus"])) == 1)
                         {
-                            worksheet.Cell(row, 16).Value = "Cust. Service Review";
+                            worksheet.Cell(row, 16).Value = "IC Review";
                         }
                         else if ((Convert.ToInt32(item["IdStatus"])) == 2)
                         {
-                            worksheet.Cell(row, 16).Value = "Feedback DC";
+                            worksheet.Cell(row, 16).Value = "Feedback MD";
                         }
                         else if ((Convert.ToInt32(item["IdStatus"])) == 3)
                         {
@@ -536,7 +536,7 @@ namespace SCBR.Services
                         }
                         else if ((Convert.ToInt32(item["IdStatus"])) == 5)
                         {
-                            worksheet.Cell(row, 16).Value = "REJECTED by Cust. Service";
+                            worksheet.Cell(row, 16).Value = "REJECTED by IC";
                         }
                         ////////////////////////////////////////////////////////////////
 
@@ -552,11 +552,11 @@ namespace SCBR.Services
                         //////////////////////////////////////////////////////////////////
                         if ((Convert.ToInt32(item["EditStatus"])) == 1)
                         {
-                            worksheet.Cell(row, 18).Value = "Cust. Service Review";
+                            worksheet.Cell(row, 18).Value = "IC Review";
                         }
                         else if ((Convert.ToInt32(item["EditStatus"])) == 2)
                         {
-                            worksheet.Cell(row, 18).Value = "Feedback DC";
+                            worksheet.Cell(row, 18).Value = "Feedback MD";
                         }
                         else if ((Convert.ToInt32(item["EditStatus"])) == 3)
                         {
@@ -568,7 +568,7 @@ namespace SCBR.Services
                         }
                         else if ((Convert.ToInt32(item["EditStatus"])) == 5)
                         {
-                            worksheet.Cell(row, 18).Value = "REJECTED by Cust. Service";
+                            worksheet.Cell(row, 18).Value = "REJECTED by IC";
                         }
                         //////////////////////////////////////////////////////////////////
 
@@ -638,9 +638,9 @@ namespace SCBR.Services
                     worksheet.Cell(row, 9).Value = "Quantity";
                     worksheet.Cell(row, 10).Value = "Value";
                     worksheet.Cell(row, 11).Value = "Groups";
-                    worksheet.Cell(row, 12).Value = "Remarks From Cust. Service";
-                    worksheet.Cell(row, 13).Value = "Feedback DC";
-                    worksheet.Cell(row, 14).Value = "Feedback Cust. Service";
+                    worksheet.Cell(row, 12).Value = "Remarks From IC";
+                    worksheet.Cell(row, 13).Value = "Feedback MD";
+                    worksheet.Cell(row, 14).Value = "Feedback IC";
                     worksheet.Cell(row, 15).Value = "Status";
                     worksheet.Cell(row, 16).Value = "Reason";
                     
@@ -671,11 +671,11 @@ namespace SCBR.Services
                         worksheet.Cell(row, 14).Value = item["FeedBackIC"].ToString();
                         if ((Convert.ToInt32(item["IdStatus"])) == 1)
                         {
-                            worksheet.Cell(row, 15).Value = "Cust. Service Review";
+                            worksheet.Cell(row, 15).Value = "IC Review";
                         }
                         else if ((Convert.ToInt32(item["IdStatus"])) == 2)
                         {
-                            worksheet.Cell(row, 15).Value = "Feedback DC";
+                            worksheet.Cell(row, 15).Value = "Feedback MD";
                         }
                         else if ((Convert.ToInt32(item["IdStatus"])) == 3)
                         {
@@ -687,7 +687,7 @@ namespace SCBR.Services
                         }
                         else if ((Convert.ToInt32(item["IdStatus"])) == 5)
                         {
-                            worksheet.Cell(row, 15).Value = "REJECTED by Cust. Service";
+                            worksheet.Cell(row, 15).Value = "REJECTED by IC";
                         }
                         ////////////////////////////////////////////////////////////////
 
@@ -752,9 +752,9 @@ namespace SCBR.Services
                     worksheet.Cell(row, 9).Value = "Quantity";
                     worksheet.Cell(row, 10).Value = "Value";
                     worksheet.Cell(row, 11).Value = "Groups";
-                    worksheet.Cell(row, 12).Value = "Remarks From Cust. Service";
-                    worksheet.Cell(row, 13).Value = "Feedback DC";
-                    worksheet.Cell(row, 14).Value = "Feedback Cust. Service";
+                    worksheet.Cell(row, 12).Value = "Remarks From IC";
+                    worksheet.Cell(row, 13).Value = "Feedback MD";
+                    worksheet.Cell(row, 14).Value = "Feedback IC";
                     worksheet.Cell(row, 15).Value = "Status";
                     worksheet.Cell(row, 16).Value = "Reason";
 
