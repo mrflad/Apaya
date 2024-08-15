@@ -2412,6 +2412,7 @@ namespace SCDA.Services
                         command.Parameters.Add(new SqlParameter("@Initial", SqlDbType.NVarChar) { Value = header.Initial });
                         command.Parameters.Add(new SqlParameter("@externalDocumentNo", SqlDbType.NVarChar) { Value = header.externalDocumentNo });
                         command.Parameters.Add(new SqlParameter("@store", SqlDbType.NVarChar) { Value = header.store });
+                        command.Parameters.Add(new SqlParameter("@DepartureSite", SqlDbType.NVarChar) { Value = header.DepartureSite });
 
                         command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = UserEmail });
 
@@ -2422,12 +2423,13 @@ namespace SCDA.Services
                         dtDetails.Columns.Add("lotNo", typeof(string));
                         dtDetails.Columns.Add("sourceofSupplied", typeof(string));
                         dtDetails.Columns.Add("store", typeof(string));
+                        dtDetails.Columns.Add("Uom", typeof(string));
                         dtDetails.Columns.Add("NoBA", typeof(string));
                         dtDetails.Columns.Add("StatusSend", typeof(string));
 
                         foreach (var detail in details)
                         {
-                            dtDetails.Rows.Add(detail.ItemNo, detail.TotalQty, detail.Lottable2, detail.sourceofSupplied, detail.store, detail.NoBA, detail.StatusSend);
+                            dtDetails.Rows.Add(detail.ItemNo, detail.TotalQty, detail.Lottable2, detail.sourceofSupplied, detail.store, detail.uom, detail.NoBA, detail.StatusSend);
                         }
 
                         SqlParameter paramDetails = new SqlParameter("@TrackingUserTypeData", SqlDbType.Structured)
@@ -2491,7 +2493,7 @@ namespace SCDA.Services
             }
             return Data;
         }
-        internal DataTable GetDetailTrackingUser(string _conString, string toSideId, string noBA)
+        internal DataTable GetDetailTrackingUser(string _conString, Int32 locationid, string noBA)
         {
             DataTable data = new DataTable();
             using (SqlConnection con = new SqlConnection(_conString))
@@ -2501,7 +2503,7 @@ namespace SCDA.Services
                 command.CommandType = CommandType.StoredProcedure;
                 command.CommandTimeout = 1000;  // Adjust timeout as per your requirement
 
-                command.Parameters.AddWithValue("@ToSiteId", toSideId);
+                command.Parameters.AddWithValue("@ToSiteId", locationid);
                 command.Parameters.AddWithValue("@NoBA", noBA);
 
 
@@ -2846,7 +2848,7 @@ namespace SCDA.Services
             return data;
         }
 
-        internal DataTable GetDetailTrackingUserDC(string _conString, string toSideId, string noBA)
+        internal DataTable GetDetailTrackingUserDC(string _conString, Int32 locationid, string noBA, string IdDetailTrackingUser)
         {
             DataTable data = new DataTable();
             using (SqlConnection con = new SqlConnection(_conString))
@@ -2856,8 +2858,9 @@ namespace SCDA.Services
                 command.CommandType = CommandType.StoredProcedure;
                 command.CommandTimeout = 1000;  // Adjust timeout as per your requirement
 
-                command.Parameters.AddWithValue("@DepartureSite", toSideId);
+                command.Parameters.AddWithValue("@DepartureSite", locationid);
                 command.Parameters.AddWithValue("@NoBA", noBA);
+                command.Parameters.AddWithValue("@IdDetailTrackingUser", IdDetailTrackingUser);
 
 
                 SqlDataAdapter da = new SqlDataAdapter();
@@ -2991,7 +2994,7 @@ namespace SCDA.Services
             }
             return Data;
         }
-        internal DataTable GetItemDetailsByNoBANya(string _conString, string toSiteId)
+        internal DataTable GetItemDetailsByNoBANya(string _conString, string toSiteId, string initial)
         {
             DataTable Data = new DataTable(); ;
             using (SqlConnection con = new SqlConnection(_conString))
@@ -3008,6 +3011,7 @@ namespace SCDA.Services
 
                     command.Parameters.Clear();
                     command.Parameters.AddWithValue("@ToSiteId", toSiteId);
+                    command.Parameters.AddWithValue("@Initial", initial);
 
 
 
@@ -3026,6 +3030,39 @@ namespace SCDA.Services
                 }
             }
             return Data;
+        }
+        internal void UpdateTRStatus(string _conString, string auditUsername, string sitenya, string StatusSent, string IdDetailTrackingUser)
+        {
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[UpdateStatusSentTR]", con)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
+
+                // Adding the required parameters for the stored procedure
+
+                command.Parameters.AddWithValue("@AuditUsername", auditUsername);
+                command.Parameters.AddWithValue("@DepartureSite", sitenya);
+                command.Parameters.AddWithValue("@StatusSent", StatusSent);
+                command.Parameters.AddWithValue("@IdDetailTrackingUser", IdDetailTrackingUser);
+
+
+
+                try
+                {
+                    command.ExecuteNonQuery();
+                }
+                catch (Exception ex)
+                {
+                    throw ex; // Or more specific exception handling
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
         }
 
     }

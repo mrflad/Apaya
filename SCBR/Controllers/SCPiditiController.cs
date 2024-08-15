@@ -2836,35 +2836,39 @@ namespace SCBR.Controllers
 
             return actionResult;
         }
-        
-        [HttpGet("GetDetailTrackingUser/{toSideId}/{noBA}")]
-        public async Task<IActionResult> GetDetailTrackingUser(string toSideId, string noBA)
+
+        [HttpPost("GetDetailTrackingUser")]
+        public async Task<IActionResult> GetDetailTrackingUser(QueryModel<GetDetailTRDC> data)
         {
             ResultModel<List<GetDetailTrackingUserModel>> res = new ResultModel<List<GetDetailTrackingUserModel>>();
-            IActionResult actionResult;
+            IActionResult actionResult = null;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<GetDetailTrackingUserModel>>>($"api/PiditiDA/GetDetailTrackingUser/{toSideId}/{noBA}");
+                var result = await _http.PostAsJsonAsync<QueryModel<GetDetailTRDC>>($"api/PiditiDA/GetDetailTrackingUser", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<GetDetailTrackingUserModel>>>();
 
-                if (result.isSuccess)
+                if (respBody.isSuccess)
                 {
-                    res.Data = result.Data;
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
                 else
                 {
                     res.Data = null;
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
+
             }
             catch (Exception ex)
             {
@@ -2875,7 +2879,6 @@ namespace SCBR.Controllers
 
                 actionResult = BadRequest(res);
             }
-
             return actionResult;
         }
         [HttpGet("GetDetailDataBarsakToko/{tosideid}/{initials}/{itemNo}")]
@@ -3367,34 +3370,38 @@ namespace SCBR.Controllers
             return actionResult;
         }
 
-        [HttpGet("GetDetailTrackingUserDC/{toSideId}/{noBA}")]
-        public async Task<IActionResult> GetDetailTrackingUserDC(string toSideId, string noBA)
+        [HttpPost("GetDetailTrackingUserDC")]
+        public async Task<IActionResult> GetDetailTrackingUserDC(QueryModel<GetDetailTRDC> data)
         {
             ResultModel<List<GetDetailTrackingUserModel>> res = new ResultModel<List<GetDetailTrackingUserModel>>();
-            IActionResult actionResult;
+            IActionResult actionResult = null;
 
             try
             {
-                var result = await _http.GetFromJsonAsync<ResultModel<List<GetDetailTrackingUserModel>>>($"api/PiditiDA/GetDetailTrackingUserDC/{toSideId}/{noBA}");
+                var result = await _http.PostAsJsonAsync<QueryModel<GetDetailTRDC>>($"api/PiditiDA/GetDetailTrackingUserDC", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<GetDetailTrackingUserModel>>>();
 
-                if (result.isSuccess)
+                if (respBody.isSuccess)
                 {
-                    res.Data = result.Data;
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
                 else
                 {
                     res.Data = null;
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
+
             }
             catch (Exception ex)
             {
@@ -3405,7 +3412,6 @@ namespace SCBR.Controllers
 
                 actionResult = BadRequest(res);
             }
-
             return actionResult;
         }
         [HttpGet("GetTotalPagesForTrackingUserTokoNoSearch/{toSiteId}/{pageSize}")]
@@ -3658,6 +3664,36 @@ namespace SCBR.Controllers
             }
 
             return dataTable;
+        }
+
+        [HttpPost("UpdateTRStatus")]
+        public async Task<IActionResult> UpdateTRStatus(QueryModel<UpdateTRTracking> File)
+        {
+            ResultModel<QueryModel<UpdateTRTracking>> res = new ResultModel<QueryModel<UpdateTRTracking>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<UpdateTRTracking>>($"api/PiditiDA/UpdateTRStatus", File);
+
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<UpdateTRTracking>>>();
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
         }
     }
 }

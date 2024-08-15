@@ -350,6 +350,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 return;
             }
 
+            bool qtynya = itemDetailssss.Any(item => item.Qty == null);
+            if (qtynya)
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "LENGKAPI QTY SEBELUM MELANJUTKAN");
+                return;
+            }
 
             var header = new InsertHeaderDataToko
             {

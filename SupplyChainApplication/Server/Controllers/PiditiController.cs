@@ -3040,9 +3040,9 @@ namespace SupplyChainApplication.Server.Controllers
             }
             return actionResult;
         }
-       
-        [HttpGet("GetDetailTrackingUser/{toSideId}/{noBA}")]
-        public async Task<IActionResult> GetDetailTrackingUser([FromHeader(Name = "Authorization")] string token, string toSideId, string noBA)
+
+        [HttpPost("GetDetailTrackingUser")]
+        public async Task<IActionResult> GetDetailTrackingUser([FromHeader(Name = "Authorization")] string token, QueryModel<GetDetailTRDC> data)
         {
             ResultModel<List<GetDetailTrackingUserModel>> res = new ResultModel<List<GetDetailTrackingUserModel>>();
             IActionResult actionResult = null;
@@ -3051,16 +3051,16 @@ namespace SupplyChainApplication.Server.Controllers
             {
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<GetDetailTRDC>>($"api/PiditiFACADE/GetDetailTrackingUser", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<GetDetailTrackingUserModel>>>();
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<GetDetailTrackingUserModel>>>($"api/PiditiFACADE/GetDetailTrackingUser/{toSideId}/{noBA}");
-
-                if (result.isSuccess)
+                if (respBody.isSuccess)
                 {
-                    res.Data = result.Data;
+                    res.Data = respBody.Data;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -3068,9 +3068,9 @@ namespace SupplyChainApplication.Server.Controllers
                 {
                     res.Data = null;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -3631,8 +3631,8 @@ namespace SupplyChainApplication.Server.Controllers
             return actionResult;
         }
 
-        [HttpGet("GetDetailTrackingUserDC/{toSideId}/{noBA}")]
-        public async Task<IActionResult> GetDetailTrackingUserDC([FromHeader(Name = "Authorization")] string token, string toSideId, string noBA)
+        [HttpPost("GetDetailTrackingUserDC")]
+        public async Task<IActionResult> GetDetailTrackingUserDC([FromHeader(Name = "Authorization")] string token, QueryModel<GetDetailTRDC> data)
         {
             ResultModel<List<GetDetailTrackingUserModel>> res = new ResultModel<List<GetDetailTrackingUserModel>>();
             IActionResult actionResult = null;
@@ -3641,16 +3641,16 @@ namespace SupplyChainApplication.Server.Controllers
             {
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<GetDetailTRDC>>($"api/PiditiFACADE/GetDetailTrackingUserDC", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<GetDetailTrackingUserModel>>>();
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<GetDetailTrackingUserModel>>>($"api/PiditiFACADE/GetDetailTrackingUserDC/{toSideId}/{noBA}");
-
-                if (result.isSuccess)
+                if (respBody.isSuccess)
                 {
-                    res.Data = result.Data;
+                    res.Data = respBody.Data;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -3658,9 +3658,9 @@ namespace SupplyChainApplication.Server.Controllers
                 {
                     res.Data = null;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }
@@ -3897,6 +3897,40 @@ namespace SupplyChainApplication.Server.Controllers
 
                     actionResult = Ok(res);
                 }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+        [HttpPost("UpdateTRStatus")]
+        public async Task<IActionResult> UpdateTRStatus([FromHeader(Name = "Authorization")] string token, QueryModel<UpdateTRTracking> File)
+        {
+
+            ResultModel<QueryModel<UpdateTRTracking>> res = new ResultModel<QueryModel<UpdateTRTracking>>();
+            IActionResult actionResult = null;
+
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+
+                var result = await _http.PostAsJsonAsync<QueryModel<UpdateTRTracking>>("api/PiditiFACADE/UpdateTRStatus", File);
+
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<UpdateTRTracking>>>();
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+                actionResult = Ok(res);
 
             }
             catch (Exception ex)

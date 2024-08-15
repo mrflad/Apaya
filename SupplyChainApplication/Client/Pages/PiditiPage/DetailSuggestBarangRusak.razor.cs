@@ -19,8 +19,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         [Parameter]
         public string DepartureSite { get; set; }
 
+        [Parameter]
+        public string NomorBANYA { get; set; }
+
+
         private bool isLoading = true;
-        
+
         public List<ADetailSuggestBarangRusak> BarangRusak { get; set; }
         public string SearchTerm { get; set; } = "";
         private int currentPage = 1;
@@ -36,6 +40,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         public bool ShowPopup { get; set; }
         List<string> DataItemErr = new List<string>();
 
+        public List<GetDetailTrackingUserModel> TrackingUser { get; set; }
+        private bool SentTR = false;
+
 
         protected override async Task OnInitializedAsync()
         {
@@ -50,12 +57,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 {
                     BarangRusak = result.Data.Select(x => new ADetailSuggestBarangRusak()
                     {
-                        IdHeaderSuggestBarangRusak =  x.IdHeaderSuggestBarangRusak,
+                        IdHeaderSuggestBarangRusak = x.IdHeaderSuggestBarangRusak,
                         IdDetailSuggestBarangRusak = x.IdDetailSuggestBarangRusak,
                         Initial = x.Initial,
                         WaveNumber = x.WaveNumber,
                         ShipmentId = x.ShipmentId,
-
+                        NomorBA = x.NomorBA,
                         ItemNo = x.ItemNo,
                         Description = x.Description,
                         Lottable2 = x.Lottable2,
@@ -64,7 +71,11 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                         KeteranganBarang = x.KeteranganBarang,
                         Decision = x.Decision
                     }).ToList();
+                    if (BarangRusak.Any())
+                    {
+                        NomorBANYA = BarangRusak.First().NomorBA;
 
+                    }
                 }
 
             }
@@ -105,9 +116,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 return string.Empty; // atau handle sesuai kebutuhan
             }
 
-          
-            string cleanBase64String = base64EncodedData.Trim() 
-                                             .Replace(" ", "+"); 
+
+            string cleanBase64String = base64EncodedData.Trim()
+                                             .Replace(" ", "+");
 
             // Coba dekode, dan tangani kesalahan yang mungkin terjadi
             try
@@ -127,7 +138,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             if (item.KeteranganBarang == "BARANG NORMAL" && item.TotalQty < 0)
             {
                 attributes.Add("disabled", "disabled");
-               
+
             }
             return attributes;
         }
@@ -155,39 +166,39 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         //        {
         //            var decision = item.Decision;  // Menggunakan nilai aktual dari input pengguna
         //            var qty = item.TotalQty;
-                  
+
         //            var description = item.KeteranganBarang;
 
         //            switch (description)
         //            {
         //                case "BARANG CACAT":
         //                    if (decision == "Terima")
-                            
+
         //                        suggestResult.TotalQty += qty;
-                           
+
         //                    break;
 
         //                case "BARANG RUSAK":
         //                    if (decision == "Terima")
-                            
+
         //                        suggestResult.TotalQty += qty;
 
         //                        //}else if (decision == "Tolak")
         //                        //{
         //                        //    suggestResult.TotalQty -= qty;
         //                        //}
-                            
-                               
+
+
         //                    break;
 
         //                case "BARANG NORMAL":
         //                    if (decision == "Terima")  // Memproses hanya jika keputusan adalah "Terima"
-                           
+
         //                        if (qty < 0)
         //                            suggestResult.TotalQty += qty;  // Mengurangi jumlah karena qty negatif
         //                        else if (qty > 0)
         //                            suggestResult.TotalQty += qty;  // Menambah jumlah jika qty positif
-                            
+
         //                    //else if (qty > 0)  // Jika qty positif dan keputusan bukan "Terima", mengurangi jumlah
         //                    //    suggestResult.TotalQty -= qty;
         //                    break;
@@ -200,7 +211,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         //                        else if (qty > 0)
         //                            suggestResult.TotalQty += qty;  // Menambah jumlah jika qty positif
 
-                          
+
         //                    break;
 
         //                default:
@@ -220,7 +231,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
-            private void GetDataDO(string dataURL)
+        private void GetDataDO(string dataURL)
         {
             try
             {
@@ -236,7 +247,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
         }
 
-      
+
 
         private void NextPage() => currentPage = currentPage < totalPages ? currentPage + 1 : currentPage;
         private void PrevPage() => currentPage = currentPage > 1 ? currentPage - 1 : currentPage;
@@ -253,7 +264,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             .Skip((currentPage - 1) * pageSize)
             .Take(pageSize);
 
-       
+
 
         private async Task SubmitData(HeaderDetailBarangRusakTokoInsert data)
         {
@@ -291,6 +302,42 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             StateHasChanged();
         }
 
+        public async Task ResultSentTR()
+        {
+            isLoading = true;
 
+            try
+            {
+                token = sessionStorage.GetItem<string>("token");
+
+                var updateModelGetHeaderPicklistToko = new GetDetailTRDC
+                {
+                    NoBA = NomorBANYA,
+                    IdDetailTrackingUsers = ""
+                };
+
+                var acong = new QueryModel<GetDetailTRDC>
+                {
+                    Data = updateModelGetHeaderPicklistToko,
+                    locationid = Convert.ToInt32(loginService.activeUser.location)
+                };
+
+                var result = await PiditiService.GetDetailTrackingUser(acong, token);
+                if (result.isSuccess)
+                {
+                    TrackingUser = result.Data ?? new List<GetDetailTrackingUserModel>();
+                    SentTR = true;
+                    StateHasChanged(); // Pastikan UI terupdate
+                }
+            }
+            catch (Exception ex)
+            {
+                await JSRuntime.InvokeVoidAsync("alert", ex.Message);
+            }
+            finally
+            {
+                isLoading = false;
+            }
+        }
     }
 }

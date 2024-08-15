@@ -9,7 +9,7 @@
 
         public string UOM { get; set; }
 
-        public int Qty { get; set; } 
+        public string Qty { get; set; } 
         public string Lottable2 { get; set; }
         public DateTime? TanggalKadaluarsa { get; set; }
         public string Keterangan { get; set; }

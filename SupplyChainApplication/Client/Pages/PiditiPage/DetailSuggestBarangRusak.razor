@@ -192,6 +192,8 @@
             <p class="text-secondary"><strong>Initial:</strong> @Initial</p>
             <button class="btn btn-info m-3" @onclick="GetDetailSuggestBarangRusakDownload">Download Berita Acara</button>
         </div>
+
+       
     </div>
 
     @if (isDataNotFoundVisible)
@@ -213,12 +215,21 @@
         </div>
     }
 
-    <div class="row search-input">
-        <div class="col-md-4 ms-auto">
-            <input type="text" class="form-control" placeholder="Search..." @bind="SearchTerm" @bind:event="oninput" />
+   
+
+
+    <div class="row align-items-center">
+        <div class="col-md-6">
+            <div class="d-flex justify-content-start">
+                <button class="btn btn-primary me-2" @onclick="@(() => ResultSentTR())">View Respon Sent TR</button>
+            </div>
+        </div>
+        <div class="col-md-3 ms-auto">
+            <div class="search-input">
+                <input type="text" class="form-control" placeholder="Search..." @bind="SearchTerm" @bind:event="oninput" />
+            </div>
         </div>
     </div>
-
     @if (isLoading)
     {
         <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
@@ -285,6 +296,52 @@
             <span>Page @currentPage of @totalPages</span>
             <button class="btn btn-secondary" @onclick="NextPage" disabled="@(!CanNext)">Next</button>
         </div>
+
+        @if (SentTR && TrackingUser != null && TrackingUser.Any())
+        {
+            <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.6);">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" style="color:white;">Result Sent TR</h5>
+                            <button type="button" class="btn-close" @onclick="() => SentTR = false" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body" style="overflow: auto; padding: 20px;">
+                            <div style="max-height: 400px; width: 100%; overflow-y: auto;">
+                                <span style="font-size: 14px;"><strong>Initial :</strong> </span>
+                                <span style="font-size: 14px;">@Initial</span>
+                                <br />
+                                <table class="table table-striped" style="width: 100%;">
+                                    <thead>
+                                        <tr>
+                                            <th>Item No</th>
+                                            <th>Lottable</th>
+                                            <th>Nomor Berita Acara System</th>
+                                            <th>Qty</th>
+                                            <th>Status Send Data</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var detail in TrackingUser)
+                                        {
+                                            <tr>
+                                                <td>@detail.itemNo</td>
+                                                <td>@detail.lotNo</td>
+                                                <td>@detail.NoBA</td>
+                                                <td>@detail.quantity</td>
+                                                <td>@detail.StatusSend</td>
+                                               
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
 
         @if (showMessageModal)
         {

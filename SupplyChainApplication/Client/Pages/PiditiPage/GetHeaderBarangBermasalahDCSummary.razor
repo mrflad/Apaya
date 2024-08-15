@@ -28,6 +28,7 @@ else
                 <tr>
     
 					<th scope="col">Initial</th>
+                    <th scope="col">Nomor BA</th>
 					<th scope="col">Wave Number</th>
 					<th scope="col">From Site</th>
 					<th scope="col">Status</th>
@@ -44,6 +45,7 @@ else
                          <tr>
      
 							 <td>@group.Key</td>
+                            <td>@group.FirstOrDefault()?.NomorBA</td>
 							 <td>@string.Join(", ", group.Select(x => x.WaveNumber).Distinct())</td>
 
 							 <td>@group.FirstOrDefault()?.ToSiteId</td>
@@ -52,7 +54,7 @@ else
 						    <td hidden>@group.FirstOrDefault()?.IdStatus</td>
 						    <td>@group.FirstOrDefault()?.StatusName</td>
                             <td class="text-center">
-                                <button class="btn btn-warning" @onclick="() => NavigateToDetailBarsak(group.Key)">Detail</button>
+                                <button class="btn btn-warning" @onclick="() => NavigateToDetailBarsak(group.Key, group.FirstOrDefault()?.NomorBA, group.FirstOrDefault()?.ToSiteId)">Detail</button>
                                 @* <button class="btn btn-primary" @onclick="() => DownloadInitialQRCode(group.FirstOrDefault()?.IdHeaderPicklist ?? 0)">Print Initial</button> *@
                             </td>
                         </tr>
