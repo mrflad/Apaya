@@ -984,7 +984,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
                             var header = new AHeaderTrackingSendTRStatusTypeModel
                             {
-                                ToSiteId = ToSiteId,
+                                ToSiteId = ToSiteId ?? string.Empty,
                                 Initial = Initial
                             };
 
@@ -1008,7 +1008,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
                             var headerInsertTrackingUser = new AInsertHeaderTrackingUser
                             {
-                                ToSiteId = ToSiteId,
+                                ToSiteId = ToSiteId ?? string.Empty,
                                 DepartureSite = loginService.activeUser?.location ?? string.Empty,
                                 Initial = Initial,
                                 externalDocumentNo = NomorBa,
@@ -1107,7 +1107,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
                             var header = new AHeaderTrackingSendTRStatusTypeModel
                             {
-                                ToSiteId = ToSiteId,
+                                ToSiteId = ToSiteId ?? string.Empty,
                                 Initial = Initial
                             };
 
@@ -1131,7 +1131,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
                             var headerInsertTrackingUser = new AInsertHeaderTrackingUser
                             {
-                                ToSiteId = ToSiteId,
+                                ToSiteId = ToSiteId ?? string.Empty,
                                 DepartureSite = loginService.activeUser?.location ?? string.Empty,
                                 Initial = Initial,
                                 externalDocumentNo = NomorBa,
@@ -1197,6 +1197,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                             message = "Error occurred: " + result.ErrorMessage;
                             showMessageModal = true;
                             ShowPopup = false;
+                            isModalVisible = false;
                         }
                     }
                 }
@@ -1826,6 +1827,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     TrackingUser = result.Data ?? new List<GetDetailTrackingUserModel>(); 
                     SentTR = true;
                     StateHasChanged(); // Pastikan UI terupdate
+                }
+                else
+                {
+                    isDataNotFoundVisible = true;
                 }
             }
             catch (Exception ex)

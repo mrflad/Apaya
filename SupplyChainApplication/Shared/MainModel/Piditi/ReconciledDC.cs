@@ -19,6 +19,7 @@
         public string Lottable2 { get; set; }
         public string Description { get; set; }
         public string UOM { get; set; }
+        public string TypeTr { get; set; }
         public string StatusName { get; set; }
         public char AuditActivity { get; set; }
         public string ShipmentId { get; set; }
