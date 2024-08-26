@@ -2094,32 +2094,32 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             }
             return res;
         }
-        public async Task<ResultModel<byte[]>> GetDetailSuggestBarangRusakDownload(string token, Int32 departureSite, string nomorBa)
+        public async Task<ResultModel<byte[]>> GetDetailSuggestBarangRusakDownload(QueryModel<DataSuggestBADownload> data, string Token)
         {
             ResultModel<byte[]> res = new ResultModel<byte[]>();
 
             try
             {
-
                 _http.DefaultRequestHeaders.Clear();
-                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {Token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<DataSuggestBADownload>>($"api/PiditiToFacade/GetDetailSuggestBarangRusakDownload", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<byte[]>>();
 
-                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/PiditiToFacade/GetDetailSuggestBarangRusakDownload/{departureSite}/{nomorBa}");
-
-                if (result.isSuccess)
+                if (respBody.isSuccess)
                 {
-                    res.Data = result.Data;
+                    res.Data = respBody.Data;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
                 }
                 else
                 {
                     res.Data = null;
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
                 }
 
             }
@@ -2828,91 +2828,91 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             return res;
         }
 
-        public async Task<ResultModel<List<GetTotalPagesForPicklistToko>>> GetTotalPagesForPicklistDCSearch(string toSiteId, Int32 pageSize, string initial, string token)
-        {
-            ResultModel<List<GetTotalPagesForPicklistToko>> res = new ResultModel<List<GetTotalPagesForPicklistToko>>();
+        //public async Task<ResultModel<List<GetTotalPagesForPicklistToko>>> GetTotalPagesForPicklistDCSearch(string toSiteId, Int32 pageSize, string initial, string token)
+        //{
+        //    ResultModel<List<GetTotalPagesForPicklistToko>> res = new ResultModel<List<GetTotalPagesForPicklistToko>>();
 
 
-            try
-            {
-                _http.DefaultRequestHeaders.Clear();
-                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+        //    try
+        //    {
+        //        _http.DefaultRequestHeaders.Clear();
+        //        _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
 
 
 
 
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<GetTotalPagesForPicklistToko>>>($"api/PiditiToFacade/GetTotalPagesForPicklistDCSearch/{toSiteId}/{pageSize}/{initial}");
+        //        var result = await _http.GetFromJsonAsync<ResultModel<List<GetTotalPagesForPicklistToko>>>($"api/PiditiToFacade/GetTotalPagesForPicklistDCSearch/{toSiteId}/{pageSize}/{initial}");
 
-                if (result.isSuccess)
-                {
-                    res.Data = result.Data;
+        //        if (result.isSuccess)
+        //        {
+        //            res.Data = result.Data;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+        //            res.isSuccess = result.isSuccess;
+        //            res.ErrorCode = result.ErrorCode;
+        //            res.ErrorMessage = result.ErrorMessage;
 
-                }
-                else
-                {
-                    res.Data = null;
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
-                }
+        //        }
+        //        else
+        //        {
+        //            res.Data = null;
+        //            res.isSuccess = result.isSuccess;
+        //            res.ErrorCode = result.ErrorCode;
+        //            res.ErrorMessage = result.ErrorMessage;
+        //        }
 
-            }
-            catch (Exception ex)
-            {
-                res.Data = null;
-                res.isSuccess = false;
-                res.ErrorCode = "99";
-                res.ErrorMessage = ex.Message;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        res.Data = null;
+        //        res.isSuccess = false;
+        //        res.ErrorCode = "99";
+        //        res.ErrorMessage = ex.Message;
 
-            }
-            return res;
-        }
+        //    }
+        //    return res;
+        //}
 
-        public async Task<ResultModel<List<GetTotalPagesForPicklistToko>>> GetTotalPagesForPicklistDC(string toSiteId, Int32 pageSize, string token)
-        {
-            ResultModel<List<GetTotalPagesForPicklistToko>> res = new ResultModel<List<GetTotalPagesForPicklistToko>>();
+        //public async Task<ResultModel<List<GetTotalPagesForPicklistToko>>> GetTotalPagesForPicklistDC(string toSiteId, Int32 pageSize, string token)
+        //{
+        //    ResultModel<List<GetTotalPagesForPicklistToko>> res = new ResultModel<List<GetTotalPagesForPicklistToko>>();
 
 
-            try
-            {
-                _http.DefaultRequestHeaders.Clear();
-                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+        //    try
+        //    {
+        //        _http.DefaultRequestHeaders.Clear();
+        //        _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
 
-                var result = await _http.GetFromJsonAsync<ResultModel<List<GetTotalPagesForPicklistToko>>>($"api/PiditiToFacade/GetTotalPagesForPicklistDC/{toSiteId}/{pageSize}");
+        //        var result = await _http.GetFromJsonAsync<ResultModel<List<GetTotalPagesForPicklistToko>>>($"api/PiditiToFacade/GetTotalPagesForPicklistDC/{toSiteId}/{pageSize}");
 
-                if (result.isSuccess)
-                {
-                    res.Data = result.Data;
+        //        if (result.isSuccess)
+        //        {
+        //            res.Data = result.Data;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+        //            res.isSuccess = result.isSuccess;
+        //            res.ErrorCode = result.ErrorCode;
+        //            res.ErrorMessage = result.ErrorMessage;
 
-                }
-                else
-                {
-                    res.Data = null;
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
-                }
+        //        }
+        //        else
+        //        {
+        //            res.Data = null;
+        //            res.isSuccess = result.isSuccess;
+        //            res.ErrorCode = result.ErrorCode;
+        //            res.ErrorMessage = result.ErrorMessage;
+        //        }
 
-            }
-            catch (Exception ex)
-            {
-                res.Data = null;
-                res.isSuccess = false;
-                res.ErrorCode = "99";
-                res.ErrorMessage = ex.Message;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        res.Data = null;
+        //        res.isSuccess = false;
+        //        res.ErrorCode = "99";
+        //        res.ErrorMessage = ex.Message;
 
-            }
-            return res;
-        }
+        //    }
+        //    return res;
+        //}
 
         public async Task<ResultModel<List<GetDetailTrackingUserModel>>> GetDetailTrackingUserDC(QueryModel<GetDetailTRDC> data, string Token)
         {
@@ -3220,37 +3220,32 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             return res;
         }
 
-        public async Task<ResultModel<List<GetHeaderBarangBermasalah>>> GetHeaderBarangBermasalah(string idstatus, string toSiteId, string token)
+        public async Task<ResultModel<List<GetHeaderBarangBermasalah>>> GetHeaderBarangBermasalah(QueryModel<GetHeaderBarangBermasalahTokoModel> data, string Token)
         {
             ResultModel<List<GetHeaderBarangBermasalah>> res = new ResultModel<List<GetHeaderBarangBermasalah>>();
-
 
             try
             {
                 _http.DefaultRequestHeaders.Clear();
-                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {Token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<GetHeaderBarangBermasalahTokoModel>>($"api/PiditiToFacade/GetHeaderBarangBermasalah", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<GetHeaderBarangBermasalah>>>();
 
-
-                idstatus = string.Concat("Rahasia" + idstatus);
-
-
-                var result = await _http.GetFromJsonAsync<ResultModel<List<GetHeaderBarangBermasalah>>>($"api/PiditiToFacade/GetHeaderBarangBermasalah/{idstatus}/{toSiteId}");
-
-                if (result.isSuccess)
+                if (respBody.isSuccess)
                 {
-                    res.Data = result.Data;
+                    res.Data = respBody.Data;
 
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                 }
                 else
                 {
                     res.Data = null;
-                    res.isSuccess = result.isSuccess;
-                    res.ErrorCode = result.ErrorCode;
-                    res.ErrorMessage = result.ErrorMessage;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
                 }
 
             }

@@ -118,7 +118,27 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         }
         private async Task GetDetailSuggestBarangRusakDownload()
         {
-            var result = await PiditiService.GetDetailSuggestBarangRusakDownload(token, Convert.ToInt32(loginService.activeUser.location), NomorBANYA);
+
+
+            var downloadBarsakHistory = new DataSuggestBADownload
+            {
+
+
+                NomorBA = NomorBANYA
+
+            };
+
+
+            QueryModel<DataSuggestBADownload> printSuggestBarsak = new QueryModel<DataSuggestBADownload>();
+            printSuggestBarsak = new QueryModel<DataSuggestBADownload>();
+            printSuggestBarsak.Data = new DataSuggestBADownload();
+            printSuggestBarsak.Data = downloadBarsakHistory;
+            printSuggestBarsak.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+            var result = await PiditiService.GetDetailSuggestBarangRusakDownload(printSuggestBarsak, token);
+
+      
             if (result.isSuccess && result.Data != null)
             {
                 using (var stream = new MemoryStream(result.Data))

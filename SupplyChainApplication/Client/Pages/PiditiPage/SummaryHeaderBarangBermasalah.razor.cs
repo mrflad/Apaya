@@ -61,7 +61,25 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             token = sessionStorage.GetItem<string>("token");
             isLoading = true;
             string tempurl = Base64Encode(iDStatus);
-            var result = await PiditiService.GetHeaderBarangBermasalah(iDStatus, loginService.activeUser.location, token);
+
+
+
+            var updateModel = new GetHeaderBarangBermasalahTokoModel
+            {
+               
+                IdStatus = iDStatus
+               
+            };
+
+            QueryModel<GetHeaderBarangBermasalahTokoModel> acongbarsaktokonya = new QueryModel<GetHeaderBarangBermasalahTokoModel>
+            {
+                Data = updateModel,
+                locationid = Convert.ToInt32(loginService.activeUser.location)
+            };
+
+            var result = await PiditiService.GetHeaderBarangBermasalah(acongbarsaktokonya, token);
+
+           
             if (result.isSuccess)
             {
                 FileResult = result.Data;

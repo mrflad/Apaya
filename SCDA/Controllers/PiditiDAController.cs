@@ -2591,50 +2591,65 @@ public class PiditiDAController : Controller
         }
         return actionResult;
     }
-    [HttpGet("GetDetailSuggestBarangRusakDownload/{departureSite}/{nomorBa}")]
-    public async Task<IActionResult> GetDetailSuggestBarangRusakDownload(Int32 departureSite, string nomorBa)
+    [HttpPost("GetDetailSuggestBarangRusakDownload")]
+    public async Task<IActionResult> GetDetailSuggestBarangRusakDownload(QueryModel<DataSuggestBADownload> data)
     {
+        ResultModel<List<ADetailSuggestBarangRusak>> res = new ResultModel<List<ADetailSuggestBarangRusak>>();
+        DataTable HeaderData = new DataTable();
+        IActionResult actionResult = null;
+        List<ADetailSuggestBarangRusak> Data = new List<ADetailSuggestBarangRusak>();
+
         try
         {
-            DataTable dataTable = PiditiDAService.GetDetailSuggestBarangRusakDownload(_conString, departureSite, nomorBa);
-            List<ADetailSuggestBarangRusak> dataList = new List<ADetailSuggestBarangRusak>();
-
-            if (dataTable.Rows.Count > 0)
+            HeaderData = PiditiDAService.GetDetailSuggestBarangRusakDownload(_conString, data.Data.NomorBA, data.locationid);
+            if (HeaderData.Rows.Count > 0)
             {
-                foreach (DataRow row in dataTable.Rows)
+                foreach (DataRow dt in HeaderData.Rows)
                 {
-                    var detail = new ADetailSuggestBarangRusak
-                    {
-                        IdHeaderSuggestBarangRusak = Convert.ToInt32(row["IdHeaderSuggestBarangRusak"]),
-                        IdDetailSuggestBarangRusak = row["IdDetailSuggestBarangRusak"].ToString(),
-                        Initial = row["Initial"].ToString(),
-                        NomorBA = row["NomorBA"].ToString(),
-                        WaveNumber = Convert.ToInt32(row["WaveNumber"]),
-                        ShipmentId = row["ShipmentId"].ToString(),
-                        ItemNo = row["ItemNo"].ToString(),
-                        Description = row["Description"].ToString(),
-                        Lottable2 = row["Lottable2"].ToString(),
-                        TotalQty = Convert.ToInt32(row["TotalQty"]),
-                        KeteranganBarang = row["KeteranganBarang"].ToString(),
-                        Decision = row["StatusBarang"].ToString()
-                    };
+                    ADetailSuggestBarangRusak tmp = new ADetailSuggestBarangRusak();
+                    tmp.IdHeaderSuggestBarangRusak = Convert.ToInt32(dt["IdHeaderSuggestBarangRusak"]);
+                    tmp.IdDetailSuggestBarangRusak = dt["IdDetailSuggestBarangRusak"].ToString();
+                    tmp.Initial = dt["Initial"].ToString();
+                    tmp.NomorBA = dt["NomorBA"].ToString();
+                    tmp.WaveNumber = Convert.ToInt32(dt["WaveNumber"]);
+                    tmp.ShipmentId = dt["ShipmentId"].ToString();
+                    tmp.ItemNo = dt["ItemNo"].ToString();
+                    tmp.Description = dt["Description"].ToString();
+                    tmp.Lottable2 = dt["Lottable2"].ToString();
+                    tmp.TotalQty = Convert.ToInt32(dt["TotalQty"]);
+                    tmp.KeteranganBarang = dt["KeteranganBarang"].ToString();
+                    tmp.Decision = dt["StatusBarang"].ToString();
+                    Data.Add(tmp);
 
-                   
-
-                    dataList.Add(detail);
                 }
 
-                return Ok(new ResultModel<List<ADetailSuggestBarangRusak>> { Data = dataList, isSuccess = true, ErrorCode = "00", ErrorMessage = "" });
+                res.Data = Data;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
             }
             else
             {
-                return Ok(new ResultModel<List<ADetailSuggestBarangRusak>> { Data = null, isSuccess = true, ErrorCode = "01", ErrorMessage = "Fetch Empty" });
+                res.Data = null;
+                res.isSuccess = true;
+                res.ErrorCode = "01";
+                res.ErrorMessage = "Fetch Empty";
+
+                actionResult = Ok(res);
             }
         }
         catch (Exception ex)
         {
-            return BadRequest(new ResultModel<List<ADetailSuggestBarangRusak>> { Data = null, isSuccess = false, ErrorCode = "99", ErrorMessage = ex.Message });
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+
+            actionResult = BadRequest(res);
         }
+        return actionResult;
     }
 
     [HttpPost("InsertBarangRusakToko")]
@@ -3570,69 +3585,69 @@ public class PiditiDAController : Controller
         return actionResult;
     }
 
-    [HttpGet("GetTotalPagesForPicklistDC/{toSiteId}/{pageSize}")]
-    public async Task<IActionResult> GetTotalPagesForPicklistToko(string toSiteId, Int32 pageSize)
-    {
-        try
-        {
-            DataTable dataTable = PiditiDAService.GetTotalPagesForPicklistDC(toSiteId, pageSize, _conString);
-            List<GetTotalPagesForPicklistToko> dataList = new List<GetTotalPagesForPicklistToko>();
+    //[HttpGet("GetTotalPagesForPicklistDC/{toSiteId}/{pageSize}")]
+    //public async Task<IActionResult> GetTotalPagesForPicklistToko(string toSiteId, Int32 pageSize)
+    //{
+    //    try
+    //    {
+    //        DataTable dataTable = PiditiDAService.GetTotalPagesForPicklistDC(toSiteId, pageSize, _conString);
+    //        List<GetTotalPagesForPicklistToko> dataList = new List<GetTotalPagesForPicklistToko>();
 
-            if (dataTable.Rows.Count > 0)
-            {
-                foreach (DataRow row in dataTable.Rows)
-                {
-                    dataList.Add(new GetTotalPagesForPicklistToko
-                    {
+    //        if (dataTable.Rows.Count > 0)
+    //        {
+    //            foreach (DataRow row in dataTable.Rows)
+    //            {
+    //                dataList.Add(new GetTotalPagesForPicklistToko
+    //                {
 
-                        TotalPages = Convert.ToInt32(row["TotalPages"])
+    //                    TotalPages = Convert.ToInt32(row["TotalPages"])
 
-                    });
-                }
-                return Ok(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = dataList, isSuccess = true, ErrorCode = "00", ErrorMessage = "" });
-            }
-            else
-            {
-                return Ok(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = null, isSuccess = true, ErrorCode = "01", ErrorMessage = "Fetch Empty" });
-            }
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = null, isSuccess = false, ErrorCode = "99", ErrorMessage = ex.Message });
-        }
-    }
+    //                });
+    //            }
+    //            return Ok(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = dataList, isSuccess = true, ErrorCode = "00", ErrorMessage = "" });
+    //        }
+    //        else
+    //        {
+    //            return Ok(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = null, isSuccess = true, ErrorCode = "01", ErrorMessage = "Fetch Empty" });
+    //        }
+    //    }
+    //    catch (Exception ex)
+    //    {
+    //        return BadRequest(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = null, isSuccess = false, ErrorCode = "99", ErrorMessage = ex.Message });
+    //    }
+    //}
 
-    [HttpGet("GetTotalPagesForPicklistDCSearch/{toSiteId}/{pageSize}/{initial}")]
-    public async Task<IActionResult> GetTotalPagesForPicklistDCSearch(string idstatus, string toSiteId, Int32 pageSize, string initial)
-    {
-        try
-        {
-            DataTable dataTable = PiditiDAService.GetTotalPagesForPicklistDCSearch(toSiteId, pageSize, initial, _conString);
-            List<GetTotalPagesForPicklistToko> dataList = new List<GetTotalPagesForPicklistToko>();
+    //[HttpGet("GetTotalPagesForPicklistDCSearch/{toSiteId}/{pageSize}/{initial}")]
+    //public async Task<IActionResult> GetTotalPagesForPicklistDCSearch(string idstatus, string toSiteId, Int32 pageSize, string initial)
+    //{
+    //    try
+    //    {
+    //        DataTable dataTable = PiditiDAService.GetTotalPagesForPicklistDCSearch(toSiteId, pageSize, initial, _conString);
+    //        List<GetTotalPagesForPicklistToko> dataList = new List<GetTotalPagesForPicklistToko>();
 
-            if (dataTable.Rows.Count > 0)
-            {
-                foreach (DataRow row in dataTable.Rows)
-                {
-                    dataList.Add(new GetTotalPagesForPicklistToko
-                    {
+    //        if (dataTable.Rows.Count > 0)
+    //        {
+    //            foreach (DataRow row in dataTable.Rows)
+    //            {
+    //                dataList.Add(new GetTotalPagesForPicklistToko
+    //                {
 
-                        TotalPages = Convert.ToInt32(row["TotalPages"])
+    //                    TotalPages = Convert.ToInt32(row["TotalPages"])
 
-                    });
-                }
-                return Ok(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = dataList, isSuccess = true, ErrorCode = "00", ErrorMessage = "" });
-            }
-            else
-            {
-                return Ok(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = null, isSuccess = true, ErrorCode = "01", ErrorMessage = "Fetch Empty" });
-            }
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = null, isSuccess = false, ErrorCode = "99", ErrorMessage = ex.Message });
-        }
-    }
+    //                });
+    //            }
+    //            return Ok(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = dataList, isSuccess = true, ErrorCode = "00", ErrorMessage = "" });
+    //        }
+    //        else
+    //        {
+    //            return Ok(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = null, isSuccess = true, ErrorCode = "01", ErrorMessage = "Fetch Empty" });
+    //        }
+    //    }
+    //    catch (Exception ex)
+    //    {
+    //        return BadRequest(new ResultModel<List<GetTotalPagesForPicklistToko>> { Data = null, isSuccess = false, ErrorCode = "99", ErrorMessage = ex.Message });
+    //    }
+    //}
 
     [HttpPost("GetDetailTrackingUserDC")]
     public async Task<IActionResult> GetDetailTrackingUserDC(QueryModel<GetDetailTRDC> data)
@@ -3977,44 +3992,64 @@ public class PiditiDAController : Controller
             return BadRequest(new { success = false, message = ex.Message });
         }
     }
-    [HttpGet("GetHeaderBarangBermasalah/{idstatus}/{toSiteId}")]
-    public async Task<IActionResult> GetHeaderBarangBermasalah(string idstatus, string toSiteId)
+    [HttpPost("GetHeaderBarangBermasalah")]
+    public async Task<IActionResult> GetHeaderBarangBermasalah(QueryModel<GetHeaderBarangBermasalahTokoModel> data)
     {
+        ResultModel<List<GetHeaderBarangBermasalah>> res = new ResultModel<List<GetHeaderBarangBermasalah>>();
+        DataTable HeaderData = new DataTable();
+        IActionResult actionResult = null;
+        List<GetHeaderBarangBermasalah> Data = new List<GetHeaderBarangBermasalah>();
+
         try
         {
-            DataTable dataTable = PiditiDAService.GetHeaderBarangBermasalah(idstatus, toSiteId, _conString);
-            List<GetHeaderBarangBermasalah> dataList = new List<GetHeaderBarangBermasalah>();
-
-            if (dataTable.Rows.Count > 0)
+            HeaderData = PiditiDAService.GetHeaderBarangBermasalah(data.Data.IdStatus, data.locationid, _conString);
+            if (HeaderData.Rows.Count > 0)
             {
-                foreach (DataRow row in dataTable.Rows)
+                foreach (DataRow dt in HeaderData.Rows)
                 {
-                    dataList.Add(new GetHeaderBarangBermasalah
-                    {
+                    GetHeaderBarangBermasalah tmp = new GetHeaderBarangBermasalah();
+                    tmp.IdStatus = dt["IdStatus"].ToString();
+                    tmp.StatusName = dt["StatusName"].ToString();
+                    tmp.NomorBA = dt["NomorBA"].ToString();
+                    tmp.WaveNumber = dt["WaveNumber"].ToString();
+                    tmp.ToSiteId = dt["ToSiteId"].ToString();
+                    tmp.DepartureSite = Convert.ToDecimal(dt["DepartureSite"]);
+                    tmp.AuditUsername = dt["AuditUsername"].ToString();
+                    tmp.AuditDateTime = Convert.ToDateTime(dt["AuditDateTime"]);
+                    tmp.AuditActivity = Convert.ToString(dt["AuditActivity"])[0];
+                    tmp.Initial = dt["Initial"].ToString();
 
-                        IdStatus = row["IdStatus"].ToString(),
-                        StatusName = row["StatusName"].ToString(),
-                        NomorBA = row["NomorBA"].ToString(),
-                        WaveNumber = row["WaveNumber"].ToString(),
-                        ToSiteId = row["ToSiteId"].ToString(),
-                        DepartureSite = Convert.ToDecimal(row["DepartureSite"]),
-                        AuditUsername = row["AuditUsername"].ToString(),
-                        AuditDateTime = Convert.ToDateTime(row["AuditDateTime"]),
-                        AuditActivity = Convert.ToString(row["AuditActivity"])[0],
-                        Initial = row["Initial"].ToString(),
-                    });
+                    Data.Add(tmp);
+
                 }
-                return Ok(new ResultModel<List<GetHeaderBarangBermasalah>> { Data = dataList, isSuccess = true, ErrorCode = "00", ErrorMessage = "" });
+
+                res.Data = Data;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
             }
             else
             {
-                return Ok(new ResultModel<List<GetHeaderBarangBermasalah>> { Data = null, isSuccess = true, ErrorCode = "01", ErrorMessage = "Fetch Empty" });
+                res.Data = null;
+                res.isSuccess = true;
+                res.ErrorCode = "01";
+                res.ErrorMessage = "Fetch Empty";
+
+                actionResult = Ok(res);
             }
         }
         catch (Exception ex)
         {
-            return BadRequest(new ResultModel<List<GetHeaderBarangBermasalah>> { Data = null, isSuccess = false, ErrorCode = "99", ErrorMessage = ex.Message });
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+
+            actionResult = BadRequest(res);
         }
+        return actionResult;
     }
 
     [HttpPost("UpdateCancelAllBA")]

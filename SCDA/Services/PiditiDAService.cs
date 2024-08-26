@@ -2050,7 +2050,7 @@ namespace SCDA.Services
             }
             return data;
         }
-        internal DataTable GetDetailSuggestBarangRusakDownload(string _conString, Int32 departureSite, string nomorBa)
+        internal DataTable GetDetailSuggestBarangRusakDownload(string _conString, string nomorBa, Int32 departureSite)
         {
             DataTable data = new DataTable();
             using (SqlConnection con = new SqlConnection(_conString))
@@ -2803,27 +2803,27 @@ namespace SCDA.Services
             return Data;
         }
 
-        internal DataTable GetTotalPagesForPicklistDC(string toSiteId, Int32 pageSize, string _conString)
-        {
+        //internal DataTable GetTotalPagesForPicklistDC(string toSiteId, Int32 pageSize, string _conString)
+        //{
 
-            DataTable data = new DataTable();
-            using (SqlConnection con = new SqlConnection(_conString))
-            {
-                con.Open();
-                SqlCommand command = new SqlCommand("[Piditi].[GetTotalPagesForPicklistDC]", con);
-                command.CommandType = CommandType.StoredProcedure;
-                command.CommandTimeout = 1000;
+        //    DataTable data = new DataTable();
+        //    using (SqlConnection con = new SqlConnection(_conString))
+        //    {
+        //        con.Open();
+        //        SqlCommand command = new SqlCommand("[Piditi].[GetTotalPagesForPicklistDC]", con);
+        //        command.CommandType = CommandType.StoredProcedure;
+        //        command.CommandTimeout = 1000;
 
-                command.Parameters.AddWithValue("@DepartureSite", toSiteId);
-                command.Parameters.AddWithValue("@RowsPerPage", pageSize);
+        //        command.Parameters.AddWithValue("@DepartureSite", toSiteId);
+        //        command.Parameters.AddWithValue("@RowsPerPage", pageSize);
 
-                SqlDataAdapter da = new SqlDataAdapter();
-                da.SelectCommand = command;
-                da.Fill(data);
-                con.Close();
-            }
-            return data;
-        }
+        //        SqlDataAdapter da = new SqlDataAdapter();
+        //        da.SelectCommand = command;
+        //        da.Fill(data);
+        //        con.Close();
+        //    }
+        //    return data;
+        //}
 
         internal DataTable GetTotalPagesForPicklistDCSearch(string toSiteId, Int32 pageSize, string initial, string _conString)
         {
@@ -3097,10 +3097,9 @@ namespace SCDA.Services
             }
         }
 
-        internal DataTable GetHeaderBarangBermasalah(string idstatus, string toSiteId, string _conString)
+        internal DataTable GetHeaderBarangBermasalah(string idstatus, Int32 toSiteId, string _conString)
         {
-            string tes = idstatus.ToString();
-            tes = tes.Replace("Rahasia", "");
+            
             DataTable data = new DataTable();
             using (SqlConnection con = new SqlConnection(_conString))
             {
@@ -3109,7 +3108,7 @@ namespace SCDA.Services
                 command.CommandType = CommandType.StoredProcedure;
                 command.CommandTimeout = 1000;
                 command.Parameters.AddWithValue("@ToSiteId", toSiteId);
-                command.Parameters.AddWithValue("@IdStatus", tes);
+                command.Parameters.AddWithValue("@IdStatus", idstatus);
 
                 SqlDataAdapter da = new SqlDataAdapter();
                 da.SelectCommand = command;

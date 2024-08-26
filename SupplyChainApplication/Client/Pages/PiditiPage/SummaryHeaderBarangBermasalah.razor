@@ -49,6 +49,7 @@ else
                     <th scope="col">Departure Site</th>
                     <th scope="col">Nomor BA</th>
                     <th scope="col">Status</th>
+                    <th scope="col">Tanggal & Waktu</th>
 
 
                     <th scope="col" class="text-center">Action</th>
@@ -71,6 +72,7 @@ else
 
                             <td hidden>@group.FirstOrDefault()?.IdStatus</td>
                             <td>@group.FirstOrDefault()?.StatusName</td>
+                            <td>@group.FirstOrDefault()?.AuditDateTime</td>
 
                             <td class="text-center">
                                 <button class="btn btn-warning" @onclick="() => NavigateToDetailBarsak(group.Key, group.FirstOrDefault()?.NomorBA)">Detail</button>
