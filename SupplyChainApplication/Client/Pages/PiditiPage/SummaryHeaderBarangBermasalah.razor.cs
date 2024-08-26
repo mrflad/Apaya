@@ -36,7 +36,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private string message = "";
 
-        private string iDStatus = "2";
+        private string iDStatus = "0";
 
         private bool isApprovedPopupVisible = false;
         private string reasonnya;
@@ -120,7 +120,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             var paginatedData = sortedData
                 .Skip((currentPage - 1) * pageSize)
                 .Take(pageSize)
-                .GroupBy(x => x.Initial)
+                .GroupBy(x => x.NomorBA)
                 .OrderByDescending(group => group.Max(x => x.IdHeaderPicklist)); // Keep the sorting consistent within groups
 
             groupedFileResults = paginatedData;
@@ -132,9 +132,11 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
-        public void NavigateToDetailBarsak(string initial)
+        public void NavigateToDetailBarsak(string initial, string nomorBA)
         {
-            string tempurl = Base64Encode(loginService.activeUser.location.ToString() + ";" + initial);
+         
+
+            string tempurl = Base64Encode($"{loginService.activeUser.location};{initial};{nomorBA};");
             NavigationManager.NavigateTo($"/DetailSuggestBA/{tempurl}");
         }
         private static string Base64Encode(string plainText)

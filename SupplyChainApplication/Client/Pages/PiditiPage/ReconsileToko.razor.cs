@@ -18,6 +18,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         [Inject]
         private IJSRuntime JSRuntime { get; set; }
 
+        [Inject]
+        public NavigationManager NavigationManager { get; set; }
+
+
         [Parameter]
         public string ToSiteId { get; set; }
 
@@ -29,6 +33,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         [Parameter]
         public string NoKoli { get; set; }
+
+        
+
 
         private string reason; // Untuk menyimpan edited QTY
 
@@ -71,12 +78,25 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         public Dictionary<string, bool> EditStatus { get; set; } = new Dictionary<string, bool>();
         public Dictionary<int, string> ItemEditValues { get; set; } = new Dictionary<int, string>();
 
+        private string tempSortField { get; set; }
+        private string tempSortOrder { get; set; }
+
+        private string selectedSortField { get; set; }
+        private string selectedSortOrder { get; set; }
+        private string idstatusheader;
+
+
+
+
+
+
         protected override async Task OnInitializedAsync()
         {
             token = sessionStorage.GetItem<string>("token");
             isLoading = true;
 
             GetDataDO(Base64Decode(ToSiteId));
+            GetDataDO(Base64Decode(idstatusheader));
 
 
             var updateModelGetHeaderPicklistToko = new ReconciledTokoGet
@@ -137,6 +157,34 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             isLoading = false;
         }
 
+
+        
+
+
+
+        private static string Base64Encode(string plainText)
+        {
+            var plainTextBytes = System.Text.Encoding.UTF8.GetBytes(plainText);
+            return Convert.ToBase64String(plainTextBytes);
+        }
+
+        public async Task NavigateToDetailBarsak()
+        {
+            string tempurl = Base64Encode($"{loginService.activeUser.location};{Initial};{Initial};{idstatusheader}");
+
+            NavigationManager.NavigateTo($"/ReconsileToko/{tempurl}");
+            await OnInitializedAsync();
+        }
+
+        
+
+        public bool IsAnyItemValid()
+        {
+            return ReconciledTokoHeaders != null && ReconciledTokoHeaders.Any(item => item.IdStatusApproved == 3 || item.IdStatusApproved == 1);
+        }
+
+
+
         private void NextPage() => currentPage = currentPage < totalPages ? currentPage + 1 : currentPage;
         private void PrevPage() => currentPage = currentPage > 1 ? currentPage - 1 : currentPage;
         private bool CanNext => currentPage < totalPages;
@@ -168,7 +216,23 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         {
             isLoading = true; // Menambahkan ini untuk menampilkan progress bar
 
-            var result = await PiditiService.GetDataSugestBarangRusakToko(token, Convert.ToInt32(loginService.activeUser.location), Initial);
+
+            var suggestmodel = new DataByBarangRusakTokoSuggest
+            {
+                
+                Initial = Initial
+            };
+
+
+            QueryModel<DataByBarangRusakTokoSuggest> acong = new QueryModel<DataByBarangRusakTokoSuggest>();
+            acong = new QueryModel<DataByBarangRusakTokoSuggest>();
+            acong.Data = new DataByBarangRusakTokoSuggest();
+            acong.Data = suggestmodel;
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+            isLoading = true;
+            var result = await PiditiService.GetDataSugestBarangRusakToko(acong, token); ;
 
             if (result.isSuccess)
             {
@@ -281,10 +345,14 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 
             };
 
-            var queryData = new QueryModel<EditItemName>
-            {
-                Data = editItemData
-            };
+           
+
+
+            QueryModel<EditItemName> queryData = new QueryModel<EditItemName>();
+            queryData = new QueryModel<EditItemName>();
+            queryData.Data = new EditItemName();
+            queryData.Data = editItemData;
+            queryData.locationid = Convert.ToInt32(loginService.activeUser.location);
 
             // Dapatkan token dari sesi atau storage
 
@@ -579,6 +647,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
+        //public bool IsAnyItemValid()
+        //{
+        //    //return BarangRusak != null && BarangRusak.Any(item => item.IdStatus == 4);
+        //}
 
         private async Task PrepareAndSubmitData()
         {
@@ -748,6 +820,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
                 ToSiteId = tmpVal[0].ToString();
                 Initial = tmpVal[1].ToString();
+
+                idstatusheader = tmpVal[2].ToString();
 
             }
             catch (Exception ex)
@@ -951,11 +1025,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         }
 
-        private static string Base64Encode(string plainText)
-        {
-            var plainTextBytes = System.Text.Encoding.UTF8.GetBytes(plainText);
-            return Convert.ToBase64String(plainTextBytes);
-        }
+        
 
         //private async Task GetDataByWaveNumber()
         //{
@@ -1116,6 +1186,39 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
         }
 
+        private IEnumerable<ReconciledTokoHeader> SortedPagedFilteredData
+        {
+            get
+            {
+                return ApplySorting(FilteredData); // Mengganti PagedFilteredData dengan FilteredData
+            }
+        }
+
+        private IEnumerable<ReconciledTokoHeader> ApplySorting(IEnumerable<ReconciledTokoHeader> data)
+        {
+            if (string.IsNullOrEmpty(selectedSortField) || string.IsNullOrEmpty(selectedSortOrder))
+            {
+                return data; // Tidak ada pengurutan jika field atau order tidak dipilih
+            }
+
+            return selectedSortField switch
+            {
+                "ItemNo" => selectedSortOrder == "asc" ? data.OrderBy(item => item.ItemNo) : data.OrderByDescending(item => item.ItemNo),
+                "Different" => selectedSortOrder == "asc" ? data.OrderBy(item => item.Diferent) : data.OrderByDescending(item => item.Diferent),
+                _ => data
+            };
+        }
+
+
+        private void SortData()
+        {
+            // Update pilihan yang telah dipilih oleh user
+            selectedSortField = tempSortField;
+            selectedSortOrder = tempSortOrder;
+
+            // Memicu pembaruan UI dengan data yang diurutkan
+            StateHasChanged();
+        }
 
 
     }

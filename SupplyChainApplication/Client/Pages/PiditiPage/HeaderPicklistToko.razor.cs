@@ -88,7 +88,23 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
             if (FileResult != null && FileResult.Any())
             {
-                var totalPagesResult = await PiditiService.GetTotalPagesForPicklistToko(iDStatus, loginService.activeUser.location, pageSize, token);
+
+
+                var updateModelSearch = new GetHeaderPicklistTokoModel
+                {
+                    IdStatus = iDStatus,
+                    currentPage = currentPage.ToString(),
+                    pageSize = pageSize.ToString()
+                };
+
+                QueryModel<GetHeaderPicklistTokoModel> acongSearch = new QueryModel<GetHeaderPicklistTokoModel>
+                {
+                    Data = updateModelSearch,
+                    locationid = Convert.ToInt32(loginService.activeUser.location)
+                };
+
+                var totalPagesResult = await PiditiService.GetTotalPagesForPicklistToko(acongSearch, token);
+
                 if (totalPagesResult.isSuccess && totalPagesResult.Data != null && totalPagesResult.Data.Any())
                 {
                     totalnyass = totalPagesResult.Data.First(); // Ambil total halaman dari server jika tersedia
@@ -161,8 +177,27 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private async Task UpdateGroupedFileResultsForSearch()
         {
+
+            var updateModeltoko = new GetHeaderPicklistTokoModelSearch
+            {
+
+                IdStatus = iDStatus,
+                currentPage = currentPage.ToString(),
+                initial = SearchTerm,
+                pageSize = pageSize.ToString()
+            };
+
+            QueryModel<GetHeaderPicklistTokoModelSearch> acongsearchtoko = new QueryModel<GetHeaderPicklistTokoModelSearch>();
+            acongsearchtoko = new QueryModel<GetHeaderPicklistTokoModelSearch>();
+            acongsearchtoko.Data = new GetHeaderPicklistTokoModelSearch();
+            acongsearchtoko.Data = updateModeltoko;
+            acongsearchtoko.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+            // Lakukan pencarian berdasarkan model
+            var totalPagesResult = await PiditiService.GetTotalPagesForPicklistTokoSearch(acongsearchtoko, token);
+
             // Ambil total halaman untuk pencarian
-            var totalPagesResult = await PiditiService.GetTotalPagesForPicklistTokoSearch(iDStatus, loginService.activeUser.location, pageSize, SearchTerm, token);
+     
 
             if (totalPagesResult.isSuccess && totalPagesResult.Data != null && totalPagesResult.Data.Any())
             {
@@ -208,7 +243,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             if (result.isSuccess && result.Data != null)
             {
                 FileResult = result.Data
-                    .Where(item => item.IdStatus == 2 &&
+                    .Where(item => item.IdStatus == "2" &&
                                    (item.Initial?.Contains(SearchTerm) == true ||
                                     item.WaveNumber.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) ||
                                     item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true))
@@ -230,10 +265,13 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
-        public void NavigateToReconsileDC(string initial)
+        public void NavigateToReconsileDC(string initial, string IdStatus)
         {
-            string tempurl = Base64Encode(loginService.activeUser.location.ToString() + ";" + initial);
-            NavigationManager.NavigateTo($"/ReconsileToko/{tempurl}");
+           
+
+
+            string tempUrl = Base64Encode($"{loginService.activeUser.location};{initial};{IdStatus}");
+            NavigationManager.NavigateTo($"/ReconsileToko/{tempUrl}");
         }
 
         private static string Base64Encode(string plainText)

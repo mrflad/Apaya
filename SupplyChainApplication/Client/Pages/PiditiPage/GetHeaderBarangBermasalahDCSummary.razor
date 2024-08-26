@@ -54,7 +54,7 @@ else
 						    <td hidden>@group.FirstOrDefault()?.IdStatus</td>
 						    <td>@group.FirstOrDefault()?.StatusName</td>
                             <td class="text-center">
-                                <button class="btn btn-warning" @onclick="() => NavigateToDetailBarsak(group.Key, group.FirstOrDefault()?.NomorBA, group.FirstOrDefault()?.ToSiteId)">Detail</button>
+                                <button class="btn btn-warning" @onclick="() => NavigateToDetailBarsak(group.Key, group.FirstOrDefault()?.NomorBA, group.FirstOrDefault()?.ToSiteId, group.FirstOrDefault()?.IdStatus)">Detail</button>
                                 @* <button class="btn btn-primary" @onclick="() => DownloadInitialQRCode(group.FirstOrDefault()?.IdHeaderPicklist ?? 0)">Print Initial</button> *@
                             </td>
                         </tr>

@@ -68,6 +68,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private List<NoKoliData> getDataByNoKoli = new List<NoKoliData>();
         private List<AddOn> getDataByBarcode = new List<AddOn>();
 
+        private bool isBarcodeReadOnly = false;
 
         private bool IsCheckboxChecked
         {
@@ -91,39 +92,79 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         }
 
 
-
-
-        private void HandleChangeBarcode(ChangeEventArgs e, AddOn itembarcode)
+        private void HandleChangeAddOn(ChangeEventArgs e, AddOn itembarcode)
         {
             itembarcode.Keterangan = e.Value.ToString();
             itembarcode.ShowInput = itembarcode.Keterangan == "barangcacat" || itembarcode.Keterangan == "barangKurang";
         }
 
+
+
+
+
         private async Task HandleInput(ChangeEventArgs e)
         {
             Barcode = e.Value.ToString();
-            await RefreshItemDetails();
-        }
 
-        private async Task HandleInputBarcode(ChangeEventArgs e)
-        {
-            Barcode = e.Value.ToString();
-            await RefreshBarcode();
-        }
+            if (!string.IsNullOrWhiteSpace(Barcode))
+            {
+                isBarcodeReadOnly = true;
+            }
 
-
-        private async Task HandleInputNoKoli(ChangeEventArgs e)
-        {
-            NoKoli = e.Value.ToString();
-            await RefreshNoKoli();
+            if (Barcode.Length >= 11 && Barcode.Length <= 13)
+            {
+                await RefreshItemDetails();
+            }
+            else
+            {
+                errorMessage = "Jumlah Karakter Tidak Valid";
+            }
         }
 
         private void ClearBarcode()
         {
             Barcode = string.Empty;
             errorMessage = string.Empty;
+            isBarcodeReadOnly = false;
         }
 
+        private async Task HandleInputBarcode(ChangeEventArgs e)
+        {
+            Barcode = e.Value.ToString();
+
+            if (!string.IsNullOrWhiteSpace(Barcode))
+            {
+                isBarcodeReadOnly = true;
+            }
+
+            if (Barcode.Length >= 11 && Barcode.Length <= 13)
+            {
+                await RefreshBarcode();
+            }
+            else
+            {
+                errorMessage = "Jumlah Karakter Tidak Valid";
+            }
+           
+        }
+
+
+        private async Task HandleInputNoKoli(ChangeEventArgs e)
+        {
+            NoKoli = e.Value.ToString();
+            if (NoKoli.Length >= 20 && NoKoli.Length <= 25)
+            {
+                await RefreshNoKoli();
+            }
+            else
+            {
+                errorMessage = "Jumlah Karakter Tidak Valid ";
+            }
+
+            
+        }
+
+       
         private void DeleteItem(ItemDetailsToko item)
         {
             if (item != null)
@@ -314,28 +355,95 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             StateHasChanged();
         }
 
+        //private async Task RefreshBarcode()
+        //{
+        //    if (!string.IsNullOrWhiteSpace(Barcode))
+        //    {
+        //        var result = await PiditiService.GetDataByBarcode(token, Barcode);
+        //        if (result.isSuccess && result.Data != null)
+        //        {
+        //            // Hanya menambahkan data baru tanpa memeriksa duplikat
+        //            getDataByBarcode.AddRange(result.Data);
+        //            Barcode = string.Empty;
+        //        }
+        //        else
+        //        {
+        //            errorMessage = "Data tidak ditemukan";
+        //        }
+        //    }
+        //    else
+        //    {
+        //        errorMessage = "Barcode tidak valid.";
+        //    }
+        //    StateHasChanged();
+        //}
+
+
+
+
+
         private async Task RefreshBarcode()
         {
+            processedItemNos.Clear();
+
             if (!string.IsNullOrWhiteSpace(Barcode))
             {
-                var result = await PiditiService.GetDataByBarcode(token, Barcode);
-                if (result.isSuccess && result.Data != null)
+                if (long.TryParse(Barcode, out long barcodeValue))
                 {
-                    // Hanya menambahkan data baru tanpa memeriksa duplikat
-                    getDataByBarcode.AddRange(result.Data);
-                    Barcode = string.Empty;
+                    var barcodescan = new AddOnModelInsert
+                    {
+                        Barcodes = Barcode
+                    };
+
+                    QueryModel<AddOnModelInsert> acong = new QueryModel<AddOnModelInsert>
+                    {
+                        Data = barcodescan,
+                        locationid = Convert.ToInt32(loginService.activeUser.location)
+                    };
+
+                    var result = await PiditiService.GetDataByBarcode(acong, token);
+
+                    if (result.isSuccess && result.Data != null && result.Data.Any())
+                    {
+                        Barcode = string.Empty;
+                        message = string.Empty;
+                        foreach (var item in result.Data)
+                        {
+                            if (!processedItemNoBarcode.Contains(item.ItemNo))
+                            {
+                                var newItem = new AddOn()
+                                {
+                                    ItemNo = item.ItemNo,
+                                    Description = item.Description,
+                                    Qty = item.Qty,
+                                    Initial = item.Initial,
+                                    Keterangan = "barangnormal", // Set Keterangan to "barangnormal"
+                                    Remark = "keteranganLottable"
+                                };
+
+                                getDataByBarcode.Insert(0, newItem);
+                                processedItemNoBarcode.Add(item.ItemNo);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        errorMessage = "Data tidak ditemukan. ";
+                    }
                 }
                 else
                 {
-                    errorMessage = "Data tidak ditemukan";
+                    errorMessage = "Barcode tidak valid.";
                 }
             }
             else
             {
-                errorMessage = "Barcode tidak valid.";
+                errorMessage = "Barcode atau Initial tidak valid.";
             }
             StateHasChanged();
         }
+
+
 
 
 
@@ -466,7 +574,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     Description = itemsbarcode.Description,
                     Lottable2 = itemsbarcode.Lottable2,
                     TotalQty = Convert.ToDecimal(itemsbarcode.Qty),
-                    UOM = "",
+                    UOM = itemsbarcode.UOM,
                     TanggalKadaluarsa = itemsbarcode.TanggalKadaluarsa,
                     Keterangan = itemsbarcode.Keterangan,
                     Remark = string.IsNullOrEmpty(itemsbarcode.Remark) ? "" : itemsbarcode.Remark,
@@ -498,7 +606,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     ItemNo = itemsbarcode.ItemNo,
                     Description = itemsbarcode.Description,
                     Lottable2 = itemsbarcode.Lottable2,
-                    TotalQty = Convert.ToDecimal(itemsbarcode.Qty)
+                    TotalQty = Convert.ToDecimal(itemsbarcode.Qty),
+                    UOM = itemsbarcode.UOM
                 };
 
                 detailsTampungan.Add(detailItemTampungannya);
@@ -608,5 +717,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 Barcode = string.Empty;
             }
         }
+
+
     }
 }

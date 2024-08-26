@@ -10,7 +10,7 @@ namespace SupplyChainApplication.Shared.MainModel.Piditi
     {
 
         public int IdHeaderSuggestBarangRusak { get; set; }
-        public int IdDetailSuggestBarangRusak { get; set; }
+        public string IdDetailSuggestBarangRusak { get; set; }
         public string Initial { get; set; }
         public string NomorBA { get; set; }
         public Int32 WaveNumber { get; set; }

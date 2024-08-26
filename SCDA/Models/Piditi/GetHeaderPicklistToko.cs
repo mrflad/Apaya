@@ -3,7 +3,7 @@
     public class GetHeaderPicklistToko
     {
         public int IdHeaderPicklist { get; set; }
-        public int IdStatus { get; set; }
+        public string IdStatus { get; set; }
         public decimal WaveNumber { get; set; }
         public decimal ToSiteId { get; set; }
         public string ToSiteName { get; set; }

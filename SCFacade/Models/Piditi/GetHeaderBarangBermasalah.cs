@@ -3,8 +3,8 @@
     public class GetHeaderBarangBermasalah
     {
         public int IdHeaderPicklist { get; set; }
-        public int IdStatus { get; set; }
-        public decimal WaveNumber { get; set; }
+        public string IdStatus { get; set; }
+        public string WaveNumber { get; set; }
         public string ToSiteId { get; set; }
         public string ToSiteName { get; set; }
         public string StatusName { get; set; }

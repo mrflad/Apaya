@@ -52,7 +52,28 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 token = sessionStorage.GetItem<string>("token");
 
                 GetDataDO(Base64Decode(DepartureSite));
-                var result = await PiditiService.GetDetailSuggestBarangRusak(token, DepartureSite, Initial);
+                GetDataDO(Base64Decode(NomorBANYA));
+
+
+
+                var suggestDetailmodel = new DataSuggestBA
+                {
+
+                    NomorBA = NomorBANYA
+                };
+
+
+                QueryModel<DataSuggestBA> acong = new QueryModel<DataSuggestBA>();
+                acong = new QueryModel<DataSuggestBA>();
+                acong.Data = new DataSuggestBA();
+                acong.Data = suggestDetailmodel;
+                acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+                isLoading = true;
+                var result = await PiditiService.GetDetailSuggestBarangRusak(acong, token); ;
+
+               
                 if (result.isSuccess)
                 {
                     BarangRusak = result.Data.Select(x => new ADetailSuggestBarangRusak()
@@ -97,7 +118,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         }
         private async Task GetDetailSuggestBarangRusakDownload()
         {
-            var result = await PiditiService.GetDetailSuggestBarangRusakDownload(token, Convert.ToInt32(loginService.activeUser.location), Initial);
+            var result = await PiditiService.GetDetailSuggestBarangRusakDownload(token, Convert.ToInt32(loginService.activeUser.location), NomorBANYA);
             if (result.isSuccess && result.Data != null)
             {
                 using (var stream = new MemoryStream(result.Data))
@@ -239,6 +260,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
                 DepartureSite = tmpVal[0].ToString();
                 Initial = tmpVal[1].ToString();
+                NomorBANYA = tmpVal[2].ToString();
 
             }
             catch (Exception ex)

@@ -4,7 +4,7 @@
     {
 
         public string ToSiteId { get; set; }
-        public string Initial { get; set; }
+        public string NomorBA { get; set; }
 
 
     }

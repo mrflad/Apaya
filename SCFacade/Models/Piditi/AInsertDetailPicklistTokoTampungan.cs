@@ -7,6 +7,7 @@
         public string Lottable2 { get; set; }
         public decimal TotalQty { get; set; }
 
+        public string UOM {  get; set; }
 
     }
 }

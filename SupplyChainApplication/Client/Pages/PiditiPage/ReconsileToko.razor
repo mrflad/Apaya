@@ -178,12 +178,12 @@
 </style>
 
 <div class="reconsile-page">
-    <div class="header-section">
-        <h5>
-            Hasil Reconsile Checker
-            <Icon Type="reload" Theme="outline" OnClick="OnInitializedAsync" />
-        </h5>
+    <div class="reconsile-header">
+        <h6>Hasil Reconsile Checker</h6>
+        <Icon Type="reload" Theme="outline" OnClick="NavigateToDetailBarsak" />
     </div>
+
+    
 
     <div class="flex-container">
         <div class="flex-item col-md-3 notes info-title">
@@ -229,6 +229,34 @@
         <button class="btn btn-warning" @onclick="ShowBarangRusak">Sugest Barang Bermasalah</button>
     </div>
 
+
+
+
+       <div class="buttons-container">
+        <div class="container">
+            <div class="row">
+        <div class="col">
+            <select @bind="tempSortField" class="form-select">
+                <option value="">-- Select Field --</option>
+                <option value="ItemNo">Item No</option>
+                <option value="Different">Different</option>
+            </select>
+        </div>
+        <div class="col">
+            <select @bind="tempSortOrder" class="form-select">
+                <option value="">-- Select Order --</option>
+                <option value="asc">ASC</option>
+                <option value="desc">DESC</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <button class="btn btn-primary" @onclick="SortData">Sort</button>
+        </div>
+    </div>
+   </div>
+   </div>
+
+
     <div class="row search-input">
         <div class="col-md-4 ms-auto">
             <input type="text" class="form-control" placeholder="Search..." @bind="SearchTerms" @bind:event="oninput" />
@@ -264,7 +292,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var item in PagedFilteredData)
+                    @foreach (var item in SortedPagedFilteredData)
                     {
                         <tr style="@GetRowStyle(item)">
                             <td>
@@ -279,7 +307,7 @@
                                 @if (EditStatus.ContainsKey(item.IdDetailPicklist.ToString()) && EditStatus[item.IdDetailPicklist.ToString()])
                                 {
                                     <input type="text" class="form-control" value="@ItemEditValues.GetValueOrDefault(item.IdDetailPicklist, string.Empty)"
-                                           @oninput="@(e => HandleInputChange(item.IdDetailPicklist, e.Value.ToString()))" placeholder="Masukan Shipment ID" />
+                                    @oninput="@(e => HandleInputChange(item.IdDetailPicklist, e.Value.ToString()))" placeholder="Masukan Shipment ID" />
                                     <button @onclick="() => SaveEdit(item.IdDetailPicklist.ToString())" class="btn btn-success">Save</button>
                                     <button @onclick="() => CancelEdit(item.IdDetailPicklist.ToString())" class="btn btn-secondary">Cancel</button>
                                 }
@@ -326,11 +354,7 @@
             </table>
         </div>
 
-        <div class="pagination">
-            <button class="btn btn-secondary" @onclick="PrevPage" disabled="@(!CanPrev)">Previous</button>
-            <span>Page @currentPage of @totalPages</span>
-            <button class="btn btn-secondary" @onclick="NextPage" disabled="@(!CanNext)">Next</button>
-        </div>
+       
 
         @if (isHistoryRejectPopupVisible)
         {
@@ -634,14 +658,12 @@
                                         </tbody>
                                     </table>
                                     <div class="col text-end">
-                                        @if (ReconciledTokoHeaders.Any(item => item.IdStatusApproved == 1))
-                                        {
-                                            <button class="btn btn-primary mt-2" @onclick="PrepareAndSubmitData">Approved</button>
-                                        }
-                                        else if (ReconciledTokoHeaders.Any(item => item.IdStatusApproved == 4))
-                                        {
-                                            <button class="btn btn-primary mt-2" @onclick="PrepareAndSubmitData">Approved</button>
-                                        }
+
+
+
+
+                                        <button class="btn btn-primary mt-2" @onclick="PrepareAndSubmitData" disabled="@(IsAnyItemValid() == false)">Approved</button>
+                                        
                                     </div>
                                 }
                                 else

@@ -73,7 +73,7 @@ else
                             <td>@group.FirstOrDefault()?.StatusName</td>
 
                             <td class="text-center">
-                                <button class="btn btn-warning" @onclick="() => NavigateToDetailBarsak(group.Key)">Detail</button>
+                                <button class="btn btn-warning" @onclick="() => NavigateToDetailBarsak(group.Key, group.FirstOrDefault()?.NomorBA)">Detail</button>
                                 @* <button class="btn btn-primary" @onclick="() => DownloadInitialQRCode(group.FirstOrDefault()?.IdHeaderPicklist ?? 0)">Print Initial</button> *@
                             </td>
                         </tr>
