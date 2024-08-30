@@ -2587,10 +2587,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
         }
 
-        private void NextPage() => currentPage = currentPage < totalPages ? currentPage + 1 : currentPage;
-        private void PrevPage() => currentPage = currentPage > 1 ? currentPage - 1 : currentPage;
-        private bool CanNext => currentPage < totalPages;
-        private bool CanPrev => currentPage > 1;
+      
 
         private IEnumerable<ADetailSuggestBarangRusak> FilteredData => BarangRusak?
             .Where(item =>
@@ -2598,9 +2595,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 || item.ItemNo?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true
                 || item.Description?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true);
 
-        private IEnumerable<ADetailSuggestBarangRusak> PagedFilteredData => FilteredData
-            .Skip((currentPage - 1) * pageSize)
-            .Take(pageSize);
+        private IEnumerable<ADetailSuggestBarangRusak> PagedFilteredData => FilteredData;
 
         public async Task ResultSentTR()
         {

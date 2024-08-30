@@ -291,10 +291,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
-        private void NextPage() => currentPage = currentPage < totalPages ? currentPage + 1 : currentPage;
-        private void PrevPage() => currentPage = currentPage > 1 ? currentPage - 1 : currentPage;
-        private bool CanNext => currentPage < totalPages;
-        private bool CanPrev => currentPage > 1;
+       
 
         private IEnumerable<ADetailSuggestBarangRusak> FilteredData => BarangRusak?
    .Where(item =>
@@ -302,9 +299,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
        || item.ItemNo?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true
        || item.Description?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true);
 
-        private IEnumerable<ADetailSuggestBarangRusak> PagedFilteredData => FilteredData
-            .Skip((currentPage - 1) * pageSize)
-            .Take(pageSize);
+        private IEnumerable<ADetailSuggestBarangRusak> PagedFilteredData => FilteredData;
+
 
 
 
@@ -347,7 +343,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         public async Task ResultSentTR()
         {
             isLoading = true;
-
+            bool isDataFound = false;
             try
             {
                 token = sessionStorage.GetItem<string>("token");
@@ -369,7 +365,16 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 {
                     TrackingUser = result.Data ?? new List<GetDetailTrackingUserModel>();
                     SentTR = true;
+
+                    isDataFound = true;
+
                     StateHasChanged(); // Pastikan UI terupdate
+                } 
+                
+                if(result.Data == null)
+                {
+                    isDataNotFoundVisible = true;
+                    isDataFound = false;
                 }
             }
             catch (Exception ex)
@@ -381,5 +386,6 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 isLoading = false;
             }
         }
+
     }
 }

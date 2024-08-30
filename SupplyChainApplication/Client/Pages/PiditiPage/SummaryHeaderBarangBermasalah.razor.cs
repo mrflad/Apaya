@@ -131,15 +131,14 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                                 item.WaveNumber.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) ||
                                 item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true));
 
-            // Sort by descending order to get newest data first
-            var sortedData = filteredData.OrderByDescending(x => x.IdHeaderPicklist);
+            // Sort by descending order of AuditDateTime to get newest data first
+            var sortedData = filteredData.OrderByDescending(x => x.AuditDateTime);
 
             // Paginate the sorted data
             var paginatedData = sortedData
                 .Skip((currentPage - 1) * pageSize)
                 .Take(pageSize)
-                .GroupBy(x => x.NomorBA)
-                .OrderByDescending(group => group.Max(x => x.IdHeaderPicklist)); // Keep the sorting consistent within groups
+                .GroupBy(x => x.NomorBA);
 
             groupedFileResults = paginatedData;
 
@@ -147,6 +146,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             totalItems = filteredData.Count();
             totalPages = (int)Math.Ceiling((decimal)totalItems / pageSize);
         }
+
 
 
 
