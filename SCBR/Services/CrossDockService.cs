@@ -1,6 +1,8 @@
 ﻿using QRCoder;
 using System.Drawing.Imaging;
 using System.Drawing;
+using ClosedXML.Excel;
+using SCBR.Models.CrossDock;
 
 namespace SCBR.Services
 {
@@ -78,5 +80,68 @@ namespace SCBR.Services
 
 
         }
+
+        public byte[] ExportDataCrossDock(List<CrossDockDownloadData> data)
+        {
+            byte[]? result = null;
+            int row = 1;
+            try
+            {
+                using (XLWorkbook wb = new XLWorkbook())
+                {
+                    var worksheet = wb.Worksheets.Add("CrossDock Data");
+
+                    worksheet.Cell(row, 1).Value = "Id Code";
+                    worksheet.Cell(row, 2).Value = "VendorName";
+                    worksheet.Cell(row, 3).Value = "FromSiteName";
+                    worksheet.Cell(row, 4).Value = "ToSiteName";
+                    worksheet.Cell(row, 5).Value = "NoLMVendor";
+                    worksheet.Cell(row, 6).Value = "TotalKoli";
+                    worksheet.Cell(row, 7).Value = "TotalDocument";
+                    worksheet.Cell(row, 8).Value = "CreateDate";
+                    worksheet.Cell(row, 9).Value = "FromSiteNameTransit";
+                    worksheet.Cell(row, 10).Value = "ToSiteNameTransit";
+                    worksheet.Cell(row, 11).Value = "NoLM";
+                    worksheet.Cell(row, 12).Value = "Status";
+                    worksheet.Cell(row, 13).Value = "ProcessSent";
+                    worksheet.Cell(row, 14).Value = "EndStatus";
+
+                    foreach (var item in data)
+                    {
+                        row++;
+                        worksheet.Cell(row, 1).Value = item.IdCode;
+                        worksheet.Cell(row, 2).Value = item.VendorName;
+                        worksheet.Cell(row, 3).Value = item.FromSiteName;
+                        worksheet.Cell(row, 4).Value = item.ToSiteName;
+                        worksheet.Cell(row, 5).Value = item.NoLMVendor;
+                        worksheet.Cell(row, 6).Value = item.TotalKoli;
+                        worksheet.Cell(row, 7).Value = item.TotalDocument;
+                        worksheet.Cell(row, 8).Value = (item.CreateDate != DateTime.MinValue) ? Convert.ToDateTime(item.CreateDate) : "";
+                        worksheet.Cell(row, 9).Value = item.FromSiteNameTransit;
+                        worksheet.Cell(row, 10).Value = item.ToSiteNameTransit;
+                        worksheet.Cell(row, 11).Value = item.NoLM;
+                        worksheet.Cell(row, 12).Value = item.Status;
+                        worksheet.Cell(row, 13).Value = (item.ProcessSent != DateTime.MinValue) ? Convert.ToDateTime(item.ProcessSent) : "";
+                        worksheet.Cell(row, 14).Value = item.EndStatus;
+                    }
+
+                    worksheet.Columns().AdjustToContents();
+
+                    using (MemoryStream stream = new MemoryStream())
+                    {
+                        wb.SaveAs(stream);
+                        stream.Position = 0;
+                        result = stream.ToArray();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+                throw;
+            }
+            return result;
+        }
+
     }
 }

@@ -6,6 +6,8 @@ using SupplyChainApplication.Shared.DbModel;
 using SupplyChainApplication.Shared.MainModel.Login;
 using SupplyChainApplication.Shared.MainModel.CrossDock;
 using SupplyChainApplication.Client.Services.CrossDock;
+using SupplyChainApplication.Client.Services.PurchaseImportServices;
+using DocumentFormat.OpenXml.Wordprocessing;
 
 namespace SupplyChainApplication.Client.Pages.CrossDock
 {
@@ -55,6 +57,7 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
         {
             isLoading = true;
             await GetPriv();
+            _jsModule = await iJSRuntime.InvokeAsync<IJSObjectReference>("import", "./Pages/CrossDock/SummaryCrossDock.razor.js");
             fuelStockPageActive = 1;
             await GetCrossDockHeaderTotalRow("");
             await LoadData(fuelStockPageActive, "");
@@ -418,6 +421,38 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
                 return false;
 
             return true;
+        }
+
+        private async Task DownloadAsync()
+        {
+            isLoading = true;
+            try
+            {
+                QueryModel<CrossDockHeaderData> CrossDockHeaderData = new QueryModel<CrossDockHeaderData>();
+                CrossDockHeaderData.Data = new CrossDockHeaderData();
+                CrossDockHeaderData.Data.CrossDockHeader.FromSiteId = loginService.activeUser.location;
+
+                var data = await CrossDockServices.GetCrossDockData(loginService.activeUser.token, CrossDockHeaderData);
+                if (data.Data != null)
+                {
+                    var contentType = new MemoryStream(data.Data);
+                    using var streamRef = new DotNetStreamReference(stream: contentType);
+                    string filename = "CrossDockData" + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".xlsx";
+
+                    await _jsModule.InvokeVoidAsync("exportStream", filename, streamRef);
+                }
+                else
+                {
+                    alertMessage = data.ErrorMessage.ToString();
+
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.ToString();
+            }
+            isLoading = false;
+            StateHasChanged();
         }
     }
 }

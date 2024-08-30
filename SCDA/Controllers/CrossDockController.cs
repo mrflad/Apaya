@@ -1804,6 +1804,70 @@ namespace SCDA.Controllers
             return actionResult;
         }
 
+        [HttpPost("GetCrossDockData")]
+        public async Task<IActionResult> GetCrossDockData(QueryModel<CrossDockHeaderData> data)
+        {
+            ResultModel<List<CrossDockDownloadData>> res = new ResultModel<List<CrossDockDownloadData>>();
+            DataTable HeaderData = new DataTable();
+            IActionResult actionResult = null;
+            List<CrossDockDownloadData> Data = new List<CrossDockDownloadData>();
+
+            try
+            {
+                HeaderData = CrossDockService.GetCrossDockData(_conString, data.Data);
+                if (HeaderData.Rows.Count > 0)
+                {
+                    foreach (DataRow dt in HeaderData.Rows)
+                    {
+                        CrossDockDownloadData tmp = new CrossDockDownloadData();
+                        tmp.IdCode = dt["IdCode"].ToString();
+                        tmp.VendorName = dt["VendorName"].ToString();
+                        tmp.FromSiteName = dt["FromSiteName"].ToString();
+                        tmp.ToSiteName = dt["ToSiteName"].ToString();
+                        tmp.NoLMVendor = (dt["NoLMVendor"] != DBNull.Value) ? dt["NoLMVendor"].ToString() : string.Empty;
+                        tmp.TotalKoli = (dt["TotalKoli"] != DBNull.Value) ? Convert.ToInt32(dt["TotalKoli"].ToString()) : 0;
+                        tmp.TotalDocument = (dt["TotalDocument"] != DBNull.Value) ? Convert.ToInt32(dt["TotalDocument"].ToString()) : 0;
+                        tmp.CreateDate = (dt["CreateDate"] != DBNull.Value) ? Convert.ToDateTime(dt["CreateDate"].ToString()) : DateTime.MinValue;
+                        tmp.FromSiteNameTransit = dt["FromSiteNameTransit"].ToString();
+                        tmp.ToSiteNameTransit = dt["ToSiteNameTransit"].ToString();
+                        tmp.NoLM = dt["NoLM"].ToString();
+                        tmp.Status = dt["Status"].ToString();
+                        tmp.ProcessSent = (dt["ProcessSent"] != DBNull.Value) ? Convert.ToDateTime(dt["ProcessSent"].ToString()) : DateTime.MinValue;
+                        tmp.EndStatus = dt["EndStatus"].ToString();
+
+                        Data.Add(tmp);
+
+                    }
+
+                    res.Data = Data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = true;
+                    res.ErrorCode = "01";
+                    res.ErrorMessage = "Fetch Empty";
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
 
         #endregion
 
