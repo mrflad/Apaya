@@ -1644,9 +1644,11 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                             {
                                 Id = Guid.NewGuid(),
                                 DocumentNo = string.Empty,
-                                Store = storenya ?? string.Empty,
+                                Store = /*storenya ?? string.Empty,*/
+                                loginService.activeUser?.location ?? string.Empty,
                                 SourceId = 6,
-                                SourceofSupplied = loginService.activeUser?.location ?? string.Empty,
+                                SourceofSupplied = /*loginService.activeUser?.location ?? string.Empty,*/
+                                storenya ?? string.Empty,
                                 CategoryCode = item.ItemNo.Substring(0, 2),
                                 ExternalDocumentNo = noBANyas,
                                 IsXDock = false,
@@ -1793,9 +1795,11 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                             {
                                 Id = Guid.NewGuid(),
                                 DocumentNo = string.Empty,
-                                Store = loginService.activeUser?.location ?? string.Empty,
+                                Store = /*loginService.activeUser?.location ?? string.Empty,*/
+                                storenya ?? string.Empty,
                                 SourceId = 6,
-                                SourceofSupplied = storenya ?? string.Empty,
+                                SourceofSupplied = /*storenya ?? string.Empty,*/
+                                loginService.activeUser?.location ?? string.Empty,
                                 CategoryCode = item.ItemNo.Substring(0, 2),
                                 ExternalDocumentNo = noBANyas,
                                 IsXDock = false,
