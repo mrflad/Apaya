@@ -76,7 +76,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             if (data.Data != null)
             {
                 FileResult = data.Data;
-                await LoadAndDisplayData();
+                //await LoadAndDisplayData();
             }
             StateHasChanged();
         }
