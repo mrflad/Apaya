@@ -207,7 +207,7 @@ namespace SCBR.Services
                     worksheet.Cell(row, 1).Value = "Nama";
                     worksheet.Cell(row, 2).Value = head.Data.Email.ToString();
                     row++;
-                    worksheet.Cell(row, 1).Value = "DC";
+                    worksheet.Cell(row, 1).Value = "MD";
                     worksheet.Cell(row, 2).Value = head.Data.EmailTo.ToString();
                     row++;
                     worksheet.Cell(row, 1).Value = "Tanggal";

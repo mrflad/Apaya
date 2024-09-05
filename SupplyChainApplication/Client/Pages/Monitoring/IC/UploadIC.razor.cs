@@ -279,7 +279,7 @@ namespace SupplyChainApplication.Client.Pages.Monitoring.IC
                                     }
                                     detailList.Add(Detail);
                                 }
-                                else if (tmpVal == 1000)
+                                else if (tmpVal == 1200)
                                 {
                                     break;
                                 }
@@ -302,7 +302,7 @@ namespace SupplyChainApplication.Client.Pages.Monitoring.IC
             {
                 alertMessage = "File type not allowed, please using Excel file";
             }
-            else if (file.Size > 50000)
+            else if (file.Size > 2097152)
             {
                 alertMessage = "Maximal size 5mb";
             }
