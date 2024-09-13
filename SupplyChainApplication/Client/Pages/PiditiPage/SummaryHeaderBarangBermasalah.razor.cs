@@ -19,142 +19,288 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         [Inject]
         public IJSRuntime JSRuntime { get; set; }
 
-        public List<GetHeaderBarangBermasalah> FileResult { get; set; }
-
+        public List<GetHeaderBarangBermasalah> FileResult { get; set; } = new List<GetHeaderBarangBermasalah>();
+        private bool isAdvancedFilterActive { get; set; } = false;
 
         private bool showMessageModal = false;
 
-        private bool isRejectPopupVisible = false;
+      
 
-        public IEnumerable<IGrouping<string, GetHeaderBarangBermasalah>> groupedFileResults;
+        
         private bool isLoading = true;
-        public string SearchTerm { get; set; } = "";
+ 
 
-        private List<int> selectedIds = new List<int>();
-
-        private GetHeaderBarangBermasalah currentItemForApproved;
+ 
 
         private string message = "";
 
         private string iDStatus = "0";
 
-        private bool isApprovedPopupVisible = false;
-        private string reasonnya;
 
-        private List<HistoryInitialWithStatus> historyData;
-        private bool isHistoryPopupVisible = false;
         public string token;
-        private List<GetHeaderBarangBermasalah> selectedItems = new List<GetHeaderBarangBermasalah>();
-        private int currentPage = 1;
-        private int pageSize = 10;
-        private int _totalItems;
-        private int _totalPages;
+
+
+        private int fuelStockPageActive = 0;
+        private int? fuelStockNumberofPages = 0;
+
+        private string advanceFilterOperandi = "AND";
+        private int fundReturnPageActive = 0;
+        private List<fundReturnFilterValue> advanceFilter = new();
+        IJSObjectReference _jsModule;
+
 
         public DateTime StartDate { get; set; } = DateTime.Today.AddMonths(-1);
         public DateTime EndDate { get; set; } = DateTime.Today;
         public string NomorBa { get; set; }
         public string IdStatusnya = "2";
 
+        private List<ADetailRejectBarangRusak> historyReject;
+        private bool isHistoryRejectPopupVisible = false;
+
+        private class fundReturnFilterValue
+        {
+            public string type { get; set; } = string.Empty;
+            public string value { get; set; } = string.Empty;
+        }
 
         protected override async Task OnInitializedAsync()
         {
             token = sessionStorage.GetItem<string>("token");
             isLoading = true;
             string tempurl = Base64Encode(iDStatus);
+            fuelStockPageActive = 1;
+            await LoadData(fuelStockPageActive, "");
 
-
-
-            var updateModel = new GetHeaderBarangBermasalahTokoModel
-            {
-               
-                IdStatus = iDStatus
-               
-            };
-
-            QueryModel<GetHeaderBarangBermasalahTokoModel> acongbarsaktokonya = new QueryModel<GetHeaderBarangBermasalahTokoModel>
-            {
-                Data = updateModel,
-                locationid = Convert.ToInt32(loginService.activeUser.location)
-            };
-
-            var result = await PiditiService.GetHeaderBarangBermasalah(acongbarsaktokonya, token);
-
-           
-            if (result.isSuccess)
-            {
-                FileResult = result.Data;
-
-                UpdateGroupedFileResults();
-            }
             isLoading = false;
+
         }
 
-        private void NextPage()
+        private async Task LoadData(int PageNumber, string filter)
         {
-            if (CanNext)
+            FileResult.Clear();
+
+
+            QueryModel<SummaryHeaderBarangBermasalahData> updateModel = new QueryModel<SummaryHeaderBarangBermasalahData>();
+            updateModel.Data = new SummaryHeaderBarangBermasalahData();
+            updateModel.Data.GetHeaderBarangBermasalahDC.DepartureSite = loginService.activeUser.location;
+            updateModel.Data.GetHeaderBarangBermasalahDC.IdStatus = "0";
+            updateModel.Data.PageNumber = PageNumber;
+            updateModel.Data.Condition = filter;
+
+            var data = await PiditiService.GetHeaderBarangBermasalah(loginService.activeUser.token, updateModel);
+            if (data.Data != null)
             {
-                currentPage++;
-                UpdateGroupedFileResults();
+                FileResult = data.Data;
+            }
+            StateHasChanged();
+        }
+
+
+
+        private async Task resetFundReturnFilter()
+        {
+            try
+            {
+                isLoading = true;
+                //fundReturnFilterActive = false;
+                isAdvancedFilterActive = false;
+                fundReturnPageActive = 1;
+                QueryModel<string> param = new();
+
+                await GetCrossDockHeaderTotalRow("");
+                await LoadData(1, "");
+
+                isLoading = false;
+                advanceFilter.Clear();
+                advanceFilter.Add(new());
+                StateHasChanged();
+            }
+            catch (Exception ex)
+            {
+                isLoading = false;
+                StateHasChanged();
+                await _jsModule.InvokeVoidAsync("showAlert", $"Error : {ex.Message} from {ex.Source} {ex.InnerException} !");
             }
         }
 
-        private void PrevPage()
+
+        private async Task GetCrossDockHeaderTotalRow(string filter)
         {
-            if (CanPrev)
+            try
             {
-                currentPage--;
-                UpdateGroupedFileResults();
+                QueryModel<SummaryHeaderBarangBermasalahData> updateModel = new QueryModel<SummaryHeaderBarangBermasalahData>();
+                updateModel.Data = new SummaryHeaderBarangBermasalahData();
+                updateModel.Data.GetHeaderBarangBermasalahDC.DepartureSite = loginService.activeUser.location;
+                updateModel.Data.GetHeaderBarangBermasalahDC.IdStatus = "0";
+                updateModel.Data.Condition = filter;
+
+                var restRow = await PiditiService.GetTotalPagesForHeaderSuggestBarsakToko(token, updateModel);
+                fuelStockNumberofPages = restRow.Data;
+            }
+            catch (Exception ex)
+            {
+                ex.ToString();
+            }
+            StateHasChanged();
+        }
+
+
+
+        private async Task GetPage(int page)
+        {
+
+            fundReturnPageActive = page;
+
+            isLoading = true;
+            string getFundReturnDocumentParam = string.Empty;
+
+            if (isAdvancedFilterActive)
+            {
+                string compileCond = "WHERE ";
+
+                foreach (var fil in advanceFilter)
+                {
+                    if (fil.type.Equals("Initial"))
+                    {
+                        compileCond += $"hp.Initial LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                    }
+                    else if (fil.type.Equals("NomorBA"))
+                    {
+                        compileCond += $"hp.NomorBA LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                    }
+
+                }
+
+                compileCond = compileCond.Substring(0, compileCond.Length - (advanceFilterOperandi.Length + 2));
+                //compileCond = $"{activeUser.location}!_!" + compileCond;
+                fuelStockPageActive = page;
+                await LoadData(fuelStockPageActive, compileCond);
+
+            }
+            else
+            {
+                fuelStockPageActive = page;
+                await LoadData(fuelStockPageActive, "");
+            }
+
+            isLoading = false;
+            StateHasChanged();
+        }
+
+
+
+
+        private bool validateInputFilter(string paramValue)
+        {
+            //if (paramValue.Any(x => !char.IsLetterOrDigit(x)))
+            //    return false;
+
+            if (paramValue.Length < 1)
+                return false;
+
+            return true;
+        }
+
+        private async Task fundReturnAdvanceFilter()
+        {
+            try
+            {
+                if (!advanceFilter.Any(x => x.type.Length < 1))
+                {
+                    if (advanceFilter.Any(x => !validateInputFilter(x.value)))
+                    {
+                        await _jsModule.InvokeVoidAsync("showAlert", "Input Value is not Valid !");
+                        return;
+                    }
+
+                    QueryModel<string> param = new();
+                    //fundReturnFilterActive = true;
+                    isAdvancedFilterActive = true;
+                    isLoading = true;
+                    //FundReturnService.fundReturns = new();
+                    //FundReturnService.fundReturns.Clear();
+                    fundReturnPageActive = 1;
+
+                    string compileCond = "WHERE ";
+
+                    foreach (var fil in advanceFilter)
+                    {
+                        if (fil.type.Equals("Initial"))
+                        {
+                            compileCond += $"hp.Initial LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                        }
+                        else if (fil.type.Equals("NomorBA"))
+                        {
+                            compileCond += $"hp.NomorBA LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                        }
+
+                    }
+
+
+                    compileCond = compileCond.Substring(0, compileCond.Length - (advanceFilterOperandi.Length + 2));
+                    //compileCond = $"{activeUser.location}!_!" + compileCond;
+                    fuelStockPageActive = 1;
+                    await LoadData(fuelStockPageActive, compileCond);
+
+                    await GetCrossDockHeaderTotalRow(compileCond);
+
+                    isLoading = false;
+                    StateHasChanged();
+                }
+                else
+                {
+                    await _jsModule.InvokeVoidAsync("showAlert", "Please Select Filter Type !");
+                }
+            }
+            catch (Exception ex)
+            {
+                isLoading = false;
+                StateHasChanged();
+                await _jsModule.InvokeVoidAsync("showAlert", $"Error : {ex.Message} from {ex.Source} {ex.InnerException} !");
             }
         }
 
-        private bool CanNext => currentPage < totalPages;
-        private bool CanPrev => currentPage > 1;
-
-        public int totalItems
+        private async Task ViewHistoryEditBarangRusak()
         {
-            get => _totalItems;
-            private set => _totalItems = value;
-        }
+            isLoading = true;
+            var suggestDetailmodel = new DataSuggestBA
+            {
 
-        public int totalPages
-        {
-            get => _totalPages;
-            private set => _totalPages = value;
-        }
+                NomorBA = FileResult.FirstOrDefault()?.NomorBA
+            };
 
 
+            QueryModel<DataSuggestBA> acong = new QueryModel<DataSuggestBA>();
+            acong = new QueryModel<DataSuggestBA>();
+            acong.Data = new DataSuggestBA();
+            acong.Data = suggestDetailmodel;
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
 
-        private void UpdateGroupedFileResults()
-        {
-            var filteredData = FileResult
-                .Where(item => (item.Initial?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true ||
-                                item.WaveNumber.ToString().Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) ||
-                                item.ToSiteName?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true));
 
-            // Sort by descending order of AuditDateTime to get newest data first
-            var sortedData = filteredData.OrderByDescending(x => x.AuditDateTime);
+            var result = await PiditiService.GetDetailHistoryRejectBarangRusak(acong, token);
 
-            // Paginate the sorted data
-            var paginatedData = sortedData
-                .Skip((currentPage - 1) * pageSize)
-                .Take(pageSize)
-                .GroupBy(x => x.NomorBA);
+            if (result.isSuccess && result.Data != null)
+            {
+                historyReject = result.Data;
+                isHistoryRejectPopupVisible = true;
+                isLoading = false;
+            }
+            else
+            {
+                isLoading = false;
+            }
 
-            groupedFileResults = paginatedData;
-
-            // Update totalItems after filtering to ensure correct pagination calculation
-            totalItems = filteredData.Count();
-            totalPages = (int)Math.Ceiling((decimal)totalItems / pageSize);
         }
 
 
 
 
-        public void NavigateToDetailBarsak(string initial, string nomorBA)
+
+        public void NavigateToDetailBarsak(string initial, string nomorBA, string departuresite)
         {
          
 
-            string tempurl = Base64Encode($"{loginService.activeUser.location};{initial};{nomorBA};");
+            string tempurl = Base64Encode($"{loginService.activeUser.location};{initial};{nomorBA};{departuresite}");
             NavigationManager.NavigateTo($"/DetailSuggestBA/{tempurl}");
         }
         private static string Base64Encode(string plainText)
@@ -163,7 +309,6 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             return Convert.ToBase64String(plainTextBytes);
         }
 
-        private bool IsAnySelectedBalanced => FileResult.Any(x => selectedIds.Contains(x.IdHeaderPicklist));
 
 
         public async Task ProcessData()

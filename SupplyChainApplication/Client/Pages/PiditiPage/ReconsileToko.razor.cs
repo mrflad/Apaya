@@ -185,6 +185,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
+
+        public bool IsAnyItemValidApprovedSuggest()
+        {
+            return ReconciledTokoHeaders != null && ReconciledTokoHeaders.Any(item => item.IdStatusApproved == 1);
+        }
+
         private void NextPage() => currentPage = currentPage < totalPages ? currentPage + 1 : currentPage;
         private void PrevPage() => currentPage = currentPage > 1 ? currentPage - 1 : currentPage;
         private bool CanNext => currentPage < totalPages;
@@ -211,6 +217,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             selectedItems.Clear(); // Kosongkan list
             selectedItems.Add(item); // Tambahkan item baru ke list
         }
+
+
 
         private async Task ShowBarangRusak()
         {

@@ -8,28 +8,51 @@
         padding: 20px;
         background-color: #f9f9f9;
         border-radius: 8px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
     }
 
-    .reconsile-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
+    .header-section {
         background-color: #007bff;
         color: white;
         padding: 10px;
         border-radius: 8px;
+        margin-bottom: 10px;
+        border: 2px solid #007bff; /* Added border */
     }
 
-        .reconsile-header Icon {
+        .header-section h5 {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 0;
+            color: white;
+        }
+
+        .header-section .initial-info {
+            margin-top: 5px;
+            font-size: 14px;
+        }
+
+        .header-section Icon {
             cursor: pointer;
         }
 
     .notes {
         margin-top: 20px;
-        padding: 15px;
+        padding: 20px;
         background-color: #ffffff;
         border-radius: 8px;
         box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        border: 2px solid #ddd; /* Added border */
+    }
+
+    .notesinitial {
+        margin-top: 20px;
+        padding: 3px;
+        background-color: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        border: 2px solid #ddd; /* Added border */
     }
 
     .modal-body-custom {
@@ -41,6 +64,7 @@
     }
 
     .info-title {
+        font-weight: bold;
         display: inline-block;
         min-width: 120px;
     }
@@ -56,30 +80,38 @@
     }
 
     .search-input {
-        margin: 20px 0;
+        margin-bottom: 10px;
+        margin-top: 20px;
     }
 
     .modal-content {
         border-radius: 8px;
+        border: 2px solid #ddd; /* Added border */
     }
 
     .modal-header {
         background-color: #007bff;
         color: white;
-        border-radius: 8px 8px 0 0;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+        border-bottom: 2px solid #007bff; /* Added border */
     }
 
     .modal-footer {
-        border-radius: 0 0 8px 8px;
+        border-bottom-left-radius: 8px;
+        border-bottom-right-radius: 8px;
+        border-top: 2px solid #ddd; /* Added border */
     }
 
     .table-responsive {
         margin-top: 20px;
+        border: 2px solid #ddd; /* Added border */
     }
 
     .table th,
     .table td {
         vertical-align: middle;
+        border: 1px solid #ddd; /* Added border */
     }
 
     .pagination {
@@ -94,22 +126,63 @@
         }
 
     .text-danger {
-        color: #dc3545 !important;
+        color: #3DDAD7 !important;
     }
 
-    .text-success {
-        color: #28a745 !important;
+    .text-warning {
+        color: #ffc107 !important;
     }
 
     .text-secondary {
         color: #6c757d !important;
     }
+
+    .buttons-container {
+        margin-top: 20px;
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        border: 2px solid #ddd; /* Added border */
+        padding: 10px; /* Added padding for better spacing */
+        border-radius: 8px; /* Added border radius */
+    }
+
+        .buttons-container .btn {
+            margin: 5px;
+        }
+
+    .flex-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+    }
+
+    .flex-item {
+        flex: 1;
+        margin: 10px;
+        border: 2px solid #ddd; /* Added border */
+        padding: 10px; /* Added padding for better spacing */
+        border-radius: 8px; /* Added border radius */
+    }
+
+        .flex-item:first-child {
+            margin-right: 20px;
+        }
+
+        .flex-item:last-child {
+            margin-left: 20px;
+        }
 </style>
 
 <div class="reconsile-page">
-    <div class="reconsile-header">
-        <h6>Detail Suggest Barang Bermasalah</h6>
-        <Icon Type="reload" Theme="outline" OnClick="NavigateToDetailBarsak" />
+
+
+
+    <div class="header-section">
+        <h5>
+            Detail Suggest Barang Bermasalah
+            <Icon Type="reload" Theme="outline" OnClick="NavigateToDetailBarsak" />
+        </h5>
     </div>
 
     <div class="notes">
@@ -119,7 +192,7 @@
         @if (AnyItemNotApproved)
         {
             <div class="action-buttons">
-                <button class="btn btn-danger m-1" @onclick="@(() => CancelAllBADC())" disabled="@(IsAnyItemValid() == false)">Cancel</button>
+                <button class="btn btn-danger m-1" @onclick="@(() => OpenPopUp())" disabled="@(IsAnyItemValid() == false)">Cancel</button>
                 <button class="btn btn-success m-1" @onclick="ConfirmSelected" disabled="@(IsAnyItemValid() == false)">Confirm</button>
             </div>
         }
@@ -172,6 +245,9 @@
         <div class="col-md-6">
             <div class="d-flex justify-content-start">
                 <button class="btn btn-primary me-2" @onclick="@(() => ResultSentTR())">View Respon Sent TR</button>
+
+                <button class="btn btn-primary me-2" @onclick="@(() => ViewHistoryEditBarangRusak())">View History Edit</button>
+
             </div>
         </div>
         <div class="col-md-3 ms-auto">
@@ -221,7 +297,7 @@
                             <td>
                                 @if (@item.KeteranganBarang == "BARANG NORMAL" && @item.TotalQty < 0)
                                 {
-                                    <span class="text-danger">BARANG KURANG</span>
+                                    <span class="text-warning">BARANG KURANG</span>
                                 }
                                 else if (@item.KeteranganBarang == "BARANG NORMAL" && @item.TotalQty > 0)
                                 {
@@ -229,7 +305,7 @@
                                 }
                                 else if (@item.KeteranganBarang == "TIDAK ADA" && @item.TotalQty < 0)
                                 {
-                                    <span class="text-danger">BARANG KURANG</span>
+                                    <span class="text-warning">BARANG KURANG</span>
                                 }
                                 else
                                 {
@@ -238,18 +314,65 @@
                             </td>
                             <td>@item.Decision</td>
                             <td>@item.StatusName</td>
-                            <td>
-                                @if (item.IdStatus == 4)
-                                {
-                                    <button class="btn btn-danger" @onclick="@(() => RejectItem(item.IdDetailSuggestBarangRusak))">Reject</button>
-                                }
-                            </td>
+                           
                         </tr>
                     }
                 </tbody>
             </table>
         </div>
 
+
+        @if (isHistoryRejectPopupVisible)
+        {
+            <div class="modal fade show" tabindex="-1" role="dialog" aria-hidden="true" style="display: block; background-color: rgba(0, 0, 0, 0.6);">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">History Edit Barang Rusak</h5>
+                            <button type="button" class="btn-close" @onclick="() => isHistoryRejectPopupVisible = false" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body" style="overflow: auto; padding: 20px;">
+                            @if (historyReject != null && historyReject.Any())
+                            {
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>ItemNo</th>
+                                                <th>QTY Sebelum Di Rubah</th>
+                                                <th>QTY Sesudah Di Rubah</th>
+                                                <th>Lottable</th>
+                                                <th>Reason</th>
+                                                <th>Tanggal Rubah</th>
+                                                <th>User</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in historyReject)
+                                            {
+                                                <tr>
+                                                    <td>@item.itemno</td>
+                                                    <td>@item.qtylama</td>
+                                                    <td>@item.qty</td>
+                                                    <td>@item.lottable</td>
+                                                    <td>@item.reason</td>
+                                                    <td>@item.AuditDateTime</td>
+                                                    <td>@item.AuditUsername</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="text-center">No data available.</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
 
         
         @if (showMessageModal)
@@ -367,4 +490,32 @@
             </div>
         </div>
     }
+
+
+     @if (isRejectPopupVisible)
+        {
+            <div class="modal d-block">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="header-section">Reject Item</h5>
+                            <button type="button" class="close" @onclick="() => isRejectPopupVisible = false">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+
+                    <div class="modal-body modal-body-custom">
+                        <div class="info-row mb-3">
+                            <label for="reason" class="info-title">Masukan Reason:</label>
+                            <input type="text" class="form-control form-control-sm" @bind="Comment" placeholder="Reason">
+                        </div>
+                        <button class="btn btn-primary" @onclick="@(() => CancelAllBADC())">
+                                Save Changes
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
 </div>

@@ -21,7 +21,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         [Inject]
         private IJSRuntime JSRuntime { get; set; }
 
-       
+
 
 
         [Parameter]
@@ -31,7 +31,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         [Parameter]
         public string NomorBANYA { get; set; }
 
-        
+
         [Parameter]
         public string ToSiteId { get; set; }
         [Parameter]
@@ -44,7 +44,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         [Parameter]
         public string DepartureSite { get; set; }
 
-       
+
 
 
         private bool isLoading = true;
@@ -60,6 +60,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private string message = "";
         private bool isDataNotFoundVisible = false;
         public string token;
+        private bool isRejectPopupVisible = false;
+
 
         public List<ADetailSuggestBarangRusak> TempData { get; set; }  // Perubahan dari List<dynamic>
         public bool ShowPopup { get; set; }
@@ -72,8 +74,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private string storenya;
         public string IdDetailTrackingUsers = "";
         private bool SentTR = false;
-   
+        private List<DetailHistoryEditBarangRusakModel> historyReject;
+        private string _comment;
+
+
         public List<GetDetailTrackingUserModel> TrackingUser { get; set; }
+        private bool isHistoryRejectPopupVisible = false;
         protected override async Task OnInitializedAsync()
         {
             isLoading = true; // Indikator loading dimulai
@@ -81,9 +87,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 token = sessionStorage.GetItem<string>("token");
 
-               
+
                 ToSiteId = Base64Decode(ToSiteId);
-                
+
                 IdStatusHeader = Base64Decode(IdStatusHeader);
 
                 GetDataDO(Base64Decode(DepartureSite));
@@ -108,7 +114,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 var result = await PiditiService.GetDetailSuggestBarangRusakDC(acong, token); ;
 
 
-     
+
                 if (result.isSuccess)
                 {
                     BarangRusak = result.Data.Select(x => new ADetailSuggestBarangRusak()
@@ -147,9 +153,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             finally
             {
                 isLoading = false; // Indikator loading berakhir, baik sukses atau gagal
-                
+
             }
-            
+
         }
 
 
@@ -170,14 +176,48 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         }
 
 
-            private async Task ConfirmSuggest()
+        private async Task ViewHistoryEditBarangRusak()
+        {
+            isLoading = true;
+            var getDataDetailHistoryEdit = new GetDetailHistoryEdit
+            {
+                NoBA = NomorBANYA,
+                Initial = Initial
+            };
+
+            QueryModel<GetDetailHistoryEdit> acong = new QueryModel<GetDetailHistoryEdit>();
+            acong = new QueryModel<GetDetailHistoryEdit>();
+            acong.Data = new GetDetailHistoryEdit();
+            acong.Data = getDataDetailHistoryEdit;
+            acong.userEmail = loginService.activeUser.userName.ToString();
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+            var result = await PiditiService.GetDetailHistoryEditBarangRusakDC(acong, token);
+
+            if (result.isSuccess && result.Data != null)
+            {
+                historyReject = result.Data;
+                isHistoryRejectPopupVisible = true;
+                isLoading = false;
+            }
+            else
+            {
+                isLoading = false;
+            }
+
+        }
+
+
+        private async Task ConfirmSuggest()
         {
             var results = new List<ADetailSuggestBarangRusak>();
 
             var groupedDatas = BarangRusak
-                .Where(item => item.IdStatus != 3 && item.IdStatus == 4)
-                .GroupBy(item => new { item.ShipmentId, item.ItemNo, item.WaveNumber, item.Description, item.Lottable2, item.UOM })
-                .ToList();
+             .Where(item => (item.IdStatus == 4 || item.IdStatus == 17) && item.IdStatus != 2)
+             .GroupBy(item => new { item.ShipmentId, item.ItemNo, item.WaveNumber, item.Description, item.Lottable2, item.UOM })
+             .ToList();
+
 
             foreach (var group in groupedDatas)
             {
@@ -309,7 +349,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         public bool IsAnyItemValid()
         {
-            return BarangRusak != null && BarangRusak.Any(item => item.IdStatus == 4);
+            return BarangRusak != null && BarangRusak.Any(item => item.IdStatus == 4 || item.IdStatus == 17);
         }
 
         private void ConfirmSelected()
@@ -2601,18 +2641,24 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private IEnumerable<ADetailSuggestBarangRusak> PagedFilteredData => FilteredData;
 
+   
+
+
+
         public async Task ResultSentTR()
         {
             isLoading = true;
+            List<string> noBAsToCheck = new List<string>();
 
             try
             {
                 token = sessionStorage.GetItem<string>("token");
 
+                // Inisialisasi model untuk mendapatkan data tracking user
                 var updateModelGetHeaderPicklistToko = new GetDetailTRDC
                 {
                     NoBA = NomorBANYA,
-                    IdDetailTrackingUsers = IdDetailTrackingUsers
+                    IdDetailTrackingUsers = ""
                 };
 
                 var acong = new QueryModel<GetDetailTRDC>
@@ -2621,16 +2667,103 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     locationid = Convert.ToInt32(loginService.activeUser.location)
                 };
 
+                // Dapatkan data TrackingUser
                 var result = await PiditiService.GetDetailTrackingUserDC(acong, token);
                 if (result.isSuccess)
                 {
-                    TrackingUser = result.Data ?? new List<GetDetailTrackingUserModel>(); 
+                    TrackingUser = result.Data ?? new List<GetDetailTrackingUserModel>();
                     SentTR = true;
-                    StateHasChanged(); // Pastikan UI terupdate
-                }
-                else
-                {
-                    isDataNotFoundVisible = true;
+
+                    // Loop melalui TrackingUser dan ambil NoBA yang OriginalTRNo-nya kosong
+                    foreach (var user in TrackingUser)
+                    {
+                        if (string.IsNullOrEmpty(user.OriginalTRNo))
+                        {
+                            noBAsToCheck.Add(user.NoBA);
+                        }
+                    }
+
+                    // Hanya jika ada NoBA yang OriginalTRNo-nya kosong
+                    if (noBAsToCheck.Any())
+                    {
+                        // Buat request dengan NoBA yang sudah dikumpulkan
+                        var requestReportingService = new GetReportingService
+                        {
+                            FromSideId = Convert.ToInt32(loginService.activeUser.location),
+                            ToSideID = TrackingUser.FirstOrDefault()?.sourceofSupplied,
+                            NoBA = string.Join(",", noBAsToCheck),
+                            Category = "01",
+                            Date = TrackingUser.FirstOrDefault()?.AuditDateTime.ToString("yyyy-MM-dd")
+
+                        };
+
+                        var acongRequestReportingService = new QueryModel<GetReportingService>
+                        {
+                            Data = requestReportingService,
+                            userEmail = loginService.activeUser.userName.ToString(),
+                            locationid = Convert.ToInt32(loginService.activeUser.location)
+                        };
+
+                        // Jalankan RequestReportingServiceTransferRequest untuk NoBA yang belum ada OriginalTRNo
+                        var resultRequestReportingService = await PiditiService.RequestReportingServiceTransferRequest(acongRequestReportingService, token);
+
+                        if (resultRequestReportingService.isSuccess)
+                        {
+                            // Reload halaman dan update data TrackingUser
+                            SentTR = false; // Hide the SentTR section
+                            await Task.Delay(500); // Optional delay for better UX during reload
+                            await OnInitializedAsync(); // Reload the data
+
+                            // After reload, display SentTR section again
+                            SentTR = true;
+
+                            // Dapatkan kembali data TrackingUser setelah reload
+                            var acongdatanya = new QueryModel<GetDetailTRDC>
+                            {
+                                Data = updateModelGetHeaderPicklistToko,
+                                locationid = Convert.ToInt32(loginService.activeUser.location)
+                            };
+
+                            var datanya = await PiditiService.GetDetailTrackingUserDC(acongdatanya, token);
+                            if (datanya.isSuccess)
+                            {
+                                TrackingUser = datanya.Data ?? new List<GetDetailTrackingUserModel>();
+
+                                // Cek kembali apakah ada OriginalTRNo yang masih kosong setelah reload
+                                noBAsToCheck.Clear(); // Reset daftar NoBA
+                                foreach (var user in TrackingUser)
+                                {
+                                    if (string.IsNullOrEmpty(user.OriginalTRNo))
+                                    {
+                                        noBAsToCheck.Add(user.NoBA);
+                                    }
+                                }
+
+                                // Jika masih ada yang kosong, lakukan pengecekan ulang
+                                if (noBAsToCheck.Any())
+                                {
+                                    var resultRequestCheck = await PiditiService.RequestReportingServiceTransferRequest(acongRequestReportingService, token);
+                                    if (resultRequestCheck.isSuccess)
+                                    {
+                                        // Reload ulang jika masih ada item yang belum terisi
+                                        SentTR = false;
+                                        await Task.Delay(500);
+                                        await OnInitializedAsync();
+                                        SentTR = true;
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            SentTR = true; // Tampilkan lagi SentTR jika request gagal
+                        }
+                    }
+
+                    if (result.Data == null)
+                    {
+                        isDataNotFoundVisible = true;
+                    }
                 }
             }
             catch (Exception ex)
@@ -2690,10 +2823,20 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         }
 
-
-        public async Task CancelAllBADC()
+        public async Task OpenPopUp()
         {
-           
+            isRejectPopupVisible = true;
+        }
+
+            public async Task CancelAllBADC()
+        {
+            if (string.IsNullOrWhiteSpace(Comment))
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "HARAP LENGKAPI SEMUA FIELD");
+                return;
+            }
+
+
             try
             {
                 token = sessionStorage.GetItem<string>("token");
@@ -2701,7 +2844,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 var updateModel = new RejectItemSuggestBarangRusakDC
                 {
                     IdDetailSuggestBarangRusak = "",
-                    Initial = Initial
+                    Initial = Initial,
+                    Tosite = ToSiteId,
+                    NoBA = NomorBa,
+                    comment = Comment
 
                 };
 
@@ -2737,7 +2883,11 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
 
         }
-
+        public string Comment
+        {
+            get => _comment;
+            set => _comment = value;
+        }
 
 
     }

@@ -3,6 +3,7 @@ using SupplyChainApplication.Shared.MainModel.Piditi;
 using SupplyChainApplication.Client.Services.PiditiServices;
 using Microsoft.JSInterop;
 using SupplyChainApplication.Shared.DbModel;
+using DocumentFormat.OpenXml.VariantTypes;
 
 namespace SupplyChainApplication.Client.Pages.PiditiPage
 {
@@ -10,6 +11,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
     {
         [Inject]
         public IPiditiService PiditiService { get; set; }
+
+        private string errorMessage;
 
         [Inject]
         private IJSRuntime JSRuntime { get; set; }
@@ -19,13 +22,23 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         [Parameter]
         public string DepartureSite { get; set; }
 
+
+        [Parameter]
+        public string Asal { get; set; }
+
         [Parameter]
         public string NomorBANYA { get; set; }
 
+        [Parameter]
+        public string SideidNya { get; set; }
+
+
 
         private bool isLoading = true;
+        public bool IsDetailSugestBarangRusakToko { get; set; } = false;
 
         public List<ADetailSuggestBarangRusak> BarangRusak { get; set; }
+        private List<SugestBarangRusakToko> DetailDataSugestBarangRusakToko;
         public string SearchTerm { get; set; } = "";
         private int currentPage = 1;
         private int pageSize = 10;
@@ -35,14 +48,32 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private string message = "";
         private bool isDataNotFoundVisible = false;
         public string token;
+        private string _comment;
+        private List<DetailHistoryEditBarangRusakModel> historyReject;
 
-        public List<SuggestResult> TempData { get; set; }  // Perubahan dari List<dynamic>
+        public List<SugestBarangRusakToko> TempData { get; set; }  // Perubahan dari List<dynamic>
         public bool ShowPopup { get; set; }
         List<string> DataItemErr = new List<string>();
 
         public List<GetDetailTrackingUserModel> TrackingUser { get; set; }
         private bool SentTR = false;
+        private bool isHistoryRejectPopupVisible = false;
 
+        private bool isRejectPopupVisible = false;
+        private ADetailSuggestBarangRusak currentItemForReject;
+
+
+        private string reasonnyaReject;
+
+        List<TransferRequestStatusDetailModel> TRNYA = new List<TransferRequestStatusDetailModel>();
+        private bool isValid;
+
+
+        public string Comment
+        {
+            get => _comment;
+            set => _comment = value;
+        }
 
         protected override async Task OnInitializedAsync()
         {
@@ -53,6 +84,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
                 GetDataDO(Base64Decode(DepartureSite));
                 GetDataDO(Base64Decode(NomorBANYA));
+                GetDataDO(Base64Decode(Asal));
 
 
 
@@ -73,7 +105,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 isLoading = true;
                 var result = await PiditiService.GetDetailSuggestBarangRusak(acong, token); ;
 
-               
+
                 if (result.isSuccess)
                 {
                     BarangRusak = result.Data.Select(x => new ADetailSuggestBarangRusak()
@@ -81,7 +113,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                         IdHeaderSuggestBarangRusak = x.IdHeaderSuggestBarangRusak,
                         IdDetailSuggestBarangRusak = x.IdDetailSuggestBarangRusak,
                         Initial = x.Initial,
-                        WaveNumber = x.WaveNumber,
+                        StatusName = x.StatusName,
                         ShipmentId = x.ShipmentId,
                         NomorBA = x.NomorBA,
                         ItemNo = x.ItemNo,
@@ -90,11 +122,14 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                         TotalQty = x.TotalQty,
                         UOM = x.UOM,
                         KeteranganBarang = x.KeteranganBarang,
-                        Decision = x.Decision
+                        Decision = x.Decision,
+                        IdStatus = x.IdStatus
                     }).ToList();
                     if (BarangRusak.Any())
                     {
                         NomorBANYA = BarangRusak.First().NomorBA;
+                      
+
 
                     }
                 }
@@ -107,15 +142,27 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             isLoading = false;
         }
 
-        private string GetRowStyle(ADetailSuggestBarangRusak item)
-        {
-            if (item.WaveNumber == 0)
-            {
-                return "background-color: #3DDAD7;";
-            }
+        
 
-            return "background-color: transparent;";
+
+
+
+
+        private static string Base64Encode(string plainText)
+        {
+            var plainTextBytes = System.Text.Encoding.UTF8.GetBytes(plainText);
+            return Convert.ToBase64String(plainTextBytes);
         }
+
+        public async Task NavigateToDetailBarsak()
+        {
+            string tempurl = Base64Encode($"{loginService.activeUser.location};{Initial};{NomorBANYA};");
+
+            NavigationManager.NavigateTo($"/DetailSuggestBA/{tempurl}");
+            await OnInitializedAsync();
+        }
+
+
         private async Task GetDetailSuggestBarangRusakDownload()
         {
 
@@ -125,6 +172,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
                 NomorBA = NomorBANYA
+                
+
 
             };
 
@@ -138,7 +187,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
             var result = await PiditiService.GetDetailSuggestBarangRusakDownload(printSuggestBarsak, token);
 
-      
+
             if (result.isSuccess && result.Data != null)
             {
                 using (var stream = new MemoryStream(result.Data))
@@ -173,100 +222,14 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 return null;
             }
         }
-        private Dictionary<string, object> GetAttributes(ADetailSuggestBarangRusak item)
-        {
-            var attributes = new Dictionary<string, object>();
-            if (item.KeteranganBarang == "BARANG NORMAL" && item.TotalQty < 0)
-            {
-                attributes.Add("disabled", "disabled");
-
-            }
-            return attributes;
-        }
-        //private async Task ConfirmSuggest()
-        //{
-        //    var results = new List<SuggestResult>();
-
-        //    var groupedData = PagedFilteredData
-        //        .GroupBy(item => new { item.ShipmentId, item.ItemNo, item.WaveNumber, item.Description })
-        //        .ToList();
-
-        //    foreach (var group in groupedData)
-        //    {
-        //        var suggestResult = new SuggestResult
-        //        {
-        //            WaveNumber = group.Key.WaveNumber,
-        //            ItemNo = group.Key.ItemNo,
-        //            Description = group.Key.Description,
-        //            ShipmentId = group.Key.ShipmentId,
-
-        //            TotalQty = 0 
-        //        };
-
-        //        foreach (var item in group)
-        //        {
-        //            var decision = item.Decision;  // Menggunakan nilai aktual dari input pengguna
-        //            var qty = item.TotalQty;
-
-        //            var description = item.KeteranganBarang;
-
-        //            switch (description)
-        //            {
-        //                case "BARANG CACAT":
-        //                    if (decision == "Terima")
-
-        //                        suggestResult.TotalQty += qty;
-
-        //                    break;
-
-        //                case "BARANG RUSAK":
-        //                    if (decision == "Terima")
-
-        //                        suggestResult.TotalQty += qty;
-
-        //                        //}else if (decision == "Tolak")
-        //                        //{
-        //                        //    suggestResult.TotalQty -= qty;
-        //                        //}
 
 
-        //                    break;
-
-        //                case "BARANG NORMAL":
-        //                    if (decision == "Terima")  // Memproses hanya jika keputusan adalah "Terima"
-
-        //                        if (qty < 0)
-        //                            suggestResult.TotalQty += qty;  // Mengurangi jumlah karena qty negatif
-        //                        else if (qty > 0)
-        //                            suggestResult.TotalQty += qty;  // Menambah jumlah jika qty positif
-
-        //                    //else if (qty > 0)  // Jika qty positif dan keputusan bukan "Terima", mengurangi jumlah
-        //                    //    suggestResult.TotalQty -= qty;
-        //                    break;
-
-        //                case "TIDAK ADA":
-        //                    if (decision == "Terima")  // Memproses hanya jika keputusan adalah "Terima"
-
-        //                        if (qty < 0)
-        //                            suggestResult.TotalQty += qty;  // Mengurangi jumlah karena qty negatif
-        //                        else if (qty > 0)
-        //                            suggestResult.TotalQty += qty;  // Menambah jumlah jika qty positif
 
 
-        //                    break;
 
-        //                default:
-        //                    break;
-        //            }
-        //        }
 
-        //        results.Add(suggestResult);
-        //    }
 
-        //    TempData = results; // Simpan hasilnya untuk ditampilkan
-        //    ShowPopup = true; // Atur untuk menampilkan popup
-        //    StateHasChanged(); // Pemicu pembaruan UI
-        //}
+       
 
 
 
@@ -281,6 +244,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 DepartureSite = tmpVal[0].ToString();
                 Initial = tmpVal[1].ToString();
                 NomorBANYA = tmpVal[2].ToString();
+                Asal = tmpVal[3].ToString();
 
             }
             catch (Exception ex)
@@ -291,7 +255,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
-       
+
 
         private IEnumerable<ADetailSuggestBarangRusak> FilteredData => BarangRusak?
    .Where(item =>
@@ -300,54 +264,27 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
        || item.Description?.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) == true);
 
         private IEnumerable<ADetailSuggestBarangRusak> PagedFilteredData => FilteredData;
+        public bool IsAnyItemEditing => PagedFilteredData.Any(item => item.IsEditing);
 
 
+        public bool IsAnyItemEditingButton => PagedFilteredData.Any(item => item.IdStatus == 16);
 
-
-        private async Task SubmitData(HeaderDetailBarangRusakTokoInsert data)
+        public bool IsAnyItemValidApprovedSuggest()
         {
-            // Mengirim data
-
-
-            QueryModel<HeaderDetailBarangRusakTokoInsert> acong = new QueryModel<HeaderDetailBarangRusakTokoInsert>();
-            acong = new QueryModel<HeaderDetailBarangRusakTokoInsert>();
-            acong.Data = new HeaderDetailBarangRusakTokoInsert();
-            acong.Data = data;
-            acong.userEmail = loginService.activeUser.userName.ToString();
-            acong.locationid = Convert.ToInt16(loginService.activeUser.location);
-
-
-            var queryModel = acong;
-            var result = await PiditiService.InsertBarangRusakToko(token, queryModel);
-            string msg = result.Data.message.ToString();
-
-
-
-
-            if (DataItemErr.Count() == 0)
-            {
-                await JSRuntime.InvokeVoidAsync("alert", "Behasil");
-
-                //itemLottable2.Clear();
-
-
-            }
-            else
-            {
-                await JSRuntime.InvokeVoidAsync("alert", msg + " Melebihi QTY Atau Lottable Tidak Sesuai ");
-            }
-
-            StateHasChanged();
+            return PagedFilteredData != null && PagedFilteredData.Any(item => item.IdStatus == 16);
         }
+
 
         public async Task ResultSentTR()
         {
             isLoading = true;
-            bool isDataFound = false;
+            List<string> noBAsToCheck = new List<string>();
+
             try
             {
                 token = sessionStorage.GetItem<string>("token");
 
+                // Inisialisasi model untuk mendapatkan data tracking user
                 var updateModelGetHeaderPicklistToko = new GetDetailTRDC
                 {
                     NoBA = NomorBANYA,
@@ -360,21 +297,103 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     locationid = Convert.ToInt32(loginService.activeUser.location)
                 };
 
+                // Dapatkan data TrackingUser
                 var result = await PiditiService.GetDetailTrackingUser(acong, token);
                 if (result.isSuccess)
                 {
                     TrackingUser = result.Data ?? new List<GetDetailTrackingUserModel>();
                     SentTR = true;
 
-                    isDataFound = true;
+                    // Loop melalui TrackingUser dan ambil NoBA yang OriginalTRNo-nya kosong
+                    foreach (var user in TrackingUser)
+                    {
+                        if (string.IsNullOrEmpty(user.OriginalTRNo))
+                        {
+                            noBAsToCheck.Add(user.NoBA);
+                        }
+                    }
 
-                    StateHasChanged(); // Pastikan UI terupdate
-                } 
-                
-                if(result.Data == null)
-                {
-                    isDataNotFoundVisible = true;
-                    isDataFound = false;
+                    // Hanya jika ada NoBA yang OriginalTRNo-nya kosong
+                    if (noBAsToCheck.Any())
+                    {
+                        // Buat request dengan NoBA yang sudah dikumpulkan
+                        var requestReportingService = new GetReportingService
+                        {
+                            FromSideId = Convert.ToInt32(loginService.activeUser.location),
+                            ToSideID = TrackingUser.FirstOrDefault()?.sourceofSupplied,
+                            NoBA = string.Join(",", noBAsToCheck),
+                            Category = "01",
+                            Date = TrackingUser.FirstOrDefault()?.AuditDateTime.ToString("yyyy-MM-dd")
+
+                        };
+
+                        var acongRequestReportingService = new QueryModel<GetReportingService>
+                        {
+                            Data = requestReportingService,
+                            userEmail = loginService.activeUser.userName.ToString(),
+                            locationid = Convert.ToInt32(loginService.activeUser.location)
+                        };
+
+                        // Jalankan RequestReportingServiceTransferRequest untuk NoBA yang belum ada OriginalTRNo
+                        var resultRequestReportingService = await PiditiService.RequestReportingServiceTransferRequest(acongRequestReportingService, token);
+
+                        if (resultRequestReportingService.isSuccess)
+                        {
+                            // Reload halaman dan update data TrackingUser
+                            SentTR = false; // Hide the SentTR section
+                            await Task.Delay(500); // Optional delay for better UX during reload
+                            await OnInitializedAsync(); // Reload the data
+
+                            // After reload, display SentTR section again
+                            SentTR = true;
+
+                            // Dapatkan kembali data TrackingUser setelah reload
+                            var acongdatanya = new QueryModel<GetDetailTRDC>
+                            {
+                                Data = updateModelGetHeaderPicklistToko,
+                                locationid = Convert.ToInt32(loginService.activeUser.location)
+                            };
+
+                            var datanya = await PiditiService.GetDetailTrackingUser(acongdatanya, token);
+                            if (datanya.isSuccess)
+                            {
+                                TrackingUser = datanya.Data ?? new List<GetDetailTrackingUserModel>();
+
+                                // Cek kembali apakah ada OriginalTRNo yang masih kosong setelah reload
+                                noBAsToCheck.Clear(); // Reset daftar NoBA
+                                foreach (var user in TrackingUser)
+                                {
+                                    if (string.IsNullOrEmpty(user.OriginalTRNo))
+                                    {
+                                        noBAsToCheck.Add(user.NoBA);
+                                    }
+                                }
+
+                                // Jika masih ada yang kosong, lakukan pengecekan ulang
+                                if (noBAsToCheck.Any())
+                                {
+                                    var resultRequestCheck = await PiditiService.RequestReportingServiceTransferRequest(acongRequestReportingService, token);
+                                    if (resultRequestCheck.isSuccess)
+                                    {
+                                        // Reload ulang jika masih ada item yang belum terisi
+                                        SentTR = false;
+                                        await Task.Delay(500);
+                                        await OnInitializedAsync();
+                                        SentTR = true;
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            SentTR = true; // Tampilkan lagi SentTR jika request gagal
+                        }
+                    }
+
+                    if (result.Data == null)
+                    {
+                        isDataNotFoundVisible = true;
+                    }
                 }
             }
             catch (Exception ex)
@@ -387,5 +406,582 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
         }
 
+
+
+
+
+
+
+        private async Task ViewHistoryEditBarangRusak()
+        {
+            isLoading = true;
+            var getDataDetailHistoryEdit = new GetDetailHistoryEdit
+            {
+                NoBA = NomorBANYA,
+                Initial = Initial
+            };
+
+            QueryModel<GetDetailHistoryEdit> acong = new QueryModel<GetDetailHistoryEdit>();
+            acong = new QueryModel<GetDetailHistoryEdit>();
+            acong.Data = new GetDetailHistoryEdit();
+            acong.Data = getDataDetailHistoryEdit;
+            acong.userEmail = loginService.activeUser.userName.ToString();
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+            var result = await PiditiService.GetDetailHistoryEditBarangRusak(acong, token);
+
+            if (result.isSuccess && result.Data != null)
+            {
+                historyReject = result.Data;
+                isHistoryRejectPopupVisible = true;
+                isLoading = false;
+            }
+            else
+            {
+                isLoading = false;
+            }
+
+        }
+
+
+        private async Task SentDataRevisiBarangRusak()
+        {
+            try
+            {
+                token = sessionStorage.GetItem<string>("token");
+                isLoading = true;
+
+                var ParameterSentRevisiBarangRusak = new GetDetailHistoryEdit
+                {
+                    NoBA = NomorBANYA,
+                    Initial = Initial
+                };
+
+                QueryModel<GetDetailHistoryEdit> acong = new QueryModel<GetDetailHistoryEdit>();
+                acong = new QueryModel<GetDetailHistoryEdit>();
+                acong.Data = new GetDetailHistoryEdit();
+                acong.Data = ParameterSentRevisiBarangRusak;
+                acong.userEmail = loginService.activeUser.userName.ToString();
+                acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+
+                var result = await PiditiService.SentDataRevisiBarangRusak(token, acong);
+                if (result.isSuccess)
+                {
+                    message = "Data successfully updated.";
+                    showMessageModal = true;
+                    await OnInitializedAsync();
+                }
+                else
+                {
+                    message = "Error occurred: " + result.ErrorMessage;
+                    showMessageModal = true;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                message = "Exception occurred: " + ex.Message;
+                showMessageModal = true;
+                ShowPopup = false;
+            }
+
+
+        }
+
+
+
+        private async Task CancelBarangRusaak(string iddetailsuggest)
+        {
+            // Cari item berdasarkan IdDetailSuggestBarangRusak untuk menampilkan detail di popup
+            currentItemForReject = BarangRusak.FirstOrDefault(item => item.IdDetailSuggestBarangRusak == iddetailsuggest);
+
+            if (currentItemForReject == null)
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "Item tidak ditemukan.");
+                return;
+            }
+
+            var ParameterSentRevisiBarangRusak = new GetDetailSuggestBarangBermasalahPerItem
+            {
+                NoBA = NomorBANYA,
+                IdDetailSuggestBarangRusak = iddetailsuggest
+            };
+
+            QueryModel<GetDetailSuggestBarangBermasalahPerItem> acongCancelBarangRusaak = new QueryModel<GetDetailSuggestBarangBermasalahPerItem>();
+            acongCancelBarangRusaak.Data = ParameterSentRevisiBarangRusak;
+            acongCancelBarangRusaak.userEmail = loginService.activeUser.userName.ToString();
+            acongCancelBarangRusaak.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+            var result = await PiditiService.CancelBarangRusakGetData(acongCancelBarangRusaak, token);
+
+            if (result.isSuccess)
+            {
+                isRejectPopupVisible = true;
+                await OnInitializedAsync();  // Refresh the data if necessary
+            }
+            else
+            {
+                isRejectPopupVisible = false;
+                message = "Error occurred: " + result.ErrorMessage;
+                showMessageModal = true;
+            }
+
+            StateHasChanged(); // Memastikan UI diperbarui setelah perubahan
+        }
+
+        private async Task ShowBarangRusak()
+        {
+            isLoading = true; // Menambahkan ini untuk menampilkan progress bar
+
+
+            var suggestmodel = new DataByBarangRusakTokoSuggest
+            {
+
+                Initial = Initial
+            };
+
+
+            QueryModel<DataByBarangRusakTokoSuggest> acong = new QueryModel<DataByBarangRusakTokoSuggest>();
+            acong = new QueryModel<DataByBarangRusakTokoSuggest>();
+            acong.Data = new DataByBarangRusakTokoSuggest();
+            acong.Data = suggestmodel;
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+            isLoading = true;
+            var result = await PiditiService.GetDataSugestBarangRusakToko(acong, token); ;
+
+            if (result.isSuccess)
+            {
+                DetailDataSugestBarangRusakToko = result.Data
+                    .OrderBy(x => x.Lottable2)  // Menambahkan pengurutan berdasarkan ItemNo
+                    .Select(x => new SugestBarangRusakToko()
+                    {
+                        Initial = x.Initial,
+                        WaveNumber = x.WaveNumber,
+                        ShipmentId = x.ShipmentId,
+                        ItemNo = x.ItemNo,
+                        Description = x.Description,
+                        Lottable2 = x.Lottable2,
+                        UOM = x.UOM,
+                        BARANGBERMASALAH = x.BARANGBERMASALAH,
+                        KeteranganBarang = x.KeteranganBarang,
+                        Decision = "Terima"
+                    }).ToList();
+
+                IsDetailSugestBarangRusakToko = true;
+            }
+
+            isLoading = false; // Menambahkan ini untuk menonaktifkan progress bar
+        }
+
+        private void SelectData(ChangeEventArgs e, ADetailSuggestBarangRusak item)
+        {
+            try
+            {
+                item.Decisionbaru = e.Value.ToString();
+
+
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+            }
+            StateHasChanged();
+        }
+
+
+
+
+        private void SelectDataEditDecision(ChangeEventArgs e, ADetailSuggestBarangRusak item)
+        {
+            try
+            {
+                // Mengupdate nilai Decisionbaru berdasarkan pilihan pengguna
+                item.Decisionbaru = e.Value.ToString();
+            }
+            catch (Exception ex)
+            {
+                // Log atau tangani exception jika diperlukan
+                Console.WriteLine(ex.Message);
+            }
+
+            // Memperbarui UI setelah perubahan dilakukan
+            StateHasChanged();
+        }
+
+
+        private void ToggleEditMode(ADetailSuggestBarangRusak item)
+        {
+            item.IsEditing = !item.IsEditing; // Toggle between editing mode on/off
+            StateHasChanged(); // Refresh UI
+        }
+
+        private void CancelEdit(ADetailSuggestBarangRusak item)
+        {
+            item.IsEditing = false; // Exit editing mode
+                                    // Optionally, reset any changes made during editing here
+            StateHasChanged();
+        }
+
+
+
+
+        private void ConfirmEdit(ADetailSuggestBarangRusak item)
+        {
+            // Save the changes to the item here
+            item.IsEditing = false;
+            StateHasChanged();
+        }
+
+
+
+        private async Task PrepareAndSubmitData()
+        {
+            ConfirmSuggest();
+            var header = new InsertHeaderSuggestBarangRusak
+            {
+                ToSiteId = Convert.ToInt16(loginService.activeUser.location),
+                Initial = DetailDataSugestBarangRusakToko.FirstOrDefault()?.Initial
+            };
+
+            List<InsertDetailSuggestBarangRusak> details = new List<InsertDetailSuggestBarangRusak>();
+
+            foreach (var item in DetailDataSugestBarangRusakToko)
+            {
+                InsertDetailSuggestBarangRusak detailItem = new InsertDetailSuggestBarangRusak
+                {
+                    WaveNumber = Convert.ToInt32(item.WaveNumber),
+                    ShipmentId = item.ShipmentId,
+                    ItemNo = item.ItemNo,
+                    Description = item.Description,
+                    Lottable2 = item.Lottable2,
+                    TotalQty = Convert.ToDecimal(item.BARANGBERMASALAH),
+                    UOM = item.UOM,
+                    KeteranganBarang = item.KeteranganBarang,
+                    Decision = item.Decision
+                };
+
+                details.Add(detailItem);
+            }
+
+            var data = new HeaderDetailSuggestBarangRusakInsert
+            {
+                HeaderSuggestBarangRusak = header,
+                DetailSuggestBarangRusak = details
+            };
+
+            await SubmitDataResult(data);
+
+
+
+            StateHasChanged();
+        }
+
+
+        private async Task SubmitDataResult(HeaderDetailSuggestBarangRusakInsert data)
+        {
+
+            QueryModel<HeaderDetailSuggestBarangRusakInsert> acong = new QueryModel<HeaderDetailSuggestBarangRusakInsert>
+            {
+                Data = data,
+                userEmail = loginService.activeUser.userName.ToString(),
+                locationid = Convert.ToInt16(loginService.activeUser.location)
+            };
+
+            var result = await PiditiService.InsertSugestBarangRusakToko(token, acong);
+            string msg = result.Data.message.ToString();
+
+            if (DataItemErr.Count() == 0)
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "Behasil");
+                IsDetailSugestBarangRusakToko = false;
+                ShowPopup = false;
+                await OnInitializedAsync();
+
+            }
+            else
+            {
+                await JSRuntime.InvokeVoidAsync("alert", msg + " Melebihi QTY Atau Lottable Tidak Sesuai ");
+            }
+
+        }
+
+        private async Task ConfirmSuggest()
+        {
+            var results = new List<SugestBarangRusakToko>();
+
+            var groupedDatas = DetailDataSugestBarangRusakToko
+                .GroupBy(item => new { item.ShipmentId, item.ItemNo, item.WaveNumber, item.Description, item.Lottable2 })
+                .ToList();
+
+            foreach (var group in groupedDatas)
+            {
+                var suggestResult = new SugestBarangRusakToko
+                {
+                    WaveNumber = group.Key.WaveNumber,
+                    ItemNo = group.Key.ItemNo,
+                    Description = group.Key.Description,
+                    ShipmentId = group.Key.ShipmentId,
+                    Lottable2 = group.Key.Lottable2,
+
+                    BARANGBERMASALAH = 0
+                };
+
+                foreach (var item in group)
+                {
+                    var decision = item.Decision;  // Menggunakan nilai aktual dari input pengguna
+                    var qty = item.BARANGBERMASALAH;
+
+                    var description = item.KeteranganBarang;
+
+                    switch (description)
+                    {
+                        case "BARANG CACAT":
+                            if (decision == "Tolak")
+
+                                if (qty < 0)
+                                    suggestResult.BARANGBERMASALAH -= qty;
+                                else if (qty > 0)
+                                    suggestResult.BARANGBERMASALAH -= qty;
+
+
+                            break;
+
+                        case "BARANG RUSAK":
+                            if (decision == "Tolak")
+
+                                if (qty < 0)
+                                    suggestResult.BARANGBERMASALAH -= qty;
+                                else if (qty > 0)
+                                    suggestResult.BARANGBERMASALAH -= qty;
+
+
+                            break;
+
+
+
+
+
+                        case "BARANG CACAT, BEDA SERI":
+                            if (decision == "Tolak")
+
+                                if (qty < 0)
+                                    suggestResult.BARANGBERMASALAH -= qty;
+                                else if (qty > 0)
+                                    suggestResult.BARANGBERMASALAH -= qty;
+
+                            //else if (qty > 0)  // Jika qty positif dan keputusan bukan "Terima", mengurangi jumlah
+                            //    suggestResult.TotalQty -= qty;
+                            break;
+
+
+
+                        case "BARANG RUSAK, BEDA SERI":
+                            if (decision == "Tolak")
+
+                                if (qty < 0)
+                                    suggestResult.BARANGBERMASALAH -= qty;
+                                else if (qty > 0)
+                                    suggestResult.BARANGBERMASALAH -= qty;
+
+                            //else if (qty > 0)  // Jika qty positif dan keputusan bukan "Terima", mengurangi jumlah
+                            //    suggestResult.TotalQty -= qty;
+                            break;
+
+
+
+
+
+
+                        case "BARANG NORMAL":
+                            if (decision == "Terima")
+
+                                if (qty < 0)
+                                    suggestResult.BARANGBERMASALAH += qty;
+                                else if (qty > 0)
+                                    suggestResult.BARANGBERMASALAH += qty;
+
+                            //else if (qty > 0)  // Jika qty positif dan keputusan bukan "Terima", mengurangi jumlah
+                            //    suggestResult.TotalQty -= qty;
+                            break;
+
+                        case "BARANG NORMAL, BEDA SERI":
+                            if (decision == "Tolak")
+
+                                if (qty < 0)
+                                    suggestResult.BARANGBERMASALAH -= qty;
+                                else if (qty > 0)
+                                    suggestResult.BARANGBERMASALAH -= qty;
+
+
+                            break;
+
+                        case "TIDAK ADA":
+                            if (decision == "Terima")  // Memproses hanya jika keputusan adalah "Terima"
+
+                                if (qty < 0)
+                                    suggestResult.BARANGBERMASALAH += qty;  // Mengurangi jumlah karena qty negatif
+                                else if (qty > 0)
+                                    suggestResult.BARANGBERMASALAH += qty;  // Menambah jumlah jika qty positif
+
+
+                            break;
+
+                        default:
+                            break;
+                    }
+                }
+
+                results.Add(suggestResult);
+            }
+
+            TempData = results; // Simpan hasilnya untuk ditampilkan
+            ShowPopup = true;
+            StateHasChanged(); // Pemicu pembaruan UI
+        }
+
+
+
+        public async Task SubmiteEditBarangRusak(string IdDetailSuggestBarangRusak, string itemno, int TotalQtySetelahEdit, int QuantityLama, string lottable, string decisionlama, string decisionbaru)
+        {
+            try
+            {
+                // Cek apakah Comment kosong atau null
+                if (string.IsNullOrWhiteSpace(Comment))
+                {
+                    await JSRuntime.InvokeVoidAsync("alert", "HARAP LENGKAPI SEMUA FIELD");
+                    return;
+                }
+
+                token = sessionStorage.GetItem<string>("token");
+
+                var updateModel = new InsertHeaderEditBarangRusakModel
+                {
+                    ToSiteId = Convert.ToInt16(loginService.activeUser.location),
+                    DepartureSite = Asal,
+                    Initial = Initial,
+                    externalDocumentNo = NomorBANYA,
+                    IdDetailSuggestBarangRusak = IdDetailSuggestBarangRusak,
+                    itemNo = itemno,
+                    Quantity = TotalQtySetelahEdit,
+                    QuantityLama = QuantityLama,
+                    lottable = lottable,
+                    reason = Comment,
+                    desicion = decisionbaru,
+                    desicionlama = decisionlama
+                };
+
+                QueryModel<InsertHeaderEditBarangRusakModel> acongEditBarangRusak = new QueryModel<InsertHeaderEditBarangRusakModel>();
+                acongEditBarangRusak = new QueryModel<InsertHeaderEditBarangRusakModel>();
+                acongEditBarangRusak.Data = new InsertHeaderEditBarangRusakModel();
+                acongEditBarangRusak.Data = updateModel;
+
+                acongEditBarangRusak.userEmail = loginService.activeUser.userName.ToString();
+
+                var result = await PiditiService.InsertHeaderDetailEditBarangRusak(token, acongEditBarangRusak);
+
+                string msg = result.Data.message.ToString();
+                string[] valuedata = msg.Split(";");
+
+                if (!DataItemErr.Any())
+                {
+                    await JSRuntime.InvokeVoidAsync("alert", "Berhasil");
+                    Comment = string.Empty;
+                    await OnInitializedAsync();
+                }
+                else
+                {
+                    await JSRuntime.InvokeVoidAsync("alert", msg + " Silahkan Diperiksa Kembali ");
+                }
+
+                StateHasChanged();
+            }
+            catch (Exception ex)
+            {
+                message = "Exception occurred: " + ex.Message;
+                showMessageModal = true;
+                ShowPopup = false;
+            }
+        }
+
+       
+
+
+
+        public async Task SubmiteEditBarangRusakReject(string IdDetailSuggestBarangRusak, string itemno, int TotalQtySetelahEdit, int QuantityLama, string lottable, string decisionlama, string decisionbaru)
+        {
+
+            try
+            {
+                token = sessionStorage.GetItem<string>("token");
+
+                if (string.IsNullOrWhiteSpace(Comment))
+                {
+                    await JSRuntime.InvokeVoidAsync("alert", "HARAP LENGKAPI SEMUA FIELD");
+                    return;
+                }
+
+
+
+                var updateModel = new InsertHeaderEditBarangRusakModel
+                {
+                    ToSiteId = Convert.ToInt16(loginService.activeUser.location),
+                    DepartureSite = Asal,
+                    Initial = Initial,
+                    externalDocumentNo = NomorBANYA,
+                    IdDetailSuggestBarangRusak = IdDetailSuggestBarangRusak,
+                    itemNo = itemno,
+                    Quantity = TotalQtySetelahEdit,
+                    QuantityLama = QuantityLama,
+                    lottable = lottable,
+                    reason = Comment,
+                    desicion = decisionbaru,
+                    desicionlama = decisionlama
+                };
+
+                QueryModel<InsertHeaderEditBarangRusakModel> acongEditBarangRusak = new QueryModel<InsertHeaderEditBarangRusakModel>();
+                acongEditBarangRusak = new QueryModel<InsertHeaderEditBarangRusakModel>();
+                acongEditBarangRusak.Data = new InsertHeaderEditBarangRusakModel();
+                acongEditBarangRusak.Data = updateModel;
+
+                acongEditBarangRusak.userEmail = loginService.activeUser.userName.ToString();
+
+
+
+                var result = await PiditiService.InsertEditBarangBermasalahReject(token, acongEditBarangRusak);
+
+                string msg = result.Data.message.ToString();
+
+                string[] valuedata = msg.Split(";");
+
+
+
+                if (!DataItemErr.Any())
+                {
+                    await JSRuntime.InvokeVoidAsync("alert", "Behasil");
+                    Comment = string.Empty;
+                    await OnInitializedAsync();
+
+
+                }
+                else
+                {
+                    await JSRuntime.InvokeVoidAsync("alert", msg + " Silahkan Diperiksa Kembali ");
+                }
+
+                StateHasChanged();
+
+            }
+            catch (Exception ex)
+            {
+                message = "Exception occurred: " + ex.Message;
+                showMessageModal = true;
+                ShowPopup = false;
+            }
+        }
     }
 }

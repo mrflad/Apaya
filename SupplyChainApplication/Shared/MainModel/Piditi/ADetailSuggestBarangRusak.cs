@@ -24,8 +24,18 @@ namespace SupplyChainApplication.Shared.MainModel.Piditi
         public string store { get; set; }
       
         public string KeteranganBarang { get; set; }
-        public string Decision { get; set; }
+        public string Decision { get; set; } = string.Empty;
+
+        public string Decisionbaru { get; set; } = string.Empty;
         public string StatusName { get; set; }
+        public string AuditDateTime { get; set; }
+
+
+        public string EditDecision { get; set; } = string.Empty;
+        public Int32 TotalQtySetelahEdit { get; set; }
+        public bool IsEditing { get; set; }
+
+
 
     }
 }

@@ -9,7 +9,8 @@
         public string ToSiteName { get; set; }
         public string StatusName { get; set; }
         public string NomorBA { get; set; }
-        public decimal DepartureSite { get; set; }
+        public string DepartureSite { get; set; }
+        public string IdStatusReject { get; set; }
         public int IdStatusRead { get; set; }
         public string AuditUsername { get; set; }
         public DateTime AuditDateTime { get; set; }

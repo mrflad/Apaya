@@ -2,6 +2,7 @@
 @inject NavigationManager NavigationManager
 @inject ILoginServices loginService
 @inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
 
 <style>
     .reconsile-page {
@@ -178,7 +179,7 @@
     <div class="header-section">
         <h5>
             Detail Suggest Barang Bermasalah
-            <Icon Type="reload" Theme="outline" OnClick="OnInitializedAsync" />
+            <Icon Type="reload" Theme="outline" OnClick="NavigateToDetailBarsak" />
         </h5>
     </div>
 
@@ -191,6 +192,10 @@
         <div class="flex-item col-md-3 notes info-title">
             <p class="text-secondary"><strong>Initial:</strong> @Initial</p>
             <button class="btn btn-info m-3" @onclick="GetDetailSuggestBarangRusakDownload">Download Berita Acara</button>
+           
+            <button class="btn btn-warning" @onclick="SentDataRevisiBarangRusak" disabled="@(IsAnyItemValidApprovedSuggest() == false)">Approved Barang Bermasalah</button>
+            
+
         </div>
 
        
@@ -222,6 +227,8 @@
         <div class="col-md-6">
             <div class="d-flex justify-content-start">
                 <button class="btn btn-primary me-2" @onclick="@(() => ResultSentTR())">View Respon Sent TR</button>
+               @*  <button class="btn btn-warning" @onclick="ShowBarangRusak">Revisi Barang Bermasalah</button> *@
+                <button class="btn btn-primary me-2" @onclick="@(() => ViewHistoryEditBarangRusak())">View History Edit</button>
             </div>
         </div>
         <div class="col-md-3 ms-auto">
@@ -239,57 +246,233 @@
     else
     {
         <div class="table-responsive">
-            <table class="table table-striped table-bordered table-hover">
-                <thead>
+            <table class="table table-striped table-bordered table-hover align-middle">
+                <thead class="table-light">
                     <tr>
                         <th hidden>Id Detail Suggest BarangRusak</th>
-                        <th>Wave Number</th>
                         <th>Shipment Id</th>
                         <th>ItemNo</th>
                         <th>Item Name</th>
                         <th>Lottable2</th>
-                        <th>TotalQty </th>
+                        <th>TotalQty</th>
                         <th>UOM</th>
-                        <th>Item Description</th>
                         <th>Decision</th>
+                        <th>Status</th>
+                        @if (IsAnyItemEditingButton)
+                        {
+                            <th></th>
+                        }
+                        else
+                        {
+                            <th hidden></th>
+                        }
+
+                        @if (IsAnyItemEditing)
+                        {
+                            <th></th>
+                        }
+                        else
+                        {
+                            <th hidden>Reason</th>
+                        }
+                        @if (IsAnyItemEditingButton)
+                        {
+                            <th></th>
+                        }
+                        else
+                        {
+                            <th hidden></th>
+                        }
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var item in PagedFilteredData.Where(item => item.TotalQty != 0))
                     {
-                        <tr style="@GetRowStyle(item)">
+                        <tr>
                             <td hidden>@item.IdDetailSuggestBarangRusak</td>
-                            <td>@item.WaveNumber</td>
                             <td>@item.ShipmentId</td>
                             <td>@item.ItemNo</td>
                             <td>@item.Description</td>
                             <td>@item.Lottable2</td>
-                            <td>@item.TotalQty</td>
-                            <td>@item.UOM</td>
                             <td>
-                                @if (@item.KeteranganBarang == "BARANG NORMAL" && @item.TotalQty < 0)
+                                @if (item.IsEditing)
                                 {
-                                    <span class="text-danger">BARANG KURANG</span>
-                                }
-                                else if (@item.KeteranganBarang == "BARANG NORMAL" && @item.TotalQty > 0)
-                                {
-                                    <span class="text-success">BARANG LEBIH</span>
-                                }
-                                else if (@item.KeteranganBarang == "TIDAK ADA" && @item.TotalQty < 0)
-                                {
-                                    <span class="text-danger">BARANG KURANG</span>
+                                    <input type="number" class="form-control form-control-sm" value="@item.TotalQty" @onchange="@(e => item.TotalQtySetelahEdit = int.Parse(e.Value.ToString()))" />
                                 }
                                 else
                                 {
-                                    @item.KeteranganBarang
+                                    @item.TotalQty
                                 }
                             </td>
+                            <td>@item.UOM</td>
                             <td>@item.Decision</td>
+                            <td>@item.StatusName</td>
+                            <td>
+                                @if (item.IsEditing)
+                                {
+                                    <select class="form-select form-select-sm" @onchange="@(e => SelectDataEditDecision(e, item))">
+                                        <option value="">Pilih Keterangan</option>
+                                        <option value="Terima" selected="@((item.Decisionbaru == "Terima"))">Terima</option>
+                                        <option value="Tolak" selected="@((item.Decisionbaru == "Tolak"))">Tolak</option>
+                                    </select>
+                                }
+                            </td>
+
+                            <td>
+                                @if (item.IsEditing)
+                                {
+                                    <input type="text" class="form-control form-control-sm" @bind="Comment" placeholder="Reason">
+                                }
+                            </td>
+
+                            <td>
+                                @if (!item.IsEditing)
+                                {
+                                    <div class="d-flex justify-content-between">
+                                        @if (item.IdStatus == 16)
+                                        {
+                                            <button class="btn btn-sm btn-outline-primary me-2" @onclick="() => ToggleEditMode(item)">
+                                                ✏️ Edit
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger" @onclick="() => CancelBarangRusaak(item.IdDetailSuggestBarangRusak)">
+                                                ❌ Cancel
+                                            </button>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="d-flex justify-content-between">
+                                        <button class="btn btn-sm btn-danger me-2" @onclick="() => CancelEdit(item)">
+                                            ❌ Close
+                                        </button>
+                                        <button class="btn btn-sm btn-success" @onclick="() => {
+                                            if (string.IsNullOrEmpty(item.Decisionbaru)) item.Decisionbaru = item.Decision;
+                                            if (item.TotalQtySetelahEdit == 0) item.TotalQtySetelahEdit = item.TotalQty;
+                                            SubmiteEditBarangRusak(item.IdDetailSuggestBarangRusak, item.ItemNo, item.TotalQtySetelahEdit, item.TotalQty, item.Lottable2, item.Decision, item.Decisionbaru);
+                                        }">
+                                            ✔ Confirm
+                                        </button>
+                                    </div>
+                                }
+                            </td>
                         </tr>
                     }
                 </tbody>
             </table>
         </div>
+
+
+        @if (isRejectPopupVisible && currentItemForReject != null)
+        {
+            <div class="modal d-block">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="header-section">Reject Item</h5>
+                            <button type="button" class="close" @onclick="() => isRejectPopupVisible = false">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body modal-body-custom">
+                            <div class="info-row mb-2">
+                                <span class="info-title">Initial:</span>
+                                <div>@currentItemForReject.Initial</div>
+                            </div>
+
+                            <div class="info-row mb-2">
+                                <span class="info-title">Nomor Berita Acara:</span>
+                                <div>@currentItemForReject.NomorBA</div>
+                            </div>
+
+                            <div class="info-row mb-2">
+                                <span class="info-title">Item No:</span>
+                                <div>@currentItemForReject.ItemNo</div>
+                            </div>
+
+                            <div class="info-row mb-2">
+                                <span class="info-title">Description:</span>
+                                <div>@currentItemForReject.Description</div>
+                            </div>
+
+                            <div class="info-row mb-3">
+                                <label for="reason" class="info-title">Masukan Reason:</label>
+                                <input type="text" class="form-control form-control-sm" @bind="Comment" placeholder="Reason">
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" @onclick="() => {
+                                            if (string.IsNullOrEmpty(currentItemForReject.Decisionbaru)) currentItemForReject.Decisionbaru = currentItemForReject.Decision;
+                                            if (currentItemForReject.TotalQtySetelahEdit == 0) currentItemForReject.TotalQtySetelahEdit = currentItemForReject.TotalQty;
+                                            SubmiteEditBarangRusakReject(currentItemForReject.IdDetailSuggestBarangRusak, currentItemForReject.ItemNo, currentItemForReject.TotalQtySetelahEdit, currentItemForReject.TotalQty, currentItemForReject.Lottable2, currentItemForReject.Decision, currentItemForReject.Decisionbaru);
+                                        }">
+                                Save Changes
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+
+
+
+
+
+        @if (isHistoryRejectPopupVisible)
+        {
+            <div class="modal fade show" tabindex="-1" role="dialog" aria-hidden="true" style="display: block; background-color: rgba(0, 0, 0, 0.6);">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">History Edit Barang Rusak</h5>
+                            <button type="button" class="btn-close" @onclick="() => isHistoryRejectPopupVisible = false" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body" style="overflow: auto; padding: 20px;">
+                            @if (historyReject != null && historyReject.Any())
+                            {
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>ItemNo</th>
+                                                <th>QTY Sebelum Di Rubah</th>
+                                                <th>QTY Sesudah Di Rubah</th>
+                                                <th>Lottable</th>
+                                                <th>Reason</th>
+                                                <th>Tanggal Rubah</th>
+                                                <th>User</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in historyReject)
+                                            {
+                                                <tr>
+                                                    <td>@item.itemno</td>
+                                                    <td>@item.qtylama</td>
+                                                    <td>@item.qty</td>
+                                                    <td>@item.lottable</td>
+                                                    <td>@item.reason</td>
+                                                    <td>@item.AuditDateTime</td>
+                                                    <td>@item.AuditUsername</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="text-center">No data available.</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+
+
 
         
 
@@ -313,6 +496,7 @@
                                             <th>Item No</th>
                                             <th>Lottable</th>
                                             <th>Nomor Berita Acara System</th>
+                                            <th>Original TR No</th>
                                             <th>Qty</th>
                                             <th>Status Send Data</th>
                                         </tr>
@@ -324,6 +508,7 @@
                                                 <td>@detail.itemNo</td>
                                                 <td>@detail.lotNo</td>
                                                 <td>@detail.NoBA</td>
+                                                <td>@detail.OriginalTRNo</td>
                                                 <td>@detail.quantity</td>
                                                 <td>@detail.StatusSend</td>
                                                
@@ -358,5 +543,68 @@
             </div>
         }
 
+       
+        @if (ShowPopup)
+        {
+            <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.6);">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" style="color:white;">Barang Bermasalah</h5>
+                            <button type="button" class="btn-close" @onclick="() => ShowPopup = false" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body" style="overflow: auto; padding: 20px;">
+                            <div style="max-height: 400px; width: 100%; overflow-y: auto;">
+                                <span style="font-size: 14px;"><strong>Initial :</strong> </span>
+                                <span style="font-size: 14px;">@Initial</span>
+                                <br />
+                                <table class="table table-striped" style="width: 100%;">
+                                    <thead>
+                                        <tr>
+                                            <th>Shipment Id</th>
+                                            <th>Item No</th>
+                                            <th>Description</th>
+                                            <th>Lottable</th>
+                                            <th>QTY</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var detail in TempData)
+                                        {
+                                            <tr>
+                                                <td>@detail.ShipmentId</td>
+                                                <td>@detail.ItemNo</td>
+                                                <td>@detail.Description</td>
+                                                <td>@detail.Lottable2</td>
+                                                <td>@detail.BARANGBERMASALAH</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        @if (showMessageModal)
+        {
+            <div class="modal d-block" tabindex="-1" role="dialog">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Message</h5>
+                            <button type="button" class="close" @onclick="() => showMessageModal = false">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <p>@message</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
     }
+    
 </div>

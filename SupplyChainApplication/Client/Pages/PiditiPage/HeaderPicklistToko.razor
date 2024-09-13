@@ -5,82 +5,98 @@
 @inject NavigationManager navigate
 @inject ILoginServices loginService
 @inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
 
-@if (isLoading)
-{
-    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
-        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
-    </div>
-}
-else
-{
-    <h3>Outstanding Wave Number</h3>
+<div class="container mt-4">
+    <h3 class="text-center mb-4">Outstanding Wave Number</h3>
 
-    <div class="row">
-        <div class="col-md-4 ms-auto mb-3">
-            <input type="text" class="form-control" placeholder="Search..." value="@SearchTerm" @oninput="HandleSearchInputAsync" />
+    <div class="row mb-3">
+        <div class="col-auto">
+            <button class="btn btn-outline-info fw-bold" type="button" @onclick="@(() => { if (advanceFilter.Count() < 3) {advanceFilter.Add(new()); } })">
+                <span class="me-1">+</span> Add Filter
+            </button>
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-outline-primary fw-bold" type="button" @onclick="fundReturnAdvanceFilter">
+                <span class="me-1">🔍</span> Filter
+            </button>
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-outline-secondary fw-bold" type="button" @onclick="resetFundReturnFilter">
+                <span class="me-1">🔄</span> Reset
+            </button>
         </div>
     </div>
 
+    <form class="mb-4">
+        @foreach (var advFilter in advanceFilter)
+        {
+            <div class="input-group my-2">
+                <div class="input-group-prepend">
+                    <select class="form-select" @bind="advFilter.type">
+                        <option hidden disabled value="">Filter By</option>
+                        <option value="Initial">Initial</option>
+                    </select>
+                </div>
+                <input type="text" class="form-control" aria-label="Text input with dropdown button" @bind-value="advFilter.value">
+                <div class="input-group-append">
+                    <button class="btn btn-outline-danger fw-bold" type="button" @onclick="@(() => advanceFilter.Remove(advFilter))">
+                        <span class="me-1">×</span>
+                    </button>
+                </div>
+            </div>
+        }
+    </form>
+
     <div class="table-responsive">
-        <table class="table table-bordered" id="dataTable1" width="100%" cellspacing="0">
-            <thead>
+        <table class="table table-bordered table-hover">
+            <thead class="table-light">
                 <tr>
-                    <th></th>
-                    <th scope="col">Initial</th>
-                    <th scope="col">Wave Number</th>
-                    <th scope="col">Departure Site</th>
-                    <th scope="col">Status</th>
-                    <th hidden scope="col">Status Checker</th>
-                    <th scope="col" class="text-center">Action</th>
+                    <th>Initial</th>
+                    <th>Departure Site</th>
+                    <th>Status</th>
+                    <th hidden>Status Checker</th>
+                    <th class="text-center">Action</th>
                 </tr>
             </thead>
             <tbody>
-                @if (groupedFileResults != null && groupedFileResults.Any())
+                @if (FileResult != null && FileResult.Any())
                 {
-                    @foreach (var group in groupedFileResults)
+                    @foreach (var group in FileResult)
                     {
-                        <tr @key="group.Key">
+                        <tr>
+                            <td>@group.Initial</td>
                             <td>
-                                <input type="checkbox" value="@group.FirstOrDefault()?.IdHeaderPicklist"
-                                       @onchange="() => SelectRow(group.FirstOrDefault())"
-                                       checked="@selectedIds.Contains(group.FirstOrDefault()?.IdHeaderPicklist ?? -1)" />
-                            </td>
-                            <td>@group.Key</td>
-                            <td>@string.Join(", ", group.Select(x => x.WaveNumber).Distinct())</td>
-                            <td>
-                                @if(@group.FirstOrDefault()?.DepartureSite == 10062)
+                                @if (@group.DepartureSite == 10062)
                                 {
                                     <span class="text-success">DC Cikupa</span>
                                 }
-                                else if (@group.FirstOrDefault()?.DepartureSite == 10036)
+                                else if (@group.DepartureSite == 10036)
                                 {
                                     <span class="text-success">DC CIPEUCANG</span>
                                 }
-                                else if (@group.FirstOrDefault()?.DepartureSite == 30004)
+                                else if (@group.DepartureSite == 30004)
                                 {
                                     <span class="text-success">DC Binjai</span>
                                 }
-                                else if (@group.FirstOrDefault()?.DepartureSite == 40020)
+                                else if (@group.DepartureSite == 40020)
                                 {
                                     <span class="text-success">DC Balongbendo</span>
                                 }
-                                else if (@group.FirstOrDefault()?.DepartureSite == 50002)
+                                else if (@group.DepartureSite == 50002)
                                 {
                                     <span class="text-success">DC Bajataki</span>
                                 }
-                                else if (@group.FirstOrDefault()?.DepartureSite == 70008)
+                                else if (@group.DepartureSite == 70008)
                                 {
                                     <span class="text-success">DC Tembesu</span>
                                 }
-
-                                
                             </td>
-                            <td><a style="color:cornflowerblue; cursor:pointer" @onclick="() => FetchHistory(group.Key)">@group.FirstOrDefault()?.StatusName</a></td>
-                            <td hidden>@group.FirstOrDefault()?.IdStatus</td>
-                            <td hidden>@(group.FirstOrDefault()?.IsBalanced == true ? "Selesai" : "Proses")</td>
+                            <td><a style="color:cornflowerblue; cursor:pointer" @onclick="() => FetchHistory(group.Initial)">@group.StatusName</a></td>
+                            <td hidden>@group.IdStatus</td>
+                            <td hidden>@(group.IsBalanced == true ? "Selesai" : "Proses")</td>
                             <td class="text-center">
-                                <button class="btn btn-warning" @onclick="() => NavigateToReconsileDC(group.Key , group.FirstOrDefault()?.IdStatus)">Detail</button>
+                                <button class="btn btn-warning" @onclick="() => NavigateToReconsileDC(group.Initial, group.IdStatus)">Detail</button>
                             </td>
                         </tr>
                     }
@@ -92,34 +108,67 @@ else
             </tbody>
         </table>
     </div>
-    <div class="paging-controls">
-        <button class="btn btn-secondary" @onclick="GoToPreviousPage" disabled="@(currentPage <= 1)">Back</button>
-        <span>Page @currentPage of @(totalnyass?.TotalPages ?? 0)</span>
-        <button class="btn btn-primary" @onclick="GoToNextPage" disabled="@(currentPage >= (totalnyass?.TotalPages ?? 0))">Next</button>
-    </div>
 
-    @if (isApprovedPopupVisible && currentItemForApproved != null)
-    {
-        <div class="modal d-block">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">Approved Outstanding</h5>
-                        <button type="button" class="close" @onclick="() => isApprovedPopupVisible = false">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-                    <div class="modal-body modal-body-custom">
-                        <div class="info-row"><span class="info-title">Wave Number:</span> @currentItemForApproved.WaveNumber</div>
-                        <div class="info-row"><span class="info-title">Initial:</span> @currentItemForApproved.Initial</div>
-                    </div>
-                    <div class="modal-footer">
-                        <button class="btn btn-primary" @onclick="SaveEditApproved">Save Changes</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    }
+    <nav aria-label="Fuel Stock Pagination">
+        <ul class="pagination pagination-sm justify-content-center my-3">
+            @if ((fuelStockPageActive - 2) > 0)
+            {
+                <li class="page-item">
+                    <a class="page-link" @onclick="(() => GetPage((fuelStockPageActive - 1)))">Previous</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" @onclick="(() => GetPage((fuelStockPageActive - 2)))">@fuelStockPageActive - 2</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" @onclick="(() => GetPage((fuelStockPageActive - 1)))">@fuelStockPageActive - 1</a>
+                </li>
+            }
+            else if ((fuelStockPageActive - 1) > 0)
+            {
+                <li class="page-item">
+                    <a class="page-link" @onclick="(() => GetPage((fuelStockPageActive - 1)))">Previous</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" @onclick="(() => GetPage((fuelStockPageActive - 1)))">@fuelStockPageActive - 1</a>
+                </li>
+            }
+            else
+            {
+                <li class="page-item disabled">
+                    <a class="page-link">Previous</a>
+                </li>
+            }
+
+            <li class="page-item active">
+                <a class="page-link">@fuelStockPageActive</a>
+            </li>
+
+            @if ((fuelStockPageActive + 1) < fuelStockNumberofPages)
+            {
+                <li class="page-item">
+                    <a class="page-link" @onclick="(() => GetPage((fuelStockPageActive + 1)))">@fuelStockPageActive + 1</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" @onclick="(() => GetPage((fuelStockPageActive + 2)))">@fuelStockPageActive + 2</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" @onclick="(() => GetPage((fuelStockPageActive + 1)))">Next</a>
+                </li>
+            }
+            else if (fuelStockPageActive < fuelStockNumberofPages)
+            {
+                <li class="page-item">
+                    <a class="page-link" @onclick="(() => GetPage((fuelStockPageActive + 1)))">Next</a>
+                </li>
+            }
+            else
+            {
+                <li class="page-item disabled">
+                    <a class="page-link">Next</a>
+                </li>
+            }
+        </ul>
+    </nav>
 
     @if (isHistoryPopupVisible)
     {
@@ -128,20 +177,18 @@ else
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title">History WaveNumber</h5>
-                        <button type="button" class="close" @onclick="() => isHistoryPopupVisible = false">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
+                        <button type="button" class="btn-close" @onclick="() => isHistoryPopupVisible = false"></button>
                     </div>
                     <div class="modal-body">
                         @if (historyData != null && historyData.Any())
                         {
-                            <table class="table">
+                            <table class="table table-striped">
                                 <thead>
                                     <tr>
                                         <th>Initial</th>
                                         <th>Status</th>
                                         <th>User</th>
-                                        <th>Tanggal </th>
+                                        <th>Tanggal</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -166,4 +213,11 @@ else
             </div>
         </div>
     }
-}
+
+    @if (isLoading)
+    {
+        <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+            <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+        </div>
+    }
+</div>

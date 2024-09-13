@@ -18,7 +18,8 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         Task<ResultModel<List<HistoryInitialWithStatus>>> GetHistoryInitialWithStatus(QueryModel<KoliDataModel> data, string Token);
 
 
-        Task<ResultModel<List<GetHeaderPicklistToko>>> GetHeaderPicklistToko(QueryModel<GetHeaderPicklistTokoModel> data, string Token);
+        Task<ResultModel<List<GetHeaderPicklistToko>>> GetHeaderPicklistToko(string Token, QueryModel<AGetHeaderPicklistTokoModel> data);
+
         //Task<ResultModel<List<GetHeaderDataDC>>> GetHeaderDataDC(decimal departureSite);
 
 
@@ -122,9 +123,9 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
         Task<ResultModel<ReturnMessageInsertDC>> InsertSugestBarangRusakToko(string token, QueryModel<HeaderDetailSuggestBarangRusakInsert> File);
 
-       
-      
-        Task<ResultModel<List<GetHeaderBarangBermasalah>>> GetHeaderBarangBermasalahDC(QueryModel<GetHeaderBarangBermasalahDCModel> data, string Token);
+
+
+        Task<ResultModel<List<GetHeaderBarangBermasalah>>> GetHeaderBarangBermasalahDC(string token, QueryModel<SummaryHeaderBarangBermasalahData> data);
 
         Task<ResultModel<List<ADetailSuggestBarangRusak>>> GetDetailSuggestBarangRusak(QueryModel<DataSuggestBA> data, string Token);
 
@@ -164,12 +165,11 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         Task<ResultModel<List<GetTotalPagesForPicklistToko>>> GetTotalPagesForPicklistToko(QueryModel<GetHeaderPicklistTokoModel> data, string Token);
 
 
-        Task<ResultModel<List<GetTotalPagesForPicklistToko>>> GetTotalPagesForPicklistTokoSearch(QueryModel<GetHeaderPicklistTokoModelSearch> data, string Token);
-        Task<ResultModel<List<GetHeaderPicklistToko>>> GetHeaderPicklistTokoSearch(QueryModel<GetHeaderPicklistTokoModelSearch> data, string Token);
+
         Task<ResultModel<List<ItemNoBA>>> GetItemDetailsByNoBANya(QueryModel<NoBaModel> data, string Token);
-        Task<ResultModel<List<GetTotalPagesForPicklistToko>>> GetTotalPagesForSuggestBarangRusakDC(QueryModel<GetHeaderPicklistTokoModel> data, string Token);
-        Task<ResultModel<List<GetHeaderBarangBermasalah>>> GetHeaderSuggestBarangRusakDCSearch(QueryModel<GetHeaderPicklistTokoModelSearch> data, string Token);
-        Task<ResultModel<List<GetHeaderTrackingUser>>> GetHeaderTrackingUserDCSearch(QueryModel<GetHeaderPicklistTokoModelSearch> data, string Token);
+       
+        
+
 
         Task<ResultModel<List<GetHeaderTrackingUser>>> GetHeaderTrackingUserDC(QueryModel<GetHeaderPicklistTokoModel> data, string Token);
        
@@ -178,7 +178,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
         Task<ResultModel<List<GetDetailTrackingUserModel>>> GetDetailTrackingUserDC(QueryModel<GetDetailTRDC> data, string Token);
 
-        Task<ResultModel<List<GetHeaderTrackingUser>>> GetHeaderTrackingUserSearch(QueryModel<GetHeaderPicklistTokoModelSearch> data, string Token);
+    
 
         //Task<ResultModel<List<GetTotalPagesForPicklistToko>>> GetTotalPagesForTrackingUserTokoSearch(string toSiteId, Int32 pageSize, string initial, string token);
         Task<ResultModel<List<GetHeaderTrackingUser>>> TrackingUser(QueryModel<GetHeaderPicklistTokoModel> data, string Token);
@@ -187,9 +187,34 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         Task<ResultModel<byte[]>> GetHeaderSuggestBarsakTokoReport(string Token, QueryModel<BAReportParam> data);
         Task<ResultModel<QueryModel<UpdateTRTracking>>> UpdateTRStatus(string token, QueryModel<UpdateTRTracking> data);
         Task<ResultModel<QueryModel<RejectItemSuggestBarangRusakDC>>> UpdateRejectItemBarangRusak(string token, QueryModel<RejectItemSuggestBarangRusakDC> data);
-        Task<ResultModel<List<GetHeaderBarangBermasalah>>> GetHeaderBarangBermasalah(QueryModel<GetHeaderBarangBermasalahTokoModel> data, string Token);
-
+        Task<ResultModel<List<GetHeaderBarangBermasalah>>> GetHeaderBarangBermasalah(string token, QueryModel<SummaryHeaderBarangBermasalahData> data);
         Task<ResultModel<QueryModel<RejectItemSuggestBarangRusakDC>>> UpdateCancelAllBA(string token, QueryModel<RejectItemSuggestBarangRusakDC> data);
 
+        Task<ResultModel<ReturnMessageInsertDC>> InsertHeaderDetailEditBarangRusak(string token, QueryModel<InsertHeaderEditBarangRusakModel> File);
+        Task<ResultModel<List<DetailHistoryEditBarangRusakModel>>> GetDetailHistoryEditBarangRusak(QueryModel<GetDetailHistoryEdit> data, string Token);
+        Task<ResultModel<QueryModel<GetDetailHistoryEdit>>> SentDataRevisiBarangRusak(string token, QueryModel<GetDetailHistoryEdit> data);
+
+
+        
+        Task<ResultModel<List<GetHeaderBarangBermasalah>>> GetHeaderBarangBermasalahDCSummary(string token, QueryModel<SummaryHeaderBarangBermasalahData> data);
+       
+
+        Task<ResultModel<int?>> GetTotalPagesForSuggestBarangRusakDC(string token, QueryModel<SummaryHeaderBarangBermasalahData> data);
+
+
+        Task<ResultModel<List<ADetailSuggestBarangRusak>>> CancelBarangRusakGetData(QueryModel<GetDetailSuggestBarangBermasalahPerItem> data, string Token);
+
+        Task<ResultModel<ReturnMessageInsertDC>> InsertEditBarangBermasalahReject(string token, QueryModel<InsertHeaderEditBarangRusakModel> File);
+
+        Task<ResultModel<List<DetailHistoryEditBarangRusakModel>>> GetDetailHistoryEditBarangRusakDC(QueryModel<GetDetailHistoryEdit> data, string Token);
+
+        Task<ResultModel<List<TransferRequestStatusDetailModel>>> RequestReportingServiceTransferRequest(QueryModel<GetReportingService> data, string Token);
+
+        Task<ResultModel<int?>> GetTotalPagesForHeaderSuggestBarsakToko(string token, QueryModel<SummaryHeaderBarangBermasalahData> data);
+       
+        Task<ResultModel<List<ADetailRejectBarangRusak>>> GetDetailHistoryRejectBarangRusak(QueryModel<DataSuggestBA> data, string Token);
+        Task<ResultModel<int?>> GetTotalPagesForHeaderPicklistToko(string token, QueryModel<AGetHeaderPicklistTokoModel> data);
+        Task<ResultModel<List<GetHeaderPicklistToko>>> GetHeaderPicklistTokoSummary(string Token, QueryModel<AGetHeaderPicklistTokoModel> data);
+        Task<ResultModel<int?>> GetTotalPagesForHeaderPicklistTokoSummary(string token, QueryModel<AGetHeaderPicklistTokoModel> data);
     }
 }

@@ -19,6 +19,7 @@ using Swashbuckle.AspNetCore.SwaggerGen;
 using RestSharp;
 using Newtonsoft.Json.Linq;
 
+using System.Data;
 
 namespace SCFacade.Services
 {
@@ -438,6 +439,25 @@ namespace SCFacade.Services
                 Console.WriteLine(ex.Message.ToString());
             }
             return token;
+        }
+
+        public static bool CheckTransferRequestStatusDetail(DataTable dataTable, string bundledNoBA)
+        {
+            // Split the bundled NoBA string into individual values
+            var noBAs = bundledNoBA.Split(',');
+
+            foreach (DataRow row in dataTable.Rows)
+            {
+                string ExternalDocumentNo = row["ExternalDocumentNo"].ToString();
+
+                // Check if any NoBA matches the ExternalDocumentNo
+                if (noBAs.Contains(ExternalDocumentNo))
+                {
+                    return true; // If one match is found, return true
+                }
+            }
+
+            return false; // Return false if no matches are found
         }
 
 

@@ -873,7 +873,7 @@ namespace SCBR.Services
             XFont boldFont = new XFont("Arial", 10, XFontStyle.Bold);
             DataRow firstRowBarsak = data.Rows[0];
 
-            int x = 50, y = 50, headerHeight = 20, rowHeight = 15, spacing = 30;
+            int x = 50, y = 50, headerHeight = 25, rowHeight = 15, spacing = 30;
             int tableStartY = y + 30 + 15 + spacing + 80;
 
             // Initialize a new page
@@ -889,13 +889,16 @@ namespace SCBR.Services
             y += 20;
             gfx.DrawString($"NOMOR BERITA ACARA : {firstRowBarsak["NomorBA"]}", boldFont, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopCenter);
             y += 20;
+            gfx.DrawString($"INITIAL : {firstRowBarsak["Initial"]}", boldFont, XBrushes.Black, new XRect(x, y, page.Width, page.Height), XStringFormats.TopCenter);
+            y += 20;
+           
 
             int maxShipmentIdWidth = 170;
             int maxItemNoWidth = 70;
             int maxDescriptionWidth = 280;
             int maxQTYWidth = 30;
             int maxKeteranganBarangWidth = 100;
-            int maxDecisionWidth = 50;
+            int maxDecisionWidth = 60;
 
             string DottedLine(int startX, int endX, string prefixText)
             {
@@ -911,6 +914,12 @@ namespace SCBR.Services
             int rightMargin = (int)page.Width - z - maxDecisionWidth;  // Kurangi margin kanan juga
 
             // Implementasi garis putus-putus dengan fungsi yang diperbarui
+
+
+
+
+
+
             string dottedLineSupplier = DottedLine(z, rightMargin, "Supplier / Vendor: ");
             gfx.DrawString($"Supplier / Vendor: {dottedLineSupplier}", font, XBrushes.Black, new XRect(z, y, page.Width, headerHeight), XStringFormats.TopLeft);
             y += 20;
@@ -923,9 +932,11 @@ namespace SCBR.Services
             gfx.DrawString($"Nomor Kendaraan: {dottedLineVehicleNumber}", font, XBrushes.Black, new XRect(z, y, page.Width, headerHeight), XStringFormats.TopLeft);
             y += 20;
 
-            string dottedLineSJ = DottedLine(z, rightMargin, "Nomor SJ: ");
-            gfx.DrawString($"Nomor SJ: {dottedLineSJ}", font, XBrushes.Black, new XRect(z, y, page.Width, headerHeight), XStringFormats.TopLeft);
-            y += 150;
+            gfx.DrawString($"Tanggal DiBuat:    {Convert.ToDateTime(firstRowBarsak["AuditDateTime"]).ToString("dd MMMM yyyy HH:mm:ss")}", boldFont, XBrushes.Black, new XRect(z, y, page.Width, headerHeight), XStringFormats.TopLeft);
+            y += 40; // Ubah dari 20 menjadi 40 agar ada jarak lebih antara tanggal dan tabel
+
+            // Pastikan posisi awal tabel tidak terlalu mepet
+            tableStartY = y + 20;  // Tambahkan lagi jarak untuk awal tabel
 
             int textMargin = 3;
 
@@ -941,24 +952,27 @@ namespace SCBR.Services
                 maxDecisionWidth = (int)(maxDecisionWidth * scaleFactor);
             }
 
-            gfx.DrawString("Shipment Id", boldFont, XBrushes.Black, new XRect(x + textMargin, tableStartY, maxShipmentIdWidth, headerHeight), XStringFormats.TopLeft);
-            gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x, tableStartY, maxShipmentIdWidth, headerHeight);
+            gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x, tableStartY, maxShipmentIdWidth, headerHeight); // Rectangle dulu
+            gfx.DrawString("Shipment Id", boldFont, XBrushes.Black, new XRect(x + textMargin, tableStartY, maxShipmentIdWidth, headerHeight), XStringFormats.TopLeft); // Lalu teks
 
-            gfx.DrawString("Item No", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + textMargin, tableStartY, maxItemNoWidth, headerHeight), XStringFormats.TopLeft);
             gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth, tableStartY, maxItemNoWidth, headerHeight);
+            gfx.DrawString("Item No", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + textMargin, tableStartY, maxItemNoWidth, headerHeight), XStringFormats.TopLeft);
 
-            gfx.DrawString("Description", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + textMargin, tableStartY, maxDescriptionWidth, headerHeight), XStringFormats.TopLeft);
             gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth + maxItemNoWidth, tableStartY, maxDescriptionWidth, headerHeight);
+            gfx.DrawString("Description", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + textMargin, tableStartY, maxDescriptionWidth, headerHeight), XStringFormats.TopLeft);
 
-            gfx.DrawString("Qty", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + textMargin, tableStartY, maxQTYWidth, headerHeight), XStringFormats.TopLeft);
             gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth, tableStartY, maxQTYWidth, headerHeight);
+            gfx.DrawString("Qty", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + textMargin, tableStartY, maxQTYWidth, headerHeight), XStringFormats.TopLeft);
 
-            gfx.DrawString("KeteranganBarang", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + textMargin, tableStartY, maxKeteranganBarangWidth, headerHeight), XStringFormats.TopLeft);
             gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth, tableStartY, maxKeteranganBarangWidth, headerHeight);
+            gfx.DrawString("Keterangan Barang", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + textMargin, tableStartY, maxKeteranganBarangWidth, headerHeight), XStringFormats.TopLeft);
 
-            gfx.DrawString("Decision", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth + textMargin, tableStartY, maxDecisionWidth, headerHeight), XStringFormats.TopLeft);
+
+           
+
             gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth, tableStartY, maxDecisionWidth, headerHeight);
-
+            gfx.DrawString("Keputusan", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth + textMargin, tableStartY, maxDecisionWidth, headerHeight), XStringFormats.TopLeft);
+           
             tableStartY += headerHeight;
 
             foreach (DataRow item in data.Rows)
@@ -1018,24 +1032,24 @@ namespace SCBR.Services
                         tableStartY = 50; // Reset tableStartY to a smaller value for the new page
 
                         // Re-draw the table header on the new page
-                        gfx.DrawString("Shipment Id", boldFont, XBrushes.Black, new XRect(x + textMargin, tableStartY, maxShipmentIdWidth, headerHeight), XStringFormats.TopLeft);
                         gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x, tableStartY, maxShipmentIdWidth, headerHeight);
+                        gfx.DrawString("Shipment Id", boldFont, XBrushes.Black, new XRect(x + textMargin, tableStartY, maxShipmentIdWidth, headerHeight), XStringFormats.TopLeft);
 
-                        gfx.DrawString("Item No", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + textMargin, tableStartY, maxItemNoWidth, headerHeight), XStringFormats.TopLeft);
                         gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth, tableStartY, maxItemNoWidth, headerHeight);
+                        gfx.DrawString("Item No", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + textMargin, tableStartY, maxItemNoWidth, headerHeight), XStringFormats.TopLeft);
 
-                        gfx.DrawString("Description", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + textMargin, tableStartY, maxDescriptionWidth, headerHeight), XStringFormats.TopLeft);
                         gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth + maxItemNoWidth, tableStartY, maxDescriptionWidth, headerHeight);
+                        gfx.DrawString("Description", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + textMargin, tableStartY, maxDescriptionWidth, headerHeight), XStringFormats.TopLeft);
 
-                        gfx.DrawString("Qty", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + textMargin, tableStartY, maxQTYWidth, headerHeight), XStringFormats.TopLeft);
                         gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth, tableStartY, maxQTYWidth, headerHeight);
+                        gfx.DrawString("Qty", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + textMargin, tableStartY, maxQTYWidth, headerHeight), XStringFormats.TopLeft);
 
-                        gfx.DrawString("KeteranganBarang", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + textMargin, tableStartY, maxKeteranganBarangWidth, headerHeight), XStringFormats.TopLeft);
                         gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth, tableStartY, maxKeteranganBarangWidth, headerHeight);
+                        gfx.DrawString("Keterangan Barang", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + textMargin, tableStartY, maxKeteranganBarangWidth, headerHeight), XStringFormats.TopLeft);
 
-                        gfx.DrawString("Decision", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth + textMargin, tableStartY, maxDecisionWidth, headerHeight), XStringFormats.TopLeft);
                         gfx.DrawRectangle(XPens.Black, XBrushes.LightGray, x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth, tableStartY, maxDecisionWidth, headerHeight);
-
+                        gfx.DrawString("Keputusan", boldFont, XBrushes.Black, new XRect(x + maxShipmentIdWidth + maxItemNoWidth + maxDescriptionWidth + maxQTYWidth + maxKeteranganBarangWidth + textMargin, tableStartY, maxDecisionWidth, headerHeight), XStringFormats.TopLeft);
+                        
                         tableStartY += headerHeight;
                     }
 

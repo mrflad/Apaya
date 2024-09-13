@@ -10,7 +10,9 @@
         public string Uom { get; set; }
         public int quantity { get; set; }
         public string NoBA { get; set; }
+        public string OriginalTRNo { get; set; }
         public string StatusSend { get; set; }
+        public DateTime AuditDateTime { get; set; }
 
     }
 }
