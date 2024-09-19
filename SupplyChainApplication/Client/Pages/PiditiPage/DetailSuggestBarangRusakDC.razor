@@ -415,6 +415,7 @@
                                         <th>Item No</th>
                                         <th>Lottable</th>
                                         <th>Nomor Berita Acara System</th>
+                                        <th>Original TR No</th>
                                         <th>Qty</th>
                                         <th>Status Send Data</th>
                                     </tr>
@@ -424,19 +425,12 @@
                                     {
                                         <tr>
                                             <td>@detail.itemNo</td>
-                                            <td>@detail.lotNo</td>
+                                            <td>@detail.lotNo</td> 
                                             <td>@detail.NoBA</td>
                                             <td>@detail.OriginalTRNo</td>
                                             <td>@detail.quantity</td>
                                             <td>@detail.StatusSend</td>
-                                            <td>
-                                                @if (detail.StatusSend == "False")
-                                                {
-                                                    <div>
-                                                        <button class="btn btn-warning" @onclick="@(() => SaveSendAgain(detail.IdDetailTrackingUser))">SEND AGAIN</button>
-                                                    </div>
-                                                }
-                                            </td>
+                                            
                                         </tr>
                                     }
                                 </tbody>

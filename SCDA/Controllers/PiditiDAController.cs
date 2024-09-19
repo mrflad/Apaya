@@ -3677,7 +3677,7 @@ public class PiditiDAController : Controller
                     tmp.Uom = dt["uom"].ToString();
                     tmp.NoBA = dt["NoBA"].ToString();
                     tmp.StatusSend = dt["StatusSend"].ToString();
-
+                    tmp.OriginalTRNo = dt["OriginalTRNo"].ToString();
 
                     Data.Add(tmp);
 
