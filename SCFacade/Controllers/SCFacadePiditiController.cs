@@ -43,6 +43,7 @@ namespace SCFacade.Controllers
         private string ApplicationId = string.Empty;
 
         private string ReportServiceTransferRequestStatusDetail = string.Empty;
+        private string _Days = string.Empty;
 
 
 
@@ -68,7 +69,7 @@ namespace SCFacade.Controllers
             ApplicationId = config.GetValue<string>("RequestToken:fromApplicationId");
 
             ReportServiceTransferRequestStatusDetail = config.GetValue<string>("BaseUri:ReportServiceTransferRequestStatusDetail");
-
+            _Days = config.GetValue<string>("days:daysreporting");
 
         }
 
@@ -4397,10 +4398,10 @@ namespace SCFacade.Controllers
             int tmpVal = 6;
 
             List<TransferRequestStatusDetailModel> daataVal = new List<TransferRequestStatusDetailModel>();
-            string DateNow = DateTime.Now.ToString("yyyy-MM-dd");
-            string DateNowMinus = DateTime.Now.AddDays(+3).ToString("yyyy-MM-dd");
+            string DateNow = data.Data.Date;
+            string DateNowMinus = DateTime.Now.AddDays(Convert.ToDouble(_Days)).ToString("yyyy-MM-dd");
 
-            string url = ReportServiceTransferRequestStatusDetail + "2024-09-06" + "&EndDate=" + DateNowMinus + "&FromSiteId=" + data.Data.FromSideId + "&ToSiteId=" + data.Data.ToSideID + "&Category=" + data.Data.Category + "&rs:Format=EXCELOPENXML";
+            string url = ReportServiceTransferRequestStatusDetail + DateNow + "&EndDate=" + DateNowMinus + "&FromSiteId=" + data.Data.FromSideId + "&ToSiteId=" + data.Data.ToSideID + "&Category=" + data.Data.Category + "&rs:Format=EXCELOPENXML";
 
             try
             {

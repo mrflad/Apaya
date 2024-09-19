@@ -3084,7 +3084,7 @@ public class PiditiDAController : Controller
                     tmp.NoBA = dt["NoBA"].ToString();
                     tmp.StatusSend = dt["StatusSend"].ToString();
                     tmp.OriginalTRNo = dt["OriginalTRNo"].ToString();
-                    tmp.AuditDateTime = Convert.ToDateTime(dt["AuditDateTime"]);
+                    tmp.AuditDateTime = Convert.ToDateTime(dt["AuditDateTime"]) ;
 
 
 
@@ -3678,7 +3678,7 @@ public class PiditiDAController : Controller
                     tmp.NoBA = dt["NoBA"].ToString();
                     tmp.StatusSend = dt["StatusSend"].ToString();
                     tmp.OriginalTRNo = dt["OriginalTRNo"].ToString();
-
+                    tmp.AuditDateTime = Convert.ToDateTime(dt["AuditDateTime"]);
                     Data.Add(tmp);
 
                 }
