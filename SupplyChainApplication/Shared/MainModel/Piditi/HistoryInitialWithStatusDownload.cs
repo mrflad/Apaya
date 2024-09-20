@@ -9,6 +9,6 @@ namespace SupplyChainApplication.Shared.MainModel.Piditi
         public string Initial { get; set; }
         public string AuditUsername { get; set; }
         public DateTime AuditDateTime { get; set; }
-        public char AuditActivity { get; set; }
+        public string AuditActivity { get; set; }
     }
 }

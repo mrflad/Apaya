@@ -14,7 +14,7 @@
         public int IdStatusRead { get; set; }
         public string AuditUsername { get; set; }
         public DateTime AuditDateTime { get; set; }
-        public char AuditActivity { get; set; }
+        public string AuditActivity { get; set; }
         public string Initial { get; set; }
 
         

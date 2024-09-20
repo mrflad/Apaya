@@ -127,7 +127,7 @@ public class PiditiDAController : Controller
                     tmp.UOM = dt["UOM"].ToString();
                     tmp.TypeTr = dt["TypeTr"].ToString();
                     tmp.StatusName = dt["StatusName"].ToString();
-                    tmp.AuditActivity = Convert.ToString(dt["AuditActivity"])[0];
+                    tmp.AuditActivity = dt["AuditActivity"].ToString();
                     tmp.ShipmentId = dt["ShipmentId"].ToString();
                     tmp.NoContainer = dt["NoContainer"] != null ? dt["NoContainer"].ToString() : string.Empty;
                     tmp.IdStatus = Convert.ToInt32(dt["IdStatus"]);
@@ -245,7 +245,7 @@ public class PiditiDAController : Controller
 
         try
         {
-            HeaderData = PiditiDAService.GetItemDetailsByBarcode(_conString, data.Data.Barcodes, data.Data.Initial,data.locationid);
+            HeaderData = PiditiDAService.GetItemDetailsByBarcode(_conString, data.Data.Barcodes, data.Data.Initial, data.locationid);
             if (HeaderData.Rows.Count > 0)
             {
                 foreach (DataRow dt in HeaderData.Rows)
@@ -519,7 +519,7 @@ public class PiditiDAController : Controller
 
         try
         {
-            HeaderData = PiditiDAService.GetHeaderPicklist(_conString, data.locationid,data.Data.IdStatus, data.Data.PageNumber, Convert.ToInt32(_RowsOfPage), data.Data.Condition);
+            HeaderData = PiditiDAService.GetHeaderPicklist(_conString, data.locationid, data.Data.IdStatus, data.Data.PageNumber, Convert.ToInt32(_RowsOfPage), data.Data.Condition);
             if (HeaderData.Rows.Count > 0)
             {
                 foreach (DataRow dt in HeaderData.Rows)
@@ -534,7 +534,7 @@ public class PiditiDAController : Controller
                     tmp.ToSiteName = dt["ToSiteName"].ToString();
                     tmp.AuditUsername = dt["AuditUsername"].ToString();
                     tmp.AuditDateTime = Convert.ToDateTime(dt["AuditDateTime"]);
-                    tmp.AuditActivity = Convert.ToString(dt["AuditActivity"])[0]; // Konversi ke char
+                    tmp.AuditActivity = dt["AuditActivity"].ToString(); // Konversi ke char
                     tmp.WaveNumber = dt["WaveNumber"].ToString();
 
                     Data.Add(tmp);
@@ -829,7 +829,7 @@ public class PiditiDAController : Controller
 
         try
         {
-            HeaderData = PiditiDAService.GetDetailDataByItemNoAndWaveNumber(_conString, data.Data.ItemNo, data.Data.Initial, data.locationid,  data.Data.Lottable2);
+            HeaderData = PiditiDAService.GetDetailDataByItemNoAndWaveNumber(_conString, data.Data.ItemNo, data.Data.Initial, data.locationid, data.Data.Lottable2);
             if (HeaderData.Rows.Count > 0)
             {
                 foreach (DataRow dt in HeaderData.Rows)
@@ -1115,14 +1115,14 @@ public class PiditiDAController : Controller
                     tmp.IdHeaderPicklist = Convert.ToInt32(dt["IdHeaderPicklist"]);
                     tmp.IdStatus = dt["IdStatus"].ToString();
                     tmp.StatusName = dt["StatusName"].ToString();
-                  
+
 
                     tmp.ToSiteId = Convert.ToDecimal(dt["ToSiteId"]);
                     tmp.ToSiteName = dt["ToSiteName"].ToString();
                     tmp.DepartureSite = Convert.ToDecimal(dt["DepartureSite"]);
                     tmp.AuditUsername = dt["AuditUsername"].ToString();
                     tmp.AuditDateTime = Convert.ToDateTime(dt["AuditDateTime"]);
-                    tmp.AuditActivity = Convert.ToString(dt["AuditActivity"])[0];
+                    tmp.AuditActivity = dt["AuditActivity"].ToString();
                     tmp.Initial = dt["Initial"].ToString();
 
                     Data.Add(tmp);
@@ -1256,7 +1256,7 @@ public class PiditiDAController : Controller
                     tmp.Reason = dt["Reason"].ToString();
                     tmp.AuditUsername = dt["AuditUsername"].ToString();
                     tmp.AuditDateTime = dt.IsNull("AuditDateTime") ? (DateTime?)null : Convert.ToDateTime(dt["AuditDateTime"]);
-                    tmp.AuditActivity = dt.IsNull("AuditActivity") ? (char?)null : Convert.ToString(dt["AuditActivity"])[0];
+                    tmp.AuditActivity = dt.IsNull("AuditActivity") ? (char?)null : Convert.ToChar(dt["AuditActivity"]);
 
                     Data.Add(tmp);
 
@@ -1312,7 +1312,7 @@ public class PiditiDAController : Controller
                     tmp.Reason = dt["Reason"].ToString();
                     tmp.AuditUsername = dt["AuditUsername"].ToString();
                     tmp.AuditDateTime = dt.IsNull("AuditDateTime") ? (DateTime?)null : Convert.ToDateTime(dt["AuditDateTime"]);
-                    tmp.AuditActivity = dt.IsNull("AuditActivity") ? (char?)null : Convert.ToString(dt["AuditActivity"])[0];
+                    tmp.AuditActivity = dt.IsNull("AuditActivity") ? (char?)null : Convert.ToChar(dt["AuditActivity"]);
 
                     Data.Add(tmp);
 
@@ -1713,7 +1713,7 @@ public class PiditiDAController : Controller
                     tmp.Initial = dt["Initial"].ToString();
                     tmp.AuditUsername = dt["AuditUsername"].ToString();
                     tmp.AuditDateTime = Convert.ToDateTime(dt["AuditDateTime"]);
-                    tmp.AuditActivity = Convert.ToString(dt["AuditActivity"])[0];
+                    tmp.AuditActivity = dt["AuditActivity"].ToString();
 
                     Data.Add(tmp);
 
@@ -2018,7 +2018,7 @@ public class PiditiDAController : Controller
         {
             return BadRequest(new { success = false, message = ex.Message });
         }
-       
+
     }
     [HttpPost("GetDataByNoKoli")]
     public async Task<IActionResult> GetDataByNoKoli(QueryModel<NoKoliDataModel> data)
@@ -2096,7 +2096,7 @@ public class PiditiDAController : Controller
                     tmp.Initial = dt["Initial"].ToString();
                     tmp.AuditUsername = dt["AuditUsername"].ToString();
                     tmp.AuditDateTime = Convert.ToDateTime(dt["AuditDateTime"]);
-                    tmp.AuditActivity = Convert.ToString(dt["AuditActivity"])[0];
+                    tmp.AuditActivity = dt["AuditActivity"].ToString();
                     Data.Add(tmp);
 
                 }
@@ -2404,7 +2404,7 @@ public class PiditiDAController : Controller
             return BadRequest(res);
         }
     }
-   
+
     [HttpPost("GetHeaderBarangBermasalahDC")]
     public async Task<IActionResult> GetHeaderBarangBermasalahDC(QueryModel<SummaryHeaderBarangBermasalahData> data)
     {
@@ -2424,13 +2424,13 @@ public class PiditiDAController : Controller
                     tmp.IdStatus = dt["IdStatus"].ToString();
                     tmp.StatusName = dt["StatusName"].ToString();
                     tmp.NomorBA = dt["NomorBA"].ToString();
-                    tmp.WaveNumber =  dt["WaveNumber"].ToString();
+                    tmp.WaveNumber = dt["WaveNumber"].ToString();
                     tmp.ToSiteId = dt["ToSiteId"].ToString();
                     tmp.DepartureSite = dt["DepartureSite"].ToString();
                     tmp.IdStatusRead = Convert.ToInt32(dt["IdStatusRead"]);
                     tmp.AuditUsername = dt["AuditUsername"].ToString();
                     tmp.AuditDateTime = Convert.ToDateTime(dt["AuditDateTime"]);
-                    tmp.AuditActivity = Convert.ToString(dt["AuditActivity"])[0];
+                    tmp.AuditActivity = dt["AuditActivity"].ToString();
                     tmp.Initial = dt["Initial"].ToString();
 
                     Data.Add(tmp);
@@ -2804,7 +2804,7 @@ public class PiditiDAController : Controller
                     AddOn tmp = new AddOn();
                     tmp.ItemNo = dt["ItemNo"].ToString();
                     tmp.Description = dt["ItemName"].ToString();
-                   
+
 
                     Data.Add(tmp);
 
@@ -3084,7 +3084,7 @@ public class PiditiDAController : Controller
                     tmp.NoBA = dt["NoBA"].ToString();
                     tmp.StatusSend = dt["StatusSend"].ToString();
                     tmp.OriginalTRNo = dt["OriginalTRNo"].ToString();
-                    tmp.AuditDateTime = Convert.ToDateTime(dt["AuditDateTime"]) ;
+                    tmp.AuditDateTime = Convert.ToDateTime(dt["AuditDateTime"]);
 
 
 
@@ -3335,7 +3335,7 @@ public class PiditiDAController : Controller
                     tmp.DepartureSite = Convert.ToDecimal(dt["DepartureSite"]);
                     tmp.AuditUsername = dt["AuditUsername"].ToString();
                     tmp.AuditDateTime = Convert.ToDateTime(dt["AuditDateTime"]);
-                    tmp.AuditActivity = Convert.ToString(dt["AuditActivity"])[0];
+                    tmp.AuditActivity = dt["AuditActivity"].ToString();
                     tmp.Initial = dt["Initial"].ToString();
 
                     Data.Add(tmp);
@@ -3445,7 +3445,7 @@ public class PiditiDAController : Controller
                     tmp.DepartureSite = dt["DepartureSite"].ToString();
                     tmp.AuditUsername = dt["AuditUsername"].ToString();
                     tmp.AuditDateTime = Convert.ToDateTime(dt["AuditDateTime"]);
-                    tmp.AuditActivity = Convert.ToString(dt["AuditActivity"])[0];
+                    tmp.AuditActivity = dt["AuditActivity"].ToString();
                     tmp.Initial = dt["Initial"].ToString();
 
                     Data.Add(tmp);
@@ -4018,7 +4018,7 @@ public class PiditiDAController : Controller
                     tmp.DepartureSite = dt["DepartureSite"].ToString();
                     tmp.AuditUsername = dt["AuditUsername"].ToString();
                     tmp.AuditDateTime = Convert.ToDateTime(dt["AuditDateTime"]);
-                    tmp.AuditActivity = Convert.ToString(dt["AuditActivity"])[0];
+                    tmp.AuditActivity = dt["AuditActivity"].ToString();
                     tmp.Initial = dt["Initial"].ToString();
                     tmp.IdStatusReject = dt["IdStatusReject"].ToString();
 
@@ -4250,7 +4250,7 @@ public class PiditiDAController : Controller
                     tmp.IdStatusRead = Convert.ToInt32(dt["IdStatusRead"]);
                     tmp.AuditUsername = dt["AuditUsername"].ToString();
                     tmp.AuditDateTime = Convert.ToDateTime(dt["AuditDateTime"]);
-                    tmp.AuditActivity = Convert.ToString(dt["AuditActivity"])[0];
+                    tmp.AuditActivity = dt["AuditActivity"].ToString();
                     tmp.Initial = dt["Initial"].ToString();
 
                     Data.Add(tmp);
@@ -4295,7 +4295,7 @@ public class PiditiDAController : Controller
 
         try
         {
-            HeaderData = PiditiDAService.CancelBarangRusakGetData(_conString, data.locationid, data.Data.NoBA,data.Data.IdDetailSuggestBarangRusak);
+            HeaderData = PiditiDAService.CancelBarangRusakGetData(_conString, data.locationid, data.Data.NoBA, data.Data.IdDetailSuggestBarangRusak);
             if (HeaderData.Rows.Count > 0)
             {
                 foreach (DataRow dt in HeaderData.Rows)
@@ -4485,9 +4485,9 @@ public class PiditiDAController : Controller
             // Panggil service dan dapatkan hasil ke dalam dataTable
             dataTable = PiditiDAService.InsertTransferRequestStatusDetail(
                 _conString,
-               
+
                 data.Data.GetReportingServiceModel.FromSideId,
-                
+
                 data.userEmail,
                 data.Data.FixKirimTransferRequestStatusDetailNya
             );
@@ -4597,7 +4597,7 @@ public class PiditiDAController : Controller
                 foreach (DataRow dt in HeaderData.Rows)
                 {
                     ADetailRejectBarangRusak tmp = new ADetailRejectBarangRusak();
-                   
+
                     tmp.Initial = dt["Initial"].ToString();
                     tmp.ToSite = dt["ToSite"].ToString();
                     tmp.NoBA = dt["NoBA"].ToString();
@@ -4701,13 +4701,13 @@ public class PiditiDAController : Controller
                     tmp.IdHeaderPicklist = Convert.ToInt32(dt["IdHeaderPicklist"]);
                     tmp.IdStatus = dt["IdStatus"].ToString();
                     tmp.StatusName = dt["StatusName"].ToString();
-                    
+
                     tmp.ToSiteId = Convert.ToDecimal(dt["ToSiteId"]);
                     tmp.ToSiteName = dt["ToSiteName"].ToString();
                     tmp.DepartureSite = Convert.ToDecimal(dt["DepartureSite"]);
                     tmp.AuditUsername = dt["AuditUsername"].ToString();
                     tmp.AuditDateTime = Convert.ToDateTime(dt["AuditDateTime"]);
-                    tmp.AuditActivity = Convert.ToString(dt["AuditActivity"])[0];
+                    tmp.AuditActivity = dt["AuditActivity"].ToString();
                     tmp.Initial = dt["Initial"].ToString();
 
                     Data.Add(tmp);
