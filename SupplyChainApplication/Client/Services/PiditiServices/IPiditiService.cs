@@ -216,5 +216,9 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         Task<ResultModel<int?>> GetTotalPagesForHeaderPicklistToko(string token, QueryModel<AGetHeaderPicklistTokoModel> data);
         Task<ResultModel<List<GetHeaderPicklistToko>>> GetHeaderPicklistTokoSummary(string Token, QueryModel<AGetHeaderPicklistTokoModel> data);
         Task<ResultModel<int?>> GetTotalPagesForHeaderPicklistTokoSummary(string token, QueryModel<AGetHeaderPicklistTokoModel> data);
+
+        Task<ResultModel<int?>> GetHeaderSuggestBarsakDCSummaryTotalRow(string token, QueryModel<SummaryHeaderBarangBermasalahData> data);
+
+
     }
 }

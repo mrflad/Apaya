@@ -609,9 +609,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                         case "BARANG NORMAL":
                             if (decision == "Terima")
 
-                                if (qty < 0)
-                                    suggestResult.BARANGBERMASALAH += qty;
-                                else if (qty > 0)
+                                if (qty > 0)
                                     suggestResult.BARANGBERMASALAH += qty;
 
                             //else if (qty > 0)  // Jika qty positif dan keputusan bukan "Terima", mengurangi jumlah
@@ -632,9 +630,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                         case "TIDAK ADA":
                             if (decision == "Terima")  // Memproses hanya jika keputusan adalah "Terima"
 
-                                if (qty < 0)
-                                    suggestResult.BARANGBERMASALAH += qty;  // Mengurangi jumlah karena qty negatif
-                                else if (qty > 0)
+                               
+                                if (qty > 0)
                                     suggestResult.BARANGBERMASALAH += qty;  // Menambah jumlah jika qty positif
 
 

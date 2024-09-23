@@ -297,13 +297,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
-
                         case "BARANG NORMAL":
                             if (decision == "Terima")
 
-                                if (qty < 0)
-                                    suggestResult.TotalQty += qty;
-                                else if (qty > 0)
+                                if (qty > 0)
                                     suggestResult.TotalQty += qty;
 
                             //else if (qty > 0)  // Jika qty positif dan keputusan bukan "Terima", mengurangi jumlah
@@ -1975,7 +1972,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     // Menampilkan pesan sukses jika semua proses berhasil
                     if (allProcessesSucceeded)
                     {
-                        message = "Selamat, Data Berhasil Dikirimkan.";
+                        message = "Data Berhasil Dikirimkan.";
                         showMessageModal = true;
                         isModalVisible = false;
 

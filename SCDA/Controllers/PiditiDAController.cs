@@ -4788,5 +4788,51 @@ public class PiditiDAController : Controller
         }
         return actionResult;
     }
+    [HttpPost("GetHeaderSuggestBarsakDCSummaryTotalRow")]
+    public async Task<IActionResult> GetHeaderSuggestBarsakDCSummaryTotalRow(QueryModel<SummaryHeaderBarangBermasalahData> data)
+    {
+        ResultModel<int?> res = new ResultModel<int?>();
+        int ListData = 0;
+        DataTable HeaderData = new DataTable();
+        IActionResult actionResult = null;
+
+        try
+        {
+            HeaderData = PiditiDAService.GetHeaderSuggestBarsakDCSummaryTotalRow(_conString, data.Data, Convert.ToInt32(_RowsOfPage));
+            if (HeaderData.Rows.Count > 0)
+            {
+                foreach (DataRow dt in HeaderData.Rows)
+                {
+                    ListData = Convert.ToInt32(dt["NumberRows"]);
+                }
+
+                res.Data = ListData;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
+            }
+            else
+            {
+                res.Data = null;
+                res.isSuccess = true;
+                res.ErrorCode = "01";
+                res.ErrorMessage = "Fetch Empty";
+
+                actionResult = Ok(res);
+            }
+        }
+        catch (Exception ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+
+            actionResult = BadRequest(res);
+        }
+        return actionResult;
+    }
 
 }

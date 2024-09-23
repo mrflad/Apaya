@@ -2674,7 +2674,7 @@ namespace SCDA.Services
                 {
                     command.Connection = con;
                     command.CommandType = CommandType.StoredProcedure;
-                    command.CommandText = "[CrossDock].[GetCrossDockSummaryTotalRow]";
+                    command.CommandText = "[Piditi].[GetHeaderSuggestBarsakDCTotalRow]";
                     command.CommandTimeout = 1000;
 
                     command.Parameters.Clear();
@@ -3630,9 +3630,45 @@ namespace SCDA.Services
             }
             return Data;
         }
+        internal DataTable GetHeaderSuggestBarsakDCSummaryTotalRow(string _conString, SummaryHeaderBarangBermasalahData SummaryHeaderBarangBermasalahData, int RowsOfPage)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetHeaderSuggestBarsakDCSummaryTotalRow]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@DepartureSite", SummaryHeaderBarangBermasalahData.GetHeaderBarangBermasalahDC.DepartureSite);
+                    command.Parameters.AddWithValue("@IdStatus", SummaryHeaderBarangBermasalahData.GetHeaderBarangBermasalahDC.IdStatus);
+                    command.Parameters.AddWithValue("@RowsOfPage", RowsOfPage);
+                    command.Parameters.AddWithValue("@Condition", SummaryHeaderBarangBermasalahData.Condition);
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
     }
 
 
-
+   
 
 }

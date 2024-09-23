@@ -4486,93 +4486,96 @@ namespace SCFacade.Controllers
                                 }
                             }
 
+                            // Validasi data menggunakan facade service
                             var noBAs = data.Data.NoBA.Split(',');
+                            var validItems = new List<TransferRequestStatusDetailModel>();
+
                             foreach (var noBA in noBAs)
                             {
                                 bool isDataValid = PiditiService.CheckTransferRequestStatusDetail(dataTable, noBA);
 
-                                foreach (var item in daataVal)
+                                if (isDataValid)
                                 {
-                                    if (item.ExternalDocumentNo == noBA)
-                                    {
-                                        item.IsValid = isDataValid;
-                                    }
+                                    // Jika valid, masukkan ke list untuk dikirimkan
+                                    validItems.AddRange(daataVal.Where(item => item.ExternalDocumentNo == noBA));
                                 }
                             }
 
-                            var validItems = daataVal.Where(item => item.IsValid).ToList();
-                            var fixKirimItems = validItems.Select(item => new FixKirimTransferRequestStatusDetailModel
+                            // Kirimkan item yang valid satu per satu
+                            foreach (var validItem in validItems)
                             {
-                                OriginalTRNo = item.OriginalTRNo,
-                                TransferFromCode = item.TransferFromCode,
-                                TransferFromName = item.TransferFromName,
-                                TransferToCode = item.TransferToCode,
-                                TransferToName = item.TransferToName,
-                                TransferToAddress = item.TransferToAddress,
-                                TransferToAddress2 = item.TransferToAddress2,
-                                TransferToContact = item.TransferToContact,
-                                Createdby = item.Createdby,
-                                MasterBrandName = item.MasterBrandName,
-                                BrandName = item.BrandName,
-                                ItemCategory = item.ItemCategory,
-                                Expired = item.Expired,
-                                Status = item.Status,
-                                ItemCode = item.ItemCode,
-                                ItemName = item.ItemName,
-                                TransferToNPNo = item.TransferToNPNo,
-                                TransferToReceiptNo = item.TransferToReceiptNo,
-                                SentRequestDate = item.SentRequestDate,
-                                SentRequestTime = item.SentRequestTime,
-                                RequestDeliveryDate = item.RequestDeliveryDate,
-                                TRQuantity = item.TRQuantity,
-                                TONo = item.TONo,
-                                TOPostingDate = item.TOPostingDate,
-                                ShippingTime = item.ShippingTime,
-                                TOQuantity = item.TOQuantity,
-                                TINo = item.TINo,
-                                TIPostingDate = item.TIPostingDate,
-                                ReceivingTime = item.ReceivingTime,
-                                TIQuantity = item.TIQuantity,
-                                OutstandingTOQty = item.OutstandingTOQty,
-                                TRComment = item.TRComment,
-                                GenerateBy = item.GenerateBy,
-                                CustStore = item.CustStore,
-                                LocalImport = item.LocalImport,
-                                DepartureDate = item.DepartureDate,
-                                RFQNo = item.RFQNo,
-                                ConfirmedICBy = item.ConfirmedICBy,
-                                ItemABCDClass = item.ItemABCDClass,
-                                Assortment = item.Assortment,
-                                UMURTR = item.UMURTR,
-                                TOSTOREDAY = item.TOSTOREDAY,
-                                ServiceDAY = item.ServiceDAY,
-                                REGION = item.REGION,
-                                ExternalDocumentNo = item.ExternalDocumentNo
-                            }).ToList();
+                                var fixKirimItem = new FixKirimTransferRequestStatusDetailModel
+                                {
+                                    OriginalTRNo = validItem.OriginalTRNo,
+                                    TransferFromCode = validItem.TransferFromCode,
+                                    TransferFromName = validItem.TransferFromName,
+                                    TransferToCode = validItem.TransferToCode,
+                                    TransferToName = validItem.TransferToName,
+                                    TransferToAddress = validItem.TransferToAddress,
+                                    TransferToAddress2 = validItem.TransferToAddress2,
+                                    TransferToContact = validItem.TransferToContact,
+                                    Createdby = validItem.Createdby,
+                                    MasterBrandName = validItem.MasterBrandName,
+                                    BrandName = validItem.BrandName,
+                                    ItemCategory = validItem.ItemCategory,
+                                    Expired = validItem.Expired,
+                                    Status = validItem.Status,
+                                    ItemCode = validItem.ItemCode,
+                                    ItemName = validItem.ItemName,
+                                    TransferToNPNo = validItem.TransferToNPNo,
+                                    TransferToReceiptNo = validItem.TransferToReceiptNo,
+                                    SentRequestDate = validItem.SentRequestDate,
+                                    SentRequestTime = validItem.SentRequestTime,
+                                    RequestDeliveryDate = validItem.RequestDeliveryDate,
+                                    TRQuantity = validItem.TRQuantity,
+                                    TONo = validItem.TONo,
+                                    TOPostingDate = validItem.TOPostingDate,
+                                    ShippingTime = validItem.ShippingTime,
+                                    TOQuantity = validItem.TOQuantity,
+                                    TINo = validItem.TINo,
+                                    TIPostingDate = validItem.TIPostingDate,
+                                    ReceivingTime = validItem.ReceivingTime,
+                                    TIQuantity = validItem.TIQuantity,
+                                    OutstandingTOQty = validItem.OutstandingTOQty,
+                                    TRComment = validItem.TRComment,
+                                    GenerateBy = validItem.GenerateBy,
+                                    CustStore = validItem.CustStore,
+                                    LocalImport = validItem.LocalImport,
+                                    DepartureDate = validItem.DepartureDate,
+                                    RFQNo = validItem.RFQNo,
+                                    ConfirmedICBy = validItem.ConfirmedICBy,
+                                    ItemABCDClass = validItem.ItemABCDClass,
+                                    Assortment = validItem.Assortment,
+                                    UMURTR = validItem.UMURTR,
+                                    TOSTOREDAY = validItem.TOSTOREDAY,
+                                    ServiceDAY = validItem.ServiceDAY,
+                                    REGION = validItem.REGION,
+                                    ExternalDocumentNo = validItem.ExternalDocumentNo
+                                };
 
-                            var insertModel = new InsertTransferRequestStatusDetail
-                            {
-                                GetReportingServiceModel = data.Data,
-                                FixKirimTransferRequestStatusDetailNya = fixKirimItems
-                            };
+                                var insertModel = new InsertTransferRequestStatusDetail
+                                {
+                                    GetReportingServiceModel = data.Data,
+                                    FixKirimTransferRequestStatusDetailNya = new List<FixKirimTransferRequestStatusDetailModel> { fixKirimItem }
+                                };
 
-                            // Execute the insertion process
-                            var resulttes = await _http.PostAsJsonAsync<QueryModel<InsertTransferRequestStatusDetail>>(
-                                $"api/PiditiBR/InsertTransferRequestStatusDetail",
-                                new QueryModel<InsertTransferRequestStatusDetail> { Data = insertModel });
+                                // Eksekusi proses pengiriman satu per satu
+                                var resulttes = await _http.PostAsJsonAsync<QueryModel<InsertTransferRequestStatusDetail>>(
+                                    $"api/PiditiBR/InsertTransferRequestStatusDetail",
+                                    new QueryModel<InsertTransferRequestStatusDetail> { Data = insertModel });
 
-
-                            if (resulttes.IsSuccessStatusCode)
-                            {
-                                var resultData = await resulttes.Content.ReadFromJsonAsync<ResultModel<ReturnMessageInsertDC>>();
-                                if (!resultData.isSuccess)
+                                if (resulttes.IsSuccessStatusCode)
+                                {
+                                    var resultData = await resulttes.Content.ReadFromJsonAsync<ResultModel<ReturnMessageInsertDC>>();
+                                    if (!resultData.isSuccess)
+                                    {
+                                        isSuccess = false;
+                                    }
+                                }
+                                else
                                 {
                                     isSuccess = false;
                                 }
-                            }
-                            else
-                            {
-                                isSuccess = false;
                             }
                         }
                     }
@@ -4591,7 +4594,6 @@ namespace SCFacade.Controllers
                 isSuccess = false;
             }
 
-
             if (isSuccess)
             {
                 return Ok(new { isSuccess = true, message = "Process completed successfully" });
@@ -4601,6 +4603,7 @@ namespace SCFacade.Controllers
                 return BadRequest(new { isSuccess = false, message = "Process failed" });
             }
         }
+
 
         [HttpPost("GetTotalPagesForHeaderSuggestBarsakToko")]
         public async Task<IActionResult> GetTotalPagesForHeaderSuggestBarsakToko([FromHeader(Name = "Authorization")] string token, QueryModel<SummaryHeaderBarangBermasalahData> data)
@@ -4789,6 +4792,50 @@ namespace SCFacade.Controllers
             try
             {
                 var result = await _http.PostAsJsonAsync<QueryModel<AGetHeaderPicklistTokoModel>>($"api/PiditiBR/GetTotalPagesForHeaderPicklistTokoSummary", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<int?>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+        [HttpPost("GetHeaderSuggestBarsakDCSummaryTotalRow")]
+        public async Task<IActionResult> GetHeaderSuggestBarsakDCSummaryTotalRow([FromHeader(Name = "Authorization")] string token, QueryModel<SummaryHeaderBarangBermasalahData> data)
+        {
+            ResultModel<int?> res = new ResultModel<int?>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<SummaryHeaderBarangBermasalahData>>($"api/PiditiBR/GetHeaderSuggestBarsakDCSummaryTotalRow", data);
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<int?>>();
 
                 if (respBody.isSuccess)

@@ -2,23 +2,23 @@
 @inject NavigationManager NavigationManager
 @inject ILoginServices loginService
 @inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
 
 <style>
     .reconsile-page {
         padding: 20px;
-        background-color: #f9f9f9;
+        background-color: #f4f4f4;
         border-radius: 8px;
-        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
     }
 
     .header-section {
-        background-color: #007bff;
+        background-color: #0056b3;
         color: white;
-        padding: 10px;
+        padding: 15px;
         border-radius: 8px;
-        margin-bottom: 10px;
-        border: 2px solid #007bff; /* Added border */
+        margin-bottom: 20px;
+        border: none;
     }
 
         .header-section h5 {
@@ -27,92 +27,63 @@
             align-items: center;
             margin: 0;
             color: white;
+            font-size: 18px;
         }
 
-        .header-section .initial-info {
-            margin-top: 5px;
-            font-size: 14px;
-        }
-
-        .header-section Icon {
-            cursor: pointer;
-        }
-
-    .notes {
-        margin-top: 20px;
-        padding: 20px;
+    .notes, .flex-item {
         background-color: #ffffff;
+        padding: 20px;
         border-radius: 8px;
-        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-        border: 2px solid #ddd; /* Added border */
+        box-shadow: 0 1px 10px rgba(0, 0, 0, 0.05);
+        border: none;
     }
 
     .notesinitial {
-        margin-top: 20px;
-        padding: 3px;
         background-color: #ffffff;
         border-radius: 8px;
-        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-        border: 2px solid #ddd; /* Added border */
-    }
-
-    .modal-body-custom {
-        font-size: 0.9rem;
-    }
-
-    .info-row {
-        margin-bottom: 10px;
-    }
-
-    .info-title {
-        font-weight: bold;
-        display: inline-block;
-        min-width: 120px;
-    }
-
-    .action-buttons {
-        display: flex;
-        justify-content: flex-end;
-        margin-top: 10px;
-    }
-
-    .modal-backdrop {
-        background-color: rgba(0, 0, 0, 0.5);
-    }
-
-    .search-input {
-        margin-bottom: 10px;
-        margin-top: 20px;
+        box-shadow: 0 1px 10px rgba(0, 0, 0, 0.05);
+        padding: 10px;
     }
 
     .modal-content {
         border-radius: 8px;
-        border: 2px solid #ddd; /* Added border */
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
     }
 
     .modal-header {
-        background-color: #007bff;
+        background-color: #0056b3;
         color: white;
+        padding: 15px;
         border-top-left-radius: 8px;
         border-top-right-radius: 8px;
-        border-bottom: 2px solid #007bff; /* Added border */
     }
 
     .modal-footer {
+        border-top: 1px solid #e9ecef;
+        padding: 15px;
+        background-color: #f9f9f9;
         border-bottom-left-radius: 8px;
         border-bottom-right-radius: 8px;
-        border-top: 2px solid #ddd; /* Added border */
     }
 
     .table-responsive {
         margin-top: 20px;
-        border: 2px solid #ddd; /* Added border */
     }
 
-    .table th,
-    .table td {
-        vertical-align: middle;
-        border: 1px solid #ddd; /* Added border */
+    .table {
+        margin-bottom: 0;
+        border-collapse: collapse;
+        width: 100%;
+    }
+
+        .table th, .table td {
+            padding: 12px;
+            text-align: left;
+            border-top: 1px solid #e9ecef;
+        }
+
+    .table-striped tbody tr:nth-of-type(odd) {
+        background-color: #f9f9f9;
     }
 
     .pagination {
@@ -122,16 +93,12 @@
         margin-top: 20px;
     }
 
-        .pagination button {
-            min-width: 100px;
-        }
-
     .text-danger {
-        color: #3DDAD7 !important;
+        color: #e74c3c !important;
     }
 
     .text-warning {
-        color: #ffc107 !important;
+        color: #f39c12 !important;
     }
 
     .text-secondary {
@@ -139,41 +106,82 @@
     }
 
     .buttons-container {
-        margin-top: 20px;
         display: flex;
-        flex-direction: row;
+        justify-content: flex-start;
+        gap: 15px;
         flex-wrap: wrap;
-        border: 2px solid #ddd; /* Added border */
-        padding: 10px; /* Added padding for better spacing */
-        border-radius: 8px; /* Added border radius */
     }
 
-        .buttons-container .btn {
-            margin: 5px;
+    .btn-custom {
+        padding: 8px 16px;
+        min-width: 140px;
+        margin-bottom: 10px;
+    }
+
+    .btn-info {
+        background-color: #17a2b8;
+        border: none;
+    }
+
+        .btn-info:hover {
+            background-color: #138496;
         }
+
+    .btn-warning {
+        background-color: #ffc107;
+        border: none;
+    }
+
+        .btn-warning:hover {
+            background-color: #e0a800;
+        }
+
+    .btn-primary {
+        background-color: #007bff;
+        border: none;
+    }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+
+    .btn-close {
+        background: none;
+        border: none;
+        font-size: 20px;
+        color: white;
+        opacity: 0.6;
+        cursor: pointer;
+    }
+
+        .btn-close:hover {
+            opacity: 1;
+        }
+
+    .modal-backdrop {
+        background-color: rgba(0, 0, 0, 0.5);
+    }
 
     .flex-container {
         display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
+        flex-direction: row;
+        gap: 20px;
+        margin-bottom: 20px;
     }
 
     .flex-item {
         flex: 1;
-        margin: 10px;
-        border: 2px solid #ddd; /* Added border */
-        padding: 10px; /* Added padding for better spacing */
-        border-radius: 8px; /* Added border radius */
+        min-width: 250px;
     }
 
-        .flex-item:first-child {
-            margin-right: 20px;
-        }
-
-        .flex-item:last-child {
-            margin-left: 20px;
-        }
+    .search-input input {
+        border-radius: 8px;
+        padding: 10px;
+        border: 1px solid #ddd;
+        width: 100%;
+    }
 </style>
+
 
 <div class="reconsile-page">
     <div class="header-section">
@@ -184,18 +192,14 @@
     </div>
 
     <div class="flex-container">
-        <div class="flex-item col-md-3 notes info-title">
-            <p><strong>Note :</strong></p>
-            <p class="text-danger"><strong>Biru :</strong> Tidak Ada Di LD</p>
-        </div>
 
         <div class="flex-item col-md-3 notes info-title">
             <p class="text-secondary"><strong>Initial:</strong> @Initial</p>
-            <button class="btn btn-info m-3" @onclick="GetDetailSuggestBarangRusakDownload">Download Berita Acara</button>
-           
-            <button class="btn btn-warning" @onclick="SentDataRevisiBarangRusak" disabled="@(IsAnyItemValidApprovedSuggest() == false)">Approved Barang Bermasalah</button>
-            
 
+            <div class="buttons-container">
+                <button class="btn btn-info btn-custom" @onclick="GetDetailSuggestBarangRusakDownload">Download Berita Acara</button>
+                <button class="btn btn-warning btn-custom" @onclick="SentDataRevisiBarangRusak" disabled="@(IsAnyItemValidApprovedSuggest() == false)">Approved Barang Bermasalah</button>
+            </div>
         </div>
 
        
@@ -225,11 +229,11 @@
 
     <div class="row align-items-center">
         <div class="col-md-6">
-            <div class="d-flex justify-content-start">
-                <button class="btn btn-primary me-2" @onclick="@(() => ResultSentTR())">View Respon Sent TR</button>
-               @*  <button class="btn btn-warning" @onclick="ShowBarangRusak">Revisi Barang Bermasalah</button> *@
-                <button class="btn btn-primary me-2" @onclick="@(() => ViewHistoryEditBarangRusak())">View History Edit</button>
+            <div class="d-flex justify-content-start buttons-container">
+                <button class="btn btn-primary btn-custom" @onclick="@(() => ResultSentTR())">View Respon Sent TR</button>
+                <button class="btn btn-primary btn-custom" @onclick="@(() => ViewHistoryEditBarangRusak())">View History Edit</button>
             </div>
+
         </div>
         <div class="col-md-3 ms-auto">
             <div class="search-input">
