@@ -75,7 +75,6 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         {
             FileResult.Clear();
 
-
             QueryModel<AGetHeaderPicklistTokoModel> updateModel = new QueryModel<AGetHeaderPicklistTokoModel>();
             updateModel.Data = new AGetHeaderPicklistTokoModel();
             updateModel.Data.GetHeaderBarangBermasalahDC.DepartureSite = loginService.activeUser.location;
@@ -86,8 +85,13 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             var data = await PiditiService.GetHeaderPicklistToko(loginService.activeUser.token, updateModel);
             if (data.Data != null)
             {
-                FileResult = data.Data;
+                // Ensure only unique 'Initial' values are kept
+                FileResult = data.Data
+                    .GroupBy(x => x.Initial)
+                    .Select(g => g.First())
+                    .ToList();
             }
+
             StateHasChanged();
         }
 
