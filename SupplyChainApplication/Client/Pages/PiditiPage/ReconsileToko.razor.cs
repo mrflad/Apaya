@@ -257,7 +257,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                         UOM = x.UOM,
                         BARANGBERMASALAH = x.BARANGBERMASALAH,
                         KeteranganBarang = x.KeteranganBarang,
-                        Decision = "Terima"
+                        
+                        Decision = (x.KeteranganBarang == "BARANG NORMAL" && x.BARANGBERMASALAH < 0) ? "Tolak" : "Terima"
                     }).ToList();
 
                 IsDetailSugestBarangRusakToko = true;
@@ -285,7 +286,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             var attributes = new Dictionary<string, object>();
 
             var itemsWithSameItemNo = DetailDataSugestBarangRusakToko
-                .Where(x => x.ItemNo == item.ItemNo)
+                .Where(x => x.ItemNo == item.ItemNo && x.Lottable2 == item.Lottable2)
                 .ToList();
 
             if (itemsWithSameItemNo.Count > 1)
@@ -302,6 +303,19 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                         attributes.Add("disabled", "disabled");
                     }
                 }
+
+                // Additional check to disable if item.BARANGBERMASALAH < 0
+                if (itemsWithSameItemNo.Any(x => x.KeteranganBarang == "BARANG NORMAL, BEDA SERI") ||
+                    itemsWithSameItemNo.Any(x => x.KeteranganBarang == "BARANG CACAT, BEDA SERI") ||
+                    itemsWithSameItemNo.Any(x => x.KeteranganBarang == "BARANG RUSAK, BEDA SERI") ||
+                    itemsWithSameItemNo.Any(x => x.KeteranganBarang == "BARANG CACAT") ||
+                    itemsWithSameItemNo.Any(x => x.KeteranganBarang == "BARANG RUSAK"))
+                {
+                    if (item.BARANGBERMASALAH < 0)
+                    {
+                        attributes.Add("disabled", "disabled");
+                    }
+                }
             }
             else
             {
@@ -313,6 +327,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
             return attributes;
         }
+
 
 
 
@@ -604,17 +619,23 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
-                            
+
 
                         case "BARANG NORMAL":
                             if (decision == "Terima")
-
+                            {
                                 if (qty > 0)
                                     suggestResult.BARANGBERMASALAH += qty;
+                            }
+                            else if (decision == "Tolak")
+                            {
+                                if (qty < 0)
+                                    suggestResult.BARANGBERMASALAH += qty;
+                            }
 
-                            //else if (qty > 0)  // Jika qty positif dan keputusan bukan "Terima", mengurangi jumlah
-                            //    suggestResult.TotalQty -= qty;
                             break;
+
+
 
                         case "BARANG NORMAL, BEDA SERI":
                             if (decision == "Tolak")

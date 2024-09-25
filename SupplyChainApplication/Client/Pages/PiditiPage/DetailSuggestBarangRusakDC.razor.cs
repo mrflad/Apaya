@@ -299,12 +299,16 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
                         case "BARANG NORMAL":
                             if (decision == "Terima")
-
+                            {
                                 if (qty > 0)
                                     suggestResult.TotalQty += qty;
+                            }
+                            else if(decision == "Tolak")
+                            {
+                                if (qty < 0)
+                                    suggestResult.TotalQty += qty;
+                            }
 
-                            //else if (qty > 0)  // Jika qty positif dan keputusan bukan "Terima", mengurangi jumlah
-                            //    suggestResult.TotalQty -= qty;
                             break;
 
                         case "BARANG NORMAL, BEDA SERI":

@@ -654,10 +654,11 @@
                                                         <td>@detail.UOM</td>
                                                         <td>
                                                             <select @attributes=GetAttributes(detail) @onchange="@(e => SelectData(e, detail))" class="form-select form-select-sm">
-                                                                <option value="Terima" selected=@(detail.Decision == "Terima")>Terima</option>
-                                                                <option value="Tolak" selected=@(detail.Decision == "Tolak")>Tolak</option>
+                                                                <option value="Terima" selected=@(detail.Decision == "Terima" && !(detail.KeteranganBarang == "BARANG NORMAL" && detail.BARANGBERMASALAH < 0))>Terima</option>
+                                                                <option value="Tolak" selected=@(detail.Decision == "Tolak" || (detail.KeteranganBarang == "BARANG NORMAL" && detail.BARANGBERMASALAH < 0))>Tolak</option>
                                                             </select>
                                                         </td>
+
                                                     </tr>
                                                 }
                                             }
