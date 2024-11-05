@@ -1,4 +1,5 @@
 ﻿using ClosedXML.Excel;
+using DocumentFormat.OpenXml.ExtendedProperties;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
@@ -1491,50 +1492,7 @@ namespace SCFacade.Controllers
             return actionResult;
         }
 
-        [HttpPost("GetDataNoKoli")]
-        public async Task<IActionResult> GetDataNoKoli([FromHeader(Name = "Authorization")] string token, QueryModel<DataNoKoliModel> data)
-        {
-            ResultModel<List<DataNoKoli>> res = new ResultModel<List<DataNoKoli>>();
-            IActionResult actionResult = null;
-
-            try
-            {
-                var result = await _http.PostAsJsonAsync<QueryModel<DataNoKoliModel>>($"api/PiditiBR/GetDataNoKoli", data);
-                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<DataNoKoli>>>();
-
-                if (respBody.isSuccess)
-                {
-                    res.Data = respBody.Data;
-
-                    res.isSuccess = respBody.isSuccess;
-                    res.ErrorCode = respBody.ErrorCode;
-                    res.ErrorMessage = respBody.ErrorMessage;
-
-                    actionResult = Ok(res);
-                }
-                else
-                {
-                    res.Data = null;
-
-                    res.isSuccess = respBody.isSuccess;
-                    res.ErrorCode = respBody.ErrorCode;
-                    res.ErrorMessage = respBody.ErrorMessage;
-
-                    actionResult = Ok(res);
-                }
-
-            }
-            catch (Exception ex)
-            {
-                res.Data = null;
-                res.isSuccess = false;
-                res.ErrorCode = "99";
-                res.ErrorMessage = ex.Message;
-
-                actionResult = BadRequest(res);
-            }
-            return actionResult;
-        }
+       
 
         [HttpPost("InsertHeaderAndDetailDataToko")]
         public async Task<IActionResult> InsertHeaderAndDetailDataDC([FromHeader(Name = "Authorization")] string token, QueryModel<HeaderDetailDataTokoModelInsert> File)
@@ -4388,18 +4346,16 @@ namespace SCFacade.Controllers
 
 
 
-
         [HttpPost("RequestReportingServiceTransferRequest")]
         public async Task<IActionResult> RequestReportingServiceTransferRequest(QueryModel<GetReportingService> data)
         {
             ResultModel<List<FixKirimTransferRequestStatusDetailModel>> res = new ResultModel<List<FixKirimTransferRequestStatusDetailModel>>();
-            IActionResult actionResult = null;
-            bool isSuccess = true;  // To track overall success
-            int tmpVal = 6;
+            bool isSuccess = true;
+            int tmpVal = 7;
 
             List<TransferRequestStatusDetailModel> daataVal = new List<TransferRequestStatusDetailModel>();
             string DateNow = data.Data.Date;
-            string DateNowMinus = DateTime.Now.AddDays(Convert.ToDouble(_Days)).ToString("yyyy-MM-dd");
+            string DateNowMinus = Convert.ToDateTime(DateNow).AddDays(Convert.ToInt32(_Days)).ToString("yyyy-MM-dd");
 
             string url = ReportServiceTransferRequestStatusDetail + DateNow + "&EndDate=" + DateNowMinus + "&FromSiteId=" + data.Data.FromSideId + "&ToSiteId=" + data.Data.ToSideID + "&Category=" + data.Data.Category + "&rs:Format=EXCELOPENXML";
 
@@ -4411,170 +4367,163 @@ namespace SCFacade.Controllers
                     var stream = await response.Content.ReadAsByteArrayAsync();
                     using (var ms = new MemoryStream(stream))
                     {
-                        var loadOptions = new ClosedXML.Excel.LoadOptions
-                        {
-                            GraphicEngine = NoGraphicsEngine.Instance
-                        };
-
+                        var loadOptions = new ClosedXML.Excel.LoadOptions { GraphicEngine = NoGraphicsEngine.Instance };
                         using (var workbook = new XLWorkbook(ms, loadOptions))
                         {
                             var worksheet = workbook.Worksheet(1);
                             DataTable dataTable = new DataTable();
-                            dataTable.Columns.Add("ExternalDocumentNo", typeof(string));
+                            dataTable.Columns.Add("External_Document_No", typeof(string));
 
+                            // Ambil semua data dari file Excel dan simpan di daataVal dan dataTable
                             while (true)
                             {
+                                if (worksheet.Cell("A" + tmpVal).Value.ToString() == "")
+                                {
+                                    break; // Stop loop jika kolom A kosong
+                                }
+
+                                TransferRequestStatusDetailModel dd = new TransferRequestStatusDetailModel
+                                {
+                                    OriginalTRNo = worksheet.Cell("A" + tmpVal).Value.ToString(),
+                                    TransferFromCode = worksheet.Cell("B" + tmpVal).Value.ToString(),
+                                    TransferFromName = worksheet.Cell("C" + tmpVal).Value.ToString(),
+                                    TransferToCode = worksheet.Cell("D" + tmpVal).Value.ToString(),
+                                    TransferToName = worksheet.Cell("E" + tmpVal).Value.ToString(),
+                                    TransferToAddress = worksheet.Cell("F" + tmpVal).Value.ToString(),
+                                    TransferToAddress2 = worksheet.Cell("G" + tmpVal).Value.ToString(),
+                                    TransferToContact = worksheet.Cell("H" + tmpVal).Value.ToString(),
+                                    Createdby = worksheet.Cell("I" + tmpVal).Value.ToString(),
+                                    MasterBrandName = worksheet.Cell("J" + tmpVal).Value.ToString(),
+                                    BrandName = worksheet.Cell("K" + tmpVal).Value.ToString(),
+                                    ItemCategory = worksheet.Cell("L" + tmpVal).Value.ToString(),
+                                    Expired = worksheet.Cell("M" + tmpVal).Value.ToString(),
+                                    Status = worksheet.Cell("N" + tmpVal).Value.ToString(),
+                                    ItemCode = worksheet.Cell("O" + tmpVal).Value.ToString(),
+                                    ItemName = worksheet.Cell("P" + tmpVal).Value.ToString(),
+                                    TransferToNPNo = worksheet.Cell("Q" + tmpVal).Value.ToString(),
+                                    TransferToReceiptNo = worksheet.Cell("R" + tmpVal).Value.ToString(),
+                                    SentRequestDate = worksheet.Cell("S" + tmpVal).Value.ToString(),
+                                    SentRequestTime = worksheet.Cell("T" + tmpVal).Value.ToString(),
+                                    RequestDeliveryDate = worksheet.Cell("U" + tmpVal).Value.ToString(),
+                                    TRQuantity = worksheet.Cell("V" + tmpVal).Value.ToString(),
+                                    TONo = worksheet.Cell("W" + tmpVal).Value.ToString(),
+                                    TOPostingDate = worksheet.Cell("X" + tmpVal).Value.ToString(),
+                                    ShippingTime = worksheet.Cell("Y" + tmpVal).Value.ToString(),
+                                    TOQuantity = worksheet.Cell("Z" + tmpVal).Value.ToString(),
+                                    TINo = worksheet.Cell("AA" + tmpVal).Value.ToString(),
+                                    TIPostingDate = worksheet.Cell("AB" + tmpVal).Value.ToString(),
+                                    ReceivingTime = worksheet.Cell("AC" + tmpVal).Value.ToString(),
+                                    TIQuantity = worksheet.Cell("AD" + tmpVal).Value.ToString(),
+                                    OutstandingTOQty = worksheet.Cell("AE" + tmpVal).Value.ToString(),
+                                    TRComment = worksheet.Cell("AF" + tmpVal).Value.ToString(),
+                                    GenerateBy = worksheet.Cell("AG" + tmpVal).Value.ToString(),
+                                    CustStore = worksheet.Cell("AH" + tmpVal).Value.ToString(),
+                                    LocalImport = worksheet.Cell("AI" + tmpVal).Value.ToString(),
+                                    DepartureDate = worksheet.Cell("AJ" + tmpVal).Value.ToString(),
+                                    RFQNo = worksheet.Cell("AK" + tmpVal).Value.ToString(),
+                                    ConfirmedICBy = worksheet.Cell("AL" + tmpVal).Value.ToString(),
+                                    ItemABCDClass = worksheet.Cell("AM" + tmpVal).Value.ToString(),
+                                    Assortment = worksheet.Cell("AN" + tmpVal).Value.ToString(),
+                                    UMURTR = worksheet.Cell("AO" + tmpVal).Value.ToString(),
+                                    TOSTOREDAY = worksheet.Cell("AP" + tmpVal).Value.ToString(),
+                                    ServiceDAY = worksheet.Cell("AQ" + tmpVal).Value.ToString(),
+                                    REGION = worksheet.Cell("AR" + tmpVal).Value.ToString(),
+                                    ExternalDocumentNo = worksheet.Cell("AS" + tmpVal).Value.ToString()
+                                };
+
+                                daataVal.Add(dd);
+                                var row = dataTable.NewRow();
+                                row["External_Document_No"] = dd.ExternalDocumentNo;
+                                dataTable.Rows.Add(row);
+
                                 tmpVal++;
-                                TransferRequestStatusDetailModel dd = new TransferRequestStatusDetailModel();
-
-                                if (worksheet.Cell("A" + tmpVal).Value.ToString() != "")
-                                {
-                                    dd.OriginalTRNo = worksheet.Cell("A" + tmpVal).Value.ToString();
-                                    dd.TransferFromCode = worksheet.Cell("B" + tmpVal).Value.ToString();
-                                    dd.TransferFromName = worksheet.Cell("C" + tmpVal).Value.ToString();
-                                    dd.TransferToCode = worksheet.Cell("D" + tmpVal).Value.ToString();
-                                    dd.TransferToName = worksheet.Cell("E" + tmpVal).Value.ToString();
-                                    dd.TransferToAddress = worksheet.Cell("F" + tmpVal).Value.ToString();
-                                    dd.TransferToAddress2 = worksheet.Cell("G" + tmpVal).Value.ToString();
-                                    dd.TransferToContact = worksheet.Cell("H" + tmpVal).Value.ToString();
-                                    dd.Createdby = worksheet.Cell("I" + tmpVal).Value.ToString();
-                                    dd.MasterBrandName = worksheet.Cell("J" + tmpVal).Value.ToString();
-                                    dd.BrandName = worksheet.Cell("K" + tmpVal).Value.ToString();
-                                    dd.ItemCategory = worksheet.Cell("L" + tmpVal).Value.ToString();
-                                    dd.Expired = worksheet.Cell("M" + tmpVal).Value.ToString();
-                                    dd.Status = worksheet.Cell("N" + tmpVal).Value.ToString();
-                                    dd.ItemCode = worksheet.Cell("O" + tmpVal).Value.ToString();
-                                    dd.ItemName = worksheet.Cell("P" + tmpVal).Value.ToString();
-                                    dd.TransferToNPNo = worksheet.Cell("Q" + tmpVal).Value.ToString();
-                                    dd.TransferToReceiptNo = worksheet.Cell("R" + tmpVal).Value.ToString();
-                                    dd.SentRequestDate = worksheet.Cell("S" + tmpVal).Value.ToString();
-                                    dd.SentRequestTime = worksheet.Cell("T" + tmpVal).Value.ToString();
-                                    dd.RequestDeliveryDate = worksheet.Cell("U" + tmpVal).Value.ToString();
-                                    dd.TRQuantity = worksheet.Cell("V" + tmpVal).Value.ToString();
-                                    dd.TONo = worksheet.Cell("W" + tmpVal).Value.ToString();
-                                    dd.TOPostingDate = worksheet.Cell("X" + tmpVal).Value.ToString();
-                                    dd.ShippingTime = worksheet.Cell("Y" + tmpVal).Value.ToString();
-                                    dd.TOQuantity = worksheet.Cell("Z" + tmpVal).Value.ToString();
-                                    dd.TINo = worksheet.Cell("AA" + tmpVal).Value.ToString();
-                                    dd.TIPostingDate = worksheet.Cell("AB" + tmpVal).Value.ToString();
-                                    dd.ReceivingTime = worksheet.Cell("AC" + tmpVal).Value.ToString();
-                                    dd.TIQuantity = worksheet.Cell("AD" + tmpVal).Value.ToString();
-                                    dd.OutstandingTOQty = worksheet.Cell("AE" + tmpVal).Value.ToString();
-                                    dd.TRComment = worksheet.Cell("AF" + tmpVal).Value.ToString();
-                                    dd.GenerateBy = worksheet.Cell("AG" + tmpVal).Value.ToString();
-                                    dd.CustStore = worksheet.Cell("AH" + tmpVal).Value.ToString();
-                                    dd.LocalImport = worksheet.Cell("AI" + tmpVal).Value.ToString();
-                                    dd.DepartureDate = worksheet.Cell("AJ" + tmpVal).Value.ToString();
-                                    dd.RFQNo = worksheet.Cell("AK" + tmpVal).Value.ToString();
-                                    dd.ConfirmedICBy = worksheet.Cell("AL" + tmpVal).Value.ToString();
-                                    dd.ItemABCDClass = worksheet.Cell("AM" + tmpVal).Value.ToString();
-                                    dd.Assortment = worksheet.Cell("AN" + tmpVal).Value.ToString();
-                                    dd.UMURTR = worksheet.Cell("AO" + tmpVal).Value.ToString();
-                                    dd.TOSTOREDAY = worksheet.Cell("AP" + tmpVal).Value.ToString();
-                                    dd.ServiceDAY = worksheet.Cell("AQ" + tmpVal).Value.ToString();
-                                    dd.REGION = worksheet.Cell("AR" + tmpVal).Value.ToString();
-                                    dd.ExternalDocumentNo = worksheet.Cell("AS" + tmpVal).Value.ToString();
-                                    daataVal.Add(dd);
-
-                                    var row = dataTable.NewRow();
-                                    row["ExternalDocumentNo"] = dd.ExternalDocumentNo;
-                                    dataTable.Rows.Add(row);
-                                }
-                                else
-                                {
-                                    break;
-                                }
                             }
 
-                            // Validasi data menggunakan facade service
-                            var noBAs = data.Data.NoBA.Split(',');
-                            var validItems = new List<TransferRequestStatusDetailModel>();
-
-                            foreach (var noBA in noBAs)
+                            // Cek apakah data.Data.NoBA mengandung koma atau hanya satu elemen
+                            List<string> noBAs;
+                            if (data.Data.NoBA.Contains(","))
                             {
-                                bool isDataValid = PiditiService.CheckTransferRequestStatusDetail(dataTable, noBA);
-
-                                if (isDataValid)
-                                {
-                                    // Jika valid, masukkan ke list untuk dikirimkan
-                                    validItems.AddRange(daataVal.Where(item => item.ExternalDocumentNo == noBA));
-                                }
+                                // Jika ada koma, split menjadi list
+                                noBAs = data.Data.NoBA.Split(',').Select(no => no.Trim()).ToList();
+                            }
+                            else
+                            {
+                                // Jika tidak ada koma, buat list dengan satu elemen
+                                noBAs = new List<string> { data.Data.NoBA.Trim() };
                             }
 
-                            // Kirimkan item yang valid satu per satu
-                            foreach (var validItem in validItems)
+                            // Lakukan pengecekan terhadap semua item di dataTable untuk noBAs
+                            bool isDataValid = PiditiService.CheckTransferRequestStatusDetail(dataTable, noBAs);
+
+                            // Jika ada data valid, lakukan pengiriman
+                            if (isDataValid)
                             {
-                                var fixKirimItem = new FixKirimTransferRequestStatusDetailModel
+                                foreach (var dd in daataVal)
                                 {
-                                    OriginalTRNo = validItem.OriginalTRNo,
-                                    TransferFromCode = validItem.TransferFromCode,
-                                    TransferFromName = validItem.TransferFromName,
-                                    TransferToCode = validItem.TransferToCode,
-                                    TransferToName = validItem.TransferToName,
-                                    TransferToAddress = validItem.TransferToAddress,
-                                    TransferToAddress2 = validItem.TransferToAddress2,
-                                    TransferToContact = validItem.TransferToContact,
-                                    Createdby = validItem.Createdby,
-                                    MasterBrandName = validItem.MasterBrandName,
-                                    BrandName = validItem.BrandName,
-                                    ItemCategory = validItem.ItemCategory,
-                                    Expired = validItem.Expired,
-                                    Status = validItem.Status,
-                                    ItemCode = validItem.ItemCode,
-                                    ItemName = validItem.ItemName,
-                                    TransferToNPNo = validItem.TransferToNPNo,
-                                    TransferToReceiptNo = validItem.TransferToReceiptNo,
-                                    SentRequestDate = validItem.SentRequestDate,
-                                    SentRequestTime = validItem.SentRequestTime,
-                                    RequestDeliveryDate = validItem.RequestDeliveryDate,
-                                    TRQuantity = validItem.TRQuantity,
-                                    TONo = validItem.TONo,
-                                    TOPostingDate = validItem.TOPostingDate,
-                                    ShippingTime = validItem.ShippingTime,
-                                    TOQuantity = validItem.TOQuantity,
-                                    TINo = validItem.TINo,
-                                    TIPostingDate = validItem.TIPostingDate,
-                                    ReceivingTime = validItem.ReceivingTime,
-                                    TIQuantity = validItem.TIQuantity,
-                                    OutstandingTOQty = validItem.OutstandingTOQty,
-                                    TRComment = validItem.TRComment,
-                                    GenerateBy = validItem.GenerateBy,
-                                    CustStore = validItem.CustStore,
-                                    LocalImport = validItem.LocalImport,
-                                    DepartureDate = validItem.DepartureDate,
-                                    RFQNo = validItem.RFQNo,
-                                    ConfirmedICBy = validItem.ConfirmedICBy,
-                                    ItemABCDClass = validItem.ItemABCDClass,
-                                    Assortment = validItem.Assortment,
-                                    UMURTR = validItem.UMURTR,
-                                    TOSTOREDAY = validItem.TOSTOREDAY,
-                                    ServiceDAY = validItem.ServiceDAY,
-                                    REGION = validItem.REGION,
-                                    ExternalDocumentNo = validItem.ExternalDocumentNo
-                                };
+                                    var fixKirimItem = new FixKirimTransferRequestStatusDetailModel
+                                    {
+                                        OriginalTRNo = dd.OriginalTRNo,
+                                        TransferFromCode = dd.TransferFromCode,
+                                        TransferFromName = dd.TransferFromName,
+                                        TransferToCode = dd.TransferToCode,
+                                        TransferToName = dd.TransferToName,
+                                        TransferToAddress = dd.TransferToAddress,
+                                        TransferToAddress2 = dd.TransferToAddress2,
+                                        TransferToContact = dd.TransferToContact,
+                                        Createdby = dd.Createdby,
+                                        MasterBrandName = dd.MasterBrandName,
+                                        BrandName = dd.BrandName,
+                                        ItemCategory = dd.ItemCategory,
+                                        Expired = dd.Expired,
+                                        Status = dd.Status,
+                                        ItemCode = dd.ItemCode,
+                                        ItemName = dd.ItemName,
+                                        TransferToNPNo = dd.TransferToNPNo,
+                                        TransferToReceiptNo = dd.TransferToReceiptNo,
+                                        SentRequestDate = dd.SentRequestDate,
+                                        SentRequestTime = dd.SentRequestTime,
+                                        RequestDeliveryDate = dd.RequestDeliveryDate,
+                                        TRQuantity = dd.TRQuantity,
+                                        TONo = dd.TONo,
+                                        TOPostingDate = dd.TOPostingDate,
+                                        ShippingTime = dd.ShippingTime,
+                                        TOQuantity = dd.TOQuantity,
+                                        TINo = dd.TINo,
+                                        TIPostingDate = dd.TIPostingDate,
+                                        ReceivingTime = dd.ReceivingTime,
+                                        TIQuantity = dd.TIQuantity,
+                                        OutstandingTOQty = dd.OutstandingTOQty,
+                                        TRComment = dd.TRComment,
+                                        GenerateBy = dd.GenerateBy,
+                                        CustStore = dd.CustStore,
+                                        LocalImport = dd.LocalImport,
+                                        DepartureDate = dd.DepartureDate,
+                                        RFQNo = dd.RFQNo,
+                                        ConfirmedICBy = dd.ConfirmedICBy,
+                                        ItemABCDClass = dd.ItemABCDClass,
+                                        Assortment = dd.Assortment,
+                                        UMURTR = dd.UMURTR,
+                                        TOSTOREDAY = dd.TOSTOREDAY,
+                                        ServiceDAY = dd.ServiceDAY,
+                                        REGION = dd.REGION,
+                                        ExternalDocumentNo = dd.ExternalDocumentNo
+                                    };
 
-                                var insertModel = new InsertTransferRequestStatusDetail
-                                {
-                                    GetReportingServiceModel = data.Data,
-                                    FixKirimTransferRequestStatusDetailNya = new List<FixKirimTransferRequestStatusDetailModel> { fixKirimItem }
-                                };
+                                    var insertModel = new InsertTransferRequestStatusDetail
+                                    {
+                                        GetReportingServiceModel = data.Data,
+                                        FixKirimTransferRequestStatusDetailNya = new List<FixKirimTransferRequestStatusDetailModel> { fixKirimItem }
+                                    };
 
-                                // Eksekusi proses pengiriman satu per satu
-                                var resulttes = await _http.PostAsJsonAsync<QueryModel<InsertTransferRequestStatusDetail>>(
-                                    $"api/PiditiBR/InsertTransferRequestStatusDetail",
-                                    new QueryModel<InsertTransferRequestStatusDetail> { Data = insertModel });
+                                    var resulttes = await _http.PostAsJsonAsync<QueryModel<InsertTransferRequestStatusDetail>>(
+                                        $"api/PiditiBR/InsertTransferRequestStatusDetail",
+                                        new QueryModel<InsertTransferRequestStatusDetail> { Data = insertModel });
 
-                                if (resulttes.IsSuccessStatusCode)
-                                {
-                                    var resultData = await resulttes.Content.ReadFromJsonAsync<ResultModel<ReturnMessageInsertDC>>();
-                                    if (!resultData.isSuccess)
+                                    if (!resulttes.IsSuccessStatusCode || !(await resulttes.Content.ReadFromJsonAsync<ResultModel<ReturnMessageInsertDC>>()).isSuccess)
                                     {
                                         isSuccess = false;
+                                        break;
                                     }
-                                }
-                                else
-                                {
-                                    isSuccess = false;
                                 }
                             }
                         }
@@ -4587,22 +4536,20 @@ namespace SCFacade.Controllers
             }
             catch (Exception ex)
             {
-                res.Data = null;
                 res.isSuccess = false;
                 res.ErrorCode = "99";
                 res.ErrorMessage = ex.Message;
                 isSuccess = false;
             }
 
-            if (isSuccess)
-            {
-                return Ok(new { isSuccess = true, message = "Process completed successfully" });
-            }
-            else
-            {
-                return BadRequest(new { isSuccess = false, message = "Process failed" });
-            }
+            return isSuccess
+                ? Ok(new { isSuccess = true, message = "Process completed successfully" })
+                : BadRequest(new { isSuccess = false, message = "Process failed" });
         }
+
+
+
+
 
 
         [HttpPost("GetTotalPagesForHeaderSuggestBarsakToko")]
@@ -4837,6 +4784,51 @@ namespace SCFacade.Controllers
             {
                 var result = await _http.PostAsJsonAsync<QueryModel<SummaryHeaderBarangBermasalahData>>($"api/PiditiBR/GetHeaderSuggestBarsakDCSummaryTotalRow", data);
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<int?>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("GetDataIdApproved")]
+        public async Task<IActionResult> GetDataIdApproved([FromHeader(Name = "Authorization")] string token, QueryModel<DataNoKoliModel> data)
+        {
+            ResultModel<List<DataNoKoli>> res = new ResultModel<List<DataNoKoli>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<DataNoKoliModel>>($"api/PiditiBR/GetDataIdApproved", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<DataNoKoli>>>();
 
                 if (respBody.isSuccess)
                 {

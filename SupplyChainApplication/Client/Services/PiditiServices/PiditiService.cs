@@ -1281,45 +1281,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             return res;
         }
 
-        public async Task<ResultModel<List<DataNoKoli>>> GetDataNoKoli(QueryModel<DataNoKoliModel> data, string Token)
-        {
-            ResultModel<List<DataNoKoli>> res = new ResultModel<List<DataNoKoli>>();
-
-            try
-            {
-                _http.DefaultRequestHeaders.Clear();
-                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {Token}");
-                var result = await _http.PostAsJsonAsync<QueryModel<DataNoKoliModel>>($"api/PiditiToFacade/GetDataNoKoli", data);
-                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<DataNoKoli>>>();
-
-                if (respBody.isSuccess)
-                {
-                    res.Data = respBody.Data;
-
-                    res.isSuccess = respBody.isSuccess;
-                    res.ErrorCode = respBody.ErrorCode;
-                    res.ErrorMessage = respBody.ErrorMessage;
-
-                }
-                else
-                {
-                    res.Data = null;
-                    res.isSuccess = respBody.isSuccess;
-                    res.ErrorCode = respBody.ErrorCode;
-                    res.ErrorMessage = respBody.ErrorMessage;
-                }
-
-            }
-            catch (Exception ex)
-            {
-                res.Data = null;
-                res.isSuccess = false;
-                res.ErrorCode = "99";
-                res.ErrorMessage = ex.Message;
-
-            }
-            return res;
-        }
+       
 
         public async Task<ResultModel<ReturnMessageInsertDC>> InsertHeaderAndDetailDataToko(string token, QueryModel<HeaderDetailDataTokoModelInsert> File)
         {
@@ -3655,5 +3617,45 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             }
             return res;
         }
+        public async Task<ResultModel<List<DataNoKoli>>> GetDataIdApproved(QueryModel<DataNoKoliModel> data, string Token)
+        {
+            ResultModel<List<DataNoKoli>> res = new ResultModel<List<DataNoKoli>>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {Token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<DataNoKoliModel>>($"api/PiditiToFacade/GetDataIdApproved", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<DataNoKoli>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+            }
+            return res;
+        }
+
     }
 }

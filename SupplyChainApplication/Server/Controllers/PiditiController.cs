@@ -1551,53 +1551,7 @@ namespace SupplyChainApplication.Server.Controllers
         }
 
 
-        [HttpPost("GetDataNoKoli")]
-        public async Task<IActionResult> GetDataNoKoli([FromHeader(Name = "Authorization")] string token, QueryModel<DataNoKoliModel> data)
-        {
-            ResultModel<List<DataNoKoli>> res = new ResultModel<List<DataNoKoli>>();
-            IActionResult actionResult = null;
-
-            try
-            {
-                _http.DefaultRequestHeaders.Clear();
-                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
-                var result = await _http.PostAsJsonAsync<QueryModel<DataNoKoliModel>>($"api/PiditiFACADE/GetDataNoKoli", data);
-                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<DataNoKoli>>>();
-
-                if (respBody.isSuccess)
-                {
-                    res.Data = respBody.Data;
-
-                    res.isSuccess = respBody.isSuccess;
-                    res.ErrorCode = respBody.ErrorCode;
-                    res.ErrorMessage = respBody.ErrorMessage;
-
-                    actionResult = Ok(res);
-                }
-                else
-                {
-                    res.Data = null;
-
-                    res.isSuccess = respBody.isSuccess;
-                    res.ErrorCode = respBody.ErrorCode;
-                    res.ErrorMessage = respBody.ErrorMessage;
-
-                    actionResult = Ok(res);
-                }
-
-            }
-            catch (Exception ex)
-            {
-                res.Data = null;
-                res.isSuccess = false;
-                res.ErrorCode = "99";
-                res.ErrorMessage = ex.Message;
-
-                actionResult = BadRequest(res);
-            }
-            return actionResult;
-        }
-
+       
 
         [HttpPost("InsertHeaderAndDetailDataToko")]
         public async Task<IActionResult> InsertHeaderAndDetailDataToko([FromHeader(Name = "Authorization")] string token, QueryModel<HeaderDetailDataTokoModelInsert> File)
@@ -4398,6 +4352,54 @@ namespace SupplyChainApplication.Server.Controllers
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
                 var result = await _http.PostAsJsonAsync<QueryModel<SummaryHeaderBarangBermasalahData>>($"api/PiditiFACADE/GetHeaderSuggestBarsakDCSummaryTotalRow", data);
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<int?>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+
+        [HttpPost("GetDataIdApproved")]
+        public async Task<IActionResult> GetDataIdApproved([FromHeader(Name = "Authorization")] string token, QueryModel<DataNoKoliModel> data)
+        {
+            ResultModel<List<DataNoKoli>> res = new ResultModel<List<DataNoKoli>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<DataNoKoliModel>>($"api/PiditiFACADE/GetDataIdApproved", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<DataNoKoli>>>();
 
                 if (respBody.isSuccess)
                 {

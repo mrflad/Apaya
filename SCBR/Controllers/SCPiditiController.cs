@@ -1559,50 +1559,7 @@ namespace SCBR.Controllers
         }
 
 
-        [HttpPost("GetDataNoKoli")]
-        public async Task<IActionResult> GetDataNoKoli(QueryModel<DataNoKoliModel> data)
-        {
-            ResultModel<List<DataNoKoli>> res = new ResultModel<List<DataNoKoli>>();
-            IActionResult actionResult = null;
-
-            try
-            {
-                var result = await _http.PostAsJsonAsync<QueryModel<DataNoKoliModel>>($"api/PiditiDA/GetDataNoKoli", data);
-                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<DataNoKoli>>>();
-
-                if (respBody.isSuccess)
-                {
-                    res.Data = respBody.Data;
-
-                    res.isSuccess = respBody.isSuccess;
-                    res.ErrorCode = respBody.ErrorCode;
-                    res.ErrorMessage = respBody.ErrorMessage;
-
-                    actionResult = Ok(res);
-                }
-                else
-                {
-                    res.Data = null;
-
-                    res.isSuccess = respBody.isSuccess;
-                    res.ErrorCode = respBody.ErrorCode;
-                    res.ErrorMessage = respBody.ErrorMessage;
-
-                    actionResult = Ok(res);
-                }
-
-            }
-            catch (Exception ex)
-            {
-                res.Data = null;
-                res.isSuccess = false;
-                res.ErrorCode = "99";
-                res.ErrorMessage = ex.Message;
-
-                actionResult = BadRequest(res);
-            }
-            return actionResult;
-        }
+       
         [HttpPost("InsertHeaderAndDetailDataToko")]
         public async Task<IActionResult> InsertHeaderAndDetailDataToko(QueryModel<HeaderDetailDataTokoModelInsert> File)
         {
@@ -4370,6 +4327,52 @@ namespace SCBR.Controllers
             }
             return actionResult;
         }
+
+        [HttpPost("GetDataIdApproved")]
+        public async Task<IActionResult> GetDataIdApproved(QueryModel<DataNoKoliModel> data)
+        {
+            ResultModel<List<DataNoKoli>> res = new ResultModel<List<DataNoKoli>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<DataNoKoliModel>>($"api/PiditiDA/GetDataIdApproved", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<DataNoKoli>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
     }
 }
 

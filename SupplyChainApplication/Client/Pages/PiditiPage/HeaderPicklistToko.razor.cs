@@ -22,7 +22,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         public List<GetHeaderPicklistToko> FileResult { get; set; } = new List<GetHeaderPicklistToko>();
 
-     
+
 
         private bool showMessageModal = false;
 
@@ -164,7 +164,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     {
                         compileCond += $"hp.Initial LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                     }
-                   
+
 
                 }
 
@@ -226,7 +226,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                         {
                             compileCond += $"hp.Initial LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                         }
-                       
+
 
                     }
 
@@ -258,7 +258,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         public void NavigateToReconsileDC(string initial, string IdStatus)
         {
-           
+
 
 
             string tempUrl = Base64Encode($"{loginService.activeUser.location};{initial};{IdStatus}");
@@ -271,7 +271,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             return Convert.ToBase64String(plainTextBytes);
         }
 
-       
+
 
         private async Task FetchHistory(string initial)
         {

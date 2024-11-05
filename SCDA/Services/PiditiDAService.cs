@@ -1144,42 +1144,7 @@ namespace SCDA.Services
         }
 
 
-        internal DataTable GetDataNoKoli(string _conString, string initials, Int32 IdSite)
-        {
-            DataTable Data = new DataTable(); ;
-            using (SqlConnection con = new SqlConnection(_conString))
-            {
-                con.Open();
-                SqlCommand command = new SqlCommand();
-
-                try
-                {
-                    command.Connection = con;
-                    command.CommandType = CommandType.StoredProcedure;
-                    command.CommandText = "[Piditi].[GetDataNoKoli]";
-                    command.CommandTimeout = 1000;
-
-                    command.Parameters.Clear();
-                    command.Parameters.AddWithValue("@Initials", initials);
-                    command.Parameters.AddWithValue("@DepartureSite", IdSite);
-
-
-
-                    SqlDataAdapter da = new SqlDataAdapter();
-                    da.SelectCommand = command;
-                    da.Fill(Data);
-                }
-                catch (SqlException ex)
-                {
-                    throw ex;
-                }
-                finally
-                {
-                    con.Close();
-                }
-            }
-            return Data;
-        }
+       
 
         internal DataTable InsertHeaderAndDetailDataToko(InsertHeaderDataToko header, List<InsertDetailDataTokoItem> details, string _conString, string UserEmail, int toSideId)
         {
@@ -3650,6 +3615,45 @@ namespace SCDA.Services
                     command.Parameters.AddWithValue("@IdStatus", SummaryHeaderBarangBermasalahData.GetHeaderBarangBermasalahDC.IdStatus);
                     command.Parameters.AddWithValue("@RowsOfPage", RowsOfPage);
                     command.Parameters.AddWithValue("@Condition", SummaryHeaderBarangBermasalahData.Condition);
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
+
+
+        internal DataTable GetDataIdApproved(string _conString, Int32 toSiteId, string initials)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetIdApprovedStatus]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@ToSiteId", toSiteId);
+                    command.Parameters.AddWithValue("@Initial", initials);
+
+
 
                     SqlDataAdapter da = new SqlDataAdapter();
                     da.SelectCommand = command;

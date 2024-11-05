@@ -303,7 +303,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                                 if (qty > 0)
                                     suggestResult.TotalQty += qty;
                             }
-                            else if(decision == "Tolak")
+                            else if (decision == "Tolak")
                             {
                                 if (qty < 0)
                                     suggestResult.TotalQty += qty;
@@ -1725,7 +1725,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
                             await SubmitDataTrackingSendTR(data);
 
-                            if (negativeQtyDocumentResult.isSuccess)
+                            if (negativeQtyDocumentResult.isSuccess && negativeQtyDocumentResult.Data.Data != null)
                             {
                                 var headerInsertTrackingUser = new AInsertHeaderTrackingUser
                                 {
@@ -1772,14 +1772,17 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                                     })
                                     .FirstOrDefault();
 
-                                var acongUpdateStatusDC = new QueryModel<ApprovedStatusDC>
+                                if (untukupdate != null)
                                 {
-                                    Data = untukupdate,
-                                    userEmail = loginService.activeUser?.userName?.ToString(),
-                                    locationid = Convert.ToInt32(loginService.activeUser?.location)
-                                };
+                                    var acongUpdateStatusDC = new QueryModel<ApprovedStatusDC>
+                                    {
+                                        Data = untukupdate,
+                                        userEmail = loginService.activeUser?.userName?.ToString(),
+                                        locationid = Convert.ToInt32(loginService.activeUser?.location)
+                                    };
 
-                                var result = await PiditiService.UpdateApprovedBarangRusakDC(token, acongUpdateStatusDC);
+                                    var result = await PiditiService.UpdateApprovedBarangRusakDC(token, acongUpdateStatusDC);
+                                }
                             }
                             else
                             {
@@ -1876,7 +1879,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
                             await SubmitDataTrackingSendTR(data);
 
-                            if (positiveQtyDocumentResult.isSuccess)
+                            if (positiveQtyDocumentResult.isSuccess && positiveQtyDocumentResult.Data.Data != null)
                             {
                                 var headerInsertTrackingUser = new AInsertHeaderTrackingUser
                                 {
@@ -1923,14 +1926,17 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                                     })
                                     .FirstOrDefault();
 
-                                var acongUpdateStatusDC = new QueryModel<ApprovedStatusDC>
+                                if (untukupdate != null)
                                 {
-                                    Data = untukupdate,
-                                    userEmail = loginService.activeUser?.userName?.ToString(),
-                                    locationid = Convert.ToInt32(loginService.activeUser?.location)
-                                };
+                                    var acongUpdateStatusDC = new QueryModel<ApprovedStatusDC>
+                                    {
+                                        Data = untukupdate,
+                                        userEmail = loginService.activeUser?.userName?.ToString(),
+                                        locationid = Convert.ToInt32(loginService.activeUser?.location)
+                                    };
 
-                                var result = await PiditiService.UpdateApprovedBarangRusakDC(token, acongUpdateStatusDC);
+                                    var result = await PiditiService.UpdateApprovedBarangRusakDC(token, acongUpdateStatusDC);
+                                }
                             }
                             else
                             {
@@ -1995,6 +2001,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 isLoading = false; // Menandakan bahwa proses telah selesai
             }
         }
+
 
 
 
@@ -2552,14 +2559,14 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
             var result = await PiditiService.SendDataTR(token, DatanyaIni);
             string msg = result.Data.message.ToString();
-            
+
 
             StateHasChanged();
         }
 
         private async Task SubmitDataInsertTrackingUser(HeaderDetaiTrackingUserInsert dataInsertTrackingUser)
         {
-           
+
             QueryModel<HeaderDetaiTrackingUserInsert> DatanyaIni = new QueryModel<HeaderDetaiTrackingUserInsert>
             {
                 Data = dataInsertTrackingUser,
@@ -2570,7 +2577,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             var result = await PiditiService.InsertTrackingUser(token, DatanyaIni);
             string msg = result.Data.message.ToString();
 
-           
+
 
             StateHasChanged();
         }
@@ -2623,7 +2630,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 Initial = tmpVal[1].ToString();
                 NomorBa = tmpVal[2].ToString();
                 ToSiteId = tmpVal[3].ToString();
-               
+
                 IdStatusHeader = tmpVal[4].ToString();
             }
             catch (Exception ex)
@@ -2632,7 +2639,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
         }
 
-      
+
 
         private IEnumerable<ADetailSuggestBarangRusak> FilteredData => BarangRusak?
             .Where(item =>
@@ -2642,7 +2649,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private IEnumerable<ADetailSuggestBarangRusak> PagedFilteredData => FilteredData;
 
-   
+
 
 
 
@@ -2788,7 +2795,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 {
                     IdDetailSuggestBarangRusak = IdDetailTrackingUsernya,
                     Initial = Initial
-                    
+
                 };
 
                 QueryModel<RejectItemSuggestBarangRusakDC> acong = new QueryModel<RejectItemSuggestBarangRusakDC>();
@@ -2814,7 +2821,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     showMessageModal = true;
                 }
 
-                }
+            }
             catch (Exception ex)
             {
                 message = "Exception occurred: " + ex.Message;
@@ -2829,7 +2836,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             isRejectPopupVisible = true;
         }
 
-            public async Task CancelAllBADC()
+        public async Task CancelAllBADC()
         {
             if (string.IsNullOrWhiteSpace(Comment))
             {

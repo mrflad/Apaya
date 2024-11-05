@@ -197,7 +197,8 @@ public class PiditiDAController : Controller
                     tmp.UOM = dt["UOM"].ToString();
                     tmp.StatusName = dt["StatusName"].ToString();
                     tmp.ShipmentId = dt["ShipmentId"].ToString();
-                    tmp.IdStatusApproved = Convert.ToInt32(dt["IdStatusApproved"]);
+                    tmp.IdStatus = dt["IdStatus"].ToString();
+
 
                     Data.Add(tmp);
 
@@ -1429,56 +1430,7 @@ public class PiditiDAController : Controller
         }
     }
 
-    [HttpPost("GetDataNoKoli")]
-    public async Task<IActionResult> GetDataNoKoli(QueryModel<DataNoKoliModel> data)
-    {
-        ResultModel<List<DataNoKoli>> res = new ResultModel<List<DataNoKoli>>();
-        DataTable HeaderData = new DataTable();
-        IActionResult actionResult = null;
-        List<DataNoKoli> Data = new List<DataNoKoli>();
-
-        try
-        {
-            HeaderData = PiditiDAService.GetDataNoKoli(_conString, data.Data.Initial, data.locationid);
-            if (HeaderData.Rows.Count > 0)
-            {
-                foreach (DataRow dt in HeaderData.Rows)
-                {
-                    DataNoKoli tmp = new DataNoKoli();
-                    tmp.NoKoli = dt["NoKoli"].ToString();
-
-                    Data.Add(tmp);
-
-                }
-
-                res.Data = Data;
-                res.isSuccess = true;
-                res.ErrorCode = "00";
-                res.ErrorMessage = "";
-
-                actionResult = Ok(res);
-            }
-            else
-            {
-                res.Data = null;
-                res.isSuccess = true;
-                res.ErrorCode = "01";
-                res.ErrorMessage = "Fetch Empty";
-
-                actionResult = Ok(res);
-            }
-        }
-        catch (Exception ex)
-        {
-            res.Data = null;
-            res.isSuccess = false;
-            res.ErrorCode = "99";
-            res.ErrorMessage = ex.Message;
-
-            actionResult = BadRequest(res);
-        }
-        return actionResult;
-    }
+   
 
     [HttpPost("InsertHeaderAndDetailDataToko")]
     public async Task<IActionResult> InsertHeaderAndDetailDataToko(QueryModel<HeaderDetailDataTokoModelInsert> data)
@@ -4807,6 +4759,61 @@ public class PiditiDAController : Controller
                 }
 
                 res.Data = ListData;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
+            }
+            else
+            {
+                res.Data = null;
+                res.isSuccess = true;
+                res.ErrorCode = "01";
+                res.ErrorMessage = "Fetch Empty";
+
+                actionResult = Ok(res);
+            }
+        }
+        catch (Exception ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+
+            actionResult = BadRequest(res);
+        }
+        return actionResult;
+    }
+
+    [HttpPost("GetDataIdApproved")]
+    public async Task<IActionResult> GetDataIdApproved(QueryModel<DataNoKoliModel> data)
+    {
+        ResultModel<List<DataNoKoli>> res = new ResultModel<List<DataNoKoli>>();
+        DataTable HeaderData = new DataTable();
+        IActionResult actionResult = null;
+        List<DataNoKoli> Data = new List<DataNoKoli>();
+
+        try
+        {
+            HeaderData = PiditiDAService.GetDataIdApproved(_conString, data.locationid, data.Data.Initial);
+            if (HeaderData.Rows.Count > 0)
+            {
+                foreach (DataRow dt in HeaderData.Rows)
+                {
+                    DataNoKoli tmp = new DataNoKoli();
+
+
+                    tmp.IdStatusApproved = dt["IdStatusApproved"].ToString();
+
+
+
+                    Data.Add(tmp);
+
+                }
+
+                res.Data = Data;
                 res.isSuccess = true;
                 res.ErrorCode = "00";
                 res.ErrorMessage = "";

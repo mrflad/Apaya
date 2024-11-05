@@ -24,13 +24,13 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private bool showMessageModal = false;
 
-      
 
-        
+
+
         private bool isLoading = true;
- 
 
- 
+
+
 
         private string message = "";
 
@@ -70,6 +70,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             string tempurl = Base64Encode(iDStatus);
             fuelStockPageActive = 1;
             await LoadData(fuelStockPageActive, "");
+            await GetCrossDockHeaderTotalRow("");
 
             isLoading = false;
 
@@ -298,7 +299,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         public void NavigateToDetailBarsak(string initial, string nomorBA, string departuresite)
         {
-         
+
 
             string tempurl = Base64Encode($"{loginService.activeUser.location};{initial};{nomorBA};{departuresite}");
             NavigationManager.NavigateTo($"/DetailSuggestBA/{tempurl}");
@@ -336,7 +337,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 using (var stream = new MemoryStream(result.Data))
                 {
-                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "Barang Bermasalah "+"("+StartDate.ToString("dd-MM-yyy")+" - "+EndDate.ToString("dd-MM-yyy")+")"+ ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", stream.ToArray());
+                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "Barang Bermasalah " + "(" + StartDate.ToString("dd-MM-yyy") + " - " + EndDate.ToString("dd-MM-yyy") + ")" + ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", stream.ToArray());
                 }
             }
             else Console.WriteLine("Error: " + result.ErrorMessage);

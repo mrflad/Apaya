@@ -8,7 +8,7 @@ namespace SupplyChainApplication.Shared.MainModel.Piditi
 {
     public class DataNoKoliModel
     {
-        
+
         public string Initial { get; set; }
     }
 }
