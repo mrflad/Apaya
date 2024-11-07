@@ -1,0 +1,459 @@
+﻿@page "/ReportProformaInvoice/{Id}"
+@inject NavigationManager navigate
+@inject ICrossDockServices CrossDockServices
+@inject ILoginServices loginService
+@inject IJSRuntime iJSRuntime;
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+@inject IImportTrackingServices ImportTrackingServices
+@layout NonLayout
+
+<div class="container mt-4" style="font-size:10px;">
+    <div class="row mb-4" >
+        <div class="col text-center">
+            <h4 class="fw-bold">@(ImportRequestVendorResult.Data.FirstOrDefault()?.Name ?? string.Empty)</h4>
+            <span>Address : @(ImportRequestVendorResult.Data.FirstOrDefault()?.Address ?? string.Empty)</span><br>
+            <span>Tel : @(ImportRequestVendorResult.Data.FirstOrDefault()?.PhoneNo_ ?? string.Empty)</span><br>
+            <span>Proforma Invoice</span>
+        </div>
+    </div>
+
+    <div class="row mb-1">
+        <div class="col-8">
+            <div class="row mb-1 g-0">
+                <div class="col-2"><strong>To</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">PT. CATUR MITRA SEJATI SENTOSA</div>
+            </div>
+            <div class="row mb-1 g-0">
+                <div class="col-2"><strong>Address</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">
+                    <span>Jl. Boulevard Gading Serpong Blok Mitra10</span><br>
+                    <span>Desa Curug Sangereng Kec. Kelapa Dua</span><br>
+                    <span>Kab. Tangerang, Indonesia</span>
+                </div>
+            </div>
+            <div class="row mb-1 g-0">
+                <div class="col-2"><strong>No Telp</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">021-54204939</div>
+            </div>
+            <div class="row mb-1 g-0">
+                <div class="col-2"><strong>Id System</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@(Result.ImportPIHeader.IdCode ?? string.Empty)</div>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="row mb-1 g-0">
+                <div class="col-3"><strong>PI No</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-6">@(Result.ImportPIHeader.InvoiceNumber ?? string.Empty)</div>
+            </div>
+            <div class="row mb-1 g-0">
+                <div class="col-3"><strong>PI Date</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-6">@(Result.ImportPIHeader.InvoiceDate ?? string.Empty)</div>
+            </div>
+            <div class="row mb-1 g-0">
+                <div class="col-3"><strong>Telp</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-6">@(Result.ImportPIHeader.SellerTelp ?? string.Empty)</div>
+            </div>
+            <div class="row mb-1 g-0">
+                <div class="col-3"><strong>Sales Person</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-6">@(Result.ImportPIHeader.SellerSalesPerson ?? string.Empty)</div>
+            </div>
+            <div class="row mb-1 g-0">
+                <div class="col-3"><strong>Currency</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-6">@(MasterCurrency.Where(x => x.IdCurrency == Result.ImportPIHeader.IdCurrency).FirstOrDefault()?.CurrencyName ?? string.Empty)</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive mt-2">
+        @if(Result.ImportPIHeader.Type == 1)
+        {
+            <table class="table table-bordered table-sm">
+                <thead class="thead-light">
+                    <tr>
+                        <th style="text-align:center; vertical-align:middle;">Id Item</th>
+                        <th style="text-align:center; vertical-align:middle;">Item Name</th>
+                        <th style="text-align:center; vertical-align:middle;">Size</th>
+                        <th style="text-align:center; vertical-align:middle;">Unit Price</th>
+                        <th style="text-align:center; vertical-align:middle;">Pcs/Box</th>
+                        <th style="text-align:center; vertical-align:middle;">Sqm/Box</th>
+                        <th style="text-align:center; vertical-align:middle;">Boxes</th>
+                        <th style="text-align:center; vertical-align:middle;">Kg/Box</th>
+                        <th style="text-align:center; vertical-align:middle;">Net Weight</th>
+                        <th style="text-align:center; vertical-align:middle;">Total Pcs</th>
+                        <th style="text-align:center; vertical-align:middle;">Total Sqm</th>
+                        <th style="text-align:center; vertical-align:middle;">Total Amount</th>
+                        <th style="text-align:center; vertical-align:middle;">HS Code</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var data in Result.ImportPIDetail)
+                    {
+                        <tr>
+                            <td>@data.IdItem</td>
+                            @if (data.IdItem != "SAMPLE")
+                            {
+                                <td>@(ImportRequestItemResult.Data.Where(x => x.no == data.IdItem).FirstOrDefault()?.itemName ?? string.Empty)</td>
+                            }
+                            else
+                            {
+                                <td>@data.ItemName</td>
+                            }
+                            <td style="text-align:center">@data.Size.ToString()</td>
+                            <td style="text-align:right">@data.UnitPrice.ToString("#,##0.00")</td>
+                            <td style="text-align:center">@data.PcsBox.ToString("#,##0.00")</td>
+                            <td style="text-align:right">@data.SqmBox.ToString("#,##0.00")</td>
+                            <td style="text-align:right">@data.Qty.ToString("#,##0.00")</td>
+                            <td style="text-align:right">@data.NetWeight.ToString("#,##0.00")</td>
+                            <td style="text-align:right">@data.GrossWeight.ToString("#,##0.00")</td>
+                            <td style="text-align:right">@data.TotalPcs.ToString("#,##0.00")</td>
+                            <td style="text-align:right">@data.TotalSqm.ToString("#,##0.00")</td>
+                            <td style="text-align:right">@data.Amount.ToString("#,##0.00")</td>
+                            <td style="text-align:center">@data.HSCode</td>
+                        </tr>
+                    }
+                    <tr>
+
+                        <th colspan="2" class="text-center">Total</th>
+                        <th style="text-align:right">
+                            @if (Result.ImportPIHeaderTotal.SumSize != 0)
+                            {
+                                @Result.ImportPIHeaderTotal.SumSize.ToString("#,##0.00")
+                            }
+                        </th>
+                        <th style="text-align:right">
+                            @if (Result.ImportPIHeaderTotal.SumUnitPrice != 0)
+                            {
+                                @Result.ImportPIHeaderTotal.SumUnitPrice.ToString("#,##0.00")
+                            }
+                        </th>
+                        <th style="text-align:right">
+                            @if (Result.ImportPIHeaderTotal.SumPcsBox != 0)
+                            {
+                                @Result.ImportPIHeaderTotal.SumPcsBox.ToString("#,##0.00")
+                            }
+                        </th>
+                        <th style="text-align:right">
+                            @if (Result.ImportPIHeaderTotal.SumSqmBox != 0)
+                            {
+                                @Result.ImportPIHeaderTotal.SumSqmBox.ToString("#,##0.00")
+                            }
+                        </th>
+                        <th style="text-align:right">
+                            @if (Result.ImportPIHeaderTotal.SumBox != 0)
+                            {
+                                @Result.ImportPIHeaderTotal.SumBox.ToString("#,##0.00")
+                            }
+                        </th>
+                        <th style="text-align:right">
+                            @if (Result.ImportPIHeaderTotal.SumNetWeight != 0)
+                            {
+                                @Result.ImportPIHeaderTotal.SumNetWeight.ToString("#,##0.00")
+                            }
+                        </th>
+                        <th style="text-align:right">
+                            @if (Result.ImportPIHeaderTotal.SumGrossWeight != 0)
+                            {
+                                @Result.ImportPIHeaderTotal.SumGrossWeight.ToString("#,##0.00")
+                            }
+                        </th>
+                        <th style="text-align:right">
+                            @if (Result.ImportPIHeaderTotal.SumTotalPcs != 0)
+                            {
+                                @Result.ImportPIHeaderTotal.SumTotalPcs.ToString("#,##0.00")
+                            }
+                        </th>
+                        <th style="text-align:right">
+                            @if (Result.ImportPIHeaderTotal.SumTotalSqm != 0)
+                            {
+                                @Result.ImportPIHeaderTotal.SumTotalSqm.ToString("#,##0.00")
+                            }
+                        </th>
+                        <th style="text-align:right">
+                            @if (Result.ImportPIHeaderTotal.SumTotalAmount != 0)
+                            {
+                                @Result.ImportPIHeaderTotal.SumTotalAmount.ToString("#,##0.00")
+                            }
+                        </th>
+                        <th style="text-align:right"></th>
+                    </tr>
+                    @foreach (var valdata in Result.ImportPIOtherCost)
+                    {
+                        <tr>
+                            <th colspan="2" class="text-center">@valdata.ValueName</th>
+                            <th style="text-align:right" colspan="10">@(valdata.ValueCost.ToString("#,##0.00") ?? string.Empty)</th>
+                            <th style="text-align:right"></th>
+                        </tr>
+                    }
+                    <tr>
+                        <th colspan="2" class="text-center">Grand Total</th>
+                        <th style="text-align:right" colspan="10">@Result.ImportPIHeaderTotal.SumGrandTotal.ToString("#,##0.00")</th>
+                        <th style="text-align:right"></th>
+                    </tr>
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <table class="table table-bordered table-sm">
+                <thead class="thead-light">
+                    <tr>
+                        <th style="text-align:center; vertical-align:middle;">Id Item</th>
+                        <th style="text-align:center; vertical-align:middle;">Item Name</th>
+                        <th style="text-align:center; vertical-align:middle;">Quantity</th>
+                        <th style="text-align:center; vertical-align:middle;">Unit Price</th>
+                        <th style="text-align:center; vertical-align:middle;">UOM</th>
+                        <th style="text-align:center; vertical-align:middle;">Box</th>
+                        <th style="text-align:center; vertical-align:middle;">Net Weight</th>
+                        <th style="text-align:center; vertical-align:middle;">Gross Weight</th>
+                        <th style="text-align:center; vertical-align:middle;">Total Net Weight</th>
+                        <th style="text-align:center; vertical-align:middle;">Total Gross Weight</th>
+                        <th style="text-align:center; vertical-align:middle;">Total Amount</th>
+                        <th style="text-align:center; vertical-align:middle;">HS Code</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var data in Result.ImportPIDetail)
+                    {
+                        <tr>
+                            <td>@data.IdItem</td>
+                            @if(data.IdItem != "SAMPLE")
+                            {
+                                <td>@(ImportRequestItemResult.Data.Where(x => x.no == data.IdItem).FirstOrDefault()?.itemName ?? string.Empty)</td>
+                            }
+                            else
+                            {
+                                <td>@data.ItemName</td>
+                            }
+                            <td style="text-align:right">@data.Qty.ToString("#,##0.00")</td>
+                            <td style="text-align:right">@data.UnitPrice.ToString("#,##0.00")</td>
+                            <td style="text-align:center">@data.UOM</td>
+                            <td style="text-align:right">@data.CartonBox.ToString("#,##0.00")</td>
+                            <td style="text-align:right">@data.NetWeight.ToString("#,##0.00")</td>
+                            <td style="text-align:right">@data.GrossWeight.ToString("#,##0.00")</td>
+                            <td style="text-align:right">@data.TotalNetWeight.ToString("#,##0.00")</td>
+                            <td style="text-align:right">@data.TotalGrossWeight.ToString("#,##0.00")</td>
+                            <td style="text-align:right">@data.Amount.ToString("#,##0.00")</td>
+                            <td style="text-align:center">@data.HSCode</td>
+                        </tr>
+                    }
+                    <tr>
+                        <th colspan="2" class="text-center">Total</th>
+                        <th style="text-align:right">
+                            @if (Result.ImportPIHeaderTotal.SumQty != 0)
+                            {
+                                @Result.ImportPIHeaderTotal.SumQty.ToString("#,##0.00")
+                            }
+                        </th>
+                        <th style="text-align:right">
+                            @if (Result.ImportPIHeaderTotal.SumUnitPrice != 0)
+                            {
+                                @Result.ImportPIHeaderTotal.SumUnitPrice.ToString("#,##0.00")
+                            }
+                        </th>
+                        <th style="text-align:right">
+                            @if (Result.ImportPIHeaderTotal.SumUOM != 0)
+                            {
+                                @Result.ImportPIHeaderTotal.SumUOM.ToString("#,##0.00")
+                            }
+                        </th>
+                        <th style="text-align:right">
+                            @if (Result.ImportPIHeaderTotal.SumBox != 0)
+                            {
+                                @Result.ImportPIHeaderTotal.SumBox.ToString("#,##0.00")
+                            }
+                        </th>
+                        <th style="text-align:right">
+                            @if (Result.ImportPIHeaderTotal.SumNetWeight != 0)
+                            {
+                                @Result.ImportPIHeaderTotal.SumNetWeight.ToString("#,##0.00")
+                            }
+                        </th>
+                        <th style="text-align:right">
+                            @if (Result.ImportPIHeaderTotal.SumGrossWeight != 0)
+                            {
+                                @Result.ImportPIHeaderTotal.SumGrossWeight.ToString("#,##0.00")
+                            }
+                        </th>
+                        <th style="text-align:right">
+                            @if (Result.ImportPIHeaderTotal.SumTotalNetWeight != 0)
+                            {
+                                @Result.ImportPIHeaderTotal.SumTotalNetWeight.ToString("#,##0.00")
+                            }
+                        </th>
+                        <th style="text-align:right">
+                            @if (Result.ImportPIHeaderTotal.SumTotalGrossWeight != 0)
+                            {
+                                @Result.ImportPIHeaderTotal.SumTotalGrossWeight.ToString("#,##0.00")
+                            }
+                        </th>
+                        <th style="text-align:right">
+                            @if (Result.ImportPIHeaderTotal.SumTotalAmount != 0)
+                            {
+                                @Result.ImportPIHeaderTotal.SumTotalAmount.ToString("#,##0.00")
+                            }
+                        </th>
+                        <th style="text-align:right"></th>
+                    </tr>
+                    @foreach (var valdata in Result.ImportPIOtherCost)
+                    {
+                        <tr>
+                            <th colspan="2" class="text-center">@valdata.ValueName</th>
+                            <th style="text-align:right" colspan="9">@(valdata.ValueCost.ToString("#,##0.00") ?? string.Empty)</th>
+                            <th style="text-align:right"></th>
+                        </tr>
+                    }
+                    <tr>
+                        <th colspan="2" class="text-center">Grand Total</th>
+                        <th style="text-align:right" colspan="9">@Result.ImportPIHeaderTotal.SumGrandTotal.ToString("#,##0.00")</th>
+                        <th style="text-align:right"></th>
+                    </tr>
+                </tbody>
+            </table>
+        }
+
+
+    </div>
+
+    <div class="row mb-1">
+        <div class="col-8">
+            <p><strong>Remarks:</strong></p>
+            <div class="row mb-1 g-0">
+                <div class="col-2"><strong>Incoterm</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@(Result.ImportPIRemarks.Incoterm?? string.Empty)</div>
+            </div>
+            <div class="row mb-1 g-0">
+                <div class="col-2"><strong>Port of Loading</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@(Result.ImportPIRemarks.PortOfLoading ?? string.Empty)</div>
+            </div>
+            <div class="row mb-1 g-0">
+                <div class="col-2"><strong>Term of Payment</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@(Result.ImportPIRemarks.TermOfPayment ?? string.Empty)</div>
+            </div>
+            <div class="row mb-1 g-0">
+                <div class="col-2"><strong>Destination</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@(Result.ImportPIRemarks.Destination ?? string.Empty)</div>
+            </div>
+            <div class="row mb-1 g-0">
+                <div class="col-2"><strong>Delivery Time</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@(Result.ImportPIRemarks.DeliveryTime ?? string.Empty)</div>
+            </div>
+            <div class="row mb-1 g-0">
+                <div class="col-2"><strong>Partial Shipment</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@(Result.ImportPIRemarks.PartialShipment ?? string.Empty)</div>
+            </div>
+            <div class="row mb-1 g-0">
+                <div class="col-2"><strong>Transhipment</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@(Result.ImportPIRemarks.Transhipment ?? string.Empty)</div>
+            </div>
+            <div class="row mb-1 g-0">
+                <div class="col-2"><strong>Brand Marks</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@(Result.ImportPIRemarks.BrandMarks ?? string.Empty)</div>
+            </div>
+            <div class="row mb-1 g-0">
+                <div class="col-2"><strong>EBS and CIC Cost</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@(Result.ImportPIRemarks.EBSCIC ?? string.Empty)</div>
+            </div>
+            <div class="row mb-1 g-0">
+                <div class="col-2"><strong>Consignee</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">
+                    <span>Jl. Boulevard Gading Serpong Blok Mitra10</span><br>
+                    <span>Desa Curug Sangereng Kec. Kelapa Dua</span><br>
+                    <span>Kab. Tangerang, Indonesia</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-4">
+            <p><strong>Container:</strong></p>
+            <div class="table-responsive mt-2">
+                <table class="table table-bordered table-sm">
+                    <thead class="thead-light">
+                        <tr>
+                            <th style="text-align:center">Size</th>
+                            <th style="text-align:center">Total</th>
+                            <th style="text-align:center">Type</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var valdata in Result.ImportPIContainer)
+                        {
+                            <tr>
+                                <td style="text-align:center">@(valdata.Sizes.ToString() ?? string.Empty)</td>
+                                <td style="text-align:center">@(valdata.Total.ToString() ?? string.Empty)</td>
+                                <td style="text-align:center">@(valdata.Type.ToString() ?? string.Empty)</td>
+                            </tr>
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-1">
+        <div class="col-8">
+            <p><strong>Seller's Bank Information:</strong></p>
+            <div class="row mb-1 g-0">
+                <div class="col-2"><strong>Beneficiary</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@(Result.ImportPISellerBank.Beneficiary ?? string.Empty)</div>
+            </div>
+            <div class="row mb-1 g-0">
+                <div class="col-2"><strong>Address</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@(Result.ImportPISellerBank.Address ?? string.Empty)</div>
+            </div>
+            <div class="row mb-1 g-0">
+                <div class="col-2"><strong>Bank</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@(Result.ImportPISellerBank.Bank ?? string.Empty)</div>
+            </div>
+            <div class="row mb-1 g-0">
+                <div class="col-2"><strong>Bank Address</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@(Result.ImportPISellerBank.BankAddress ?? string.Empty)</div>
+            </div>
+            <div class="row mb-1 g-0">
+                <div class="col-2"><strong>Bill To</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@(Result.ImportPISellerBank.BillTo ?? string.Empty)</div>
+            </div>
+            <div class="row mb-1 g-0">
+                <div class="col-2"><strong>Account No</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@(Result.ImportPISellerBank.AccountNo ?? string.Empty)</div>
+            </div>
+            <div class="row mb-1 g-0">
+                <div class="col-2"><strong>Swift Code</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@(Result.ImportPISellerBank.SwiftCode ?? string.Empty)</div>
+            </div>
+        </div>
+    </div>
+
+
+</div>
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}

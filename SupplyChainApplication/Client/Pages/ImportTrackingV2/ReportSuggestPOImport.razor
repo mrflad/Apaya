@@ -1,0 +1,207 @@
+﻿@inject NavigationManager navigate
+@inject ICrossDockServices CrossDockServices
+@inject ILoginServices loginService
+@inject IJSRuntime iJSRuntime;
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+@inject IImportTrackingServices ImportTrackingServices
+@layout NonLayout
+@page "/ReportSuggestPOImport/{Id}"
+
+
+<div class="container" style="font-size: 12px;">
+    <div class="row mb-3">
+        <div class="col-7">
+            <div class="row mb-2">
+                <div class="col-2"><strong>To</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@(ImportRequestVendorResult.Data.FirstOrDefault()?.Name ?? string.Empty)</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-2"><strong>Address</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@(ImportRequestVendorResult.Data.FirstOrDefault()?.Address ?? string.Empty)</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-2"><strong>Post Code</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@(ImportRequestVendorResult.Data.FirstOrDefault()?.postCode_ ?? string.Empty)</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-2"><strong>City</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@(ImportRequestVendorResult.Data.FirstOrDefault()?.City ?? string.Empty)</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-2"><strong>Country</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@(ImportRequestVendorResult.Data.FirstOrDefault()?.country ?? string.Empty)</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-2"><strong>Phone No</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@(ImportRequestVendorResult.Data.FirstOrDefault()?.PhoneNo_ ?? string.Empty)</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-2"><strong>PIC Name</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@(ImportRequestVendorResult.Data.FirstOrDefault()?.Contact ?? string.Empty)</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-2"><strong>Currency</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@(MasterCurrency.Where(x => x.IdCurrency == POData.ImportPOSourceOtherInformation.CurrencyType).FirstOrDefault()?.CurrencyName ?? string.Empty )</div>
+            </div>
+
+        </div>
+        <div class="col-5">
+            <div class="row mb-2">
+                <div class="col-3"><strong>PO Date</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-6">@DatePO</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-3"><strong>PO No</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-6">@(POData.ImportPOHeader.DocumentNo ?? string.Empty)</div>
+            </div>
+        </div>
+    </div>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>NO.</th>
+                <th>ITEM CODE</th>
+                <th>ITEM NAME</th>
+                <th style="text-align:center">QTY</th>
+                <th style="text-align:center">UNIT PRICE</th>
+                <th style="text-align:center">UOM</th>
+                <th style="text-align:center">Discount</th>
+                <th style="text-align:center">Total Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var data in POData.ImportPODetail)
+            {
+                if (data.LineType == 2)
+                {
+                    <tr>
+                        <td>@data.LineNo</td>
+                        <td>@data.ItemNo</td>
+                        <td>@(ImportRequestItemResult.Data.Where(x => x.no == data.ItemNo).FirstOrDefault()?.itemName ?? string.Empty)</td>
+                        <td style="text-align:right">@data.Quantity.ToString("#,##0.00")</td>
+                        <td style="text-align:right">@data.Price.ToString("#,##0.00")</td>
+                        <td style="text-align:center">@data.UnitofMeasureCode</td>
+                        <td></td>
+                        @{
+                            decimal valTmp = data.Quantity * data.Price;
+                          
+                        }
+                        <td style="text-align:right">@valTmp.ToString("#,##0.00")</td>
+                    </tr>
+                }
+            }
+           
+            @{
+                var ExcludePrint = POData.ImportPODetail.Where(x => x.LineType == 1 && x.ExcludePrint == false);
+            }
+
+            @foreach (var val in ExcludePrint)
+            {
+                <tr>
+                    <td colspan="7">@val.Description</td>
+                    <td style="text-align:right">@val.Price.ToString("#,##0.00")</td>
+                </tr>
+            }
+            <tr>
+                @{
+                    decimal totalSum = POData.ImportPODetail.Where(detail => detail.LineType == 2).Sum(detail => detail.Quantity * detail.Price);
+                    decimal totalExcludePrint = ExcludePrint.Sum(x => x.Price);
+                    decimal Total = totalSum + totalExcludePrint;
+                }
+                <td colspan="7">Total Amount</td>
+                <td style="text-align:right">@Total.ToString("#,##0.00")</td>
+            </tr>
+            <tr>
+                @{
+                    decimal TotalQty = POData.ImportPODetail.Where(detail => detail.LineType == 2).Sum(detail => detail.Quantity);
+                }
+                <td colspan="7">Total By UOM</td>
+                <td style="text-align:right">@TotalQty.ToString("#,##0.00")</td>
+            </tr>
+           
+
+
+        </tbody>
+    </table>
+    <p>Remarks : @POData.ImportPOHeader.Notes</p>
+
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="row mb-2">
+                <div class="col-2"><strong>Performa Invoice No</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@POData.ImportPOSourceOtherInformation.ProformaInvoice</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-2"><strong>Inco Term</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@POData.ImportPOSourceOtherInformation.IncoTerm</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-2"><strong>Term Of Payment</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@POData.ImportPOSourceOtherInformation.PaymentMethodDescription</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-2"><strong>Destination</strong></div>
+                <div class="col-1">:</div>
+                @if (ImportPortResult.Data != null)
+                {
+                    <div class="col-7">
+                        @{
+                            var portId = POData.ImportPOSourceOtherInformation?.PortId != string.Empty ? Convert.ToInt32(POData.ImportPOSourceOtherInformation.PortId) : 0;
+                            var portName = ImportPortResult.Data.FirstOrDefault(x => x.PortID == portId)?.PortName ?? string.Empty;
+                        }
+                        @portName
+                    </div>
+                }
+            </div>
+            <div class="row mb-2">
+                <div class="col-2"><strong>Total Party</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@POData.ImportPOSourceOtherInformation.TotalParty</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-2"><strong>Delivery Time</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@POData.ImportPOSourceOtherInformation.DeliveryTime</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-2"><strong>Warehouse Destination</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@DestinationName</div>
+            </div>
+        </div>
+    </div>
+
+    <p>* Send copy documents 1 day after on board.</p>
+    <p>* 1/3 Original Documents plus BL non-negotiable, 1 page CI, 1 page PL, 1 Page Pytosanitary certificate, Form E - Original + Triplicate (if needed) send directly to buyer.</p>
+    <p>* 2/3 Original Documents plus BL non negotiable, 2 Pages CI, 2 pages PL send to our Bank. ( If Payment By LC ).</p>
+    <p>* Full set Original Documents plus BL non negotiable, 3 pages PL, 1 Page Pytosanitary certificate, Form E - Original + Triplicate (If needed)</p>
+    <p>  send directly to buyer ( PT. Catur Mitra Sejati Sentosa - Jl. Boulevard Gading Serpong Block Mitra 10</p>
+    <p>  Gading Serpong Tangerang 15310. Attn : Imp Dept, 3 Days before the vessel ETA.( If Paymnet full by TT )</p>
+    <p>* Insurance should be cover ICC-A by Seller if term under CIF</p>
+    <p>* Standard Wood pallet Packaging must be ISPM #15</p>
+    <p>* EBS, CIC , THC POL and Origin LC cost under seller/beneficiary responsibility</p>
+
+</div>
+
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}
+

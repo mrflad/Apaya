@@ -1,0 +1,1802 @@
+﻿@inject IImportTrackingServices ImportTrackingServices
+@inject NavigationManager navigate
+@inject ILoginServices loginService
+@inject IJSRuntime iJSRuntime;
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+@inject INotificationService _notice
+
+@page "/DetailProformaInvoiceSummary/{Id}"
+
+
+@if (userPriv.Contains("VW"))
+{
+    <div class="row">
+        <div class="col-8">
+            <figure style="height: 40px;">
+                <blockquote class="blockquote">
+                    <h3>Summary Detail Proforma Invoice <Icon Type="reload" Theme="outline" OnClick="OnInitializedAsync" /></h3>
+                </blockquote>
+                <figcaption class="blockquote-footer">
+                    Import Tracking
+                </figcaption>
+            </figure>
+        </div>
+        <div class="col-4 d-flex justify-content-end">
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(alertMessage))
+    {
+        @*  <div class="alert alert-danger">
+            @alertMessage
+        </div>*@
+    }
+    <hr />
+
+    <Spin Spinning="loading">
+        <div class="container">
+            <div class="row mb-2">
+            <div class="col-md-6">
+                <div class="row mb-2">
+                    <div class="col-3"><strong>ID System</strong></div>
+                    <div class="col-1">:</div>
+                    <div class="col-6">
+                        @Result.ImportPIHeader.IdCode
+                        <span>
+                        </span>
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-3"><strong>Status Name</strong></div>
+                    <div class="col-1">:</div>
+                    <div class="col-6">
+                        @(ImportMasterStatusV2.Where(x => x.IdStatus == Result.ImportPIHeader.IdStatus).FirstOrDefault()?.StatusName ?? "")
+                        <Icon Type="history" OnClick="(() => ShowModalHistoryStatus())" />
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-3"><strong>Type</strong></div>
+                    <div class="col-1">:</div>
+                    <div class="col-6">
+                        @if (Result.ImportPIHeader.Type == 1)
+                        {
+                            <span>Ceramic</span>
+                        }
+                        else
+                        {
+                            <span>Non Ceramic</span>
+                        }
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-3"><strong>Vendor Name</strong></div>
+                    <div class="col-1">:</div>
+                    <div class="col-6">@Result.ImportPIHeader.VendorName</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-3"><strong>Site Name</strong></div>
+                    <div class="col-1">:</div>
+                    <div class="col-6">@Result.ImportPIHeader.SiteName</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-3"><strong>Plan ETA</strong></div>
+                    <div class="col-1">:</div>
+                    <div class="col-6">@Result.ImportPIHeader.PlanETA</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-3"><strong>PI Number</strong></div>
+                    <div class="col-1">:</div>
+                    <div class="col-6">@Result.ImportPIHeader.InvoiceNumber</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-3"><strong>PI Date</strong></div>
+                    <div class="col-1">:</div>
+                    <div class="col-6">@Result.ImportPIHeader.InvoiceDate</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-3"><strong>Telp</strong></div>
+                    <div class="col-1">:</div>
+                    <div class="col-6">@Result.ImportPIHeader.SellerTelp</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-3"><strong>Sales Person</strong></div>
+                    <div class="col-1">:</div>
+                    <div class="col-6">@Result.ImportPIHeader.SellerSalesPerson</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-3"><strong>Currency</strong></div>
+                    <div class="col-1">:</div>
+                    <div class="col-6">
+                        <span>@(MasterCurrency.Where(x => x.IdCurrency == Result.ImportPIHeader.IdCurrency).FirstOrDefault()?.CurrencyName ?? "")</span>
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-3"><strong>Currency Value</strong></div>
+                    <div class="col-1">:</div>
+                    <div class="col-6">
+                        <span>@(MasterCurrency.Where(x => x.IdCurrency == Result.ImportPIHeader.IdCurrency).FirstOrDefault()?.Kurs.ToString("#,##0.00") ?? "")</span>
+                    </div>
+                </div>
+                    <div class="row mb-2">
+                        <div class="col-3"><strong>Suggest File</strong></div>
+                        <div class="col-1">:</div>
+                        <div class="col-6">
+                            <span style="margin-right: 10px;">
+                                <Icon Type="cloud-download" Height="1em" Width="1em" Theme="outline" OnClick="(() => DownloadFileSuggest(Result.ImportSuggestFile.FilePath, Result.ImportSuggestFile.FileName, Result.ImportPIHeader.IdCode))" />
+                            </span>
+                        </div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-3"><strong>Analisa File</strong></div>
+                        <div class="col-1">:</div>
+                        <div class="col-6">
+                            <span style="margin-right: 10px;">History <Icon Type="file" Theme="outline" OnClick="(() => ShowModalHistoryAnalisa())" /> </span>
+                        </div>
+                    </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="row mb-2">
+                    <div class="col-5"><strong>Down Payment Date</strong></div>
+                    <div class="col-1">:</div>
+                    <div class="col-6">
+                        @if (Result.ImportPIHeader.DP == DateTime.MinValue)
+                        {
+
+                        }
+                        else
+                        {
+                            <div class="d-inline">
+                                <span>@Result.ImportPIHeader.DP.ToString("dd-MM-yyyy")</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-5"><strong>Balance Date</strong></div>
+                    <div class="col-1">:</div>
+                    <div class="col-6">
+                        @if (Result.ImportPIHeader.Payment == DateTime.MinValue)
+                        {
+                        }
+                        else
+                        {
+                            <div class="d-inline">
+                                <span>@Result.ImportPIHeader.Payment.ToString("dd-MM-yyyy")</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-5"><strong>Estimated Time of Departure</strong></div>
+                    <div class="col-1">:</div>
+                    <div class="col-6">
+                        @{var sortedDataETD = Result.ImportPIHeaderETD.OrderByDescending(x => x.AuditDateTime).ToList();}
+                        <span>
+                            @(sortedDataETD.FirstOrDefault()?.ValueDate != null
+                                ? sortedDataETD.FirstOrDefault().ValueDate.ToString("dd-MM-yyyy")
+                                : "")
+                        </span>
+                        <Icon Type="history" Theme="outline" OnClick="@ShowModalHistoryETD" />
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-5"><strong>Estimated Time of Arrival</strong></div>
+                    <div class="col-1">:</div>
+                    <div class="col-6">
+                        @{var sortedDataETA = Result.ImportPIHeaderETA.OrderByDescending(x => x.AuditDateTime).ToList();}
+                        <span>
+                            @(sortedDataETA.FirstOrDefault()?.ValueDate != null
+                                ? sortedDataETA.FirstOrDefault().ValueDate.ToString("dd-MM-yyyy")
+                                : "")
+                        </span>
+                        <Icon Type="history" Theme="outline" OnClick="@ShowModalHistoryETA" />
+                    </div>
+                </div>
+
+                <br />
+                @foreach (var data in ImportPOHeaderData)
+                {
+                    <div>
+                        <Card Bordered="true" Style="width: 450px">
+                            <div class="row mb-2">
+                                <div class="col-5"><strong>PO Number</strong></div>
+                                <div class="col-1">:</div>
+                                <div class="col-6">@data.DocumentNo</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-5"><strong>Status PO</strong></div>
+                                <div class="col-1">:</div>
+                                <div class="col-6">
+                                    @(ImportMasterStatusV2.Where(x => x.IdStatus == Convert.ToInt32(data.IdStatus)).FirstOrDefault()?.StatusName ?? "")
+                                    <Icon Type="history" Theme="outline" @onclick="() => HistoryPO(data.Id)" />
+                                </div>
+                            </div>
+                        </Card>
+                    </div>
+                }
+            </div>
+        </div>
+        </div>
+    </Spin>
+
+
+    <br />
+
+    <Tabs @bind-ActiveKey="@activeKey" OnChange="OnTabChange" Type="@TabType.Card" Size="TabSize.Large" Animated>
+    <TabPane Tab="PI" Key="PI">
+        <div class="row">
+            <div class="d-flex align-items-center">
+                 <button class="btn btn-secondary m-1" @onclick="(() => PIImport(Result.ImportPIHeader.Id.ToString()))">Preview</button>
+                </div>
+                <div class="col-4 d-flex justify-content-end">
+                </div>
+            </div>
+            <hr />
+            <div class="table-responsive">
+                <Collapse DefaultActiveKey="@(new[]{"1"})">
+                    <Panel Header="Detail Items" Key="1">
+                        @if (Result.ImportPIHeader.Type == 1)
+                        {
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr class="align-text-top">
+                                        <th>Id Item</th>
+                                        <th>Item Name</th>
+                                        <th>Size</th>
+                                        <th>Unit Price</th>
+                                        <th>Pcs</th>
+                                        <th>Sqm</th>
+                                        <th>Boxes</th>
+                                        <th>Kg/Box</th>
+                                        <th>Net Weight</th>
+                                        <th>Total Pcs</th>
+                                        <th>Total Sqm</th>
+                                        <th>Total Amount</th>
+                                        <th>HS Code</th>
+                                        @if (Result.ImportPIHeader.IdStatus == 1 || Result.ImportPIHeader.IdStatus == 5)
+                                        {
+                                            <th></th>
+                                        }
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var data in Result.ImportPIDetail)
+                                    {
+                                        <tr>
+                                            <td>@data.IdItem.ToString()</td>
+                                            <td>@data.ItemName</td>
+                                            <td>@data.Size.ToString()</td>
+                                            <td>@data.UnitPrice.ToString("#,##0.00")</td>
+                                            <td>@data.PcsBox.ToString("#,##0.00")</td>
+                                            <td>@data.SqmBox.ToString("#,##0.00")</td>
+                                            <td>@data.Qty.ToString("#,##0.00")</td>
+                                            <td>@data.NetWeight.ToString("#,##0.00")</td>
+                                            <td>@data.GrossWeight.ToString("#,##0.00")</td>
+                                            <td>@data.TotalPcs.ToString("#,##0.00")</td>
+                                            <td>@data.TotalSqm.ToString("#,##0.00")</td>
+                                            <td>@data.Amount.ToString("#,##0.00")</td>
+                                            <td>@data.HSCode.ToString()</td>
+                                            @if (Result.ImportPIHeader.IdStatus == 1 || Result.ImportPIHeader.IdStatus == 5)
+                                            {
+                                                <td>
+
+                                                </td>
+                                            }
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tbody>
+                                    <tr>
+                                        <td>Total</td>
+                                        <td></td>
+                                        <td>
+                                            @if (Result.ImportPIHeaderTotal.SumSize != 0)
+                                            {
+                                                @Result.ImportPIHeaderTotal.SumSize.ToString("#,##0.00")
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (Result.ImportPIHeaderTotal.SumUnitPrice != 0)
+                                            {
+                                                @Result.ImportPIHeaderTotal.SumUnitPrice.ToString("#,##0.00")
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (Result.ImportPIHeaderTotal.SumPcsBox != 0)
+                                            {
+                                                @Result.ImportPIHeaderTotal.SumPcsBox.ToString("#,##0.00")
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (Result.ImportPIHeaderTotal.SumSqmBox != 0)
+                                            {
+                                                @Result.ImportPIHeaderTotal.SumSqmBox.ToString("#,##0.00")
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (Result.ImportPIHeaderTotal.SumBox != 0)
+                                            {
+                                                @Result.ImportPIHeaderTotal.SumBox.ToString("#,##0.00")
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (Result.ImportPIHeaderTotal.SumNetWeight != 0)
+                                            {
+                                                @Result.ImportPIHeaderTotal.SumNetWeight.ToString("#,##0.00")
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (Result.ImportPIHeaderTotal.SumGrossWeight != 0)
+                                            {
+                                                @Result.ImportPIHeaderTotal.SumGrossWeight.ToString("#,##0.00")
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (Result.ImportPIHeaderTotal.SumTotalPcs != 0)
+                                            {
+                                                @Result.ImportPIHeaderTotal.SumTotalPcs.ToString("#,##0.00")
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (Result.ImportPIHeaderTotal.SumTotalSqm != 0)
+                                            {
+                                                @Result.ImportPIHeaderTotal.SumTotalSqm.ToString("#,##0.00")
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (Result.ImportPIHeaderTotal.SumTotalAmount != 0)
+                                            {
+                                                @Result.ImportPIHeaderTotal.SumTotalAmount.ToString("#,##0.00")
+                                            }
+                                        </td>
+                                        <td></td>
+                                        @if (Result.ImportPIHeader.IdStatus == 1 || Result.ImportPIHeader.IdStatus == 5)
+                                        {
+                                            <td></td>
+                                        }
+                                    </tr>
+                                </tbody>
+                                @foreach (var valdata in Result.ImportPIOtherCost)
+                                {
+                                    <tbody>
+                                        <tr>
+                                            <td>@valdata.ValueName</td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td>@valdata.ValueCost.ToString("#,##0.00")</td>
+                                            <td></td>
+                                            @if (Result.ImportPIHeader.IdStatus == 1 || Result.ImportPIHeader.IdStatus == 5)
+                                            {
+                                                <td>
+                                                </td>
+                                            }
+                                        </tr>
+                                    </tbody>
+                                }
+                                <tbody>
+                                    <tr>
+                                        <td>Grand Total</td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td>
+                                            @if (Result.ImportPIHeaderTotal.SumGrandTotal != 0)
+                                            {
+                                                @Result.ImportPIHeaderTotal.SumGrandTotal.ToString("#,##0.00")
+                                            }
+                                        </td>
+                                        <td> </td>
+                                        @if (Result.ImportPIHeader.IdStatus == 1 || Result.ImportPIHeader.IdStatus == 5)
+                                        {
+                                            <td></td>
+                                        }
+                                    </tr>
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <table class="table table-striped table-sm">
+                                <thead>
+                                    <tr class="align-text-top">
+                                        <th>Id Item</th>
+                                        <th>Item Name</th>
+                                        <th>Quantity</th>
+                                        <th>Unit Price</th>
+                                        <th>UOM</th>
+                                        <th>Box</th>
+                                        <th>Net Weight</th>
+                                        <th>Gross Weight</th>
+                                        <th>Total Net Weight</th>
+                                        <th>Total Gross Weight</th>
+                                        <th>Total Amount</th>
+                                        <th>HS Code</th>
+                                        @if (Result.ImportPIHeader.IdStatus == 1 || Result.ImportPIHeader.IdStatus == 5)
+                                        {
+                                            <th></th>
+                                        }
+
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var data in Result.ImportPIDetail)
+                                    {
+                                        <tr>
+                                            <td>@data.IdItem.ToString()</td>
+                                            <td>@(ImportRequestItemResult?.Data?.Where(x => x.no == data.IdItem).FirstOrDefault()?.itemName ?? string.Empty)</td>
+                                            <td>@data.Qty.ToString("#,##0.00")</td>
+                                            <td>@data.UnitPrice.ToString("#,##0.00")</td>
+                                            <td>@data.UOM.ToString()</td>
+                                            <td>@data.CartonBox.ToString("#,##0.00")</td>
+                                            <td>@data.NetWeight.ToString("#,##0.00")</td>
+                                            <td>@data.GrossWeight.ToString("#,##0.00")</td>
+                                            <td>@data.TotalNetWeight.ToString("#,##0.00")</td>
+                                            <td>@data.TotalGrossWeight.ToString("#,##0.00")</td>
+                                            <td>@data.Amount.ToString("#,##0.00")</td>
+                                            <td>@data.HSCode.ToString()</td>
+                                            @if (Result.ImportPIHeader.IdStatus == 1 || Result.ImportPIHeader.IdStatus == 5)
+                                            {
+                                                <td>
+   
+                                                </td>
+                                            }
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tbody>
+                                    <tr>
+                                        <td>Total</td>
+                                        <td></td>
+                                        <td>
+                                            @if (Result.ImportPIHeaderTotal.SumQty != 0)
+                                            {
+                                                @Result.ImportPIHeaderTotal.SumQty.ToString("#,##0.00")
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (Result.ImportPIHeaderTotal.SumUnitPrice != 0)
+                                            {
+                                                @Result.ImportPIHeaderTotal.SumUnitPrice.ToString("#,##0.00")
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (Result.ImportPIHeaderTotal.SumUOM != 0)
+                                            {
+                                                @Result.ImportPIHeaderTotal.SumUOM.ToString("#,##0.00")
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (Result.ImportPIHeaderTotal.SumBox != 0)
+                                            {
+                                                @Result.ImportPIHeaderTotal.SumBox.ToString("#,##0.00")
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (Result.ImportPIHeaderTotal.SumNetWeight != 0)
+                                            {
+                                                @Result.ImportPIHeaderTotal.SumNetWeight.ToString("#,##0.00")
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (Result.ImportPIHeaderTotal.SumGrossWeight != 0)
+                                            {
+                                                @Result.ImportPIHeaderTotal.SumGrossWeight.ToString("#,##0.00")
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (Result.ImportPIHeaderTotal.SumTotalNetWeight != 0)
+                                            {
+                                                @Result.ImportPIHeaderTotal.SumTotalNetWeight.ToString("#,##0.00")
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (Result.ImportPIHeaderTotal.SumTotalGrossWeight != 0)
+                                            {
+                                                @Result.ImportPIHeaderTotal.SumTotalGrossWeight.ToString("#,##0.00")
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (Result.ImportPIHeaderTotal.SumTotalAmount != 0)
+                                            {
+                                                @Result.ImportPIHeaderTotal.SumTotalAmount.ToString("#,##0.00")
+                                            }
+                                        </td>
+                                        <td></td>
+                                        <td></td>
+                                    </tr>
+                                </tbody>
+                                @foreach (var valdata in Result.ImportPIOtherCost)
+                                {
+                                    <tbody>
+                                        <tr>
+                                            <td>@valdata.ValueName</td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td>@valdata.ValueCost.ToString("#,##0.00")</td>
+                                            <td></td>
+                                            @if (Result.ImportPIHeader.IdStatus == 1 || Result.ImportPIHeader.IdStatus == 5)
+                                            {
+                                                <td>
+                                                </td>
+                                            }
+                                        </tr>
+                                    </tbody>
+                                }
+                                <tbody>
+                                    <tr>
+                                        <td>Grand Total</td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td>
+                                            @if (Result.ImportPIHeaderTotal.SumGrandTotal != 0)
+                                            {
+                                                @Result.ImportPIHeaderTotal.SumGrandTotal.ToString("#,##0.00")
+                                            }
+                                        </td>
+                                        <td></td>
+                                        <td> </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        }
+                    </Panel>
+                    <Panel Header="Remarks" Key="2">
+                        <ExtraTemplate>
+                            <div @onclick:stopPropagation>
+                                @if (Result.ImportPIHeader.IdStatus == 1 || Result.ImportPIHeader.IdStatus == 5)
+                                {
+
+                                }
+                            </div>
+                        </ExtraTemplate>
+                        <ChildContent>
+                            <div class="row mb-2">
+                                <div class="col-2"><strong>Incoterm</strong></div>
+                                <div class="col-1">:</div>
+                                <div class="col-7">@Result.ImportPIRemarks.Incoterm</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-2"><strong>Port Of Loading</strong></div>
+                                <div class="col-1">:</div>
+                                <div class="col-7">@Result.ImportPIRemarks.PortOfLoading</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-2"><strong>Term Of Payment</strong></div>
+                                <div class="col-1">:</div>
+                                <div class="col-7">@Result.ImportPIRemarks.TermOfPayment</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-2"><strong>Destination</strong></div>
+                                <div class="col-1">:</div>
+                                <div class="col-7">@Result.ImportPIRemarks.Destination</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-2"><strong>Delivery Time</strong></div>
+                                <div class="col-1">:</div>
+                                <div class="col-7">@Result.ImportPIRemarks.DeliveryTime</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-2"><strong>Partial Shipment</strong></div>
+                                <div class="col-1">:</div>
+                                <div class="col-7">@Result.ImportPIRemarks.PartialShipment</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-2"><strong>Transhipment</strong></div>
+                                <div class="col-1">:</div>
+                                <div class="col-7">@Result.ImportPIRemarks.Transhipment</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-2"><strong>Brand Marks</strong></div>
+                                <div class="col-1">:</div>
+                                <div class="col-7">@Result.ImportPIRemarks.BrandMarks</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-2"><strong>EBS & CIC Cost</strong></div>
+                                <div class="col-1">:</div>
+                                <div class="col-7">@Result.ImportPIRemarks.EBSCIC</div>
+                            </div>
+                        </ChildContent>
+                    </Panel>
+                    <Panel Header="Seller's Bank Information" Key="4">
+                        <ExtraTemplate>
+                            <div @onclick:stopPropagation>
+                                @if (Result.ImportPIHeader.IdStatus == 1 || Result.ImportPIHeader.IdStatus == 5)
+                                {
+                                }
+                            </div>
+                        </ExtraTemplate>
+                        <ChildContent>
+                            <div class="row mb-2">
+                                <div class="col-2"><strong>Beneficiary</strong></div>
+                                <div class="col-1">:</div>
+                                <div class="col-7">@Result.ImportPISellerBank.Beneficiary</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-2"><strong>Address</strong></div>
+                                <div class="col-1">:</div>
+                                <div class="col-7">@Result.ImportPISellerBank.Address</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-2"><strong>Bank</strong></div>
+                                <div class="col-1">:</div>
+                                <div class="col-7">@Result.ImportPISellerBank.Bank</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-2"><strong>Bank Address</strong></div>
+                                <div class="col-1">:</div>
+                                <div class="col-7">@Result.ImportPISellerBank.BankAddress</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-2"><strong>Bill To</strong></div>
+                                <div class="col-1">:</div>
+                                <div class="col-7">@Result.ImportPISellerBank.BillTo</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-2"><strong>Account No</strong></div>
+                                <div class="col-1">:</div>
+                                <div class="col-7">@Result.ImportPISellerBank.AccountNo</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-2"><strong>Swift Code</strong></div>
+                                <div class="col-1">:</div>
+                                <div class="col-7">@Result.ImportPISellerBank.SwiftCode</div>
+                            </div>
+                        </ChildContent>
+                    </Panel>
+                    <Panel Header="Container" Key="3">
+                        <table class="table table-striped table-sm">
+                            <thead>
+                                <tr class="align-text-top">
+                                    <th>Size</th>
+                                    <th>Total</th>
+                                    <th>Type</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var val in Result.ImportPIContainer)
+                                {
+                                    <tr>
+                                        <td>@val.Sizes.ToString()</td>
+                                        <td>@val.Total</td>
+                                        <td>@val.Type</td>
+                                        <td>
+                                            @if (Result.ImportPIHeader.IdStatus == 1 || Result.ImportPIHeader.IdStatus == 5)
+                                            {
+
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </Panel>
+                </Collapse>
+            </div>
+            <hr />
+        </TabPane>
+
+        @for (int i = 0; i < ImportPOHeaderData.Count(); i++)
+        {
+            string val = ImportPOHeaderData[i].Id;
+            <TabPane Tab="PO" Key="@val">
+                <div class="row">
+                    <div class="d-flex align-items-center">
+                        @if (Result.ImportPIHeader.IdStatus == 1 || Result.ImportPIHeader.IdStatus == 5)
+                        {
+                        }
+                        <div class="dropdown ms-2">
+                            <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                Preview
+                            </button>
+                            <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                <a class="dropdown-item btn btn-secondary" @onclick="(() => POImport(val))">Suggest PO Import </a>
+                                <a class="dropdown-item btn btn-secondary" @onclick="(() => POImportLocal(val))">Suggest PO Local</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4 d-flex justify-content-end"></div>
+                </div>
+                <hr />
+                <div class="table-responsive">
+
+                    <Collapse DefaultActiveKey="@(new[]{"1"})">
+                        <Panel Header="Detail Items" Key="1">
+                            <table class="table table-striped table-sm">
+                                <thead>
+                                    <tr class="align-text-top">
+                                        <th>Line No</th>
+                                        <th>Id Item</th>
+                                        <th>Item Name</th>
+                                        <th>UOM</th>
+                                        <th>Quantity</th>
+                                        <th>Unit Price</th>
+                                        <th>Exclude Print</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var data in POData.ImportPODetail.OrderBy(x => x.ItemNo))
+                                    {
+                                        <tr>
+                                            <td>@data.LineNo.ToString()</td>
+                                            <td>@data.ItemNo.ToString()</td>
+                                            @if (data.LineType == 1)
+                                            {
+                                                <td>@data.Description.ToString()</td>
+                                            }
+                                            else
+                                            {
+                                                <td>@(ImportRequestItemResultPO?.Data?.Where(x => x.no == data.ItemNo).FirstOrDefault()?.itemName ?? string.Empty)</td>
+                                            }
+                                            <td>@data.UnitofMeasureCode</td>
+                                            <td>@data.Quantity.ToString("#,##0.00")</td>
+                                            <td>@data.Price.ToString("#,##0.00")</td>
+                                            <td>@data.ExcludePrint.ToString()</td>
+                                            @if ((Result.ImportPIHeader.IdStatus == 1 || Result.ImportPIHeader.IdStatus == 5) && data.LineType == 1)
+                                            {
+                                                <td>
+
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <td> </td>
+                                            }
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </Panel>
+                        <Panel Header="Notes" Key="2">
+                            <ExtraTemplate>
+                                <div @onclick:stopPropagation>
+                                    @if (Result.ImportPIHeader.IdStatus == 1 || Result.ImportPIHeader.IdStatus == 5)
+                                    {
+
+                                    }
+                                </div>
+                            </ExtraTemplate>
+                            <ChildContent>
+                                <p>@POData.ImportPOHeader.Notes</p>
+                            </ChildContent>
+                        </Panel>
+                    </Collapse>
+
+                    <hr />
+                </div>
+
+            </TabPane>
+        }
+
+    </Tabs>
+
+    <Modal Title="@("Update Down Payment")"
+       Visible="@_visibleDP"
+       OnOk="@HandleOkDP"
+       OnCancel="@HandleCancelDP"
+       ConfirmLoading="@_confirmLoadingDP">
+        <Calendar FullScreen="@false" OnSelect="OnSelect" />
+    </Modal>
+
+    <Modal Title="@("Update Balance")"
+       Visible="@_visiblePayment"
+       OnOk="@HandleOkPayment"
+       OnCancel="@HandleCancelPayment"
+       ConfirmLoading="@_confirmLoadingPayment">
+        <Calendar FullScreen="@false" OnSelect="OnSelectPayment" />
+    </Modal>
+
+    <Modal Title="@("Update ETD")"
+       Visible="@_visibleETD"
+       OnOk="@HandleOkETD"
+       OnCancel="@HandleCancelETD"
+       ConfirmLoading="@_confirmLoadingETD">
+
+
+        <Calendar FullScreen="@false" OnSelect="OnSelectETD" />
+    </Modal>
+
+    <Modal Title="@("Update ETA")"
+       Visible="@_visibleETA"
+       OnOk="@HandleOkETA"
+       OnCancel="@HandleCancelETA"
+       ConfirmLoading="@_confirmLoadingETA">
+        <Calendar FullScreen="@false" OnSelect="OnSelectETA" />
+    </Modal>
+
+    <Modal Title="@("History ETD")"
+       Visible="@_visibleHistoryETD"
+       OnOk="@HandleOkHistoryETD"
+       OnCancel="@HandleCancelHistoryETD"
+       ConfirmLoading="@_confirmLoadingHistoryETD">
+
+        <div class="table-responsive">
+            <table class="table table-striped table-sm">
+                <thead>
+                    <tr class="align-text-top">
+                        <th>ETD Date</th>
+                        <th>Username</th>
+                        <th>Process Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var data in Result.ImportPIHeaderETD)
+                    {
+                        <tr>
+                            <td>@data.ValueDate.ToString("dd-MM-yyyy")</td>
+                            <td>@data.AuditUsername.ToString()</td>
+                            <td>@data.AuditDateTime.ToString("dd-MM-yyyy")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <hr />
+        </div>
+    </Modal>
+
+    <Modal Title="@("History ETA")"
+       Visible="@_visibleHistoryETA"
+       OnOk="@HandleOkHistoryETA"
+       OnCancel="@HandleCancelHistoryETA"
+       ConfirmLoading="@_confirmLoadingHistoryETA">
+
+        <div class="table-responsive">
+            <table class="table table-striped table-sm">
+                <thead>
+                    <tr class="align-text-top">
+                        <th>ETA Date</th>
+                        <th>Username</th>
+                        <th>Process Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var data in Result.ImportPIHeaderETA)
+                    {
+                        <tr>
+                            <td>@data.ValueDate.ToString("dd-MM-yyyy")</td>
+                            <td>@data.AuditUsername.ToString()</td>
+                            <td>@data.AuditDateTime.ToString("dd-MM-yyyy")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <hr />
+        </div>
+    </Modal>
+
+    <Modal Title="@("History PO Status")"
+       Visible="@_visibleHistoryPO"
+       OnCancel="@HandleCancelHistoryPO"
+       ConfirmLoading="@_confirmLoadingHistoryPO"
+       Footer="null"
+       Width="800">
+
+        <div class="table-responsive">
+            <table class="table table-striped table-sm">
+                <thead>
+                    <tr class="align-text-top">
+                        <th>No</th>
+                        <th>Posting Date</th>
+                        <th>Receiving No</th>
+                        <th>Receiving Date</th>
+                        <th>Status</th>
+                        <th>Process Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var data in Receiving)
+                    {
+                        <tr>
+                            <td>@data.No.ToString()</td>
+                            <td>@data.PostingDate.ToString()</td>
+                            <td>@data.ReceivingNo.ToString()</td>
+                            <td>@data.ReceivingDate.ToString()</td>
+                            <td>
+                                @(ImportMasterStatusV2.Where(x => x.IdStatus == Convert.ToInt32(data.Status)).FirstOrDefault()?.StatusName ?? "")
+                            </td>
+                            <td>@data.AuditDateTime.ToString("dd-MM-yyyy HH:mm:ss")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <hr />
+        </div>
+    </Modal>
+
+    <Modal Title="@("Add Cost")"
+       Style="top: 20px"
+       Visible="@_visibleCost"
+       OnOk="@HandleOkCost"
+       OnCancel="@HandleCancelCost"
+       ConfirmLoading="@_confirmLoadingCost"
+       Width="800"
+       MaxBodyHeight="@("70vh")">
+
+        <div class="table-responsive">
+
+            <div class="form-group row mb-2">
+                <label for="procedureNoInput" class="col-sm-2 col-form-label">Cost Name</label>
+                <div class="col-sm-7">
+                    <div class="form-group">
+                        <select class="form-select" id="exampleFormControlSelect1" @bind="@selectedId">
+                            @foreach (var proc in MasterCostV2)
+                            {
+                                <option value="@proc.Id">@proc.CostName</option>
+                            }
+                        </select>
+
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <button type="button" class="btn btn-warning" @onclick="addLine">+</button>
+                </div>
+            </div>
+            <br />
+            <div class="form-group row mb-2">
+                <div class="col-sm-12">
+                    @if (MasterCostV2.Any())
+                    {
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th style="width: 5%;">Action</th>
+                                    <th style="width: 40%;">Cost Name</th>
+                                    <th style="width: 30%;">Value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var line in ImportPOCost)
+                                {
+                                    <tr>
+                                        <td><button type="button" class="btn btn-sm btn-danger h-100 w-100" @onclick="(() => deleteLine(line))"><i class="oi oi-delete"></i></button></td>
+
+                                        <td><input type="text" class="form-control" @bind-value=line.Description /></td>
+                                        <td><input type="text" class="form-control" @bind-value=line.Price /></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning fade show" role="alert">
+                            <strong>Add New Cost !</strong>
+                        </div>
+                    }
+                </div>
+
+            </div>
+
+        </div>
+    </Modal>
+
+    <Modal Title="@("Add Item")"
+       Style="top: 20px"
+       Visible="@_visibleItem"
+       OnOk="@HandleOkItem"
+       OnCancel="@HandleCancelItem"
+       ConfirmLoading="@_confirmLoadingItem"
+       Width="800"
+       MaxBodyHeight="@("80vh")">
+
+        <Spin Spinning=loadingitem>
+            <div class="form-container mb-3">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="mb-3">
+                            <label for="exampleFormControlInput1" class="form-label">Id Item <Icon Type="reload" OnClick="(() => CheckItem())" Theme="outline" /></label>
+                            <input type="text" class="form-control" value="@item" @onchange="HandleInputItem" id="exampleFormControlInput1" />
+                        </div>
+                        <div class="mb-3">
+                            <label for="exampleFormControlInput1" class="form-label">Item Name</label>
+                            <input type="text" class="form-control" value="@ItemName" id="exampleFormControlInput1" readonly />
+                        </div>
+                        <div class="mb-3">
+                            <label for="exampleFormControlInput1" class="form-label">Category Name</label>
+                            <input type="text" class="form-control" value="@CategoryName" id="exampleFormControlInput1" readonly />
+                        </div>
+                        <div class="mb-3">
+                            <label for="exampleFormControlInput1" class="form-label">Item Master Brand Name</label>
+                            <input type="text" class="form-control" value="@ItemMasterBrand" id="exampleFormControlInput1" readonly />
+                        </div>
+                        <div class="mb-3">
+                            <label for="exampleFormControlInput1" class="form-label">UOM</label>
+                            <input type="text" class="form-control" value="@UOM" id="exampleFormControlInput1" readonly />
+                        </div>
+                        <div class="mb-3">
+                            <label for="exampleFormControlInput1" class="form-label">HS Code</label>
+                            <input type="text" class="form-control" value="@HSCode" id="exampleFormControlInput1" readonly />
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        @if (itemActive == false)
+                        {
+                            @if (Result.ImportPIHeader.Type == 1)
+                            {
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Size</label>
+                                    <input type="text" class="form-control" id="exampleFormControlInput1" readonly />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Unit Price</label>
+                                    <input type="text" class="form-control" id="exampleFormControlInput1" readonly />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Pcs/Box</label>
+                                    <input type="text" class="form-control" id="exampleFormControlInput1" readonly />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Sqm/Box</label>
+                                    <input type="text" class="form-control" id="exampleFormControlInput1" readonly />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Box</label>
+                                    <input type="text" class="form-control" id="exampleFormControlInput1" readonly />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Kg/Box</label>
+                                    <input type="text" class="form-control" id="exampleFormControlInput1" readonly />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Net Weight</label>
+                                    <input type="text" class="form-control" id="exampleFormControlInput1" readonly />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Total Pcs</label>
+                                    <input type="text" class="form-control" id="exampleFormControlInput1" readonly />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Total Sqm</label>
+                                    <input type="text" class="form-control" id="exampleFormControlInput1" readonly />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Total Amount</label>
+                                    <input type="text" class="form-control" id="exampleFormControlInput1" readonly />
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Qty</label>
+                                    <input type="text" class="form-control" id="exampleFormControlInput1" readonly />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Unit Price</label>
+                                    <input type="text" class="form-control" id="exampleFormControlInput1" readonly />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Box</label>
+                                    <input type="text" class="form-control" id="exampleFormControlInput1" readonly />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Net Weight</label>
+                                    <input type="text" class="form-control" id="exampleFormControlInput1" readonly />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Gross Weight</label>
+                                    <input type="text" class="form-control" id="exampleFormControlInput1" readonly />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Total Net Weight</label>
+                                    <input type="text" class="form-control" id="exampleFormControlInput1" readonly />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Total Gross Weight</label>
+                                    <input type="text" class="form-control" id="exampleFormControlInput1" readonly />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Total Amount</label>
+                                    <input type="text" class="form-control" id="exampleFormControlInput1" readonly />
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            @if (Result.ImportPIHeader.Type == 1)
+                            {
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Size</label>
+                                    <input type="text" class="form-control" @bind="Size" id="exampleFormControlInput1" />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Unit Price</label>
+                                    <input type="text" class="form-control" @bind="UnitPrice" id="exampleFormControlInput1" />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Pcs/Box</label>
+                                    <input type="text" class="form-control" @bind="PcsBox" id="exampleFormControlInput1" />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Sqm/Box</label>
+                                    <input type="text" class="form-control" @bind="SqmBox" id="exampleFormControlInput1" />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Box</label>
+                                    <input type="text" class="form-control" @bind="Qty" id="exampleFormControlInput1" />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Kg/Box</label>
+                                    <input type="text" class="form-control" @bind="NetWeight" id="exampleFormControlInput1" />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Net Weight</label>
+                                    <input type="text" class="form-control" @bind="GrossWeight" id="exampleFormControlInput1" />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Total Pcs</label>
+                                    <input type="text" class="form-control" @bind="TotalPcs" id="exampleFormControlInput1" />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Total Sqm</label>
+                                    <input type="text" class="form-control" @bind="TotalSqm" id="exampleFormControlInput1" />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Total Amount</label>
+                                    <input type="text" class="form-control" @bind="TotalAmount" id="exampleFormControlInput1" />
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Qty</label>
+                                    <input type="text" class="form-control" @bind="Qty" id="exampleFormControlInput1" />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Unit Price</label>
+                                    <input type="text" class="form-control" @bind="UnitPrice" id="exampleFormControlInput1" />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Box</label>
+                                    <input type="text" class="form-control" @bind="Box" id="exampleFormControlInput1" />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Net Weight</label>
+                                    <input type="text" class="form-control" @bind="NetWeight" id="exampleFormControlInput1" />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Gross Weight</label>
+                                    <input type="text" class="form-control" @bind="GrossWeight" id="exampleFormControlInput1" />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Total Net Weight</label>
+                                    <input type="text" class="form-control" @bind="TotalNetWeight" id="exampleFormControlInput1" />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Total Gross Weight</label>
+                                    <input type="text" class="form-control" @bind="TotalGrossWeight" id="exampleFormControlInput1" />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="exampleFormControlInput1" class="form-label">Total Amount</label>
+                                    <input type="text" class="form-control" @bind="TotalAmount" id="exampleFormControlInput1" />
+                                </div>
+                            }
+                        }
+
+                    </div>
+                </div>
+            </div>
+        </Spin>
+
+
+
+
+    </Modal>
+
+    <Modal Title="@("Edit Item")"
+       Style="top: 20px"
+       Visible="@_visibleEditItem"
+       OnOk="@HandleOkEditItem"
+       OnCancel="@HandleCancelEditItem"
+       ConfirmLoading="@_confirmLoadingEditItem"
+       Width="800"
+       MaxBodyHeight="@("80vh")">
+
+        <Spin Spinning=loadingitem>
+            <div class="form-container mb-3">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="mb-3">
+                            <label for="exampleFormControlInput1" class="form-label">Id Item</label>
+                            <input type="text" class="form-control" value="@item" @onchange="HandleInputItem" id="exampleFormControlInput1" readonly />
+                        </div>
+                        <div class="mb-3">
+                            <label for="exampleFormControlInput1" class="form-label">Item Name</label>
+                            <input type="text" class="form-control" value="@ItemName" id="exampleFormControlInput1" readonly />
+                        </div>
+                        <div class="mb-3">
+                            <label for="exampleFormControlInput1" class="form-label">Category Name</label>
+                            <input type="text" class="form-control" value="@CategoryName" id="exampleFormControlInput1" readonly />
+                        </div>
+                        <div class="mb-3">
+                            <label for="exampleFormControlInput1" class="form-label">Item Master Brand Name</label>
+                            <input type="text" class="form-control" value="@ItemMasterBrand" id="exampleFormControlInput1" readonly />
+                        </div>
+                        <div class="mb-3">
+                            <label for="exampleFormControlInput1" class="form-label">UOM</label>
+                            <input type="text" class="form-control" value="@UOM" id="exampleFormControlInput1" readonly />
+                        </div>
+                        <div class="mb-3">
+                            <label for="exampleFormControlInput1" class="form-label">HS Code</label>
+                            <input type="text" class="form-control" value="@HSCode" id="exampleFormControlInput1" readonly />
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        @if (Result.ImportPIHeader.Type == 1)
+                        {
+                            <div class="mb-3">
+                                <label for="exampleFormControlInput1" class="form-label">Size</label>
+                                <input type="text" class="form-control" @bind="Size" id="exampleFormControlInput1" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="exampleFormControlInput1" class="form-label">Unit Price</label>
+                                <input type="text" class="form-control" @bind="UnitPrice" id="exampleFormControlInput1" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="exampleFormControlInput1" class="form-label">Pcs</label>
+                                <input type="text" class="form-control" @bind="PcsBox" id="exampleFormControlInput1" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="exampleFormControlInput1" class="form-label">Sqm</label>
+                                <input type="text" class="form-control" @bind="SqmBox" id="exampleFormControlInput1" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="exampleFormControlInput1" class="form-label">Box</label>
+                                <input type="text" class="form-control" @bind="Qty" id="exampleFormControlInput1" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="exampleFormControlInput1" class="form-label">Kg/Box</label>
+                                <input type="text" class="form-control" @bind="NetWeight" id="exampleFormControlInput1" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="exampleFormControlInput1" class="form-label">Net Weight</label>
+                                <input type="text" class="form-control" @bind="GrossWeight" id="exampleFormControlInput1" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="exampleFormControlInput1" class="form-label">Total Pcs</label>
+                                <input type="text" class="form-control" @bind="TotalPcs" id="exampleFormControlInput1" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="exampleFormControlInput1" class="form-label">Total Sqm</label>
+                                <input type="text" class="form-control" @bind="TotalSqm" id="exampleFormControlInput1" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="exampleFormControlInput1" class="form-label">Total Amount</label>
+                                <input type="text" class="form-control" @bind="TotalAmount" id="exampleFormControlInput1" />
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="mb-3">
+                                <label for="exampleFormControlInput1" class="form-label">Qty</label>
+                                <input type="text" class="form-control" @bind="Qty" id="exampleFormControlInput1" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="exampleFormControlInput1" class="form-label">Unit Price</label>
+                                <input type="text" class="form-control" @bind="UnitPrice" id="exampleFormControlInput1" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="exampleFormControlInput1" class="form-label">Box</label>
+                                <input type="text" class="form-control" @bind="Box" id="exampleFormControlInput1" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="exampleFormControlInput1" class="form-label">Net Weight</label>
+                                <input type="text" class="form-control" @bind="NetWeight" id="exampleFormControlInput1" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="exampleFormControlInput1" class="form-label">Gross Weight</label>
+                                <input type="text" class="form-control" @bind="GrossWeight" id="exampleFormControlInput1" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="exampleFormControlInput1" class="form-label">Total Net Weight</label>
+                                <input type="text" class="form-control" @bind="TotalNetWeight" id="exampleFormControlInput1" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="exampleFormControlInput1" class="form-label">Total Gross Weight</label>
+                                <input type="text" class="form-control" @bind="TotalGrossWeight" id="exampleFormControlInput1" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="exampleFormControlInput1" class="form-label">Total Amount</label>
+                                <input type="text" class="form-control" @bind="TotalAmount" id="exampleFormControlInput1" />
+                            </div>
+                        }
+
+
+                    </div>
+                </div>
+            </div>
+        </Spin>
+
+
+
+
+    </Modal>
+
+    <Modal Title="@("Delete Item")"
+       Visible="@_visibleDeleteItem"
+       OnOk="@HandleOkDeleteItem"
+       OnCancel="@HandleCancelDeleteItem"
+       ConfirmLoading="@_confirmLoadingDeleteItem">
+
+        <p>Are you sure to delete this item ?</p>
+    </Modal>
+
+    <Modal Title="@("Edit Cost")"
+       Style="top: 20px"
+       Visible="@_visibleEditPOCost"
+       OnOk="@HandleOkEditPOCost"
+       OnCancel="@HandleCancelEditPOCost"
+       ConfirmLoading="@_confirmLoadingEditPOCost"
+       Width="500"
+       MaxBodyHeight="@("70vh")">
+
+        <Spin Spinning=loadingitem>
+            <div class="form-container mb-3">
+                <div class="row">
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Id Item </label>
+                        <input type="text" class="form-control" value="@itemPO" id="exampleFormControlInput1" readonly />
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Description</label>
+                        <input type="text" class="form-control" value="@DescriptPO" id="exampleFormControlInput1" readonly />
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Price</label>
+                        <input type="text" class="form-control" @bind="@PricePO" id="exampleFormControlInput1" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Exclude Print</label>
+                        <br>
+                        <InputRadioGroup Name="ExcludePrint" @bind-Value="@ExcludePrint">
+                            <div>
+                                <InputRadio Name="ExcludePrint" Value="@true" /> Yes
+                            </div>
+                            <div>
+                                <InputRadio Name="ExcludePrint" Value="@false" /> No
+                            </div>
+                        </InputRadioGroup>
+                    </div>
+                </div>
+            </div>
+        </Spin>
+
+
+
+
+    </Modal>
+
+    <Modal Title="@("Delete Cost")"
+       Visible="@_visibleDeletePOCost"
+       OnOk="@HandleOkDeletePOCost"
+       OnCancel="@HandleCancelDeletePOCost"
+       ConfirmLoading="@_confirmLoadingDeletePOCost">
+
+        <p>Are you sure to delete this item ?</p>
+    </Modal>
+
+    <Modal Title="@("Edit Remarks")"
+       Style="top: 10px"
+       Visible="@_visibleEditRemarks"
+       OnOk="@HandleOkEditRemarks"
+       OnCancel="@HandleCancelEditRemarks"
+       ConfirmLoading="@_confirmLoadingEditRemarks"
+       Width="800"
+       MaxBodyHeight="@("80vh")">
+
+        <Spin Spinning=loadingitem>
+            <div class="form-container mb-3">
+                <div class="row">
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Incoterm</label>
+                        <input type="text" class="form-control" @bind="@Incoterm" id="exampleFormControlInput1" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">TermOfPayment</label>
+                        <input type="text" class="form-control" @bind="@TermOfPayment" id="exampleFormControlInput1" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">PortOfLoading</label>
+                        <input type="text" class="form-control" @bind="@PortOfLoading" id="exampleFormControlInput1" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Destination</label>
+                        <select class="form-select form-select-sm" id="exampleFormControlSelect1" @bind="@Destination">
+                            @foreach (var proc in MasterPort.Data)
+                            {
+                                <option value="@proc.PortName">@proc.PortName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Delivery Time</label>
+                        <input type="text" class="form-control" @bind="@DeliveryTime" id="exampleFormControlInput1" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Partial Shipment</label>
+                        <input type="text" class="form-control" @bind="@PartialShipment" id="exampleFormControlInput1" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Transhipment</label>
+                        <input type="text" class="form-control" @bind="@Transhipment" id="exampleFormControlInput1" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Brand Marks</label>
+                        <input type="text" class="form-control" @bind="@BrandMarks" id="exampleFormControlInput1" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">EBSCIC</label>
+                        <input type="text" class="form-control" @bind="@EBSCIC" id="exampleFormControlInput1" />
+                    </div>
+                </div>
+            </div>
+        </Spin>
+
+
+
+
+    </Modal>
+
+    <Modal Title="@("Edit Seller Bank Information")"
+       Style="top: 10px"
+       Visible="@_visibleEditSeller"
+       OnOk="@HandleOkEditSeller"
+       OnCancel="@HandleCancelEditSeller"
+       ConfirmLoading="@_confirmLoadingEditSeller"
+       Width="800"
+       MaxBodyHeight="@("80vh")">
+
+        <Spin Spinning=loadingitem>
+            <div class="form-container mb-3">
+                <div class="row">
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Beneficiary</label>
+                        <input type="text" class="form-control" @bind="@Beneficiary" id="exampleFormControlInput1" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Address</label>
+                        <input type="text" class="form-control" @bind="@Address" id="exampleFormControlInput1" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Bank</label>
+                        <input type="text" class="form-control" @bind="@Bank" id="exampleFormControlInput1" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">BankAddress</label>
+                        <input type="text" class="form-control" @bind="@BankAddress" id="exampleFormControlInput1" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">BillTo</label>
+                        <input type="text" class="form-control" @bind="@BillTo" id="exampleFormControlInput1" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">AccountNo</label>
+                        <input type="text" class="form-control" @bind="@AccountNo" id="exampleFormControlInput1" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">SwiftCode</label>
+                        <input type="text" class="form-control" @bind="@SwiftCode" id="exampleFormControlInput1" />
+                    </div>
+                </div>
+            </div>
+        </Spin>
+
+
+
+
+    </Modal>
+
+    <Modal Title="@("Edit Container")"
+       Style="top: 10px"
+       Visible="@_visibleEditContainer"
+       OnOk="@HandleOkEditContainer"
+       OnCancel="@HandleCancelEditContainer"
+       ConfirmLoading="@_confirmLoadingEditContainer"
+       Width="800"
+       MaxBodyHeight="@("80vh")">
+
+        <Spin Spinning=loadingitem>
+            <div class="form-container mb-3">
+                <div class="row">
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Sizes</label>
+                        <input type="number" class="form-control" @bind="@Sizes" id="exampleFormControlInput1" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Total</label>
+                        <input type="number" class="form-control" @bind="@Total" id="exampleFormControlInput1" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Type</label>
+                        <input type="text" class="form-control" @bind="@Type" id="exampleFormControlInput1" />
+                    </div>
+                </div>
+            </div>
+        </Spin>
+
+    </Modal>
+
+    <Modal Title="@("Edit PI")"
+       Style="top: 10px"
+       Visible="@_visibleEditPIOther"
+       OnOk="@HandleOkEditPIOther"
+       OnCancel="@HandleCancelEditPIOther"
+       ConfirmLoading="@_confirmLoadingEditPIOther"
+       Width="800"
+       MaxBodyHeight="@("80vh")">
+
+        <Spin Spinning=loadingitem>
+            <div class="form-container mb-3">
+                <div class="row">
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Site</label>
+                        <select class="form-select form-select-sm" id="exampleFormControlSelect1" @bind="@IdSite">
+                            @foreach (var loc in loginService.locationsList)
+                            {
+                                <option value="@loc.locationId">@loc.locationName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Type</label>
+                        <select class="form-select form-select-sm" id="exampleFormControlSelect1" @bind="@TypeCeramic">
+                            <option value="1">Ceramic</option>
+                            <option value="2">Non Ceramic</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Currency</label>
+                        <select class="form-select form-select-sm" id="exampleFormControlSelect1" @bind="@IdCurrency">
+                            @foreach (var loc in MasterCurrency)
+                            {
+                                <option value="@loc.IdCurrency">@loc.CurrencyName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">InvoiceNumber</label>
+                        <input type="text" class="form-control" @bind="@InvoiceNumber" id="exampleFormControlInput1" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Invoice Date</label>
+                        <input type="text" class="form-control" @bind="@InvoiceDate" id="exampleFormControlInput1" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Seller Telp</label>
+                        <input type="text" class="form-control" @bind="@SellerTelp" id="exampleFormControlInput1" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Seller Sales Person</label>
+                        <input type="text" class="form-control" @bind="@SellerSalesPerson" id="exampleFormControlInput1" />
+                    </div>
+
+                </div>
+            </div>
+        </Spin>
+
+
+
+
+    </Modal>
+
+    <Modal Title="@("Edit PI Other Cost")"
+       Style="top: 10px"
+       Visible="@_visibleEditPIOtherCost"
+       OnOk="@HandleOkEditPIOtherCost"
+       OnCancel="@HandleCancelEditPIOtherCost"
+       ConfirmLoading="@_confirmLoadingEditPIOtherCost"
+       Width="800"
+       MaxBodyHeight="@("80vh")">
+
+        <Spin Spinning=loadingitem>
+            <div class="form-container mb-3">
+                <div class="row">
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Value Name</label>
+                        <input type="text" class="form-control" @bind="@ValueName" id="exampleFormControlInput1" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Value Cost</label>
+                        <input type="text" class="form-control" @bind="@ValueCost" id="exampleFormControlInput1" />
+                    </div>
+                </div>
+            </div>
+        </Spin>
+
+
+
+
+    </Modal>
+
+    <Modal Title="@("Delete PI Other Cost")"
+       Visible="@_visibleDeletePIOther"
+       OnOk="@HandleOkDeletePIOtherCost"
+       OnCancel="@HandleCancelDeletePIOtherCost"
+       ConfirmLoading="@_confirmLoadingDeletePIOther">
+
+        <p>Are you sure to delete this item ?</p>
+    </Modal>
+
+    <Modal Title="@("Delete Container")"
+       Visible="@_visibleDeleteContainer"
+       OnOk="@HandleOkDeleteContainer"
+       OnCancel="@HandleCancelDeleteContainer"
+       ConfirmLoading="@_confirmLoadingDeleteContainer">
+
+        <p>Are you sure to delete this item ?</p>
+    </Modal>
+
+    <Modal Title="@("History Status")"
+       Visible="@_visibleHistoryStatus"
+       OnCancel="@HandleCancelHistoryStatus"
+       ConfirmLoading="@_confirmLoadingHistoryStatus"
+       Width="800"
+       MaxBodyHeight="@("80vh")">
+
+        <div class="table-responsive">
+            <table class="table table-striped table-sm">
+                <thead>
+                    <tr class="align-text-top">
+                        <th class="d-none">Id</th>
+                        <th>Id Sytem</th>
+                        <th>Status Name</th>
+                        <th>Process Date</th>
+                        <th>Process By</th>
+                        <th>Remark</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var data in StatusResult)
+                    {
+                        <tr>
+                            <td class="d-none">@data.Id.ToString()</td>
+                            <td>
+                                @Result.ImportPIHeader.IdCode
+                            </td>
+                            <td>
+                                @(ImportMasterStatusV2.Where(x => x.IdStatus == data.IdStatus)
+                                    .FirstOrDefault()?.StatusName ?? string.Empty)
+                            </td>
+                            <td>@data.AuditDateTime.ToString("dd-MM-yyyy HH:mm:ss")</td>
+                            <td>@data.AuditUsername.ToString()</td>
+                            <td>@data.Remark.ToString()</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <hr />
+        </div>
+    </Modal>
+
+    <Modal Title="@("Edit PO Notes")"
+       Style="top: 10px"
+       Visible="@_visibleEditPONotes"
+       OnOk="@HandleOkEditPONotes"
+       OnCancel="@HandleCancelEditPONotes"
+       ConfirmLoading="@_confirmLoadingEditPONotes"
+       Width="800"
+       MaxBodyHeight="@("80vh")">
+
+        <Spin Spinning=loadingitem>
+            <div class="form-container mb-3">
+                <div class="row">
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Notes</label>
+                        <textarea rows="4" class="form-control" @bind="Notes"></textarea>
+                    </div>
+                </div>
+            </div>
+        </Spin>
+
+
+
+
+    </Modal>
+
+    <Modal Title="@("History Analisa File")"
+       Visible="@_visibleHistoryAnalisa"
+       OnOk="@HandleCancelHistoryAnalisa"
+       OnCancel="@HandleCancelHistoryAnalisa">
+
+        <div class="table-responsive">
+            <table class="table table-striped table-sm">
+                <thead>
+                    <tr class="align-text-top">
+                        <th>File Name</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var data in Result.ImportAnalisaFile)
+                    {
+                        <tr>
+                            <td>@data.FileName</td>
+                            <td><button class="btn-primary btn-sm" @onclick="(() => DownloadFileAnalisa(data.FilePath, data.FileName, Result.ImportPIHeader.IdCode))">Download</button></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <hr />
+        </div>
+    </Modal>
+
+    @if (isModalVisible)
+    {
+        <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Confirmation</h5>
+                        <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsync(false,""))"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Are you sure you want to proceed?</p>
+                        <textarea rows="4" class="form-control" @bind="Remark"></textarea>
+                        <br />
+                        @if (remarkReject == true)
+                        {
+                            <div class="alert alert-danger" role="alert">
+                                @alertMessageRemark
+                            </div>
+                        }
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsync(false,""))">No</button>
+                        <button type="button" class="btn btn-primary" @onclick="@(() => HandleUserChoiceAsync(true,Remark))">Yes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+}
+else
+{
+     <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <h3>User Verification Process...</h3>
+        </div>
+    </div>   
+}
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}

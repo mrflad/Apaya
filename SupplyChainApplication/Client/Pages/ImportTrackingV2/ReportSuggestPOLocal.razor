@@ -1,0 +1,194 @@
+﻿@inject NavigationManager navigate
+@inject ICrossDockServices CrossDockServices
+@inject ILoginServices loginService
+@inject IJSRuntime iJSRuntime;
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+@inject IImportTrackingServices ImportTrackingServices
+@layout NonLayout
+
+@page "/ReportSuggestPOLocal/{Id}"
+
+<div class="container mt-4" style="font-size:10px;">
+    <div class="row align-items-center">
+        <div class="col-md-4">
+            <img src="/img/mitra10.png" alt="Logo" class="img-fluid" style="max-width: 150px;" />
+        </div>
+        <div class="col-md-5">
+            <h4>PURCHASE ORDER</h4>
+        </div>
+        <div class="col-md-3 text-right">
+            <div class="row mb-2">
+                <div class="col-4"><strong>PO Date</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-5">@DatePO</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-4"><strong>PO No</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-5">@(POData.ImportPOHeader.DocumentNo ?? string.Empty)</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mt-4">
+        <div class="row align-items-center">
+            <div class="col-md-12">
+                <div class="row border" style="height: 100%;">
+                    <div class="col-md-4 border-right" style="padding: 20px;">
+                        <h6>Company Information:</h6>
+                        <p class="mb-0"><strong>NAMA PERSH DI FAKTUR:</strong></p>
+                        <p class="mb-0">PT. CATUR MITRA SEJATI SENTOSA</p>
+                        <p class="mb-0"><strong>NPWP:</strong> 0017898313038000</p>
+                        <p><strong>ALAMAT FAKTUR:</strong><br />JL. Boulevard Gading Serpong Blok Mitra 10</p>
+                    </div>
+                    <div class="col-md-5 border-right" style="padding: 20px;">
+                        <h6>To:</h6>
+                        <p class="mb-0"><strong>@(ImportRequestVendorResult.Data.FirstOrDefault()?.Name ?? string.Empty)</strong></p>
+                        <p class="mb-0">@(ImportRequestVendorResult.Data.FirstOrDefault()?.Address ?? string.Empty)</p>
+                        <p class="mb-0">@(ImportRequestVendorResult.Data.FirstOrDefault()?.Address2 ?? string.Empty)</p>
+                        <p class="mb-0">Telp: @(ImportRequestVendorResult.Data.FirstOrDefault()?.PhoneNo_ ?? string.Empty)</p>
+                        <p class="mb-0">Fax:</p>
+                        <p class="mb-0">U/P:</p>
+                        <p class="mb-0">NPWP:</p>
+                        <p>KPP Name:</p>
+                    </div>
+                    <div class="col-md-3" style="padding: 20px;">
+                        <h6>Deliver To:</h6>
+                        <p class="mb-0"><strong>@DestinationName</strong></p>
+                        <p class="mb-0"></p>
+                        <p class="mb-0"></p>
+                        <p class="mb-0">Telp:</p>
+                        <p>Penerima:</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive mt-4">
+        <table class="table table-bordered table-sm">
+            <thead class="thead-light">
+                <tr>
+                    <th>NO.</th>
+                    <th>ITEM CODE</th>
+                    <th style="text-align:center">LV</th>
+                    <th style="text-align:center">HSCODE</th>
+                    <th>ITEM NAME</th>
+                    <th style="text-align:center">UOM</th>
+                    <th style="text-align:center">QTY ORD</th>
+                    <th style="text-align:center">UNIT PRICE</th>
+                    <th style="text-align:center">EXTRA</th>
+                    <th style="text-align:center">DISC. (%)</th>
+                    <th style="text-align:center">TOTAL</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var data in POData.ImportPODetail)
+                {
+                    <tr>
+                        @{
+                            decimal KursTmp = POData.ImportPOSourceOtherInformation.CurrencyValue;
+                            decimal PriceTmp = data.Price * KursTmp;
+                            decimal valTmp = data.Quantity * PriceTmp;
+                        }
+                        <td style="text-align:center">@data.LineNo</td>
+                        @if (data.LineType == 2)
+                        {
+                            <td>@data.ItemNo</td>
+                        }
+                        else
+                        {
+                            <td></td>
+                        }
+                        <td></td>
+                        <td></td>
+                        @if (data.LineType == 2)
+                        {
+                            <td>@(ImportRequestItemResult.Data.Where(x => x.no == data.ItemNo).FirstOrDefault()?.itemName ?? string.Empty)</td>
+                        }
+                        else
+                        {
+                            <td>@data.Description</td>
+                        }
+                        <td style="text-align:center">@data.UnitofMeasureCode</td>
+                        <td style="text-align:right">@data.Quantity.ToString("#,##0.00")</td>
+                        <td style="text-align:right">@PriceTmp.ToString("#,##0.00")</td>
+                        <td style="text-align:center">No</td>
+                        <td style="text-align:center">0</td>
+                        <td style="text-align:right">@valTmp.ToString("#,##0.00")</td>
+                    </tr>
+                }
+                <tr>
+                    @{
+                        decimal KursTmp2 = POData.ImportPOSourceOtherInformation.CurrencyValue;
+                        decimal CORR_NOP = Math.Abs(POData.ImportPODetail.Where(x => x.LineType == 1).Sum(detail => detail.Price * KursTmp2));
+                    }
+                    <td style="text-align:center"></td>
+                    <td>CORR_NOP</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td style="text-align:center"></td>
+                    <td style="text-align:right">1</td>
+                    <td style="text-align:right">@CORR_NOP.ToString("#,##0.00")</td>
+                    <td style="text-align:center">No</td>
+                    <td style="text-align:center">0</td>
+                    <td style="text-align:right">@CORR_NOP.ToString("#,##0.00")</td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr>
+                    @{
+                        decimal totalSum = POData.ImportPODetail.Sum(detail => detail.Quantity * (detail.Price * POData.ImportPOSourceOtherInformation.CurrencyValue)) + CORR_NOP;
+                    }
+                    <th colspan="10" class="text-right">Total IDR:</th>
+                    <th style="text-align:right">@totalSum.ToString("#,##0.00")</th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-2"><strong>Note</strong></div>
+        <div class="col-1">:</div>
+        <div class="col-7">@POData.ImportPOHeader.Notes</div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="row mb-2">
+                <div class="col-2"><strong>TERM OF PAYMENT</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7">@POData.ImportPOSourceOtherInformation.PaymentMethodDescription</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-2"><strong>LEAD TIME DELIVERY DEADLINE</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7"></div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-2"><strong>EXPIRED PO DATE</strong></div>
+                <div class="col-1">:</div>
+                <div class="col-7"></div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <ul style="list-style-type: disc; padding-left: 20px;">
+                <li>HARAP CANTUMKAN NO PO DALAM SURAT JALAN</li>
+                <li>PO ASLI / FAX DILAMPIRKAN PADA SAAT PENAGIHAN</li>
+                <li>URUTAN DALAM SURAT JALAN = URUTAN YANG DI ORDER DALAM PO INI</li>
+            </ul>
+        </div>
+    </div>
+
+</div>
+
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}
