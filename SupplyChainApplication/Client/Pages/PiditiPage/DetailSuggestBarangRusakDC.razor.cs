@@ -2874,6 +2874,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 {
                     message = "Data successfully updated.";
                     showMessageModal = true;
+                    isRejectPopupVisible = false;
                     await OnInitializedAsync();
                 }
                 else

@@ -3670,6 +3670,110 @@ namespace SCDA.Services
             }
             return Data;
         }
+
+
+        internal DataTable GetInitialTransportTrackingService(string _conString, Int32 fromSite, string Initial)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetInitialEditToko]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@ToSiteId", fromSite);
+
+                    command.Parameters.AddWithValue("@Initial", Initial);
+
+
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
+        internal DataTable InsertAddItemBarangRusak(string _conString, 
+            Int32 ToSiteId,
+            string Initial,
+            string itemNo,
+            string Description,
+            string Quantity,
+            string lottable,
+            string UOM,
+            string WaveNumber,
+            string IdHeaderSuggestBarangRusak,
+            string ShipmentID,
+            string desicion,
+            string KeteranganBarang,
+            string auditUsername)
+        {
+            DataTable dataTable = new DataTable();
+
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[InsertAddItemBarangBermasalah]", con)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
+
+                // Menambahkan parameter yang diperlukan untuk stored procedure
+                command.Parameters.AddWithValue("@FromSideId", ToSiteId);
+                command.Parameters.AddWithValue("@Initial", Initial);
+                command.Parameters.AddWithValue("@itemNo", itemNo);
+                command.Parameters.AddWithValue("@Description", Description);
+                command.Parameters.AddWithValue("@Quantity", Quantity);
+                command.Parameters.AddWithValue("@lottable", lottable);
+                command.Parameters.AddWithValue("@UOM", UOM);
+                command.Parameters.AddWithValue("@WaveNumber", WaveNumber);
+                command.Parameters.AddWithValue("@IdHeaderSuggestBarangRusak", IdHeaderSuggestBarangRusak);
+                command.Parameters.AddWithValue("@ShipmentID", ShipmentID);
+                command.Parameters.AddWithValue("@desicion", desicion);
+                command.Parameters.AddWithValue("@KeteranganBarang", ReplaceKeteranganTambahItem(KeteranganBarang));
+                command.Parameters.AddWithValue("@AuditUsername", auditUsername);
+
+                SqlDataAdapter da = new SqlDataAdapter(command);
+                da.Fill(dataTable); // Mengisi dataTable dengan hasil eksekusi stored procedure
+            }
+
+            return dataTable;
+        }
+
+        private string ReplaceKeteranganTambahItem(string KeteranganBarang)
+        {
+            switch (KeteranganBarang.ToLower())
+            {
+                case "barangnormal":
+                    return "BARANG NORMAL";
+                case "barangcacat":
+                    return "BARANG CACAT";
+                case "barangkurang":
+                    return "BARANG RUSAK";
+                default:
+                    return KeteranganBarang; // Kembali seperti semula jika tidak cocok
+            }
+        }
+
     }
 
 

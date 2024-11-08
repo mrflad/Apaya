@@ -4,6 +4,7 @@ using SupplyChainApplication.Client.Services.PiditiServices;
 using Microsoft.JSInterop;
 using SupplyChainApplication.Shared.DbModel;
 using DocumentFormat.OpenXml.VariantTypes;
+using static SupplyChainApplication.Client.Pages.PiditiPage.DetailSuggestBarangRusak;
 
 namespace SupplyChainApplication.Client.Pages.PiditiPage
 {
@@ -59,15 +60,50 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private bool SentTR = false;
         private bool isHistoryRejectPopupVisible = false;
 
+        private bool isTambahItem = false;
+
         private bool isRejectPopupVisible = false;
         private ADetailSuggestBarangRusak currentItemForReject;
 
 
         private string reasonnyaReject;
+        public List<string> FullLottableInfoList { get; set; } = new List<string>();
+
+        public List<string> FullUOMInfoList { get; set; } = new List<string>();
+
+        public List<string> FullWaveNumberInfoList { get; set; } = new List<string>();
+
+        public List<string> FullShipmentIDInfoList { get; set; } = new List<string>();
+
+        public List<string> FullIdHeaderSuggestBarangRusakInfoList { get; set; } = new List<string>();
+
 
         List<TransferRequestStatusDetailModel> TRNYA = new List<TransferRequestStatusDetailModel>();
         private bool isValid;
+        List<PiditiAddItem> PiditiVendor = new List<PiditiAddItem>();
 
+        private string ToSiteIdSelected { get; set; } = string.Empty; // Untuk menyimpan ToSiteId
+        private string FullLocationInfo { get; set; } = string.Empty;
+        private string FullLottableInfo { get; set; } = string.Empty;
+        private string FullWaveNumber { get; set; } = string.Empty;
+        private string FullShipmentID { get; set; } = string.Empty;
+
+        private string FullKeteranganBarang { get; set; } = string.Empty;
+        private string FullDecition { get; set; } = string.Empty;
+
+        private string FullQTY { get; set; } = string.Empty;
+
+        private string FullIdHeaderSuggestBarangRusak { get; set; } = string.Empty;
+
+        private string FullUOMInfo { get; set; } = string.Empty;
+
+        public class InputContainer
+        {
+            public string SupplierTokoSelected { get; set; } = string.Empty;
+        }
+
+
+        List<InputContainer> inputContainers = new List<InputContainer>();
 
         public string Comment
         {
@@ -75,6 +111,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             set => _comment = value;
         }
 
+      
         protected override async Task OnInitializedAsync()
         {
             isLoading = true;
@@ -128,23 +165,182 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     if (BarangRusak.Any())
                     {
                         NomorBANYA = BarangRusak.First().NomorBA;
-                      
+
 
 
                     }
                 }
+
+                PiditiVendor.Clear();
+
+                var updateModelGetHeaderPicklistToko = new GetItemoNoAddItem
+                {
+                    FromSite = Convert.ToInt32(loginService.activeUser.location),
+                    Initial = Initial
+                };
+
+                QueryModel<GetItemoNoAddItem> acongvendor = new QueryModel<GetItemoNoAddItem>
+                {
+                    Data = updateModelGetHeaderPicklistToko
+                };
+
+                var resultVendor = await PiditiService.GetInitialTransportTrackingService(acongvendor, token);
+
+                if (result.isSuccess && resultVendor.Data.Any())
+                {
+                    var groupedData = resultVendor.Data.Select(g => new PiditiAddItem
+                    {
+                        
+                        ItemNo = g.ItemNo,
+                        ItemName = g.ItemName,
+                        Lottable = g.Lottable,
+                        UOM = g.UOM,
+                        WaveNumber = g.WaveNumber,
+                        IdHeaderSuggestBarangRusak = g.IdHeaderSuggestBarangRusak,
+                        ShipmentID = g.ShipmentID,
+                        Keterangan = "barangnormal",
+
+
+                    }).ToList();
+
+                    PiditiVendor.AddRange(groupedData);
+                }
+                else
+                {
+                    errorMessage = "Data Vendor tidak ditemukan atau kosong.";
+                }
+
+                // Pastikan `inputContainers` memiliki setidaknya satu elemen
+                if (inputContainers.Count == 0)
+                {
+                    inputContainers.Add(new InputContainer { SupplierTokoSelected = string.Empty });
+                }
+
 
             }
             catch (Exception ex)
             {
                 await JSRuntime.InvokeVoidAsync("alert", ex.Message);
             }
+
+
             isLoading = false;
         }
 
-        
+
+        private void OnSupplierTokoChanged(ChangeEventArgs e, int index)
+        {
+            var selectedInitial = e.Value?.ToString()?.Trim();
+
+            if (!string.IsNullOrEmpty(selectedInitial))
+            {
+                var selectedItems = PiditiVendor.Where(x => x.ItemNo == selectedInitial).ToList();
+
+                if (selectedItems.Any())
+                {
+                    inputContainers[index].SupplierTokoSelected = selectedItems.First().ItemNo;
+                    ToSiteIdSelected = selectedItems.First().ItemName;
+                    FullUOMInfo = selectedItems.First().UOM;
+                    FullWaveNumber = selectedItems.First().WaveNumber;
+                    FullShipmentID = selectedItems.First().ShipmentID;
+                    FullIdHeaderSuggestBarangRusak = selectedItems.First().IdHeaderSuggestBarangRusak;
+                    FullKeteranganBarang = selectedItems.First().Keterangan;
+                    FullDecition = selectedItems.First().Decition;
+                    FullQTY = selectedItems.First().QTY;
+
+                    // Ambil semua nilai Lottable yang terkait dengan ItemNo yang dipilih
+                    FullLottableInfoList = selectedItems
+                        .Select(x => x.Lottable)
+                        .Where(l => !string.IsNullOrEmpty(l))
+                        .Distinct()
+                        .ToList();
+
+                    // Jika hanya satu Lottable, simpan ke FullLottableInfo; jika lebih dari satu, biarkan FullLottableInfo kosong
+                    FullLottableInfo = FullLottableInfoList.Count == 1 ? FullLottableInfoList.First() : string.Empty;
+
+                    FullLocationInfo = ToSiteIdSelected;
 
 
+
+
+                    FullUOMInfoList = selectedItems
+                        .Select(x => x.UOM)
+                        .Where(l => !string.IsNullOrEmpty(l))
+                        .Distinct()
+                        .ToList();
+
+                    // Jika hanya satu Lottable, simpan ke FullLottableInfo; jika lebih dari satu, biarkan FullLottableInfo kosong
+                    FullUOMInfo = FullUOMInfoList.Count == 1 ? FullUOMInfoList.First() : string.Empty;
+
+                    FullUOMInfo = FullUOMInfo;
+
+
+
+                    FullWaveNumberInfoList = selectedItems
+                       .Select(x => x.WaveNumber)
+                       .Where(l => !string.IsNullOrEmpty(l))
+                       .Distinct()
+                       .ToList();
+
+                    // Jika hanya satu Lottable, simpan ke FullLottableInfo; jika lebih dari satu, biarkan FullLottableInfo kosong
+                    FullWaveNumber = FullWaveNumberInfoList.Count == 1 ? FullWaveNumberInfoList.First() : string.Empty;
+
+                    FullWaveNumber = FullWaveNumber;
+
+
+                    FullShipmentIDInfoList = selectedItems
+                      .Select(x => x.ShipmentID)
+                      .Where(l => !string.IsNullOrEmpty(l))
+                      .Distinct()
+                      .ToList();
+
+                    // Jika hanya satu Lottable, simpan ke FullLottableInfo; jika lebih dari satu, biarkan FullLottableInfo kosong
+                    FullShipmentID = FullShipmentIDInfoList.Count == 1 ? FullShipmentIDInfoList.First() : string.Empty;
+
+                    FullShipmentID = FullShipmentID;
+
+
+                   
+
+                }
+                else
+                {
+                    // Reset jika tidak ada item yang ditemukan
+                    inputContainers[index].SupplierTokoSelected = "";
+                    ToSiteIdSelected = "";
+                    FullLocationInfo = "";
+                    FullLottableInfo = "";
+                    FullUOMInfo = "";
+                    FullWaveNumber = "";
+                    FullShipmentID = "";
+                    FullLottableInfoList.Clear();
+                    FullUOMInfoList.Clear();
+                    FullQTY = "";
+                    FullKeteranganBarang = "";
+                    FullWaveNumberInfoList.Clear();
+                    FullShipmentIDInfoList.Clear();
+                }
+            }
+            else
+            {
+                // Reset jika input kosong
+                inputContainers[index].SupplierTokoSelected = "";
+                ToSiteIdSelected = "";
+                FullLocationInfo = "";
+                FullLottableInfo = "";
+                FullUOMInfo = "";
+                FullWaveNumber = "";
+                FullShipmentID = "";
+                FullLottableInfoList.Clear();
+                FullUOMInfoList.Clear();
+                FullQTY = "";
+                FullKeteranganBarang = "";
+                FullWaveNumberInfoList.Clear();
+                FullShipmentIDInfoList.Clear();
+            }
+
+            StateHasChanged(); // Perbarui UI
+        }
 
 
 
@@ -172,7 +368,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
                 NomorBA = NomorBANYA
-                
+
 
 
             };
@@ -228,13 +424,6 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
-
-       
-
-
-
-
-
         private void GetDataDO(string dataURL)
         {
             try
@@ -269,9 +458,16 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         public bool IsAnyItemEditingButton => PagedFilteredData.Any(item => item.IdStatus == 16);
 
+
         public bool IsAnyItemValidApprovedSuggest()
         {
             return PagedFilteredData != null && PagedFilteredData.Any(item => item.IdStatus == 16);
+        }
+
+
+        public bool IsAnyItemValidResult()
+        {
+            return PagedFilteredData != null && PagedFilteredData.Any(item => item.IdStatus == 2);
         }
 
 
@@ -409,7 +605,11 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
+        private async Task openPopUpEdit()
+        {
 
+            isTambahItem = true;
+        }
 
 
         private async Task ViewHistoryEditBarangRusak()
@@ -908,7 +1108,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
         }
 
-       
+
 
 
 
@@ -975,6 +1175,114 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
                 StateHasChanged();
 
+            }
+            catch (Exception ex)
+            {
+                message = "Exception occurred: " + ex.Message;
+                showMessageModal = true;
+                ShowPopup = false;
+            }
+        }
+
+
+        public async Task ClosePopUP()
+        {
+            isTambahItem = false;
+
+            // Reset semua input dalam inputContainers
+            foreach (var container in inputContainers)
+            {
+                container.SupplierTokoSelected = string.Empty;
+            }
+
+            ToSiteIdSelected = "";
+            FullLocationInfo = "";
+            FullLottableInfo = "";
+            FullUOMInfo = "";
+            FullShipmentID = "";
+            FullWaveNumber = "";
+            FullDecition = "";
+            FullKeteranganBarang = "";
+            FullQTY = "";
+            FullLottableInfoList.Clear();
+            FullUOMInfoList.Clear();
+            FullShipmentIDInfoList.Clear();
+            FullWaveNumberInfoList.Clear();
+        }
+
+
+     
+
+        public async Task SubmiteTambahItem()
+        {
+            try
+            {
+                token = sessionStorage.GetItem<string>("token");
+                if (string.IsNullOrWhiteSpace(FullQTY))
+                {
+                    await JSRuntime.InvokeVoidAsync("alert", "HARAP LENGKAPI SEMUA FIELD");
+                    return;
+                }
+
+               
+                var updateModel = new InsertAddItemBarangRusakToko
+                {
+                    Initial = Initial,
+                    itemNo = inputContainers[0].SupplierTokoSelected,
+                    Description = FullLocationInfo,
+                    Quantity = FullQTY,
+                    lottable = FullLottableInfo,
+                    UOM = FullUOMInfo,
+                    WaveNumber = FullWaveNumber,
+                    IdHeaderSuggestBarangRusak = FullIdHeaderSuggestBarangRusak,
+                    ShipmentID = FullShipmentID,
+                    desicion = FullDecition,
+                    KeteranganBarang = FullKeteranganBarang
+                };
+
+                QueryModel<InsertAddItemBarangRusakToko> acongEditBarangRusak = new QueryModel<InsertAddItemBarangRusakToko>
+                {
+                    Data = updateModel,
+                    userEmail = loginService.activeUser.userName.ToString(),
+                    locationid = Convert.ToInt32(loginService.activeUser.location)
+                };
+
+                var result = await PiditiService.InsertAddItemBarangRusak(token, acongEditBarangRusak);
+                string msg = result.Data.message.ToString();
+                string[] valuedata = msg.Split(";");
+
+                if (!DataItemErr.Any())
+                {
+                    await JSRuntime.InvokeVoidAsync("alert", "Behasil");
+                    isTambahItem = false;
+
+                    // Reset semua input dalam inputContainers
+                    foreach (var container in inputContainers)
+                    {
+                        container.SupplierTokoSelected = string.Empty;
+                    }
+
+                    ToSiteIdSelected = "";
+                    FullLocationInfo = "";
+                    FullLottableInfo = "";
+                    FullUOMInfo = "";
+                    FullShipmentID = "";
+                    FullWaveNumber = "";
+                    FullDecition = "";
+                    FullKeteranganBarang = "";
+                    FullQTY = "";
+                    FullLottableInfoList.Clear();
+                    FullUOMInfoList.Clear();
+                    FullShipmentIDInfoList.Clear();
+                    FullWaveNumberInfoList.Clear();
+                    await OnInitializedAsync();
+
+                }
+                else
+                {
+                    await JSRuntime.InvokeVoidAsync("alert", msg + " Silahkan Diperiksa Kembali ");
+                }
+                StateHasChanged();
             }
             catch (Exception ex)
             {

@@ -4373,6 +4373,81 @@ namespace SCBR.Controllers
             return actionResult;
         }
 
+        [HttpPost("GetInitialTransportTrackingService")]
+        public async Task<IActionResult> GetInitialTransportTrackingService(QueryModel<GetItemoNoAddItem> data)
+        {
+            ResultModel<List<PiditiAddItem>> res = new ResultModel<List<PiditiAddItem>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<GetItemoNoAddItem>>($"api/PiditiDA/GetInitialTransportTrackingService", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<PiditiAddItem>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+
+        [HttpPost("InsertAddItemBarangRusak")]
+        public async Task<IActionResult> InsertAddItemBarangRusak(QueryModel<InsertAddItemBarangRusakToko> File)
+        {
+            IActionResult actionResult = null;
+            ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<InsertAddItemBarangRusakToko>>($"api/PiditiDA/InsertAddItemBarangRusak", File);
+
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<ReturnMessageInsertDC>>();
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = res.isSuccess;
+                res.ErrorCode = res.ErrorCode;
+                res.ErrorMessage = res.ErrorMessage;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
     }
 }
 

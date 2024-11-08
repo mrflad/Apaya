@@ -156,13 +156,42 @@
         animation: fadeIn 0.3s ease;
     }
 
+    .form-section {
+        padding: 20px;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .form-row {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-label {
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    .form-control {
+        border-radius: 8px;
+        box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Hover effect untuk tombol */
+    .btn-close:hover {
+        background-color: #e8e8e8;
+    }
    
 </style>
 
 
 <div class="form-group">
     <div class="header-section">
-        <h5>
+        <h5 style="color:white">
             Detail Suggest Barang Bermasalah
             <Icon Type="reload" Theme="outline" OnClick="NavigateToDetailBarsak" />
         </h5>
@@ -173,10 +202,7 @@
 
     <p class="text-secondary"><strong>Initial:</strong> @Initial</p>
 
-    <div class="buttons-container">
-
-        <button class="btn btn-success" @onclick="SentDataRevisiBarangRusak" disabled="@(IsAnyItemValidApprovedSuggest() == false)">Approved Edit BA</button>
-    </div>
+    
 
 
 
@@ -208,8 +234,14 @@
     <div class="buttons-container">
 
         <button class="btn btn-warning me-2" @onclick="GetDetailSuggestBarangRusakDownload">Download Berita Acara</button>
-        <button class="btn btn-primary me-2" @onclick="@(() => ResultSentTR())">View Respon Sent TR</button>
-        <button class="btn btn-success" @onclick="@(() => ViewHistoryEditBarangRusak())">View History Edit</button>
+       
+        <button class="btn btn-primary me-2" @onclick="@(() => ResultSentTR())" hidden="@(IsAnyItemValidResult() == false)">View Respon Sent TR</button>
+        <button class="btn btn-secondary" @onclick="@(() => ViewHistoryEditBarangRusak())" hidden="@(IsAnyItemValidApprovedSuggest() == false)">View History Edit</button>
+
+        <button class="btn btn-success" @onclick="SentDataRevisiBarangRusak" hidden="@(IsAnyItemValidApprovedSuggest() == false)">Approved Edit BA</button>
+        <button class="btn btn-primary" @onclick="@(() => openPopUpEdit())" hidden="@(IsAnyItemValidApprovedSuggest() == false)">Tambah Item</button>
+    
+       
     </div>
 
 
@@ -242,31 +274,18 @@
                         <th>UOM</th>
                         <th>Decision</th>
                         <th>Status</th>
-                        @if (IsAnyItemEditingButton)
-                        {
-                            <th></th>
-                        }
-                        else
-                        {
-                            <th hidden></th>
-                        }
 
-                        @if (IsAnyItemEditing)
-                        {
-                            <th></th>
-                        }
-                        else
-                        {
-                            <th hidden>Reason</th>
-                        }
-                        @if (IsAnyItemEditingButton)
-                        {
-                            <th></th>
-                        }
-                        else
-                        {
-                            <th hidden></th>
-                        }
+                        <th hidden ="@(IsAnyItemValidApprovedSuggest() == false)"></th>
+
+
+
+
+                        <th hidden="@(IsAnyItemValidApprovedSuggest() == false)"></th>
+
+
+
+                        <th hidden="@(IsAnyItemValidApprovedSuggest() == false)"></th>
+                       
                     </tr>
                 </thead>
                 <tbody>
@@ -281,7 +300,7 @@
                             <td>
                                 @if (item.IsEditing)
                                 {
-                                    <input type="number" class="form-control form-control-sm" value="@item.TotalQty" @onchange="@(e => item.TotalQtySetelahEdit = int.Parse(e.Value.ToString()))" />
+                                    <input type="number" class="form-control form-control-sm" value="@item.TotalQty" hidden="@(IsAnyItemValidApprovedSuggest() == false)" @onchange="@(e => item.TotalQtySetelahEdit = int.Parse(e.Value.ToString()))" />
                                 }
                                 else
                                 {
@@ -294,7 +313,7 @@
                             <td>
                                 @if (item.IsEditing)
                                 {
-                                    <select class="form-select form-select-sm" @onchange="@(e => SelectDataEditDecision(e, item))">
+                                    <select class="form-select form-select-sm"  hidden="@(IsAnyItemValidApprovedSuggest() == false)" @onchange="@(e => SelectDataEditDecision(e, item))">
                                         <option value="">Pilih Keterangan</option>
                                         <option value="Terima" selected="@((item.Decisionbaru == "Terima"))">Terima</option>
                                         <option value="Tolak" selected="@((item.Decisionbaru == "Tolak"))">Tolak</option>
@@ -305,32 +324,31 @@
                             <td>
                                 @if (item.IsEditing)
                                 {
-                                    <input type="text" class="form-control form-control-sm" @bind="Comment" placeholder="Reason">
+                                    <input type="text" class="form-control form-control-sm"  hidden="@(IsAnyItemValidApprovedSuggest() == false)" @bind="Comment" placeholder="Reason">
                                 }
                             </td>
 
                             <td>
                                 @if (!item.IsEditing)
                                 {
-                                    <div class="d-flex justify-content-between">
-                                        @if (item.IdStatus == 16)
-                                        {
-                                            <button class="btn btn-sm btn-outline-primary me-2" @onclick="() => ToggleEditMode(item)">
+                                    <div class="d-flex justify-content-between" hidden="@(IsAnyItemValidApprovedSuggest() == false)">
+
+                                        <button class="btn btn-sm btn-outline-primary me-2" @onclick="() => ToggleEditMode(item)" hidden="@(IsAnyItemValidApprovedSuggest() == false)">
                                                 ✏️ Edit
                                             </button>
-                                            <button class="btn btn-sm btn-outline-danger" @onclick="() => CancelBarangRusaak(item.IdDetailSuggestBarangRusak)">
+                                        <button class="btn btn-sm btn-outline-danger" @onclick="() => CancelBarangRusaak(item.IdDetailSuggestBarangRusak)" hidden="@(IsAnyItemValidApprovedSuggest() == false)">
                                                 ❌ Cancel
                                             </button>
-                                        }
+                                       
                                     </div>
                                 }
                                 else
                                 {
-                                    <div class="d-flex justify-content-between">
-                                        <button class="btn btn-sm btn-danger me-2" @onclick="() => CancelEdit(item)">
+                                    <div class="d-flex justify-content-between" hidden="@(IsAnyItemValidApprovedSuggest() == false)">
+                                        <button class="btn btn-sm btn-danger me-2" hidden="@(IsAnyItemValidApprovedSuggest() == false)" @onclick="() => CancelEdit(item)">
                                             ❌ Close
                                         </button>
-                                        <button class="btn btn-sm btn-success" @onclick="() => {
+                                        <button class="btn btn-sm btn-success" hidden="@(IsAnyItemValidApprovedSuggest() == false)" @onclick="() => {
                                             if (string.IsNullOrEmpty(item.Decisionbaru)) item.Decisionbaru = item.Decision;
                                             if (item.TotalQtySetelahEdit == 0) item.TotalQtySetelahEdit = item.TotalQty;
                                             SubmiteEditBarangRusak(item.IdDetailSuggestBarangRusak, item.ItemNo, item.TotalQtySetelahEdit, item.TotalQty, item.Lottable2, item.Decision, item.Decisionbaru);
@@ -346,6 +364,9 @@
             </table>
         </div>
 
+
+
+       
 
         @if (isRejectPopupVisible && currentItemForReject != null)
         {
@@ -399,6 +420,192 @@
         }
 
 
+        @if (isTambahItem)
+        {
+            <div class="modal fade show" tabindex="-1" role="dialog" aria-hidden="true" style="display: block; background-color: rgba(0, 0, 0, 0.6);">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Tambah Item</h5>
+                            <button type="button" class="btn-close" @onclick="() => ClosePopUP()" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body" style="overflow: auto; padding: 30px;">
+                            <div class="form-section">
+                                <div class="input-group">
+                                    <!-- Mulai dengan layout grid -->
+                                    <div class="form-grid">
+                                        @foreach (var index in Enumerable.Range(0, inputContainers.Count))
+                                        {
+
+                                             
+                                               
+                           
+                                                
+
+                                            <div class="form-row">
+
+                                                <label for="exampleDataList3" class="form-label">Item No :</label>
+                                                <input class="form-control"
+                                                       value="@inputContainers[index].SupplierTokoSelected"
+                                                       list="UserList3"
+                                                       @onchange="(e) => OnSupplierTokoChanged(e, index)"
+                                                       placeholder="Type to search..." />
+                                                <datalist id="UserList3">
+                                                    @foreach (var proc in PiditiVendor.OrderBy(x => x.ItemNo))
+                                                    {
+                                                        <option value="" selected>Pilih Lottable</option>
+                                                        <option value="@proc.ItemNo">@proc.ItemNo</option>
+                                                    }
+                                                </datalist>
+                                            </div>
+                                        }
+
+                                        <div class="form-row">
+                                            <label for="toSiteIdInput" class="form-label">Item Name</label>
+                                            <input class="form-control" id="toSiteIdInput" value="@FullLocationInfo" readonly />
+                                        </div>
+                                        <div class="form-row">
+                                            @{
+                                                bool showError = string.IsNullOrWhiteSpace(FullQTY);
+
+                                                if (showError)
+                                                {
+                                                    <label style="color: red;" for="Qty" class="form-label">QTY</label>
+                                                    <input type="number" class="form-control" @bind="FullQTY" placeholder="Qty" style="border: 1px solid red;" />
+                                                }
+                                                else
+                                                {
+                                                    <label for="Qty" class="form-label">QTY</label>
+                                                    <input type="number" class="form-control" @bind="FullQTY" placeholder="Qty" />
+                                                }
+                                            }
+                                        </div>
+                                        <div class="form-row">
+                                            <label for="ShipmentID" class="form-label">Shipment ID</label>
+                                            @if (FullShipmentIDInfoList.Count > 1)
+                                            {
+                                                <select class="form-control" id="ShipmentID" @bind="FullShipmentID">
+                                                    <option value="">Pilih Keterangan</option>
+                                                    @foreach (var ShipmentID in FullShipmentIDInfoList)
+                                                    {
+                                                        <option value="@ShipmentID">@ShipmentID</option>
+                                                    }
+                                                </select>
+                                            }
+                                            else
+                                            {
+                                                <input type="text" class="form-control" id="ShipmentID" value="@FullShipmentID" readonly />
+                                            }
+                                        </div>
+
+                                     
+
+
+                                        <div class="form-row">
+                                            <label for="WaveNumber" class="form-label">WaveNumber</label>
+                                            @if (FullWaveNumberInfoList.Count > 1)
+                                            {
+                                                <select class="form-control" id="WaveNumber" @bind="FullWaveNumber">
+                                                    <option value="">Pilih Keterangan</option>
+                                                    @foreach (var WaveNumber in FullWaveNumberInfoList)
+                                                    {
+                                                        <option value="@WaveNumber">@WaveNumber</option>
+                                                    }
+                                                </select>
+                                            }
+                                            else
+                                            {
+                                                <input type="text" class="form-control" id="WaveNumber" value="@FullWaveNumber" readonly />
+                                            }
+                                        </div>
+
+                                        <div class="form-row">
+                                            <label for="lottable2" class="form-label">Lottable 2</label>
+                                            @if (FullLottableInfoList.Count > 1)
+                                            {
+                                                <select class="form-control" id="lottable2" @bind="FullLottableInfo">
+                                                    <option value="">Pilih Keterangan</option>
+                                                    @foreach (var lottable in FullLottableInfoList)
+                                                    {
+                                                        <option value="@lottable">@lottable</option>
+                                                    }
+                                                </select>
+                                            }
+                                            else
+                                            {
+                                                <input type="text" class="form-control" id="lottable2" value="@FullLottableInfo" readonly />
+                                            }
+                                        </div>
+
+                                        <div class="form-row">
+                                            <label for="UOM" class="form-label">UOM</label>
+                                            @if (FullUOMInfoList.Count > 1)
+                                            {
+                                                <select class="form-control" id="UOM" @bind="FullUOMInfo">
+                                                    <option value="">Pilih Keterangan</option>
+                                                    @foreach (var UOM in FullUOMInfoList)
+                                                    {
+                                                        <option value="@UOM">@UOM</option>
+                                                    }
+                                                </select>
+                                            }
+                                            else
+                                            {
+                                                <input type="text" class="form-control" id="UOM" value="@FullUOMInfo" readonly />
+                                            }
+                                        </div>
+
+                                        <div class="form-row">
+                                            <label for="keterangan" class="form-label">Keterangan</label>
+                                            <select class="form-control" id="keterangan" @bind="FullKeteranganBarang">
+                                                <option value="barangnormal" selected="@(string.IsNullOrEmpty(FullKeteranganBarang) || FullKeteranganBarang == "barangnormal")">Pilih Keterangan</option>
+                                                <option value="barangcacat" selected="@(FullKeteranganBarang == "barangcacat")">Barang Cacat</option>
+                                                <option value="barangKurang" selected="@(FullKeteranganBarang == "barangKurang")">Barang Rusak</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="form-row">
+                                            @{
+                                                bool showErrorDecition = string.IsNullOrWhiteSpace(FullDecition);
+                                                if (showErrorDecition)
+                                                {
+                                                  
+                                                    <label style="color: red;" for="Decision" class="form-label">Decision</label>
+                                                    <select class="form-control" id="Decision" @bind="FullDecition" style="border: 1px solid red;">
+                                                        <option value="">Pilih Decision</option>
+                                                        <option value="Terima">Terima</option>
+                                                        <option value="Tolak">Tolak</option>
+                                                    </select>
+                                                }else{
+                                                    <label for="Decision" class="form-label">Decision</label>
+                                                    <select class="form-control" id="Decision" @bind="FullDecition">
+                                                        <option value="">Pilih Decision</option>
+                                                        <option value="Terima">Terima</option>
+                                                        <option value="Tolak">Tolak</option>
+                                                    </select>
+                                                }
+
+                                              }
+                                           
+                                       
+                                        </div>
+
+
+
+
+                                        <button class="btn btn-primary" @onclick="@(() => SubmiteTambahItem())" hidden="@(IsAnyItemValidApprovedSuggest() == false)">Simpan Item</button>
+    
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+       
 
 
 

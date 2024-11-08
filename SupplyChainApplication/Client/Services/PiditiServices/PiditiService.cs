@@ -3657,5 +3657,76 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             return res;
         }
 
+
+        public async Task<ResultModel<List<PiditiAddItem>>> GetInitialTransportTrackingService(QueryModel<GetItemoNoAddItem> data, string Token)
+        {
+            ResultModel<List<PiditiAddItem>> res = new ResultModel<List<PiditiAddItem>>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {Token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<GetItemoNoAddItem>>($"api/PiditiToFacade/GetInitialTransportTrackingService", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<PiditiAddItem>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+            }
+            return res;
+        }
+
+
+        public async Task<ResultModel<ReturnMessageInsertDC>> InsertAddItemBarangRusak(string token, QueryModel<InsertAddItemBarangRusakToko> File)
+        {
+            ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+
+                var resault = await _http.PostAsJsonAsync<QueryModel<InsertAddItemBarangRusakToko>>("api/PiditiToFacade/InsertAddItemBarangRusak", File);
+                var result = await resault.Content.ReadFromJsonAsync<ResultModel<ReturnMessageInsertDC>>();
+
+                res.Data = result.Data;
+                res.isSuccess = result.isSuccess;
+                res.ErrorCode = result.ErrorCode;
+                res.ErrorMessage = result.ErrorMessage;
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+            return res;
+        }
+
+
+
     }
 }

@@ -4842,4 +4842,124 @@ public class PiditiDAController : Controller
         return actionResult;
     }
 
+    [HttpPost("GetInitialTransportTrackingService")]
+    public async Task<IActionResult> GetInitialTransportTrackingService(QueryModel<GetItemoNoAddItem> data)
+    {
+        ResultModel<List<PiditiAddItem>> res = new ResultModel<List<PiditiAddItem>>();
+        DataTable HeaderData = new DataTable();
+        IActionResult actionResult = null;
+        List<PiditiAddItem> Data = new List<PiditiAddItem>();
+
+        try
+        {
+            HeaderData = PiditiDAService.GetInitialTransportTrackingService(_conString, data.Data.FromSite, data.Data.Initial);
+            if (HeaderData.Rows.Count > 0)
+            {
+                foreach (DataRow dt in HeaderData.Rows)
+                {
+                    PiditiAddItem tmp = new PiditiAddItem();
+                    tmp.IdHeaderPicklist = dt["IdHeaderPicklist"].ToString();
+                    tmp.ItemNo = dt["ItemNo"].ToString();
+                    tmp.ItemName = dt["ItemName"].ToString();
+                    tmp.Lottable = dt["Lottable"].ToString();
+                    tmp.UOM = dt["UOM"].ToString();
+                    tmp.WaveNumber = dt["WaveNumber"].ToString();
+                    tmp.ShipmentID = dt["ShipmentID"].ToString();
+                    tmp.IdHeaderSuggestBarangRusak = dt["IdHeaderSuggestBarangRusak"].ToString();
+                    Data.Add(tmp);
+
+                }
+
+                res.Data = Data;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
+            }
+            else
+            {
+                res.Data = null;
+                res.isSuccess = true;
+                res.ErrorCode = "01";
+                res.ErrorMessage = "Fetch Empty";
+
+                actionResult = Ok(res);
+            }
+        }
+        catch (Exception ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+
+            actionResult = BadRequest(res);
+        }
+        return actionResult;
+    }
+    [HttpPost("InsertAddItemBarangRusak")]
+    public async Task<IActionResult> InsertAddItemBarangRusak(QueryModel<InsertAddItemBarangRusakToko> data)
+    {
+        DataTable dataTable = new DataTable();
+        ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
+        ReturnMessageInsertDC dataResult = new ReturnMessageInsertDC();
+        IActionResult actionResult = null;
+
+        try
+        {
+            // Panggil service dan dapatkan hasil ke dalam dataTable
+            dataTable = PiditiDAService.InsertAddItemBarangRusak(
+            _conString,
+            data.locationid,
+            data.Data.Initial,
+            data.Data.itemNo,
+            data.Data.Description,
+            data.Data.Quantity,
+            data.Data.lottable,
+            data.Data.UOM,
+            data.Data.WaveNumber,
+            data.Data.IdHeaderSuggestBarangRusak,
+            data.Data.ShipmentID,
+            data.Data.desicion,
+            data.Data.KeteranganBarang,
+            data.userEmail
+            );
+
+            // Proses dataTable untuk mendapatkan pesan
+            if (dataTable.Rows.Count > 0)
+            {
+                foreach (DataRow detailRow in dataTable.Rows)
+                {
+                    dataResult.message = detailRow["MESSAGE"].ToString();
+                }
+
+                res.Data = dataResult;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
+            }
+        }
+        catch (SqlException ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "01";
+            res.ErrorMessage = "Error validasi TotalQty: " + ex.Message;
+            actionResult = BadRequest(res);
+        }
+        catch (Exception ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+            actionResult = BadRequest(res);
+        }
+
+        return actionResult;
+    }
+
 }
