@@ -64,8 +64,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private IJSObjectReference _jsModule;
         public bool ShowPopup { get; set; }
 
-        [Parameter]
-        public int days { get; set; }
+        //[Parameter]
+        //public int days { get; set; }
 
         private class fundReturnFilterValue
         {
@@ -111,13 +111,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 {
                     FileResult = result.Data;
 
-                    if (FileResult.Any())
-                    {
-                        days = FileResult.First().days;
-
-
-
-                    }
+                   
                 }
             }
             catch (Exception ex)
@@ -135,7 +129,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 tanggalAwal = selectedTanggalAwal;
 
                
-                tanggalAkhirLimit = selectedTanggalAwal.AddDays(days);
+                tanggalAkhirLimit = selectedTanggalAwal.AddDays(FileResult.First()?.days ?? 1);
 
               
                 if (tanggalAkhir.HasValue && (tanggalAkhir < tanggalAwal || tanggalAkhir > tanggalAkhirLimit))

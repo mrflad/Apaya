@@ -28,7 +28,7 @@ namespace SCBR.Controllers
             _http = http;
             _http.BaseAddress = new Uri(config.GetValue<string>("BaseUri:ImportPurchaseDA"));
             PathFolder = config.GetValue<string>("File:PurchaseImport:UploadImportPath");
-            _Days = config.GetValue<int>("days:daysreporting");
+            _Days = config.GetValue<int>("tanggalreport:daysreportingtanggal");
         }
 
         [HttpPost("GetHeaderPicklist")]
