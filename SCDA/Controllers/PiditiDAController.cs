@@ -4962,4 +4962,62 @@ public class PiditiDAController : Controller
         return actionResult;
     }
 
+    [HttpPost("GetDatCheckerDC")]
+    public async Task<IActionResult> GetDatCheckerDC(QueryModel<GetDataCheckerDC> data)
+    {
+        ResultModel<List<DataByCheckerDC>> res = new ResultModel<List<DataByCheckerDC>>();
+        DataTable HeaderData = new DataTable();
+        IActionResult actionResult = null;
+        List<DataByCheckerDC> Data = new List<DataByCheckerDC>();
+
+        try
+        {
+            HeaderData = PiditiDAService.GetDatCheckerDC(_conString, data.Data.TanggalAwal, data.Data.TanggalAkhir, data.locationid);
+            if (HeaderData.Rows.Count > 0)
+            {
+                foreach (DataRow dt in HeaderData.Rows)
+                {
+                    DataByCheckerDC tmp = new DataByCheckerDC();
+                    tmp.Initial = dt["Initial"].ToString();
+                    tmp.DepartureSite = dt["DepartureSite"].ToString();
+                    tmp.ItemNo = dt["ItemNo"].ToString();
+                    tmp.Description = dt["Description"].ToString();
+                    tmp.Lottable2 = dt["Lottable2"].ToString();
+                    tmp.TotalQty = dt["TotalQty"].ToString();
+                    tmp.AuditDateTime = dt["AuditDateTime"].ToString();
+                    tmp.AuditUsername = dt["AuditUsername"].ToString();
+                    tmp.StatusName = dt["StatusName"].ToString();
+                    Data.Add(tmp);
+
+                }
+
+                res.Data = Data;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
+            }
+            else
+            {
+                res.Data = null;
+                res.isSuccess = true;
+                res.ErrorCode = "01";
+                res.ErrorMessage = "Fetch Empty";
+
+                actionResult = Ok(res);
+            }
+        }
+        catch (Exception ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+
+            actionResult = BadRequest(res);
+        }
+        return actionResult;
+    }
+
 }

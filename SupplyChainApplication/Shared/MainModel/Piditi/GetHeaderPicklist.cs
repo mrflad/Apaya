@@ -19,6 +19,6 @@
 
         public string WaveNumber { get; set; } = string.Empty;
         public bool IsBalanced { get; set; }
-
+        public int days { get; set; }
     }
 }

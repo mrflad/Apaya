@@ -225,7 +225,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
         Task<ResultModel<ReturnMessageInsertDC>> InsertAddItemBarangRusak(string token, QueryModel<InsertAddItemBarangRusakToko> File);
 
-
+        Task<ResultModel<byte[]>> GetDatCheckerDC(QueryModel<GetDataCheckerDC> data, string Token);
 
     }
 }

@@ -3774,6 +3774,46 @@ namespace SCDA.Services
             }
         }
 
+
+
+        internal DataTable GetDatCheckerDC(string _conString, string tanggalAwal, string tanggalAkhir, Int32 toSideId)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetReportCheckerDCData]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                  
+                    command.Parameters.AddWithValue("@DepartureSite", toSideId);
+
+                    command.Parameters.AddWithValue("@TanggalAwal", tanggalAwal);
+                    command.Parameters.AddWithValue("@TanggalAkhir", tanggalAkhir);
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
     }
 
 
