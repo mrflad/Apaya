@@ -1898,6 +1898,37 @@ namespace SCDA.Services
             return Data;
         }
 
+        internal DataTable GetImportPIExportOutstanding(string _conString)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[ImportTracking].[GetImportPIExportOutstanding]";
+                    command.CommandTimeout = 1000;
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
         #endregion
 
         #region Update

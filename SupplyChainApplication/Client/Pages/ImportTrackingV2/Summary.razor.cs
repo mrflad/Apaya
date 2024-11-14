@@ -395,7 +395,7 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
             {
                 var contentType = new MemoryStream(data.Data);
                 using var streamRef = new DotNetStreamReference(stream: contentType);
-                string filename = "ExportDataImport" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".xlsx";
+                string filename = "ExportDataImport_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".xlsx";
 
                 await _jsModule.InvokeVoidAsync("exportStream", filename, streamRef);
             }
@@ -418,7 +418,30 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
             {
                 var contentType = new MemoryStream(data.Data);
                 using var streamRef = new DotNetStreamReference(stream: contentType);
-                string filename = "ExportDataImportCost" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".xlsx";
+                string filename = "ExportDataImportCost_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".xlsx";
+
+                await _jsModule.InvokeVoidAsync("exportStream", filename, streamRef);
+            }
+            else
+            {
+                alertMessage = data.ErrorMessage.ToString();
+            }
+
+
+            isLoading = false;
+        }
+
+        private async Task ImportPIExportOutstanding()
+        {
+            isLoading = true;
+            alertMessage = null;
+
+            var data = await ImportTrackingServices.GetImportPIExportOutstanding(loginService.activeUser.token);
+            if (data.Data != null)
+            {
+                var contentType = new MemoryStream(data.Data);
+                using var streamRef = new DotNetStreamReference(stream: contentType);
+                string filename = "ExportDataImportOutstanding_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".xlsx";
 
                 await _jsModule.InvokeVoidAsync("exportStream", filename, streamRef);
             }

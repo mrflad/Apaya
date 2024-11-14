@@ -334,6 +334,7 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                 await NoticeWithIcon(NotificationType.Error, ex.Message);
             }
             isLoading = false;
+            StateHasChanged();
         }
 
         private async Task GetPriv()

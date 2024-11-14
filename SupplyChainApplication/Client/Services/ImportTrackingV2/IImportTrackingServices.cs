@@ -67,6 +67,7 @@ namespace SupplyChainApplication.Client.Services.ImportTrackingV2
         Task<ResultModel<byte[]>> GetImportAnalisaFile(string token, QueryModel<ImportPIDataV2> data);
         Task<ResultModel<byte[]>> GetImportPIFile(string token, QueryModel<ImportPIDataV2> data);
         Task<ResultModel<byte[]>> GetImportPIExportCost(string token);
+        Task<ResultModel<byte[]>> GetImportPIExportOutstanding(string token);
 
         #endregion
 

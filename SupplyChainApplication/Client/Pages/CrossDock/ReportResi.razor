@@ -59,7 +59,6 @@
                         @if (data.Type == 1)
                         {
                             <td>Koli</td>
-
                         }
                         else
                         {
@@ -77,7 +76,7 @@
         <tfoot>
             <tr>
                 <td colspan="4" style="text-align:right;">Total Tarif :</td>
-                <td>@FileResult.Sum(x => x.Total).ToString("N2")</td>
+                <td>@FileResult.Where(y => y.IdStatus == 11).Sum(x => x.Total).ToString("N2")</td>
             </tr>
         </tfoot>
     </table>

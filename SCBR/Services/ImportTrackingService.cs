@@ -605,6 +605,75 @@ namespace SCBR.Services
 
         }
 
+        public async Task<byte[]> ImportPIExportOutstanding(List<ImportPIExportOutstandingV2> Data)
+        {
+            byte[]? result = null;
+            int inttmp = 1;
+            int row = 2;
+            try
+            {
+                using (var workbook = new XLWorkbook())
+                {
+                    var worksheet = workbook.Worksheets.Add("Import Outstanding");
+
+                    worksheet.Cell(1, 1).Value = "Id Code";
+                    worksheet.Cell(1, 2).Value = "Id Vendor";
+                    worksheet.Cell(1, 3).Value = "Vendor Name";
+                    worksheet.Cell(1, 4).Value = "Id Site";
+                    worksheet.Cell(1, 5).Value = "Site Name";
+                    worksheet.Cell(1, 6).Value = "Status Name";
+                    worksheet.Cell(1, 7).Value = "Plan ETA";
+                    worksheet.Cell(1, 8).Value = "Category Name";
+                    worksheet.Cell(1, 9).Value = "Item Master Brand";
+                    worksheet.Cell(1, 10).Value = "Id Item";
+                    worksheet.Cell(1, 11).Value = "Item Name";
+                    worksheet.Cell(1, 12).Value = "UOM";
+                    worksheet.Cell(1, 13).Value = "Qty";
+
+                    foreach (ImportPIExportOutstandingV2 dataRow in Data)
+                    {
+                        worksheet.Cell(row, 1).Value = dataRow.IdCode;
+                        worksheet.Cell(row, 2).Value = dataRow.IdVendor;
+                        worksheet.Cell(row, 3).Value = dataRow.VendorName;
+                        worksheet.Cell(row, 4).Value = dataRow.IdSite;
+                        worksheet.Cell(row, 5).Value = dataRow.SiteName;
+                        worksheet.Cell(row, 6).Value = dataRow.StatusName;
+
+                        worksheet.Cell(row, 7).Value = dataRow.PlanETA;
+                        worksheet.Cell(row, 8).Value = dataRow.CategoryName;
+                        worksheet.Cell(row, 9).Value = dataRow.ItemMasterBrand;
+                        worksheet.Cell(row, 10).Value = dataRow.IdItem;
+                        worksheet.Cell(row, 11).Value = dataRow.ItemName;
+                        worksheet.Cell(row, 12).Value = dataRow.UOM;
+                        worksheet.Cell(row, 13).Value = dataRow.Qty;
+
+                        row++;
+                        inttmp++;
+                    }
+
+
+                    worksheet.Columns().AdjustToContents();
+                    worksheet.PageSetup.PageOrientation = XLPageOrientation.Landscape;
+
+                    using (var stream = new MemoryStream())
+                    {
+                        workbook.SaveAs(stream);
+                        stream.Position = 0;
+                        result = stream.ToArray();
+                    }
+
+
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+                throw;
+            }
+            return result;
+
+        }
+
         private async Task<IXLRange> SetIncoterm(HttpClient _http, XLWorkbook workbook)
         {
             IXLRange result = null;

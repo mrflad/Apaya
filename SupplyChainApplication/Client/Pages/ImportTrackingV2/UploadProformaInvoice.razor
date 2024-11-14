@@ -108,7 +108,6 @@
                 </thead>
                 <tbody>
                     @{
-                        //var dataDiff = ResultDetail?.Select(x => new { x.IdItem, x.Qty }).Except(ImportData?.ImportDetail?.Select(p => new { p.IdItem, p.Qty }) ?? Enumerable.Empty<dynamic>()).ToList();
                         var dataDiff = ResultDetail?
                                                     .Where(x => !ImportData?.ImportDetail?
                                                     .Any(p => p.IdItem == x.IdItem && p.Qty == x.Qty) ?? true)
@@ -181,7 +180,6 @@
                                 </tr>
                             }
                         }
-
                     }
 
                 </tbody>
@@ -319,35 +317,78 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var data in ResultDetail)
-                    {
-                        var boxesSuggest = ImportData?.ImportDetail?.FirstOrDefault(x => x.IdItem == data.IdItem)?.Qty ?? 0;
-                        var boxes = data.Qty;
+                    @{
+                        var dataDiff = ResultDetail?
+                        .Where(x => !ImportData?.ImportDetail?
+                        .Any(p => p.IdItem == x.IdItem && p.Qty == x.Qty) ?? true)
+                        .ToList();
 
-                        <tr>
-                            <td>@data.IdItem.ToString()</td>
-                            <td>@data.ItemName</td>
-                            @if (Convert.ToInt32(boxes) != Convert.ToInt32(boxesSuggest))
-                            {
-                                <td class="bg-danger text-white ">
-                                    <a @onclick="() => OnTopClick(boxesSuggest, data.IdItem)">@boxes.ToString("#,##0.00")</a>
-                                </td>
-                            }
-                            else
-                            {
-                                <td>@boxes.ToString("#,##0.00")</td>
-                            }
-                            <td>@data.UnitPrice.ToString("#,##0.00")</td>
-                            <td>@data.UOM.ToString()</td>
-                            <td>@data.CartonBox.ToString("#,##0.00")</td>
-                            <td>@data.NetWeight.ToString("#,##0.00")</td>
-                            <td>@data.GrossWeight.ToString("#,##0.00")</td>
-                            <td>@data.TotalNetWeight.ToString("#,##0.00")</td>
-                            <td>@data.TotalGrossWeight.ToString("#,##0.00")</td>
-                            <td>@data.Amount.ToString("#,##0.00")</td>
-                            <td>@data.HSCode.ToString()</td>
-                        </tr>
 
+                        if (dataDiff.Count() != 0)
+                        {
+                            foreach (var data in dataDiff)
+                            {
+                                var boxesSuggest = ImportData?.ImportDetail?.FirstOrDefault(x => x.IdItem == data.IdItem)?.Qty ?? 0;
+                                var boxes = data.Qty;
+
+                                <tr>
+                                    <td>@data.IdItem.ToString()</td>
+                                    <td>@data.ItemName</td>
+                                    @if (Convert.ToInt32(boxes) != Convert.ToInt32(boxesSuggest))
+                                    {
+                                        <td class="bg-danger text-white ">
+                                            <a @onclick="() => OnTopClick(boxesSuggest, data.IdItem)">@boxes.ToString("#,##0.00")</a>
+                                        </td>
+                                    }
+                                    else
+                                    {
+                                        <td>@boxes.ToString("#,##0.00")</td>
+                                    }
+                                    <td>@data.UnitPrice.ToString("#,##0.00")</td>
+                                    <td>@data.UOM.ToString()</td>
+                                    <td>@data.CartonBox.ToString("#,##0.00")</td>
+                                    <td>@data.NetWeight.ToString("#,##0.00")</td>
+                                    <td>@data.GrossWeight.ToString("#,##0.00")</td>
+                                    <td>@data.TotalNetWeight.ToString("#,##0.00")</td>
+                                    <td>@data.TotalGrossWeight.ToString("#,##0.00")</td>
+                                    <td>@data.Amount.ToString("#,##0.00")</td>
+                                    <td>@data.HSCode.ToString()</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            @foreach (var data in ResultDetail)
+                            {
+                                var boxesSuggest = ImportData?.ImportDetail?.FirstOrDefault(x => x.IdItem == data.IdItem)?.Qty ?? 0;
+                                var boxes = data.Qty;
+
+                                <tr>
+                                    <td>@data.IdItem.ToString()</td>
+                                    <td>@data.ItemName</td>
+                                    @if (Convert.ToInt32(boxes) != Convert.ToInt32(boxesSuggest))
+                                    {
+                                        <td class="bg-danger text-white ">
+                                            <a @onclick="() => OnTopClick(boxesSuggest, data.IdItem)">@boxes.ToString("#,##0.00")</a>
+                                        </td>
+                                    }
+                                    else
+                                    {
+                                        <td>@boxes.ToString("#,##0.00")</td>
+                                    }
+                                    <td>@data.UnitPrice.ToString("#,##0.00")</td>
+                                    <td>@data.UOM.ToString()</td>
+                                    <td>@data.CartonBox.ToString("#,##0.00")</td>
+                                    <td>@data.NetWeight.ToString("#,##0.00")</td>
+                                    <td>@data.GrossWeight.ToString("#,##0.00")</td>
+                                    <td>@data.TotalNetWeight.ToString("#,##0.00")</td>
+                                    <td>@data.TotalGrossWeight.ToString("#,##0.00")</td>
+                                    <td>@data.Amount.ToString("#,##0.00")</td>
+                                    <td>@data.HSCode.ToString()</td>
+                                </tr>
+
+                            }
+                        }
                     }
                 </tbody>
                 <tbody>

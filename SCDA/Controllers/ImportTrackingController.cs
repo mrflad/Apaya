@@ -2706,6 +2706,69 @@ namespace SCDA.Controllers
             return actionResult;
         }
 
+        [HttpGet("GetImportPIExportOutstanding")]
+        public async Task<IActionResult> GetImportPIExportOutstanding()
+        {
+            ResultModel<List<ImportPIExportOutstandingV2>> res = new ResultModel<List<ImportPIExportOutstandingV2>>();
+            List<ImportPIExportOutstandingV2> Data = new List<ImportPIExportOutstandingV2>();
+            DataTable HeaderData = new DataTable();
+
+            IActionResult actionResult = null;
+
+            try
+            {
+                HeaderData = ImportTrackingService.GetImportPIExportOutstanding(_conString);
+                if (HeaderData.Rows.Count > 0)
+                {
+                    foreach (DataRow dt in HeaderData.Rows)
+                    {
+                        ImportPIExportOutstandingV2 PurchaseHeader = new ImportPIExportOutstandingV2();
+
+                        PurchaseHeader.IdCode = dt["IdCode"] != DBNull.Value ? dt["IdCode"]?.ToString() ?? string.Empty : string.Empty;
+                        PurchaseHeader.IdVendor = dt["IdVendor"] != DBNull.Value ? dt["IdVendor"].ToString() ?? string.Empty : string.Empty;
+                        PurchaseHeader.VendorName = dt["VendorName"] != DBNull.Value ? dt["VendorName"].ToString() ?? string.Empty : string.Empty;
+                        PurchaseHeader.IdSite = dt["IdSite"] != DBNull.Value ? dt["IdSite"].ToString() ?? string.Empty : string.Empty;
+                        PurchaseHeader.SiteName = dt["SiteName"] != DBNull.Value ? dt["SiteName"].ToString() ?? string.Empty : string.Empty;
+                        PurchaseHeader.StatusName = dt["StatusName"] != DBNull.Value ? dt["StatusName"].ToString() ?? string.Empty : string.Empty;
+                        PurchaseHeader.PlanETA = dt["PlanETA"] != DBNull.Value ? dt["PlanETA"].ToString() ?? string.Empty : string.Empty;
+                        PurchaseHeader.CategoryName = dt["CategoryName"] != DBNull.Value ? dt["CategoryName"].ToString() ?? string.Empty : string.Empty;
+                        PurchaseHeader.ItemMasterBrand = dt["ItemMasterBrand"] != DBNull.Value ? dt["ItemMasterBrand"].ToString() ?? string.Empty : string.Empty;
+                        PurchaseHeader.IdItem = dt["IdItem"] != DBNull.Value ? dt["IdItem"].ToString() ?? string.Empty : string.Empty;
+                        PurchaseHeader.ItemName = dt["IdItem"] != DBNull.Value ? dt["ItemName"].ToString() ?? string.Empty : string.Empty;
+                        PurchaseHeader.UOM = dt["UOM"] != DBNull.Value ? dt["UOM"].ToString() ?? string.Empty : string.Empty;
+                        PurchaseHeader.Qty = dt["Qty"] != DBNull.Value ? Convert.ToDecimal(dt["Qty"].ToString()) : 0;
+
+                        Data.Add(PurchaseHeader);
+                    }
+
+                    res.Data = Data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = true;
+                    res.ErrorCode = "01";
+                    res.ErrorMessage = "Fetch Empty";
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
 
         #endregion
 

@@ -1868,6 +1868,44 @@ namespace SupplyChainApplication.Client.Services.ImportTrackingV2
             return res;
         }
 
+        public async Task<ResultModel<byte[]>> GetImportPIExportOutstanding(string token)
+        {
+            ResultModel<byte[]> res = new ResultModel<byte[]>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                var result = await _http.GetFromJsonAsync<ResultModel<byte[]>>($"api/ImportTracking/GetImportPIExportOutstanding");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+            return res;
+        }
+
         #endregion
 
         #region Update
@@ -2323,4 +2361,5 @@ namespace SupplyChainApplication.Client.Services.ImportTrackingV2
         #endregion
 
     }
+
 }
