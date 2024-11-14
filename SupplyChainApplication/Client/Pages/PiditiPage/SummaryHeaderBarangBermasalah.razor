@@ -6,58 +6,47 @@
 @inject ILoginServices loginService
 @inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
 
-
-<div class="container mt-4">
+<div class="container mt-5">
     @if (isLoading)
     {
-        <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <div class="modal show d-flex align-items-center justify-content-center" style="background: rgba(0,0,0, 0.5);">
             <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
         </div>
     }
     else
     {
-        <h3 class="text-center mb-4">Summary Barang Bermasalah</h3>
+        <h3 class="text-center mb-4 text-dark">Summary Barang Bermasalah</h3>
 
-        <div class="row mb-3">
-            <div class="col-auto">
-                <button class="btn btn-outline-info fw-bold" type="button" @onclick="@(() => { if (advanceFilter.Count() < 3) {advanceFilter.Add(new()); } })">
-                    <span class="me-1">+</span> Add Filter
-                </button>
-            </div>
-            <div class="col-auto">
-                <button class="btn btn-outline-primary fw-bold" type="button" @onclick="fundReturnAdvanceFilter">
-                    <span class="me-1">🔍</span> Filter
-                </button>
-            </div>
-            <div class="col-auto">
-                <button class="btn btn-outline-secondary fw-bold" type="button" @onclick="resetFundReturnFilter">
-                    <span class="me-1">🔄</span> Reset
-                </button>
-            </div>
+        <div class="d-flex flex-wrap justify-content-start gap-2 mb-4">
+            <button class="btn btn-outline-info" @onclick="@(() => { if (advanceFilter.Count() < 3) {advanceFilter.Add(new()); } })">
+                <span class="me-1">+</span> Add Filter
+            </button>
+            <button class="btn btn-outline-primary" @onclick="fundReturnAdvanceFilter">
+                <span class="me-1">🔍</span> Filter
+            </button>
+            <button class="btn btn-outline-secondary" @onclick="resetFundReturnFilter">
+                <span class="me-1">🔄</span> Reset
+            </button>
         </div>
 
         <form class="mb-4">
             @foreach (var advFilter in advanceFilter)
             {
                 <div class="input-group my-2">
-                    <div class="input-group-prepend">
-                        <select class="form-select form-select-sm" @bind="advFilter.type">
-                            <option hidden disabled value="">Filter By</option>
-                            <option value="Initial">Initial</option>
-                            <option value="NomorBA">Nomor BA</option>
-                        </select>
-                    </div>
+                    <select class="form-select form-select-sm me-2" @bind="advFilter.type">
+                        <option hidden disabled value="">Filter By</option>
+                        <option value="Initial">Initial</option>
+                        <option value="NomorBA">Nomor BA</option>
+                    </select>
                     <input type="text" class="form-control form-control-sm" @bind-value="advFilter.value">
-                    <div class="input-group-append">
-                        <button class="btn btn-outline-danger btn-sm fw-bold" type="button" @onclick="@(() => advanceFilter.Remove(advFilter))">
-                            <span class="me-1">×</span>
-                        </button>
-                    </div>
+                    <button class="btn btn-outline-danger btn-sm" @onclick="@(() => advanceFilter.Remove(advFilter))">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
                 </div>
             }
         </form>
 
-        <div class="row mb-3">
+        <div class="row mb-4">
             <div class="col-md-3 mb-2">
                 <input type="text" class="form-control form-control-sm" placeholder="Nomor Berita Acara" @bind="NomorBa" />
             </div>
@@ -68,23 +57,23 @@
                 <input type="date" class="form-control form-control-sm" @bind="EndDate" />
             </div>
             <div class="col-md-2">
-                <button class="btn btn-primary btn-sm" @onclick="ProcessData">Generate Report</button>
+                <button class="btn btn-primary btn-sm w-100" @onclick="ProcessData">Generate Report</button>
             </div>
         </div>
 
-        <div class="table-responsive">
-            <table class="table table-striped table-hover table-sm align-middle">
-                <thead class="table-light">
+        <div class="table-responsive mb-4">
+            <table class="table table-striped table-hover table-bordered table-sm align-middle">
+                <thead class="table-light fs-6">
                     <tr>
-                        <th scope="col">Initial</th>
-                        <th scope="col">Departure Site</th>
-                        <th scope="col">Nomor BA</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Tanggal & Waktu</th>
-                        <th scope="col" class="text-center">Action</th>
+                        <th>Initial</th>
+                        <th>Departure Site</th>
+                        <th>Nomor BA</th>
+                        <th>Status</th>
+                        <th>Tanggal & Waktu</th>
+                        <th class="text-center">Action</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody class="fs-6">
                     @if (FileResult != null && FileResult.Any())
                     {
                         @foreach (var group in FileResult)
@@ -97,9 +86,8 @@
                                     @group.StatusName
                                     @if (group.IdStatusReject == "16")
                                     {
-                                        <span class="ms-2"></span>
-                                        <button class="btn btn-sm btn-outline-primary" @onclick="ViewHistoryEditBarangRusak">
-                                            <i class="bi bi-clock-history"></i> View History Reject
+                                        <button class="btn btn-outline-primary btn-sm ms-2" @onclick="ViewHistoryEditBarangRusak">
+                                            <i class="bi bi-clock-history"></i> History
                                         </button>
                                     }
                                 </td>
@@ -117,7 +105,6 @@
                 </tbody>
             </table>
         </div>
-
         <nav aria-label="Fuel Stock Pagination">
             <ul class="pagination pagination-sm justify-content-center my-2">
                 @if ((fuelStockPageActive - 2) > 0)
@@ -160,18 +147,18 @@
 
         @if (isHistoryRejectPopupVisible)
         {
-            <div class="modal fade show" tabindex="-1" role="dialog" aria-hidden="true" style="display: block; background-color: rgba(0, 0, 0, 0.6);">
+            <div class="modal fade show" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">
                         <div class="modal-header">
                             <h5 class="modal-title">History Reject Barang Rusak</h5>
                             <button type="button" class="btn-close" @onclick="() => isHistoryRejectPopupVisible = false" aria-label="Close"></button>
                         </div>
-                        <div class="modal-body" style="overflow: auto; padding: 20px;">
+                        <div class="modal-body">
                             @if (historyReject != null && historyReject.Any())
                             {
                                 <div class="table-responsive">
-                                    <table class="table table-striped">
+                                    <table class="table table-striped table-sm">
                                         <thead>
                                             <tr>
                                                 <th>No BA</th>

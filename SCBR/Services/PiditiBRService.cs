@@ -1235,7 +1235,64 @@ namespace SCBR.Services
             return result;
         }
 
+        public async Task<byte[]> GetDatCheckerDC(DataTable data)
+        {
+            byte[]? result = null;
+            int row = 1;
+            try
+            {
+                using (XLWorkbook wb = new XLWorkbook())
+                {
+                    var worksheet = wb.Worksheets.Add("Piditi Checker DC");
 
+
+
+                    worksheet.Cell(row, 1).Value = "Initial";
+                    worksheet.Cell(row, 2).Value = "Departure Site";
+                    worksheet.Cell(row, 3).Value = "Item No";
+                    worksheet.Cell(row, 4).Value = "Description";
+                    worksheet.Cell(row, 5).Value = "Seri";
+                    worksheet.Cell(row, 6).Value = "TotalQty";
+              
+                    worksheet.Cell(row, 7).Value = "Tanggal";
+                    worksheet.Cell(row, 8).Value = "Checker";
+                    worksheet.Cell(row, 9).Value = "Status";
+
+
+
+
+                   
+                    foreach (DataRow item in data.Rows)
+                    {
+                        row++;
+                        worksheet.Cell(row, 1).Value = item["Initial"].ToString();
+                        worksheet.Cell(row, 2).Value = item["DepartureSite"].ToString();
+                        worksheet.Cell(row, 3).Value = item["ItemNo"].ToString();
+                        worksheet.Cell(row, 4).Value = item["Description"].ToString();
+                        worksheet.Cell(row, 5).Value = item["Lottable2"].ToString();
+                        worksheet.Cell(row, 6).Value = item["TotalQty"].ToString();
+                        worksheet.Cell(row, 7).Value = item["AuditDateTime"].ToString();
+                        worksheet.Cell(row, 8).Value = item["AuditUsername"].ToString();
+                        worksheet.Cell(row, 9).Value = item["StatusName"].ToString();
+                    }
+
+                    worksheet.Columns().AdjustToContents();
+
+                    using (MemoryStream stream = new MemoryStream())
+                    {
+                        wb.SaveAs(stream);
+                        stream.Position = 0;
+                        result = stream.ToArray();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+                throw;
+            }
+            return result;
+        }
     }
 
 }

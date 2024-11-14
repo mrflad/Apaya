@@ -22,7 +22,7 @@
         public string StatusName { get; set; }
         public char AuditActivity { get; set; }
         public string ShipmentId { get; set; }
-        public int IdStatusApproved { get; set; }
+        public string IdStatus { get; set; }
         public bool IsBalanced { get; set; }
     }
 

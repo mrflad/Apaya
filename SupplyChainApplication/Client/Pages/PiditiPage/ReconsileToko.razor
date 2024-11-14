@@ -156,25 +156,23 @@
 
     .flex-container {
         display: flex;
-        justify-content: space-between;
+        
         align-items: flex-start;
     }
 
     .flex-item {
         flex: 1;
-        margin: 10px;
-        border: 2px solid #ddd; /* Added border */
-        padding: 10px; /* Added padding for better spacing */
-        border-radius: 8px; /* Added border radius */
+        margin: 5px;
+        border: 1px solid #ddd; /* Added border */
+        padding: 5px; /* Added padding for better spacing */
+        border-radius: 2px; /* Added border radius */
     }
 
     .flex-item:first-child {
-        margin-right: 20px;
+        margin-right: 5px;
     }
 
-    .flex-item:last-child {
-        margin-left: 20px;
-    }
+   
 </style>
 
 <div class="reconsile-page">
@@ -190,14 +188,9 @@
     
 
     <div class="flex-container">
-        <div class="flex-item col-md-3 notes info-title">
-            <p><strong>Note :</strong></p>
-            <p class="text-danger"><strong>Merah :</strong> Tidak Ada Di LD</p>
-            <p class="text-warning"><strong>Kuning :</strong> Masih Ada Selisih Antara Picklist dan Data Scan Checker</p>
-            <p class="text-secondary"><strong>Putih :</strong> Sudah Sesuai Antara Picklist dan Hasil Scan Checker</p>
-        </div>
+       
 
-        <div class="flex-item col-md-3 notes info-title">
+        <div class="flex-item col-md-1 notes info-title">
             <P class="text-secondary"><strong>Initial:</strong> @Initial</P>
             <div class="action-buttons">
                 @if (!AnyItemApproved())
@@ -667,9 +660,14 @@
                                     <div class="col text-end">
 
 
+                                        @if(IdStatus == "4") 
+                                        {
+                                            <button class="btn btn-primary mt-2" @onclick="PrepareAndSubmitData">Approved</button>
+                                        }else{
+                                            <button class="btn btn-primary mt-2" @onclick="PrepareAndSubmitData" disabled>Approved</button>
+                                        }
 
-
-                                        <button class="btn btn-primary mt-2" @onclick="PrepareAndSubmitData" disabled="@(IsAnyItemValid() == false)">Approved</button>
+                                       
                                         
                                     </div>
                                 }

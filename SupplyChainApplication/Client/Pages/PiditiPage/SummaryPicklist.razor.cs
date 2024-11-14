@@ -55,10 +55,17 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private string advanceFilterOperandi = "AND";
         private int fundReturnPageActive = 0;
         private bool isAdvancedFilterActive { get; set; } = false;
+        private DateTime? tanggalAwal;
+        private DateTime? tanggalAkhir;
+        private DateTime? tanggalAkhirLimit;
 
 
         int IdSiteData = 0; //harus diganti
         private IJSObjectReference _jsModule;
+        public bool ShowPopup { get; set; }
+
+        //[Parameter]
+        //public int days { get; set; }
 
         private class fundReturnFilterValue
         {
@@ -79,6 +86,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             _jsModule = await iJSRuntime.InvokeAsync<IJSObjectReference>("import", "./Pages/ELogBook/OTSLogBook.razor.js");
             fuelStockNumberofPages = await GetfuelStockNumberofPages("", Convert.ToInt32(loginService.activeUser.location));
             await LoadData("");
+         
             isLoading = false;
 
         }
@@ -102,6 +110,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 if (result.Data != null)
                 {
                     FileResult = result.Data;
+
+                   
                 }
             }
             catch (Exception ex)
@@ -111,6 +121,25 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             StateHasChanged();
         }
 
+
+        private void HandleTanggalAwalChange(ChangeEventArgs e)
+        {
+            if (DateTime.TryParse(e.Value?.ToString(), out DateTime selectedTanggalAwal))
+            {
+                tanggalAwal = selectedTanggalAwal;
+
+               
+                tanggalAkhirLimit = selectedTanggalAwal.AddDays(FileResult.First()?.days ?? 1);
+
+              
+                if (tanggalAkhir.HasValue && (tanggalAkhir < tanggalAwal || tanggalAkhir > tanggalAkhirLimit))
+                {
+                    tanggalAkhir = null; 
+                }
+
+                StateHasChanged(); 
+            }
+        }
 
 
 
@@ -528,13 +557,66 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private bool validateInputFilter(string paramValue)
         {
-            //if (paramValue.Any(x => !char.IsLetterOrDigit(x)))
-            //    return false;
+            
 
             if (paramValue.Length < 1)
                 return false;
 
             return true;
+        }
+
+        public async Task ClosePopUP()
+        {
+            ShowPopup = false;
+            tanggalAwal = null;
+            tanggalAkhir = null;
+        }
+
+        public async Task OpenPopUpReport()
+        {
+            ShowPopup = true;
+        }
+
+            private async Task GetReportChecker()
+        {
+            if (!tanggalAwal.HasValue || !tanggalAkhir.HasValue)
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "Tanggal awal dan akhir harus dipilih.");
+                return;
+            }
+
+            isLoading = true;
+            var updateModelNoKoli = new GetDataCheckerDC
+            {
+                TanggalAwal = tanggalAwal.Value.ToString("yyyy-MM-dd"),
+                TanggalAkhir = tanggalAkhir.Value.ToString("yyyy-MM-dd")
+            };
+
+            var queryModel = new QueryModel<GetDataCheckerDC> { Data = updateModelNoKoli };
+            queryModel.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+            var result = await PiditiService.GetDatCheckerDC(queryModel, token);
+            if (result.isSuccess && result.Data != null)
+            {
+                using (var stream = new MemoryStream(result.Data))
+                {
+                  
+
+                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "ReportCheckerDC" + " ("+tanggalAwal.Value.ToString("dd-MM-yyyy") + " - " +tanggalAkhir.Value.ToString("dd-MM-yyyy")+")"+".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", stream.ToArray());
+
+
+
+
+                    ShowPopup = false;
+                    tanggalAwal = null;
+                    tanggalAkhir = null;
+                }
+            }
+            else
+            {
+                Console.WriteLine("Error: " + result.ErrorMessage);
+            }
+            isLoading = false;
         }
 
     }

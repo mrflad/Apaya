@@ -2,7 +2,8 @@
 {
     public class DataNoKoli
     {
-        public string NoKoli { get; set; }
+        public string IdStatusApproved { get; set; }
+
     }
 
 }

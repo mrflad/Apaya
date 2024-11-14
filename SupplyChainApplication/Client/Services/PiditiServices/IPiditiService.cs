@@ -90,7 +90,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
         Task<ResultModel<QueryModel<AllApprovedModelcs>>> UpdateApprovedStatusToko(string token, QueryModel<AllApprovedModelcs> data);
 
-        Task<ResultModel<List<DataNoKoli>>> GetDataNoKoli(QueryModel<DataNoKoliModel> data, string Token);
+       
 
 
 
@@ -219,6 +219,13 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
         Task<ResultModel<int?>> GetHeaderSuggestBarsakDCSummaryTotalRow(string token, QueryModel<SummaryHeaderBarangBermasalahData> data);
 
+        Task<ResultModel<List<DataNoKoli>>> GetDataIdApproved(QueryModel<DataNoKoliModel> data, string Token);
+        Task<ResultModel<List<PiditiAddItem>>> GetInitialTransportTrackingService(QueryModel<GetItemoNoAddItem> data, string Token);
+
+
+        Task<ResultModel<ReturnMessageInsertDC>> InsertAddItemBarangRusak(string token, QueryModel<InsertAddItemBarangRusakToko> File);
+
+        Task<ResultModel<byte[]>> GetDatCheckerDC(QueryModel<GetDataCheckerDC> data, string Token);
 
     }
 }

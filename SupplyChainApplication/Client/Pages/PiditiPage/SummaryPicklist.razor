@@ -31,13 +31,74 @@
         display: inline-block;
         min-width: 120px;
     }
+
+    .year-dropdown {
+        width: 120px; /* Adjust width as per your design */
+    }
+
+
+    .button-group {
+        width: 50%; /* Lebar tombol group lebih kecil */
+    }
+
+    .year-dropdown {
+        width: 30%; /* Lebar dropdown lebih kecil */
+    }
+
+    .form-select {
+        width: 100%; /* Dropdown mengisi seluruh area yang disediakan */
+        max-width: 100px; /* Maksimal lebar dropdown */
+    }
+
+    .btn {
+        padding: 5px 15px; /* Ukuran tombol lebih kecil dan proporsional */
+    }
+
+    .modal-overlay {
+        display: block;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.6);
+        z-index: 1050; /* Ensures it appears above other elements */
+    }
+
+    .modal-dialog {
+        z-index: 1060; /* Higher z-index for the modal itself */
+    }
+
+    .modal-body {
+        max-height: 400px;
+        overflow-y: auto;
+        padding: 20px;
+    }
+
+    .form-select, .btn {
+        width: auto;
+        margin-right: 8px;
+    }
+
+    .btn-close {
+        background: transparent;
+        border: none;
+        font-size: 1.2rem;
+        color: #fff;
+    }
+
+
+    .btn-close-custom {
+        filter: invert(0.5) sepia(1) saturate(5) hue-rotate(175deg);
+    }
+
 </style>
 
 <div class="reconsile-page">
     @if (isLoading)
     {
         <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
-            <PiditiApplication.Client.Shared.SplashScreen></PiditiApplication.Client.Shared.SplashScreen>
+            <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
         </div>
     }
     else
@@ -64,12 +125,47 @@
             }
         </form>
         <div class="row mt-1 mb-3">
-            <div class="col">
-                <button class="btn btn-outline-info fw-bold m-0" type="button" @onclick="@(() => { if (advanceFilter.Count() < 3) {advanceFilter.Add(new());}})"><i class="oi oi-plus"></i> Add Filter</button>
-                <button class="btn btn-outline-primary fw-bold m-0" type="button" @onclick="fundReturnAdvanceFilter"><i class="oi oi-magnifying-glass"></i> Filter</button>
-                <button class="btn btn-outline-secondary fw-bold m-0" type="button" @onclick="resetFundReturnFilter"><i class="oi oi-reload"></i> Reset</button>
+            <div class="col button-group d-flex">
+                <button class="btn btn-outline-info fw-bold m-0 me-2" type="button" @onclick="() => { if (advanceFilter.Count() < 3) { advanceFilter.Add(new()); } }">
+                    <i class="oi oi-plus"></i> Add Filter
+                </button>
+                <button class="btn btn-outline-primary fw-bold m-0 me-2" type="button" @onclick="fundReturnAdvanceFilter">
+                    <i class="oi oi-magnifying-glass"></i> Filter
+                </button>
+                <button class="btn btn-outline-secondary fw-bold m-0 me-2" type="button" @onclick="resetFundReturnFilter">
+                    <i class="oi oi-reload"></i> Reset
+                </button>
             </div>
+           @*  <div class="year-dropdown d-flex justify-content-end">
+                <!-- Tanggal Awal -->
+                <input type="date" class="form-select me-2" value="@tanggalAwal?.ToString("yyyy-MM-dd")" @oninput="HandleTanggalAwalChange" />
+
+                <!-- Tanggal Akhir dengan batasan 90 hari dari Tanggal Awal -->
+                <input type="date" class="form-select me-2" @bind="tanggalAkhir" max="@tanggalAkhirLimit?.ToString("yyyy-MM-dd")" />
+
+                <!-- Tombol Generate Report -->
+                <button class="btn btn-outline-primary fw-bold m-0" type="button" @onclick="GetReportChecker">
+                    Generate Report
+                </button>
+            </div> *@
+            <div class="year-dropdown d-flex justify-content-end">
+                <button class="btn btn-outline-primary dropdown-toggle" type="button" id="downloadDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    Download Report
+                </button>
+                <div class="dropdown-menu" aria-labelledby="downloadDropdown">
+                    <button class="dropdown-item" type="button" @onclick="OpenPopUpReport">
+                        Report Checker
+                    </button>
+                </div>
+            </div>
+
+          
+
         </div>
+
+
+       
+
         <br>
       
         <div class="table-responsive">
@@ -256,5 +352,40 @@
                 </div>
             </div>
         }
+
+
+
+        @if (ShowPopup)
+        {
+            <div class="modal-overlay" role="dialog">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 style="color:black">Generate Report Checker DC</h5>
+                            <button type="button" class="btn-close" @onclick="() => ClosePopUP()" aria-label="Close">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row mb-3">
+                                <div class="col-md-4 col-12">
+                                    <input type="date" class="form-control" value="@tanggalAwal?.ToString("yyyy-MM-dd")" @oninput="HandleTanggalAwalChange" />
+                                </div>
+                                <div class="col-md-4 col-12">
+                                    <input type="date" class="form-control" @bind="tanggalAkhir" min="@tanggalAwal?.ToString("yyyy-MM-dd")" max="@tanggalAkhirLimit?.ToString("yyyy-MM-dd")" />
+                                </div>
+                                <div class="col-md-4 col-12">
+                                    <button class="btn btn-primary w-100 fw-bold" type="button" @onclick="GetReportChecker">Generate Report</button>
+                                </div>
+                            </div>
+
+
+                            <div class="content-section">
+                                <!-- Additional content or tables here if needed -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
     }
 </div>

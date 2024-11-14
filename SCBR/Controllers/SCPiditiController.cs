@@ -21,13 +21,14 @@ namespace SCBR.Controllers
         private readonly HttpClient _http;
         PiditiBRService PiditiBRService = new PiditiBRService();
         private string PathFolder;
+        private int _Days = 0;
 
         public SCPiditiController(HttpClient http, IConfiguration config)
         {
             _http = http;
             _http.BaseAddress = new Uri(config.GetValue<string>("BaseUri:ImportPurchaseDA"));
             PathFolder = config.GetValue<string>("File:PurchaseImport:UploadImportPath");
-
+            _Days = config.GetValue<int>("tanggalreport:daysreportingtanggal");
         }
 
         [HttpPost("GetHeaderPicklist")]
@@ -48,6 +49,12 @@ namespace SCBR.Controllers
                     res.isSuccess = respBody.isSuccess;
                     res.ErrorCode = respBody.ErrorCode;
                     res.ErrorMessage = respBody.ErrorMessage;
+
+
+                    foreach (var item in respBody.Data)
+                    {
+                        item.days = _Days;
+                    }
 
                     actionResult = Ok(res);
                 }
@@ -1559,50 +1566,7 @@ namespace SCBR.Controllers
         }
 
 
-        [HttpPost("GetDataNoKoli")]
-        public async Task<IActionResult> GetDataNoKoli(QueryModel<DataNoKoliModel> data)
-        {
-            ResultModel<List<DataNoKoli>> res = new ResultModel<List<DataNoKoli>>();
-            IActionResult actionResult = null;
-
-            try
-            {
-                var result = await _http.PostAsJsonAsync<QueryModel<DataNoKoliModel>>($"api/PiditiDA/GetDataNoKoli", data);
-                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<DataNoKoli>>>();
-
-                if (respBody.isSuccess)
-                {
-                    res.Data = respBody.Data;
-
-                    res.isSuccess = respBody.isSuccess;
-                    res.ErrorCode = respBody.ErrorCode;
-                    res.ErrorMessage = respBody.ErrorMessage;
-
-                    actionResult = Ok(res);
-                }
-                else
-                {
-                    res.Data = null;
-
-                    res.isSuccess = respBody.isSuccess;
-                    res.ErrorCode = respBody.ErrorCode;
-                    res.ErrorMessage = respBody.ErrorMessage;
-
-                    actionResult = Ok(res);
-                }
-
-            }
-            catch (Exception ex)
-            {
-                res.Data = null;
-                res.isSuccess = false;
-                res.ErrorCode = "99";
-                res.ErrorMessage = ex.Message;
-
-                actionResult = BadRequest(res);
-            }
-            return actionResult;
-        }
+       
         [HttpPost("InsertHeaderAndDetailDataToko")]
         public async Task<IActionResult> InsertHeaderAndDetailDataToko(QueryModel<HeaderDetailDataTokoModelInsert> File)
         {
@@ -4368,6 +4332,237 @@ namespace SCBR.Controllers
 
                 actionResult = BadRequest(res);
             }
+            return actionResult;
+        }
+
+        [HttpPost("GetDataIdApproved")]
+        public async Task<IActionResult> GetDataIdApproved(QueryModel<DataNoKoliModel> data)
+        {
+            ResultModel<List<DataNoKoli>> res = new ResultModel<List<DataNoKoli>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<DataNoKoliModel>>($"api/PiditiDA/GetDataIdApproved", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<DataNoKoli>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("GetInitialTransportTrackingService")]
+        public async Task<IActionResult> GetInitialTransportTrackingService(QueryModel<GetItemoNoAddItem> data)
+        {
+            ResultModel<List<PiditiAddItem>> res = new ResultModel<List<PiditiAddItem>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<GetItemoNoAddItem>>($"api/PiditiDA/GetInitialTransportTrackingService", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<PiditiAddItem>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+
+        [HttpPost("InsertAddItemBarangRusak")]
+        public async Task<IActionResult> InsertAddItemBarangRusak(QueryModel<InsertAddItemBarangRusakToko> File)
+        {
+            IActionResult actionResult = null;
+            ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<InsertAddItemBarangRusakToko>>($"api/PiditiDA/InsertAddItemBarangRusak", File);
+
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<ReturnMessageInsertDC>>();
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = res.isSuccess;
+                res.ErrorCode = res.ErrorCode;
+                res.ErrorMessage = res.ErrorMessage;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+
+
+
+
+
+        [HttpPost("GetDatCheckerDC")]
+        public async Task<IActionResult> GetDatCheckerDC(QueryModel<GetDataCheckerDC> data)
+        {
+            ResultModel<byte[]> res = new ResultModel<byte[]>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<GetDataCheckerDC>>($"api/PiditiDA/GetDatCheckerDC", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<DataByCheckerDC>>>();
+
+                if (respBody.isSuccess)
+                {
+                    // Optimized data conversion and writing process
+                    byte[] DataStream = await PiditiBRService.GetDatCheckerDC(ConvertToDataTableDatCheckerDC(respBody.Data));
+                    res.Data = DataStream;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        // Convert List to DataTable
+        private DataTable ConvertToDataTableDatCheckerDC(List<DataByCheckerDC> data)
+        {
+            DataTable dataTable = new DataTable();
+            dataTable.Columns.Add("Initial", typeof(string));
+            dataTable.Columns.Add("DepartureSite", typeof(string));
+            dataTable.Columns.Add("ItemNo", typeof(string));
+            dataTable.Columns.Add("Description", typeof(string));
+            dataTable.Columns.Add("Lottable2", typeof(string));
+            dataTable.Columns.Add("TotalQty", typeof(string));
+            dataTable.Columns.Add("AuditDateTime", typeof(string));
+            dataTable.Columns.Add("AuditUsername", typeof(string));
+            dataTable.Columns.Add("StatusName", typeof(string));
+
+            foreach (var item in data)
+            {
+                dataTable.Rows.Add(item.Initial, item.DepartureSite, item.ItemNo, item.Description, item.Lottable2, item.TotalQty, item.AuditDateTime, item.AuditUsername, item.StatusName);
+            }
+
+            return dataTable;
+        }
+        [HttpGet("GetDaysReport")]
+        public async Task<IActionResult> GetDaysReport()
+        {
+            ResultModel<GetDaysReporting> res = new ResultModel<GetDaysReporting>();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<GetDaysReporting>>($"api/PiditiDA/GetDaysReport/");
+
+                if (result.isSuccess)
+                {
+
+                    res.Data = result.Data;
+                }
+                else
+                {
+                    res.Data = new GetDaysReporting();
+                }
+
+                res.isSuccess = result.isSuccess;
+                res.ErrorCode = result.ErrorCode;
+                res.ErrorMessage = result.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = new GetDaysReporting();
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
             return actionResult;
         }
     }

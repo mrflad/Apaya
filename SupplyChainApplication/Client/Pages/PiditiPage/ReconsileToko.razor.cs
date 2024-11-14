@@ -34,8 +34,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         [Parameter]
         public string NoKoli { get; set; }
 
-        
 
+        private string IdStatus;
 
         private string reason; // Untuk menyimpan edited QTY
 
@@ -98,13 +98,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             GetDataDO(Base64Decode(ToSiteId));
             GetDataDO(Base64Decode(idstatusheader));
 
-
             var updateModelGetHeaderPicklistToko = new ReconciledTokoGet
             {
-
                 Initial = Initial
-
-
             };
 
 
@@ -114,51 +110,52 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.Data = updateModelGetHeaderPicklistToko;
             acong.locationid = Convert.ToInt32(loginService.activeUser.location);
 
-
-
-
-
-
             var result = await PiditiService.GetReconciledTokoHeader(acong, token);
             if (result.isSuccess)
             {
                 ReconciledTokoHeaders = result.Data;
-            }
+                IdStatus = ReconciledTokoHeaders.First().IdStatus;
 
+            }
 
             var GetNoKoliModel = new DataNoKoliModel
             {
-
                 Initial = Initial
-
-
             };
-
 
             QueryModel<DataNoKoliModel> acongs = new QueryModel<DataNoKoliModel>();
             acongs = new QueryModel<DataNoKoliModel>();
             acongs.Data = new DataNoKoliModel();
             acongs.Data = GetNoKoliModel;
             acongs.locationid = Convert.ToInt32(loginService.activeUser.location);
-
-
-
-
-
-
-            var noKoliResult = await PiditiService.GetDataNoKoli(acongs, token);
+            var noKoliResult = await PiditiService.GetDataIdApproved(acongs, token);
 
 
 
             if (noKoliResult.isSuccess)
             {
                 DataNoKoliItems = noKoliResult.Data;
+
+                if (ReconciledTokoHeaders.Any())
+                {
+                    IdStatus = ReconciledTokoHeaders.First().IdStatus;
+
+
+
+                }
+
             }
+
+
             isLoading = false;
+
+
         }
 
 
-        
+
+
+
 
 
 
@@ -176,20 +173,20 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             await OnInitializedAsync();
         }
 
-        
-
-        public bool IsAnyItemValid()
-        {
-            return ReconciledTokoHeaders != null && ReconciledTokoHeaders.Any(item => item.IdStatusApproved == 3 || item.IdStatusApproved == 1);
-        }
 
 
+        //public bool IsAnyItemValid()
+        //{
+        //    return ReconciledTokoHeaders != null && ReconciledTokoHeaders.Any(item => item.IdStatusApproved == 3 || item.IdStatusApproved == 1);
+        //}
 
 
-        public bool IsAnyItemValidApprovedSuggest()
-        {
-            return ReconciledTokoHeaders != null && ReconciledTokoHeaders.Any(item => item.IdStatusApproved == 1);
-        }
+
+
+        //public bool IsAnyItemValidApprovedSuggest()
+        //{
+        //    return ReconciledTokoHeaders != null && ReconciledTokoHeaders.Any(item => item.IdStatusApproved == 1);
+        //}
 
         private void NextPage() => currentPage = currentPage < totalPages ? currentPage + 1 : currentPage;
         private void PrevPage() => currentPage = currentPage > 1 ? currentPage - 1 : currentPage;
@@ -227,7 +224,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
             var suggestmodel = new DataByBarangRusakTokoSuggest
             {
-                
+
                 Initial = Initial
             };
 
@@ -257,7 +254,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                         UOM = x.UOM,
                         BARANGBERMASALAH = x.BARANGBERMASALAH,
                         KeteranganBarang = x.KeteranganBarang,
-                        
+
                         Decision = (x.KeteranganBarang == "BARANG NORMAL" && x.BARANGBERMASALAH < 0) ? "Tolak" : "Terima"
                     }).ToList();
 
@@ -365,10 +362,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 IdItem = itemId,
                 NewItemName = newItemName,
                 AuditUsername = loginService.activeUser.userName.ToString()
-                
+
             };
 
-           
+
 
 
             QueryModel<EditItemName> queryData = new QueryModel<EditItemName>();
@@ -572,7 +569,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                                 else if (qty > 0)
                                     suggestResult.BARANGBERMASALAH -= qty;
 
-                          
+
                             break;
 
                         case "BARANG RUSAK":
@@ -583,11 +580,11 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                                 else if (qty > 0)
                                     suggestResult.BARANGBERMASALAH -= qty;
 
-                            
+
                             break;
 
 
-                            
+
 
 
                         case "BARANG CACAT, BEDA SERI":
@@ -602,7 +599,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                             //    suggestResult.TotalQty -= qty;
                             break;
 
-                            
+
 
                         case "BARANG RUSAK, BEDA SERI":
                             if (decision == "Tolak")
@@ -651,7 +648,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                         case "TIDAK ADA":
                             if (decision == "Terima")  // Memproses hanya jika keputusan adalah "Terima"
 
-                               
+
                                 if (qty > 0)
                                     suggestResult.BARANGBERMASALAH += qty;  // Menambah jumlah jika qty positif
 
@@ -768,7 +765,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 IsDetailSugestBarangRusakToko = false;
                 ShowPopup = false;
                 await OnInitializedAsync();
-                
+
             }
             else
             {
@@ -1051,7 +1048,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         }
 
-        
+
 
         //private async Task GetDataByWaveNumber()
         //{
