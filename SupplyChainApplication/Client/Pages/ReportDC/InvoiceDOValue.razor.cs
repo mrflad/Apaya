@@ -189,6 +189,24 @@ namespace SupplyChainApplication.Client.Pages.ReportDC
             return Convert.ToBase64String(plainTextBytes);
         }
 
+        private async Task ClearData()
+        {
+            try
+            {
+                SupplierTokoSelected = string.Empty;
+                Address = string.Empty;
+                Phone = string.Empty;
+                NoLMSupplierToko = string.Empty;
+                TransporterName = string.Empty;
+                Invoice = string.Empty;
+                StartDate = DateTime.Now;
+            }
+            catch (Exception ex)
+            {
+                await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", ex.ToString());
+            }
+        }
+
 
     }
 }
