@@ -1,0 +1,126 @@
+﻿@page "/ReportInvoiceDOValue/{Data}"
+@inject NavigationManager navigate
+@inject IReportDCServices ReportDCServices
+@inject ILoginServices loginService
+@inject IJSRuntime iJSRuntime;
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+@layout NonLayout
+
+
+<div class="report-container">
+    <table class="table-outer" border="0">
+        <thead>
+            <tr>
+                <th>
+                    <div class="header">
+                        <div class="logo-container">
+                            <img src="/img/mitra10.png" alt="logo">
+                        </div>
+                        <div class="company-info">
+                            <h2>CATUR MITRA SEJATI SENTOSA</h2>
+                            <p>
+                                Jl. Boulevard Gading Serpong, Blok Mitra 10<br>
+                                Desa Curug Sangereng, Kelapa Dua, Tangerang 15310<br>
+                                Telp: +6221-54204999 Fax: +6221-54217374
+                            </p>
+                        </div>
+                    </div>
+                  
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <div class="divider"></div>
+                    <div class="invoice-number">
+                        INVOICE : @($"{Invoice ?? string.Empty}")
+                    </div>
+                    <br />
+                    <div class="info">
+                        <div class="info-left">
+                            <div class="info-row">
+                                <span class="label">DO Date</span><span class="separator">:</span><span class="value">@DODate.ToLongDateString()</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">Departure Site</span><span class="separator">:</span><span class="value">@($"{Val.FirstOrDefault()?.DepartureSiteName ?? string.Empty}")</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">Destination Site</span><span class="separator">:</span><span class="value">@($"{Val.FirstOrDefault()?.DestinationSiteName ?? string.Empty}")</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">Address</span><span class="separator">:</span><span class="value">@($"{Address ?? string.Empty}")</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">Phone</span><span class="separator">:</span><span class="value">@($"{Phone ?? string.Empty}")</span>
+                            </div>
+                        </div>
+                        <div class="info-right">
+                            <div class="info-row">
+                                <span class="label">Transp Name</span><span class="separator">:</span><span class="value">@($"{TransporterName ?? string.Empty}")</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">Container</span><span class="separator">:</span><span class="value">@($"{Val.FirstOrDefault()?.NoContainer ?? string.Empty}")</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">DO No</span><span class="separator">:</span><span class="value">@($"{Val.FirstOrDefault()?.DeliveryOrderNo ?? string.Empty}")</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">LM No</span><span class="separator">:</span><span class="value">@($"{Val.FirstOrDefault()?.LoadManifestNo ?? string.Empty}")</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <table class="table-inner table">
+                        <thead>
+                            <tr>
+                                <th style="text-align:center">Item No</th>
+                                <th style="text-align:center">Description</th>
+                                <th style="text-align:center">Qty</th>
+                                <th style="text-align:center">UOM</th>
+                                <th style="text-align:center">Cost Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var data in Val)
+                            {
+                                <tr>
+                                    <td style="text-align:center">@data.ItemNo</td>
+                                    <td style="text-align:left">@data.Description</td>
+                                    <td style="text-align:right">@data.Qty.ToString("N2")</td>
+                                    <td style="text-align:center">@data.UOM</td>
+                                    <td style="text-align:right">@data.CostAmount.ToString("N2")</td>
+                                </tr>
+                            }
+
+                        </tbody>
+                        <tbody>
+                            <tr>
+                                <td colspan="4" style="text-align:right;">Grand Total :</td>
+                                <td style="text-align:right">@Val.Sum(x => x.CostAmount).ToString("N2")</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>         
+            </tr>
+            <tr>
+                <td>
+                    <div class="footer">
+                        <div>
+                            <p>@DateTime.Now.ToLongDateString()</p>
+                            <br /><br /><br /><br />
+                            <p>( Nama Jelas )</p>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}

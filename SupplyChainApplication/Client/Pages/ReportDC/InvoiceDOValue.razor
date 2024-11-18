@@ -1,0 +1,85 @@
+﻿@using System.Globalization;
+@using Microsoft.AspNetCore.Components.Web
+@inject ICrossDockServices CrossDockServices
+@inject IReportDCServices ReportDCService
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/InvoiceDOValue"
+
+@if (userPriv.Contains("VW"))
+{
+    <figure>
+        <blockquote class="blockquote">
+            <h3>Report Invoice DO With Value</h3>
+        </blockquote>
+        <figcaption class="blockquote-footer">
+            Distribution Center
+        </figcaption>
+    </figure>
+    <hr />
+    <br />
+
+
+    <div class="form-container mb-3">
+    <label for="exampleFormControlInput1" class="form-label">Departure Site</label>
+        <input type="email" class="form-control" id="exampleFormControlInput1" value="@SiteNameData" readonly />
+    </div>
+    <div class="form-container mb-3">
+    <label for="exampleDataList3" class="form-label">Destination Site</label>
+        <input class="form-control" @bind-value="SupplierTokoSelected" list="UserList3" placeholder="Type to search...">
+        <datalist id="UserList3">
+            @foreach (var proc in CrossDockTokoSelect)
+            {
+                <option value="@proc.VendorName">@proc.VendorName</option>
+            }
+        </datalist>
+    </div>
+    <div class="form-container mb-3">
+        <label for="exampleDataList3" class="form-label">Destination Address</label>
+        <textarea rows="4" class="form-control" @bind="Address"></textarea>
+    </div>
+    <div class="form-container mb-3">
+        <label for="exampleDataList3" class="form-label">Destination Phone</label>
+        <input type="text" class="form-control" @bind="@Phone" id="exampleFormControlInput1" />
+    </div>
+    <div class="form-container mb-3">
+        <label for="ItemNo" class="form-label">LM Date</label>
+        <input type="date" class="form-control" id="datedata" @bind="@StartDate" />
+    </div>
+    <div class="form-container mb-3">
+        <label for="exampleFormControlInput1" class="form-label">LM No</label>
+        <input type="text" class="form-control" @bind="@NoLMSupplierToko" id="exampleFormControlInput1" />
+    </div>
+    <div class="form-container mb-3">
+        <label for="exampleFormControlInput1" class="form-label">Transporter Name</label>
+        <input type="text" class="form-control" @bind="@TransporterName" id="exampleFormControlInput1" />
+    </div>
+    <div class="form-container mb-3">
+        <label for="exampleFormControlInput1" class="form-label">No Invoice</label>
+    <input type="text" class="form-control" @bind="@Invoice" id="exampleFormControlInput1" />
+        <hr />
+    </div>
+    <div class="form-container mb-3">
+    <button type="button" class="btn btn-primary mx-1" @onclick="() => CheckDtaLM()">Search</button>
+        <button type="button" class="btn btn-danger mx-1">Clear</button>
+    </div>
+    <br />
+}
+else
+{
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <h3>User Verification Process...</h3>
+        </div>
+    </div>
+}
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}

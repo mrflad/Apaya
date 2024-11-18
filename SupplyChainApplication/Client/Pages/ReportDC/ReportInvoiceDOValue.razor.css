@@ -1,0 +1,175 @@
+﻿body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    overflow-x: hidden;
+}
+
+.table-outer {
+    border-collapse: collapse;
+    border: none;
+    width:100%;
+}
+
+    .table-outer td {
+        border: none;
+    }
+
+.table-inner {
+    border-collapse: collapse;
+    border: 1px solid black; 
+
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+    .table-inner td {
+        border: 1px solid black; 
+        padding: 5px;
+    }
+
+    .table-inner th {
+        border: 1px solid black; 
+    }
+
+.report-container {
+    font-family: Arial, sans-serif;
+    width: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+    margin: 0 auto;
+    max-width: 1000px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.divider {
+    border-bottom: 1px solid black;
+    margin: 0px;
+    padding:0px;
+}
+
+.logo-container img {
+    max-width: 250px;
+    margin-bottom: 50px;
+}
+
+.company-info {
+    text-align: right;
+    flex: 2;
+}
+
+.invoice-number {
+    text-align: center;
+    margin-top: 20px;
+    font-weight: bold;
+    font-size: 1.2em;
+}
+
+
+.info {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-top: 20px;
+}
+
+.info-left {
+    width: 60%;
+    text-align: left;
+}
+
+.info-right {
+    width: 40%;
+    text-align: left;
+}
+
+.info-row {
+    display: flex;
+    justify-content: flex-start;
+    margin: 5px 0;
+}
+
+.label {
+    width: 30%;
+    font-weight: bold;
+}
+
+.separator {
+    width: 2%;
+    text-align: center;
+}
+
+.value {
+    width: 58%;
+}
+
+.content {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    table-layout: fixed;
+}
+
+.note {
+    margin-top: 20px;
+    font-style: italic;
+    text-align: center;
+    color: #555;
+}
+
+.footer {
+    margin-top: 40px;
+    display: flex;
+    justify-content: space-between;
+}
+
+    .footer div {
+        text-align: center;
+        width: 45%;
+    }
+
+    .footer p {
+        margin: 0;
+    }
+
+@media print {
+
+    body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        overflow-x: hidden;
+    }
+
+    .header img {
+        max-width: 185px;
+    }
+
+    .report-container {
+        padding: 0;
+        margin: 0 auto;
+        max-width: 100%;
+        page-break-inside: avoid;
+    }
+    .footer {
+        flex-direction: row;
+        justify-content: space-between;
+    }
+
+        .footer div {
+            width: 45%;
+        }
+
+        .footer p {
+            margin: 0;
+        }
+
+}
+
+

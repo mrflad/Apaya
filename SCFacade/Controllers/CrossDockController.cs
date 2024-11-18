@@ -1420,7 +1420,7 @@ namespace SCFacade.Controllers
                                     dd.ItemNo = worksheet.Cell("Q" + tmpVal).Value.ToString();
                                     dd.Description = worksheet.Cell("R" + tmpVal).Value.ToString();
                                     dd.Qty = Convert.ToDecimal(worksheet.Cell("T" + tmpVal).Value.ToString());
-                                    dd.CostAmount = Convert.ToDecimal(worksheet.Cell("V" + tmpVal).Value.ToString());
+                                    dd.CostAmount = worksheet.Cell("V" + tmpVal).GetValue<decimal?>() ?? 0;
 
                                     daataVal.Add(dd);
                                 }
