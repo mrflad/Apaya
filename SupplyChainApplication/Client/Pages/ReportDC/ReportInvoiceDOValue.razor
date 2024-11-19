@@ -34,7 +34,7 @@
                 <td>
                     <div class="divider"></div>
                     <div class="invoice-number">
-                        INVOICE : @($"{Invoice ?? string.Empty}")
+                        INVOICE : @($"{Val.FirstOrDefault()?.LoadManifestNo ?? string.Empty}")/@DODate.ToString("MM")/@DODate.ToString("yyyy")
                     </div>
                     <br />
                     <div class="info">
@@ -107,9 +107,9 @@
                 <td>
                     <div class="footer">
                         <div>
-                            <p>@DateTime.Now.ToLongDateString()</p>
+                            <p>@DODate.ToLongDateString()</p>
                             <br /><br /><br /><br />
-                            <p>( Nama Jelas )</p>
+                            <p>( @($"{@loginService.activeUser?.userName.Replace("@mitra10.com", "") ?? string.Empty}") )</p>
                         </div>
                     </div>
                 </td>

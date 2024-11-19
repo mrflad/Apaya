@@ -25,7 +25,6 @@ namespace SupplyChainApplication.Client.Pages.ReportDC
         string Address = string.Empty;
         string Phone = string.Empty;
         string TransporterName = string.Empty;
-        string Invoice = string.Empty;
 
         private IJSObjectReference _jsModule;
 
@@ -87,7 +86,6 @@ namespace SupplyChainApplication.Client.Pages.ReportDC
                 Address = val[5].ToString();
                 Phone = val[6].ToString();
                 TransporterName = val[7].ToString();
-                Invoice = val[8].ToString();
             }
             catch (Exception ex)
             {

@@ -160,8 +160,8 @@ namespace SupplyChainApplication.Client.Pages.ReportDC
                 {
                     if (datavalTo != null)
                     {
-                        string Data = IdSiteData.ToString() + "|" + datavalTo.IdVendor + "|" + NoLMSupplierToko + "|" + StartDate.AddDays(-1).ToString("yyyy-MM-dd") + "|" + StartDate.ToString("yyyy-MM-dd") +
-                             "|" + Address + "|" + Phone + "|" + TransporterName + "|" + Invoice;
+                        string Data = IdSiteData.ToString() + "|" + datavalTo.IdVendor + "|" + NoLMSupplierToko + "|" + StartDate.AddDays(-60).ToString("yyyy-MM-dd") + "|" + StartDate.ToString("yyyy-MM-dd") +
+                             "|" + Address + "|" + Phone + "|" + TransporterName;
                         await ReportInvoice(Base64Encode(Data));
                     }
                     else
