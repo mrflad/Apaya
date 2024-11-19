@@ -441,23 +441,28 @@ namespace SCFacade.Services
             return token;
         }
 
-        public static bool CheckTransferRequestStatusDetail(DataTable dataTable, List<string> noBAs)
+        public static bool CheckTransferRequestStatusDetail(List<string> externalDocumentNos, List<string> noBAs)
         {
-            // Iterasi melalui setiap baris di dataTable
-            foreach (DataRow row in dataTable.Rows)
+            // Iterasi melalui setiap elemen di externalDocumentNos
+            foreach (var externalDocumentNo in externalDocumentNos)
             {
-                
-                string externalDocumentNo = row["External_Document_No"].ToString().Trim();
-
-                
-                if (noBAs.Contains(externalDocumentNo))
+                // Iterasi melalui setiap elemen di noBAs
+                foreach (var noBA in noBAs)
                 {
-                    return true; 
+                    // Cek apakah externalDocumentNo cocok dengan noBA
+                    if (externalDocumentNo == noBA)
+                    {
+                        return true; // Jika ditemukan kecocokan, langsung return true
+                    }
                 }
             }
 
-            return false; 
+            // Jika semua elemen sudah dicek dan tidak ada kecocokan, kembalikan false
+            return false;
         }
+
+
+
 
 
 

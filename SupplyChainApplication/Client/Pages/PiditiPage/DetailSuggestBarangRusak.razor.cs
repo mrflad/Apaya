@@ -518,7 +518,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                             FromSideId = Convert.ToInt32(loginService.activeUser.location),
                             ToSideID = TrackingUser.FirstOrDefault()?.sourceofSupplied,
                             NoBA = string.Join(",", noBAsToCheck),
-                            Category = "01",
+                            Category = "Category:isNull=True",
                             Date = TrackingUser.FirstOrDefault()?.AuditDateTime.ToString("yyyy-MM-dd")
 
                         };
