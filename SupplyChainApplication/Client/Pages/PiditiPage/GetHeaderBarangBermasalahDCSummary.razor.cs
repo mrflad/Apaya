@@ -7,6 +7,7 @@ using SupplyChainApplication.Client.Services.PiditiServices;
 using Microsoft.JSInterop;
 using SupplyChainApplication.Shared.DbModel;
 using SupplyChainApplication.Client.Services.CrossDock;
+using DocumentFormat.OpenXml.Wordprocessing;
 
 namespace SupplyChainApplication.Client.Pages.PiditiPage
 {
@@ -53,7 +54,15 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private int fundReturnPageActive = 0;
         private List<fundReturnFilterValue> advanceFilter = new();
         IJSObjectReference _jsModule;
+        public string NomorBa { get; set; }
 
+        public bool ShowPopUpGenerateReport { get; set; }
+
+        private DateTime? tanggalAwal;
+        private DateTime? tanggalAkhir;
+        private DateTime? tanggalAkhirLimit;
+
+        private bool isCheckboxChecked = false;
         private class fundReturnFilterValue
         {
             public string type { get; set; } = string.Empty;
@@ -273,7 +282,70 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         }
 
 
-     
+        private void HandleTanggalAwalChange(ChangeEventArgs e)
+        {
+            if (DateTime.TryParse(e.Value?.ToString(), out DateTime selectedTanggalAwal))
+            {
+                tanggalAwal = selectedTanggalAwal;
 
+
+                tanggalAkhirLimit = selectedTanggalAwal.AddDays(FileResult.First()?.days ?? 1);
+
+
+                if (tanggalAkhir.HasValue && (tanggalAkhir < tanggalAwal || tanggalAkhir > tanggalAkhirLimit))
+                {
+                    tanggalAkhir = null;
+                }
+
+                StateHasChanged();
+            }
+        }
+
+        public async Task OpenPopUpReport()
+        {
+            ShowPopUpGenerateReport = true;
+        }
+
+        public async Task ClosePopUP()
+        {
+            ShowPopUpGenerateReport = false;
+            tanggalAwal = null;
+            tanggalAkhir = null;
+        }
+
+
+        public async Task ProcessData()
+        {
+            var updateModel = new BAReportParamDC
+            {
+                FromSide = loginService.activeUser?.location ?? string.Empty,
+                
+                Initial = NomorBa ?? string.Empty,
+                StartDate = tanggalAwal.Value.ToString("yyyy-MM-dd"),
+                EndDate = tanggalAkhir.Value.ToString("yyyy-MM-dd")
+            };
+
+            QueryModel<BAReportParamDC> acong = new QueryModel<BAReportParamDC>();
+            acong = new QueryModel<BAReportParamDC>();
+            acong.Data = new BAReportParamDC();
+            acong.Data = updateModel;
+            acong.userEmail = loginService.activeUser.userName.ToString();
+            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+            var queryModel = acong;
+            var result = await PiditiService.GetBarangRusakReportDC(token, queryModel);
+
+            if (result.isSuccess && result.Data != null)
+            {
+                using (var stream = new MemoryStream(result.Data))
+                {
+                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "Barang Bermasalah " + "(" + tanggalAwal.Value.ToString("yyyy-MM-dd") + " - " + tanggalAkhir.Value.ToString("yyyy-MM-dd") + ")" + ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", stream.ToArray());
+                    ShowPopUpGenerateReport = false;
+                    tanggalAwal = null;
+                    tanggalAkhir = null;
+                }
+            }
+            else Console.WriteLine("Error: " + result.ErrorMessage);
+        }
     }
 }

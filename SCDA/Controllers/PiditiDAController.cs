@@ -3798,7 +3798,9 @@ public class PiditiDAController : Controller
                     tmp.Initial = dt["Initial"].ToString();
                     tmp.WaveNumber = dt["WaveNumber"].ToString();
                     tmp.NomorBA = dt["NomorBA"].ToString();
+                    tmp.NomorBASystem = dt["NoBA"].ToString();
                     tmp.ShipmentId = dt["ShipmentId"].ToString();
+                    tmp.OriginalTRNo = dt["OriginalTRNo"].ToString();
                     tmp.ItemNo = dt["ItemNo"].ToString();
                     tmp.Description = dt["Description"].ToString();
                     tmp.Lottable2 = string.IsNullOrEmpty(dt["Lottable2"].ToString()) ? string.Empty : dt["Lottable2"].ToString();
@@ -5020,4 +5022,123 @@ public class PiditiDAController : Controller
         return actionResult;
     }
 
+    [HttpPost("CheckItemPicklist")]
+    public async Task<IActionResult> CheckItemPicklist(QueryModel<CheckHeaderDetailDataDCModel> data)
+    {
+        DataTable dataTable = new DataTable();
+        ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
+        ReturnMessageInsertDC dataResult = new ReturnMessageInsertDC();
+        IActionResult actionResult = null;
+
+        try
+        {
+            dataTable = PiditiDAService.CheckItemPicklist(data.Data.HeaderCheck, data.Data.DetailsCheck, _conString,  data.locationid);
+
+            if (dataTable.Rows.Count > 0)
+            {
+                foreach (DataRow detailRow in dataTable.Rows)
+                {
+                    dataResult.message = detailRow["MESSAGE"].ToString();
+
+                }
+
+                res.Data = dataResult;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
+            }
+        }
+        catch (SqlException ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "01";
+            res.ErrorMessage = "Error validasi TotalQty: " + ex.Message;
+            actionResult = BadRequest(res);
+        }
+        catch (Exception ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+            actionResult = BadRequest(res);
+        }
+
+        return actionResult;
+    }
+
+    [HttpPost("GetBarangRusakReportDC")]
+    public async Task<IActionResult> GetBarangRusakReportDC(QueryModel<BAReportParamDC> data)
+    {
+        ResultModel<List<BAReport>> res = new ResultModel<List<BAReport>>();
+        DataTable HeaderData = new DataTable();
+        IActionResult actionResult = null;
+        List<BAReport> Data = new List<BAReport>();
+
+        try
+        {
+            HeaderData = PiditiDAService.GetBarangRusakReportDC(_conString, data.Data.FromSide, data.Data.Initial, data.Data.StartDate, data.Data.EndDate);
+            if (HeaderData.Rows.Count > 0)
+            {
+                foreach (DataRow dt in HeaderData.Rows)
+                {
+                    BAReport tmp = new BAReport();
+                    tmp.Initial = dt["Initial"].ToString();
+                    tmp.WaveNumber = dt["WaveNumber"].ToString();
+                    tmp.NomorBA = dt["NomorBA"].ToString();
+                    tmp.NomorBASystem = dt["NoBA"].ToString();
+                    tmp.ShipmentId = dt["ShipmentId"].ToString();
+                    tmp.OriginalTRNo = dt["OriginalTRNo"].ToString();
+                    tmp.ItemNo = dt["ItemNo"].ToString();
+                    tmp.Description = dt["Description"].ToString();
+                    tmp.Lottable2 = string.IsNullOrEmpty(dt["Lottable2"].ToString()) ? string.Empty : dt["Lottable2"].ToString();
+                    tmp.TotalQty = Convert.ToInt32(dt["TotalQty"]);
+                    tmp.UOM = dt["UOM"].ToString();
+                    tmp.KeteranganBarang = dt["KeteranganBarang"].ToString();
+                    tmp.StatusBarang = dt["StatusBarang"].ToString();
+                    tmp.AuditDateTime = dt["AuditDateTime"].ToString();
+
+                    if (tmp.TotalQty < 0 && tmp.KeteranganBarang != "BARANG RUSAK, BEDA SERI" && tmp.KeteranganBarang != "BARANG CACAT, BEDA SERI")
+                    {
+                        tmp.KeteranganBarang = "BARANG KURANG";
+                    }
+                    else if (tmp.TotalQty > 0 && tmp.KeteranganBarang != "BARANG RUSAK, BEDA SERI" && tmp.KeteranganBarang != "BARANG CACAT, BEDA SERI")
+                    {
+                        tmp.KeteranganBarang = "BARANG LEBIH";
+                    }
+
+                    Data.Add(tmp);
+                }
+
+                res.Data = Data;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
+            }
+            else
+            {
+                res.Data = null;
+                res.isSuccess = true;
+                res.ErrorCode = "01";
+                res.ErrorMessage = "Fetch Empty";
+
+                actionResult = Ok(res);
+            }
+        }
+        catch (Exception ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+
+            actionResult = BadRequest(res);
+        }
+        return actionResult;
+    }
 }

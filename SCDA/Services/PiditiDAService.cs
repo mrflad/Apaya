@@ -3814,9 +3814,110 @@ namespace SCDA.Services
             return Data;
         }
 
+
+
+        internal DataTable CheckItemPicklist(CekDataDCChecker HeaderCheck, List<DetailDataDC> DetailsCheck, string _conString, int Locationid)
+        {
+            lock (_lockObject)
+            {
+                DataTable data = new DataTable();
+                using (SqlConnection con = new SqlConnection(_conString))
+                {
+                    con.Open();
+                    SqlCommand command = new SqlCommand();
+                    try
+                    {
+                        command.Connection = con;
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.CommandText = "[Piditi].[CekDataClop]";
+                        command.CommandTimeout = 1000;
+
+                        command.Parameters.Clear();
+                        command.Parameters.Add(new SqlParameter("@DepartureSite", SqlDbType.Int) { Value = Locationid });
+                        command.Parameters.Add(new SqlParameter("@Initial", SqlDbType.NVarChar) { Value = HeaderCheck.Initial });
+                       
+                     
+                       
+
+                        DataTable dtDetails = new DataTable();
+                        dtDetails.Columns.Add("ItemNo", typeof(string));
+                        dtDetails.Columns.Add("Description", typeof(string));
+                        dtDetails.Columns.Add("Lottable2", typeof(string));
+                        dtDetails.Columns.Add("TotalQty", typeof(decimal));
+
+                        foreach (var detail in DetailsCheck)
+                        {
+                            dtDetails.Rows.Add(detail.ItemNo, detail.Description, detail.Lottable2, detail.TotalQty);
+                        }
+
+                        SqlParameter paramDetails = new SqlParameter("@DataDetailDataDC", SqlDbType.Structured)
+                        {
+                            TypeName = "[Piditi].DetailDataDC",
+                            Value = dtDetails
+                        };
+                        command.Parameters.Add(paramDetails);
+
+                        SqlDataAdapter da = new SqlDataAdapter();
+                        da.SelectCommand = command;
+                        da.Fill(data);
+                    }
+                    catch (SqlException ex)
+                    {
+                        throw ex;
+                    }
+                    finally
+                    {
+                        con.Close();
+                    }
+                }
+                return data;
+            }
+        }
+        internal DataTable GetBarangRusakReportDC(string _conString, string FromSide, string initials, string StartDate, string EndDate)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetHeaderSuggestBarsakTokoReportDC]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+
+                    command.Parameters.AddWithValue("@FromSide", FromSide);
+                 
+                    command.Parameters.AddWithValue("@Initial", initials);
+                    command.Parameters.AddWithValue("@StartDate", StartDate);
+                    command.Parameters.AddWithValue("@EndDate", EndDate);
+
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
     }
 
 
-   
+
 
 }

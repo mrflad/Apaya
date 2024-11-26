@@ -5,7 +5,9 @@
         public string Initial { get; set; }
         public string WaveNumber { get; set; }
         public string NomorBA { get; set; }
+        public string NomorBASystem { get; set; }
         public string ShipmentId { get; set; }
+        public string OriginalTRNo { get; set; }
         public string ItemNo { get; set; }
         public string Description { get; set; }
         public string Lottable2 { get; set; }
