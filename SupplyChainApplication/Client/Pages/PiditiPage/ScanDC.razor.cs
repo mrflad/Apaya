@@ -278,7 +278,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private async Task PrepareAndSubmitData()
         {
-            
+            DataItemErr.Clear();
+
             foreach (var item in itemDetails)
             {
                
@@ -323,7 +324,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acongcheck = new QueryModel<CheckHeaderDetailDataDCModel>();
             acongcheck.Data = new CheckHeaderDetailDataDCModel();
             acongcheck.Data = datacheck;
-           
+
             acongcheck.locationid = Convert.ToInt32(loginService.activeUser.location);
 
 
@@ -333,7 +334,28 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             var result = await PiditiService.CheckItemPicklist(token, queryModelcheck);
 
             string msg = result.Data.message.ToString();
+            string[] valuedata = msg.Split(";");
 
+            foreach (var value in valuedata)
+            {
+                if (value.Length >= 9)
+                {
+                    string itemNo = value.Replace(" ", "");
+                    itemNo = itemNo.Substring(0, 10);
+
+
+
+                    if (itemDetails.Where(data => data.ItemNo == itemNo).Any() == true)
+                    {
+                        if (DataItemErr.Where(val => val == itemNo).Any() == false)
+                        {
+                            DataItemErr.Add(itemNo);
+                        }
+
+                    }
+
+                }
+            }
 
             if (msg == "TRUE")
             {
@@ -367,14 +389,14 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
                 // Kirim data
                 await SubmitData(data);
-                StateHasChanged();
-            }
+            StateHasChanged();
+        }
             else
             {
-                await JSRuntime.InvokeVoidAsync("alert", msg + " Gagal, Tedapat Item Yang Tidak Ada di picklist ");
-            }
-          
-        }
+                await JSRuntime.InvokeVoidAsync("alert", " Gagal, Tedapat Item Yang Tidak Ada di picklist " + msg);
+    }
+
+}
 
 
 

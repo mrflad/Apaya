@@ -5038,7 +5038,7 @@ public class PiditiDAController : Controller
             {
                 foreach (DataRow detailRow in dataTable.Rows)
                 {
-                    dataResult.message = detailRow["MESSAGE"].ToString();
+                    dataResult.message = detailRow["Message"].ToString();
 
                 }
 
