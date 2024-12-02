@@ -3600,7 +3600,9 @@ namespace SCBR.Controllers
             dataTable.Columns.Add("Initial", typeof(string));
             dataTable.Columns.Add("WaveNumber", typeof(string));
             dataTable.Columns.Add("NomorBA", typeof(string));
+            dataTable.Columns.Add("NoBA", typeof(string));
             dataTable.Columns.Add("ShipmentId", typeof(string));
+            dataTable.Columns.Add("OriginalTRNo", typeof(string));
             dataTable.Columns.Add("ItemNo", typeof(string));
             dataTable.Columns.Add("Description", typeof(string));
             dataTable.Columns.Add("Lottable2", typeof(string));
@@ -3617,7 +3619,9 @@ namespace SCBR.Controllers
                 item.Initial,
                 item.WaveNumber,
                 item.NomorBA,
+                item.NomorBASystem,
                 item.ShipmentId,
+                item.OriginalTRNo,
                 item.ItemNo,
                 item.Description,
                 item.Lottable2,
@@ -3887,6 +3891,13 @@ namespace SCBR.Controllers
                     res.isSuccess = respBody.isSuccess;
                     res.ErrorCode = respBody.ErrorCode;
                     res.ErrorMessage = respBody.ErrorMessage;
+
+                    foreach (var item in respBody.Data)
+                    {
+                        item.days = _Days;
+                    }
+
+
 
                     actionResult = Ok(res);
                 }
@@ -4565,6 +4576,126 @@ namespace SCBR.Controllers
 
             return actionResult;
         }
+
+
+
+        [HttpPost("CheckItemPicklist")]
+        public async Task<IActionResult> CheckItemPicklist(QueryModel<CheckHeaderDetailDataDCModel> File)
+        {
+            IActionResult actionResult = null;
+            ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<CheckHeaderDetailDataDCModel>>($"api/PiditiDA/CheckItemPicklist", File);
+
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<ReturnMessageInsertDC>>();
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = res.isSuccess;
+                res.ErrorCode = res.ErrorCode;
+                res.ErrorMessage = res.ErrorMessage;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+        [HttpPost("GetBarangRusakReportDC")]
+        public async Task<IActionResult> GetBarangRusakReportDC(QueryModel<BAReportParamDC> data)
+        {
+            ResultModel<byte[]> res = new ResultModel<byte[]>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<BAReportParamDC>>($"api/PiditiDA/GetBarangRusakReportDC", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<BAReport>>>();
+
+                if (respBody.isSuccess)
+                {
+                    byte[] DataStream = await PiditiBRService.ExportBeritaAcara(ConvertToDataTableExportBeritaAcaraDC(respBody.Data));
+                    res.Data = DataStream;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        private DataTable ConvertToDataTableExportBeritaAcaraDC(List<BAReport> data)
+        {
+            DataTable dataTable = new DataTable();
+
+            dataTable.Columns.Add("Initial", typeof(string));
+            dataTable.Columns.Add("WaveNumber", typeof(string));
+            dataTable.Columns.Add("NomorBA", typeof(string));
+            dataTable.Columns.Add("NoBA", typeof(string));
+            dataTable.Columns.Add("ShipmentId", typeof(string));
+            dataTable.Columns.Add("OriginalTRNo", typeof(string));
+            dataTable.Columns.Add("ItemNo", typeof(string));
+            dataTable.Columns.Add("Description", typeof(string));
+            dataTable.Columns.Add("Lottable2", typeof(string));
+            dataTable.Columns.Add("TotalQty", typeof(int));
+            dataTable.Columns.Add("UOM", typeof(string));
+            dataTable.Columns.Add("KeteranganBarang", typeof(string));
+            dataTable.Columns.Add("StatusBarang", typeof(string));
+            dataTable.Columns.Add("AuditDateTime", typeof(string));
+
+            // Mengisi data ke DataTable
+            foreach (var item in data)
+            {
+                dataTable.Rows.Add(
+                item.Initial,
+                item.WaveNumber,
+                item.NomorBA,
+                item.NomorBASystem,
+                item.ShipmentId,
+                item.OriginalTRNo,
+                item.ItemNo,
+                item.Description,
+                item.Lottable2,
+                item.TotalQty,
+                item.UOM,
+                item.KeteranganBarang,
+                item.StatusBarang,
+                item.AuditDateTime);
+            }
+
+            return dataTable;
+        }
+
     }
 }
 

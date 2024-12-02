@@ -16,7 +16,7 @@
         public DateTime AuditDateTime { get; set; }
         public string AuditActivity { get; set; }
         public string Initial { get; set; }
+        public int days { get; set; }
 
-        
     }
 }

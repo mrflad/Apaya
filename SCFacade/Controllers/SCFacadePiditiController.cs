@@ -5010,6 +5010,92 @@ namespace SCFacade.Controllers
             }
             return actionResult;
         }
+        [HttpPost("CheckItemPicklist")]
+        public async Task<IActionResult> CheckItemPicklist([FromHeader(Name = "Authorization")] string token, QueryModel<CheckHeaderDetailDataDCModel> File)
+        {
+            IActionResult actionResult = null;
+            ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
 
+            try
+            {
+                var re = await _http.PostAsJsonAsync<QueryModel<CheckHeaderDetailDataDCModel>>("api/PiditiBR/CheckItemPicklist", File);
+                var result = await re.Content.ReadFromJsonAsync<ResultModel<ReturnMessageInsertDC>>();
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+            }
+
+
+            return actionResult;
+        }
+
+        [HttpPost("GetBarangRusakReportDC")]
+        public async Task<IActionResult> GetBarangRusakReportDC([FromHeader(Name = "Authorization")] string token, QueryModel<BAReportParamDC> data)
+        {
+            ResultModel<byte[]> res = new ResultModel<byte[]>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<BAReportParamDC>>($"api/PiditiBR/GetBarangRusakReportDC", data);
+
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<byte[]>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
     }
 }

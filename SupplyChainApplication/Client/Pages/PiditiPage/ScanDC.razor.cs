@@ -20,6 +20,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private string errorMessage;
         private Dictionary<string, int> itemQty = new Dictionary<string, int>();
         private Dictionary<string, string> itemLottable2 = new Dictionary<string, string>();
+
         List<string> DataItemErr = new List<string>();
         private string noKolis;
         private List<TempLotable> DataLottable = new List<TempLotable>();
@@ -277,7 +278,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private async Task PrepareAndSubmitData()
         {
-            
+            DataItemErr.Clear();
+
             foreach (var item in itemDetails)
             {
                
@@ -289,14 +291,14 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 }
             }
 
-            // Kode untuk membuat dan mengirim data...
-            var header = new HeaderDataDC
+
+
+            var headerCekData = new CekDataDCChecker
             {
-                Initial = Initial,
-                NoKoli = noKolis,
+                Initial = Initial
             };
 
-            List<DetailDataDC> details = new List<DetailDataDC>();
+            List<DetailDataDC> detailscheck = new List<DetailDataDC>();
 
             foreach (var dataval in itemDetails)
             {
@@ -308,19 +310,93 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     TotalQty = Convert.ToDecimal(dataval.Qty)
                 };
 
-                details.Add(valitem);
+                detailscheck.Add(valitem);
             }
 
-            var data = new HeaderDetailDataDCModel
+            var datacheck = new CheckHeaderDetailDataDCModel
             {
-                Header = header,
-                Details = details
+                HeaderCheck = headerCekData,
+                DetailsCheck = detailscheck
             };
 
-            // Kirim data
-            await SubmitData(data);
+
+            QueryModel<CheckHeaderDetailDataDCModel> acongcheck = new QueryModel<CheckHeaderDetailDataDCModel>();
+            acongcheck = new QueryModel<CheckHeaderDetailDataDCModel>();
+            acongcheck.Data = new CheckHeaderDetailDataDCModel();
+            acongcheck.Data = datacheck;
+
+            acongcheck.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+
+
+
+            var queryModelcheck = acongcheck;
+            var result = await PiditiService.CheckItemPicklist(token, queryModelcheck);
+
+            string msg = result.Data.message.ToString();
+            string[] valuedata = msg.Split(";");
+
+            foreach (var value in valuedata)
+            {
+                if (value.Length >= 9)
+                {
+                    string itemNo = value.Replace(" ", "");
+                    itemNo = itemNo.Substring(0, 10);
+
+
+
+                    if (itemDetails.Where(data => data.ItemNo == itemNo).Any() == true)
+                    {
+                        if (DataItemErr.Where(val => val == itemNo).Any() == false)
+                        {
+                            DataItemErr.Add(itemNo);
+                        }
+
+                    }
+
+                }
+            }
+
+            if (msg == "TRUE")
+            {
+
+                var header = new HeaderDataDC
+                {
+                    Initial = Initial,
+                    NoKoli = noKolis,
+                };
+
+                List<DetailDataDC> details = new List<DetailDataDC>();
+
+                foreach (var dataval in itemDetails)
+                {
+                    DetailDataDC valitem = new DetailDataDC
+                    {
+                        ItemNo = dataval.ItemNo,
+                        Description = dataval.ItemName,
+                        Lottable2 = dataval.Lottable2,
+                        TotalQty = Convert.ToDecimal(dataval.Qty)
+                    };
+
+                    details.Add(valitem);
+                }
+
+                var data = new HeaderDetailDataDCModel
+                {
+                    Header = header,
+                    Details = details
+                };
+
+                // Kirim data
+                await SubmitData(data);
             StateHasChanged();
         }
+            else
+            {
+                await JSRuntime.InvokeVoidAsync("alert", " Gagal, Tedapat Item Yang Tidak Ada di picklist " + msg);
+    }
+
+}
 
 
 

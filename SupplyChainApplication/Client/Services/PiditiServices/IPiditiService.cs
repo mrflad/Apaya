@@ -227,5 +227,9 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
         Task<ResultModel<byte[]>> GetDatCheckerDC(QueryModel<GetDataCheckerDC> data, string Token);
 
+
+        Task<ResultModel<ReturnMessageInsertDC>> CheckItemPicklist(string token, QueryModel<CheckHeaderDetailDataDCModel> File);
+        Task<ResultModel<byte[]>> GetBarangRusakReportDC(string Token, QueryModel<BAReportParamDC> data);
+
     }
 }

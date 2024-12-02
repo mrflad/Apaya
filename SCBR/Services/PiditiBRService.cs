@@ -1184,16 +1184,18 @@ namespace SCBR.Services
                     worksheet.Cell(row, 1).Value = "Initial";
                     worksheet.Cell(row, 2).Value = "Wave Number";
                     worksheet.Cell(row, 3).Value = "Nomor Berita Acara";
-                    worksheet.Cell(row, 4).Value = "Shipment ID";
-                    worksheet.Cell(row, 5).Value = "Item No";
-                    worksheet.Cell(row, 6).Value = "Description";
+                    worksheet.Cell(row, 4).Value = "Nomor Berita Acara Sistem";
+                    worksheet.Cell(row, 5).Value = "Shipment ID";
+                    worksheet.Cell(row, 6).Value = "Transfer Request Terbentuk";
+                    worksheet.Cell(row, 7).Value = "Item No";
+                    worksheet.Cell(row, 8).Value = "Description";
                     //worksheet.Cell(row, 7).Value = "Adjusted QtyPicklist";
-                    worksheet.Cell(row, 7).Value = "Seri";
-                    worksheet.Cell(row, 8).Value = "Total Qty";
-                    worksheet.Cell(row, 9).Value = "UOM";
-                    worksheet.Cell(row, 10).Value = "Keterangan Barang";
-                    worksheet.Cell(row, 11).Value = "Status Barang";
-                    worksheet.Cell(row, 12).Value = "Tanggal";
+                    worksheet.Cell(row, 9).Value = "Seri";
+                    worksheet.Cell(row, 10).Value = "Total Qty";
+                    worksheet.Cell(row, 11).Value = "UOM";
+                    worksheet.Cell(row, 12).Value = "Keterangan Barang";
+                    worksheet.Cell(row, 13).Value = "Status Barang";
+                    worksheet.Cell(row, 14).Value = "Tanggal";
                     
 
 
@@ -1205,15 +1207,17 @@ namespace SCBR.Services
                         worksheet.Cell(row, 1).Value = item["Initial"].ToString();
                         worksheet.Cell(row, 2).Value = item["WaveNumber"].ToString();
                         worksheet.Cell(row, 3).Value = item["NomorBA"].ToString();
-                        worksheet.Cell(row, 4).Value = item["ShipmentId"].ToString();
-                        worksheet.Cell(row, 5).Value = item["ItemNo"].ToString();
-                        worksheet.Cell(row, 6).Value = item["Description"].ToString();
-                        worksheet.Cell(row, 7).Value = item["Lottable2"].ToString();
-                        worksheet.Cell(row, 8).Value = Convert.ToInt32(item["TotalQty"]);
-                        worksheet.Cell(row, 9).Value = item["UOM"].ToString();
-                        worksheet.Cell(row, 10).Value = item["KeteranganBarang"].ToString();
-                        worksheet.Cell(row, 11).Value = item["StatusBarang"].ToString();
-                        worksheet.Cell(row, 12).Value = item["AuditDateTime"].ToString();
+                        worksheet.Cell(row, 4).Value = item["NoBA"].ToString();
+                        worksheet.Cell(row, 5).Value = item["ShipmentId"].ToString();
+                        worksheet.Cell(row, 6).Value = item["OriginalTRNo"].ToString();
+                        worksheet.Cell(row, 7).Value = item["ItemNo"].ToString();
+                        worksheet.Cell(row, 8).Value = item["Description"].ToString();
+                        worksheet.Cell(row, 9).Value = item["Lottable2"].ToString();
+                        worksheet.Cell(row, 10).Value = Convert.ToInt32(item["TotalQty"]);
+                        worksheet.Cell(row, 11).Value = item["UOM"].ToString();
+                        worksheet.Cell(row, 12).Value = item["KeteranganBarang"].ToString();
+                        worksheet.Cell(row, 13).Value = item["StatusBarang"].ToString();
+                        worksheet.Cell(row, 14).Value = item["AuditDateTime"].ToString();
                        
                     }
 
