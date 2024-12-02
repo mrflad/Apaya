@@ -348,6 +348,8 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
             ResultHeader = new ImportPIHeaderV2();
             TmpDetail.Clear();
             TmpdataHeader.Clear();
+            listPOHeader.Clear();
+            listPODetail.Clear();
             alertMessage = null;
             inputFileId = Guid.NewGuid();
             isLoading = false;

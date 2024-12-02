@@ -58,6 +58,9 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
         List<ImportMasterDestinationV2> MasterTOP = new List<ImportMasterDestinationV2>();
         List<ImportMasterDestinationV2> MasterEBSCIC = new List<ImportMasterDestinationV2>();
 
+
+        List<ImportPIOtherCostV2> ImportPICostTemp = new List<ImportPIOtherCostV2>();
+
         private bool isModalVisible = false;
         private bool isConfirmButtonClicked = false;
         private bool userChoice;
@@ -74,6 +77,9 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
         private List<string> userPriv = new();
         private int selectedId = 1;
         string Remark = string.Empty;
+
+
+        decimal TotalInvoicePI = 0;
 
 
         private bool isConfirmCost = false;
@@ -96,18 +102,164 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
         string HSCode = string.Empty;
         string ItemMasterBrand = string.Empty;
         string Size = string.Empty;
+
+
         decimal Qty = 0;
+        private string FormattedQty
+        {
+            get => Qty.ToString("#,##0.00");
+            set
+            {
+                if (decimal.TryParse(value, out var result))
+                {
+                    Qty = result;
+                }
+            }
+        }
+
         decimal UnitPrice = 0;
+        private string FormattedUnitPrice
+        {
+            get => UnitPrice.ToString("#,##0.00");
+            set
+            {
+                if (decimal.TryParse(value, out var result))
+                {
+                    UnitPrice = result;
+                }
+            }
+        }
+
         decimal Box = 0;
+        private string FormattedBox
+        {
+            get => Box.ToString("#,##0.00");
+            set
+            {
+                if (decimal.TryParse(value, out var result))
+                {
+                    Box = result;
+                }
+            }
+        }
+
         decimal NetWeight = 0;
+        private string FormattedNetWeight
+        {
+            get => NetWeight.ToString("#,##0.00");
+            set
+            {
+                if (decimal.TryParse(value, out var result))
+                {
+                    NetWeight = result;
+                }
+            }
+        }
+
         decimal GrossWeight = 0;
+        private string FormattedGrossWeight
+        {
+            get => GrossWeight.ToString("#,##0.00");
+            set
+            {
+                if (decimal.TryParse(value, out var result))
+                {
+                    GrossWeight = result;
+                }
+            }
+        }
+
         decimal TotalNetWeight = 0;
+        private string FormattedTotalNetWeight
+        {
+            get => TotalNetWeight.ToString("#,##0.00");
+            set
+            {
+                if (decimal.TryParse(value, out var result))
+                {
+                    TotalNetWeight = result;
+                }
+            }
+        }
+
         decimal TotalGrossWeight = 0;
+        private string FormattedTotalGrossWeight
+        {
+            get => TotalGrossWeight.ToString("#,##0.00");
+            set
+            {
+                if (decimal.TryParse(value, out var result))
+                {
+                    TotalGrossWeight = result;
+                }
+            }
+        }
+
         decimal TotalAmount = 0;
+        private string FormattedTotalAmount
+        {
+            get => TotalAmount.ToString("#,##0.00");
+            set
+            {
+                if (decimal.TryParse(value, out var result))
+                {
+                    TotalAmount = result;
+                }
+            }
+        }
+
         decimal PcsBox = 0;
+        private string FormattedPcsBox
+        {
+            get => PcsBox.ToString("#,##0.00");
+            set
+            {
+                if (decimal.TryParse(value, out var result))
+                {
+                    PcsBox = result;
+                }
+            }
+        }
+
         decimal SqmBox = 0;
+        private string FormattedSqmBox
+        {
+            get => SqmBox.ToString("#,##0.00");
+            set
+            {
+                if (decimal.TryParse(value, out var result))
+                {
+                    SqmBox = result;
+                }
+            }
+        }
+
         decimal TotalPcs = 0;
+        private string FormattedTotalPcs
+        {
+            get => TotalPcs.ToString("#,##0.00");
+            set
+            {
+                if (decimal.TryParse(value, out var result))
+                {
+                    TotalPcs = result;
+                }
+            }
+        }
+
         decimal TotalSqm = 0;
+        private string FormattedTotalSqm
+        {
+            get => TotalSqm.ToString("#,##0.00");
+            set
+            {
+                if (decimal.TryParse(value, out var result))
+                {
+                    TotalSqm = result;
+                }
+            }
+        }
+
 
         string IdPO = string.Empty;
         int LinePO = 0;
@@ -259,7 +411,6 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
             get => Item;
             set => Item = value;
         }
-
         bool loading = false;
         bool loadingitem = false;
         bool itemActive = false;
@@ -758,32 +909,46 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
         {
             try
             {
+                ImportPICostTemp.Clear();
                 ImportPOCost.Clear();
-                QueryModel<MasterCostV2> Cost = new QueryModel<MasterCostV2>();
-                Cost.Data = new MasterCostV2();
-                Cost.Data.IdCurrency = POData.ImportPOSourceOtherInformation.CurrencyType;
-                Cost.Data.IdArea = 1 ;
 
-                var tmpVal = await ImportTrackingServices.GetImportMasterCost(loginService.activeUser.token, Cost);
-                if (tmpVal.Data != null)
-                {
-                    MasterCostV2 = tmpVal.Data.Where(x => x.TypeContainer == 0 || Result.ImportPIContainer.Any(y => y.Sizes == x.TypeContainer)).ToList();
-                    
-                    foreach (MasterCostV2 val in MasterCostV2)
-                    {
-                        ImportPODetailV2 tmpval = new ImportPODetailV2();
-                        tmpval.LineType = 1;
-                        tmpval.Id = POData.ImportPOHeader.Id;
-                        tmpval.LineNo = 0;
-                        tmpval.ItemNo = "1109300";
-                        tmpval.Quantity = 1;
-                        tmpval.Price = val.CostValue;
-                        tmpval.Description = val.CostName;
-                        tmpval.ExcludePrint = true;
-                        ImportPOCost.Add(tmpval);
-                    }
-                    ShowModalCost();
-                }
+                QueryModel<ImportPOCost_2_V2> Cost = new QueryModel<ImportPOCost_2_V2>();
+                Cost.Data = new ImportPOCost_2_V2();
+                Cost.Data.IdImportPI = Convert.ToInt32(Id);
+
+
+                TotalInvoicePI = Result.ImportPIHeaderTotal.SumTotalAmount;
+
+                ShowModalCost();
+
+
+
+
+                //QueryModel<MasterCostV2> Cost = new QueryModel<MasterCostV2>();
+                //Cost.Data = new MasterCostV2();
+                //Cost.Data.IdCurrency = POData.ImportPOSourceOtherInformation.CurrencyType;
+                //Cost.Data.IdArea = 1 ;
+
+                //var tmpVal = await ImportTrackingServices.GetImportMasterCost(loginService.activeUser.token, Cost);
+                //if (tmpVal.Data != null)
+                //{
+                //    MasterCostV2 = tmpVal.Data.Where(x => x.TypeContainer == 0 || Result.ImportPIContainer.Any(y => y.Sizes == x.TypeContainer)).ToList();
+
+                //    foreach (MasterCostV2 val in MasterCostV2)
+                //    {
+                //        ImportPODetailV2 tmpval = new ImportPODetailV2();
+                //        tmpval.LineType = 1;
+                //        tmpval.Id = POData.ImportPOHeader.Id;
+                //        tmpval.LineNo = 0;
+                //        tmpval.ItemNo = "1109300";
+                //        tmpval.Quantity = 1;
+                //        tmpval.Price = val.CostValue;
+                //        tmpval.Description = val.CostName;
+                //        tmpval.ExcludePrint = true;
+                //        ImportPOCost.Add(tmpval);
+                //    }
+                //    ShowModalCost();
+                //}
             }
             catch (Exception ex)
             {
@@ -1571,6 +1736,37 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
             HeaderData.userEmail = loginService.activeUser.userName;
             await ImportTrackingServices.UpdateImportPIDetail(loginService.activeUser.token, HeaderData);
               
+            StateHasChanged();
+        }
+
+        private void OnchangeDataNonCeramic()
+        {
+            try
+            {
+                TotalNetWeight = NetWeight * Qty;
+                TotalGrossWeight = GrossWeight * Qty;
+                TotalAmount = Qty * UnitPrice;
+            }
+            catch(Exception ex) 
+            {
+                NoticeWithIcon(NotificationType.Error, ex.Message);
+            }
+            StateHasChanged();
+        }
+
+        private void OnchangeDataCeramic()
+        {
+            try
+            {
+                GrossWeight = NetWeight * Qty;
+                TotalPcs = PcsBox * Qty;
+                TotalSqm = SqmBox * Qty;
+                TotalAmount = TotalSqm * UnitPrice;
+            }
+            catch (Exception ex)
+            {
+                NoticeWithIcon(NotificationType.Error, ex.Message);
+            }
             StateHasChanged();
         }
 
@@ -2503,6 +2699,78 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
 
             StateHasChanged();
         }
+
+        private void addLineCost()
+        {
+            ImportPIOtherCostV2 newData = new ImportPIOtherCostV2();
+
+            var selectedOption = Result.ImportPIOtherCost.FirstOrDefault(proc => proc.Id == selectedId);
+            if (selectedOption != null)
+            {
+                var checkdata = ImportPICostTemp.Any(x => x.ValueName == selectedOption.ValueName);
+                if (checkdata == false)
+                {
+                    newData.ValueName = selectedOption.ValueName;
+                    newData.ValueCost = selectedOption.ValueCost;
+                    ImportPICostTemp.Add(newData);
+                    TotalInvoicePI = TotalInvoicePI + selectedOption.ValueCost;
+                }
+            }
+            StateHasChanged();
+        }
+
+        private void deleteLineCost(ImportPIOtherCostV2 data)
+        {
+            ImportPICostTemp.Remove(data);
+            TotalInvoicePI = TotalInvoicePI - data.ValueCost;
+            StateHasChanged();
+        }
+
+        private async Task CalcultePOCost()
+        {
+            try
+            {
+                ImportPOCost.Clear();
+
+                QueryModel<ImportPOCost_2_V2> Cost = new QueryModel<ImportPOCost_2_V2>();
+                Cost.Data = new ImportPOCost_2_V2();
+                Cost.Data.IdImportPI = Convert.ToInt32(Id);
+                Cost.Data.OtherCost = TotalInvoicePI;
+
+                var tmpVal = await ImportTrackingServices.GetImportPOCost(loginService.activeUser.token, Cost);
+                if (tmpVal.Data != null)
+                {
+                    var groupData = tmpVal.Data.GroupBy(x => new { x.CostName, x.CostValue })
+                        .Select(g => new
+                        {
+                            CostName = g.Key.CostName,
+                            CostValue = g.Key.CostValue
+                        }).ToList().OrderBy(x => x.CostValue);
+
+                    foreach (var val in groupData)
+                    {
+                        ImportPODetailV2 tmpval = new ImportPODetailV2();
+                        tmpval.LineType = 1;
+                        tmpval.Id = POData.ImportPOHeader.Id;
+                        tmpval.LineNo = 0;
+                        tmpval.ItemNo = "1109300";
+                        tmpval.Quantity = 1;
+                        tmpval.Price = val.CostValue;
+                        tmpval.Description = val.CostName;
+                        tmpval.ExcludePrint = true;
+                        ImportPOCost.Add(tmpval);
+                    }
+                    ShowModalCost();
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.ToString();
+            }
+            StateHasChanged();
+        }
+
+
 
     }
 }

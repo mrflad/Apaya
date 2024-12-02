@@ -51,10 +51,13 @@
         }
     </form>
     <div class="row mt-1 mb-3">
-        <div class="col">
+        <div class="col-8">
             <button class="btn btn-outline-info fw-bold m-0" type="button" @onclick="@(() => { if (advanceFilter.Count() < 3) {advanceFilter.Add(new());}})"><i class="oi oi-plus"></i> Add Filter</button>
             <button class="btn btn-outline-primary fw-bold m-0" type="button" @onclick="fundReturnAdvanceFilter"><i class="oi oi-magnifying-glass"></i> Filter</button>
             <button class="btn btn-outline-secondary fw-bold m-0" type="button" @onclick="resetFundReturnFilter"><i class="oi oi-reload"></i> Reset</button>
+        </div>
+        <div class="col-4 d-flex justify-content-end">
+            <button class="btn btn-success" data-toggle="modal" data-target="#incidentAccidentPreviewModalDownload">Download</button>
         </div>
     </div>
 
@@ -310,6 +313,41 @@
                                 }
                             </tbody>
                         </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="incidentAccidentPreviewModalDownload" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Download Logbook</h5>
+                    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="container">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label for="fromDate">From Date</label>
+                                <input type="date" id="fromDate" class="form-control" @bind="FromDate" />
+                            </div>
+                            <div class="col-md-4">
+                                <label for="endDate">End Date</label>
+                                <input type="date" id="endDate" class="form-control" @bind="EndDate" />
+                            </div>
+                            <div class="col-md-4 d-flex align-items-end">
+                                <button class="btn btn-primary" @onclick="@(() => DownloadAsync())" disabled="@IsDownloadDisabled">Download</button>
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrEmpty(ErrorMessage))
+                        {
+                            <div class="alert alert-danger mt-3">@ErrorMessage</div>
+                        }
                     </div>
                 </div>
                 <div class="modal-footer">

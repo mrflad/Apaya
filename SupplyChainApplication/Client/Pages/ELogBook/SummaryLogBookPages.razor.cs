@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.JSInterop;
 using Newtonsoft.Json;
+using SupplyChainApplication.Client.Services.CrossDock;
 using SupplyChainApplication.Client.Services.ElogBookServices;
 using SupplyChainApplication.Shared.DbModel;
 using SupplyChainApplication.Shared.MainModel.ELogBook;
@@ -33,6 +34,11 @@ namespace SupplyChainApplication.Client.Pages.ELogBook
         private string advanceFilterOperandi = "AND";
         private int fundReturnPageActive = 0;
         private bool isAdvancedFilterActive { get; set; } = false;
+
+        private DateTime FromDate { get; set; } = DateTime.Today;
+        private DateTime EndDate { get; set; } = DateTime.Today;
+        private string ErrorMessage { get; set; } = string.Empty;
+        private bool IsDownloadDisabled => EndDate < FromDate || (EndDate - FromDate).TotalDays > 190;
 
 
         int IdSiteData = 0; //harus diganti
@@ -410,5 +416,46 @@ namespace SupplyChainApplication.Client.Pages.ELogBook
 
             return true;
         }
+
+        private async Task DownloadAsync()
+        {
+            isLoading = true;
+            try
+            {
+                if (IsDownloadDisabled)
+                {
+                    ErrorMessage = "Invalid date range! Ensure the range is within 90 days.";
+                }
+                else
+                {
+                    QueryModel<LogBook> LogBookTmp = new QueryModel<LogBook>();
+                    LogBookTmp.Data = new LogBook();
+                    LogBookTmp.Data.IdSite = Convert.ToInt32(loginService.activeUser.location);
+                    LogBookTmp.Data.EventDate = FromDate;
+                    LogBookTmp.Data.EventTime = EndDate;
+
+                    var data = await LogBookServices.GetLogBookExport(LogBookTmp, loginService.activeUser.token);
+                    if (data.Data != null)
+                    {
+                        var contentType = new MemoryStream(data.Data);
+                        using var streamRef = new DotNetStreamReference(stream: contentType);
+                        string filename = "LogBookData" + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".xlsx";
+
+                        await _jsModule.InvokeVoidAsync("exportStream", filename, streamRef);
+                    }
+                    else
+                    {
+                        alertMessage = data.ErrorMessage.ToString();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.ToString();
+            }
+            isLoading = false;
+            StateHasChanged();
+        }
     }
 }
+

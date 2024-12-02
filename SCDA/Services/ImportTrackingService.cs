@@ -1452,6 +1452,40 @@ namespace SCDA.Services
             return Data;
         }
 
+        internal DataTable GetImportPOCost(string _conString, ImportPOCost_2_V2 data)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[ImportTracking].[GetImportPOCost]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.AddWithValue("@IdImportPI", data.IdImportPI);
+                    command.Parameters.AddWithValue("@TotalCost", data.OtherCost);
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
         internal DataTable GetImportPOSourceOtherInformationById(string _conString, ImportPOHeaderV2 data)
         {
             DataTable Data = new DataTable(); ;

@@ -2769,6 +2769,59 @@ namespace SCDA.Controllers
             return actionResult;
         }
 
+        [HttpPost("GetImportPOCost")]
+        public async Task<IActionResult> GetImportPOCost(QueryModel<ImportPOCost_2_V2> data)
+        {
+            ResultModel<List<ImportPOCost_2_V2>> res = new ResultModel<List<ImportPOCost_2_V2>>();
+            List<ImportPOCost_2_V2> Data = new List<ImportPOCost_2_V2>();
+
+            DataTable HeaderData = new DataTable();
+
+            IActionResult actionResult = null;
+
+            try
+            {
+                HeaderData = ImportTrackingService.GetImportPOCost(_conString, data.Data);
+                if (HeaderData.Rows.Count > 0)
+                {
+                    foreach (DataRow dt in HeaderData.Rows)
+                    {
+                        ImportPOCost_2_V2 tmp = new ImportPOCost_2_V2();
+
+                        tmp.CostName = dt["CostName"].ToString();
+                        tmp.CostValue = Convert.ToDecimal(dt["CostValue"]);
+
+                        Data.Add(tmp);
+                    }
+
+                    res.Data = Data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = true;
+                    res.ErrorCode = "01";
+                    res.ErrorMessage = "Fetch Empty";
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
 
         #endregion
 

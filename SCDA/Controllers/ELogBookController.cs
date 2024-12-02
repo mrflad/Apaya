@@ -1239,5 +1239,135 @@ namespace SCDA.Controllers
             return actionResult;
         }
 
+        [HttpPost("GetLogBookExport")]
+        public async Task<IActionResult> GetLogBookExport(QueryModel<LogBook> data)
+        {
+            ResultModel<List<LogBook>> res = new ResultModel<List<LogBook>>();
+            DataTable HeaderData = new DataTable();
+            IActionResult actionResult = null;
+            List<LogBook> Data = new List<LogBook>();
+
+            try
+            {
+                HeaderData = ELogBookService.GetLogBookExport(_conString, data);
+                if (HeaderData.Rows.Count > 0)
+                {
+                    foreach (DataRow dt in HeaderData.Rows)
+                    {
+                        LogBook tmp = new LogBook();
+                        tmp.Id = Convert.ToInt32(dt["Id"]);
+                        tmp.IdCode = dt["IdCode"].ToString();
+                        tmp.EventDate = (dt["EventDate"] != DBNull.Value) ? Convert.ToDateTime(dt["EventDate"]) : DateTime.MinValue;
+                        tmp.EventTime = (dt["EventTime"] != DBNull.Value) ? Convert.ToDateTime(dt["EventTime"]) : DateTime.MinValue;
+                        tmp.IdSite = Convert.ToInt32(dt["IdSite"].ToString());
+                        tmp.SiteName = dt["SiteName"].ToString();
+                        tmp.LocationName = dt["LocationName"] != DBNull.Value ? (dt["LocationName"]?.ToString() ?? string.Empty) : string.Empty;
+                        tmp.TypeName =  dt["TypeName"] != DBNull.Value ? (dt["TypeName"]?.ToString() ?? string.Empty) : string.Empty;
+                        tmp.CategoryHeaderName = dt["CategoryName"] != DBNull.Value ? (dt["CategoryName"]?.ToString() ?? string.Empty) : string.Empty;
+                        tmp.CategoryDetailName = dt["CategoryDetailName"] != DBNull.Value ? (dt["CategoryDetailName"]?.ToString() ?? string.Empty) : string.Empty;
+                        tmp.PositionName =  dt["PositionName"] != DBNull.Value ? (dt["PositionName"]?.ToString() ?? string.Empty) : string.Empty;
+                        tmp.DivisionName = dt["DivisionName"] != DBNull.Value ? (dt["DivisionName"]?.ToString() ?? string.Empty) : string.Empty;
+                        tmp.InformationName = dt["InformationName"] != DBNull.Value ? (dt["InformationName"]?.ToString() ?? string.Empty) : string.Empty;
+                        tmp.StatusName = dt["StatusName"] != DBNull.Value ? (dt["StatusName"]?.ToString() ?? string.Empty) : string.Empty;
+                        tmp.EventDetail = dt["EventDetail"] != DBNull.Value ? (dt["EventDetail"]?.ToString() ?? string.Empty) : string.Empty;
+                        tmp.CreatedBy = dt["CreatedBy"] != DBNull.Value ? (dt["CreatedBy"]?.ToString() ?? string.Empty) : string.Empty;
+                       
+                        Data.Add(tmp);
+                    }
+
+                    res.Data = Data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = true;
+                    res.ErrorCode = "01";
+                    res.ErrorMessage = "Fetch Empty";
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("GetLogBookExportALL")]
+        public async Task<IActionResult> GetLogBookExportALL(QueryModel<LogBook> data)
+        {
+            ResultModel<List<LogBook>> res = new ResultModel<List<LogBook>>();
+            DataTable HeaderData = new DataTable();
+            IActionResult actionResult = null;
+            List<LogBook> Data = new List<LogBook>();
+
+            try
+            {
+                HeaderData = ELogBookService.GetLogBookExportALL(_conString, data);
+                if (HeaderData.Rows.Count > 0)
+                {
+                    foreach (DataRow dt in HeaderData.Rows)
+                    {
+                        LogBook tmp = new LogBook();
+                        tmp.Id = Convert.ToInt32(dt["Id"]);
+                        tmp.IdCode = dt["IdCode"].ToString();
+                        tmp.EventDate = (dt["EventDate"] != DBNull.Value) ? Convert.ToDateTime(dt["EventDate"]) : DateTime.MinValue;
+                        tmp.EventTime = (dt["EventTime"] != DBNull.Value) ? Convert.ToDateTime(dt["EventTime"]) : DateTime.MinValue;
+                        tmp.IdSite = Convert.ToInt32(dt["IdSite"].ToString());
+                        tmp.SiteName = dt["SiteName"].ToString();
+                        tmp.LocationName = dt["LocationName"] != DBNull.Value ? (dt["LocationName"]?.ToString() ?? string.Empty) : string.Empty;
+                        tmp.TypeName = dt["TypeName"] != DBNull.Value ? (dt["TypeName"]?.ToString() ?? string.Empty) : string.Empty;
+                        tmp.CategoryHeaderName = dt["CategoryName"] != DBNull.Value ? (dt["CategoryName"]?.ToString() ?? string.Empty) : string.Empty;
+                        tmp.CategoryDetailName = dt["CategoryDetailName"] != DBNull.Value ? (dt["CategoryDetailName"]?.ToString() ?? string.Empty) : string.Empty;
+                        tmp.PositionName = dt["PositionName"] != DBNull.Value ? (dt["PositionName"]?.ToString() ?? string.Empty) : string.Empty;
+                        tmp.DivisionName = dt["DivisionName"] != DBNull.Value ? (dt["DivisionName"]?.ToString() ?? string.Empty) : string.Empty;
+                        tmp.InformationName = dt["InformationName"] != DBNull.Value ? (dt["InformationName"]?.ToString() ?? string.Empty) : string.Empty;
+                        tmp.StatusName = dt["StatusName"] != DBNull.Value ? (dt["StatusName"]?.ToString() ?? string.Empty) : string.Empty;
+                        tmp.EventDetail = dt["EventDetail"] != DBNull.Value ? (dt["EventDetail"]?.ToString() ?? string.Empty) : string.Empty;
+                        tmp.CreatedBy = dt["CreatedBy"] != DBNull.Value ? (dt["CreatedBy"]?.ToString() ?? string.Empty) : string.Empty;
+
+                        Data.Add(tmp);
+                    }
+
+                    res.Data = Data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = true;
+                    res.ErrorCode = "01";
+                    res.ErrorMessage = "Fetch Empty";
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
     }
 }

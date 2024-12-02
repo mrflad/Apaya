@@ -874,6 +874,77 @@ namespace SCDA.Services
             }
         }
 
+        internal DataTable GetLogBookExport(string _conString, QueryModel<LogBook> LogBook)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[ELogBook].[GetLogBookExport]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@IdSite", LogBook.Data.IdSite);
+                    command.Parameters.AddWithValue("@DateFrom", LogBook.Data.EventDate);
+                    command.Parameters.AddWithValue("@DateTo", LogBook.Data.EventTime);
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
+        internal DataTable GetLogBookExportALL(string _conString, QueryModel<LogBook> LogBook)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[ELogBook].[GetLogBookExportALL]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@DateFrom", LogBook.Data.EventDate);
+                    command.Parameters.AddWithValue("@DateTo", LogBook.Data.EventTime);
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
 
     }
 }

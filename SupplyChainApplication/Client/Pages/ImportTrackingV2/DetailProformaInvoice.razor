@@ -535,12 +535,12 @@
                                                 <td>
                                                     @if (userPriv.Contains("ED"))
                                                     {
-                                                        <Button>
-                                                            <Icon Type="edit" OnClick="(() => ShowModalEditItem(data.IdItem, data.ItemName, data.IdCategory, data.CategoryName, data.Size, data.UOM, data.HSCode, data.ItemMasterBrand,
-                                                            data.Qty, data.UnitPrice, data.CartonBox, data.NetWeight, data.GrossWeight, data.TotalNetWeight, data.TotalGrossWeight, data.Amount, data.PcsBox, data.SqmBox, data.TotalPcs, data.TotalSqm))" Theme="outline" />
+                                                        <Button OnClick="(() => ShowModalEditItem(data.IdItem, data.ItemName, data.IdCategory, data.CategoryName, data.Size, data.UOM, data.HSCode, data.ItemMasterBrand,
+                                                            data.Qty, data.UnitPrice, data.CartonBox, data.NetWeight, data.GrossWeight, data.TotalNetWeight, data.TotalGrossWeight, data.Amount, data.PcsBox, data.SqmBox, data.TotalPcs, data.TotalSqm))">
+                                                            <Icon Type="edit"  Theme="outline" />
                                                         </Button>
-                                                        <Button>
-                                                            <Icon Type="delete" OnClick="(() => ShowModalDeleteItem(data.IdItem, data.IdCategory))" Theme="outline" />
+                                                        <Button OnClick="(() => ShowModalDeleteItem(data.IdItem, data.IdCategory))">
+                                                            <Icon Type="delete"  Theme="outline" />
                                                         </Button>
                                                     }
                                                 </td>
@@ -631,11 +631,11 @@
                                                 <td>
                                                     @if (userPriv.Contains("ED"))
                                                     {
-                                                         <Button>
-                                                            <Icon Type="edit" OnClick="(() => ShowModalEditPIOtherCost(valdata.Id))" Theme="outline" />
+                                                         <Button OnClick="(() => ShowModalEditPIOtherCost(valdata.Id))">
+                                                            <Icon Type="edit"  Theme="outline" />
                                                         </Button>
-                                                        <Button>
-                                                            <Icon Type="delete" OnClick="(() => ShowModalDeletePIOtherCost(valdata.Id))" Theme="outline" />
+                                                        <Button OnClick="(() => ShowModalDeletePIOtherCost(valdata.Id))">
+                                                            <Icon Type="delete" Theme="outline" />
                                                         </Button>
                                                     }
                                                 </td>
@@ -1072,12 +1072,92 @@
        OnOk="@HandleOkCost"
        OnCancel="@HandleCancelCost"
        ConfirmLoading="@_confirmLoadingCost"
-       Width="800"
+       Width="750"
        MaxBodyHeight="@("70vh")">
 
-        <div class="table-responsive">
+            @{
+                if (Result.ImportPIOtherCost.Count != 0)
+                {
+                    <div class="form-group row mb-2">
+                        <label for="procedureNoInput" class="col-sm-2 col-form-label">Other PI Cost</label>
+                        <div class="col-sm-7">
+                            <div class="form-group">
+                                <select class="form-select" id="exampleFormControlSelect1" @bind="@selectedId">
+                                    @foreach (var proc in Result.ImportPIOtherCost)
+                                    {
+                                        <option value="@proc.Id">@proc.ValueName</option>
+                                    }
+                                </select>
 
-            <div class="form-group row mb-2">
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <button type="button" class="btn btn-warning" @onclick="addLineCost">+</button>
+                        </div>
+                    </div>
+                }
+
+                @if(ImportPICostTemp.Count() != 0)
+                {
+                    foreach(var val in ImportPICostTemp)
+                    {
+                        <div class="form-group row mb-2">
+                            <label for="procedureNoInput" class="col-sm-2 col-form-label">@val.ValueName</label>
+                            <div class="col-sm-7">
+                                <input type="text" class="form-control" disabled = "disabled" @bind="@val.ValueCost" />
+                            </div>
+                            <div class="col-sm-3">
+                            <button type="button" class="btn btn-danger" @onclick="(() => deleteLineCost(val))"><i class="oi oi-delete"></i></button>
+                            </div>
+                        </div>
+                    }
+
+                }
+
+                <div class="form-group row mb-2">
+                      <label for="procedureNoInput" class="col-sm-2 col-form-label">Total Invoice</label>
+                      <div class="col-sm-7">
+                        <input type="text" class="form-control" disabled="disabled" value="@TotalInvoicePI.ToString("#,##0.00")" />
+                      </div>
+                </div>
+                <div class="form-group row mb-2">
+                      <label for="procedureNoInput" class="col-sm-2 col-form-label"></label>
+                      <div class="col-sm-7">
+                    <button type="button" class="btn btn-primary" @onclick="(() => CalcultePOCost())">Calculate</button>
+                      </div>
+                </div>
+                <hr />
+
+                <div class="form-group row mb-2">
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th style="width: 5%;">Action</th>
+                                <th style="width: 40%;">Cost Name</th>
+                                <th style="width: 30%;">Cost Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var line in ImportPOCost)
+                            {
+                                <tr>
+                                    <td><button type="button" class="btn btn-sm btn-danger h-100 w-100" @onclick="(() => deleteLine(line))"><i class="oi oi-delete"></i></button></td>
+
+                                    <td><input type="text" class="form-control" disabled = "disabled" @bind-value=line.Description /></td>
+                                    <td><input type="text" class="form-control" @bind-value=line.Price /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+
+
+            }
+
+             @*<div class="table-responsive">         //@bind="TotalInvoice.ToString("#,##0.00")"    *@
+
+           @* <div class="form-group row mb-2">
                 <label for="procedureNoInput" class="col-sm-2 col-form-label">Cost Name</label>
                 <div class="col-sm-7">
                     <div class="form-group">
@@ -1127,10 +1207,9 @@
                         </div>
                     }
                 </div>
+            </div>*@
 
-            </div>
-
-        </div>
+        @*</div>*@
     </Modal>
 
     <Modal Title="@("Add Item")"
@@ -1259,78 +1338,78 @@
                             {
                                 <div class="mb-3">
                                     <label for="exampleFormControlInput1" class="form-label">Size</label>
-                                    <input type="text" class="form-control" @bind="Size" id="exampleFormControlInput1" />
+                                    <input type="text" class="form-control" @bind="Size" @onblur="OnchangeDataCeramic" id="exampleFormControlInput1" />
                                 </div>
                                 <div class="mb-3">
                                     <label for="exampleFormControlInput1" class="form-label">Unit Price</label>
-                                    <input type="text" class="form-control" @bind="UnitPrice" id="exampleFormControlInput1" />
+                                    <input type="text" class="form-control" @bind="FormattedUnitPrice" @onblur="OnchangeDataCeramic" id="exampleFormControlInput1" />
                                 </div>
                                 <div class="mb-3">
                                     <label for="exampleFormControlInput1" class="form-label">Pcs/Box</label>
-                                    <input type="text" class="form-control" @bind="PcsBox" id="exampleFormControlInput1" />
+                                    <input type="text" class="form-control" @bind="FormattedPcsBox" @onblur="OnchangeDataCeramic" id="exampleFormControlInput1" />
                                 </div>
                                 <div class="mb-3">
                                     <label for="exampleFormControlInput1" class="form-label">Sqm/Box</label>
-                                    <input type="text" class="form-control" @bind="SqmBox" id="exampleFormControlInput1" />
+                                    <input type="text" class="form-control" @bind="FormattedSqmBox" @onblur="OnchangeDataCeramic" id="exampleFormControlInput1" />
                                 </div>
                                 <div class="mb-3">
                                     <label for="exampleFormControlInput1" class="form-label">Box</label>
-                                    <input type="text" class="form-control" @bind="Qty" id="exampleFormControlInput1" />
+                                    <input type="text" class="form-control" @bind="FormattedQty" @onblur="OnchangeDataCeramic" id="exampleFormControlInput1" />
                                 </div>
                                 <div class="mb-3">
                                     <label for="exampleFormControlInput1" class="form-label">Kg/Box</label>
-                                    <input type="text" class="form-control" @bind="NetWeight" id="exampleFormControlInput1" />
+                                    <input type="text" class="form-control"@bind="FormattedNetWeight" @onblur="OnchangeDataCeramic" id="exampleFormControlInput1" />
                                 </div>
                                 <div class="mb-3">
                                     <label for="exampleFormControlInput1" class="form-label">Net Weight</label>
-                                    <input type="text" class="form-control" @bind="GrossWeight" id="exampleFormControlInput1" />
+                                    <input type="text" class="form-control" @bind="GrossWeight" disabled="disabled" id="exampleFormControlInput1" />
                                 </div>
                                 <div class="mb-3">
                                     <label for="exampleFormControlInput1" class="form-label">Total Pcs</label>
-                                    <input type="text" class="form-control" @bind="TotalPcs" id="exampleFormControlInput1" />
+                                    <input type="text" class="form-control" @bind="TotalPcs" disabled="disabled" id="exampleFormControlInput1" />
                                 </div>
                                 <div class="mb-3">
                                     <label for="exampleFormControlInput1" class="form-label">Total Sqm</label>
-                                    <input type="text" class="form-control" @bind="TotalSqm" id="exampleFormControlInput1" />
+                                    <input type="text" class="form-control" @bind="TotalSqm"  disabled="disabled" id="exampleFormControlInput1" />
                                 </div>
                                 <div class="mb-3">
                                     <label for="exampleFormControlInput1" class="form-label">Total Amount</label>
-                                    <input type="text" class="form-control" @bind="TotalAmount" id="exampleFormControlInput1" />
+                                    <input type="text" class="form-control" @bind="TotalAmount" disabled="disabled" id="exampleFormControlInput1" />
                                 </div>
                             }
                             else
                             {
                                 <div class="mb-3">
                                     <label for="exampleFormControlInput1" class="form-label">Qty</label>
-                                    <input type="text" class="form-control" @bind="Qty" id="exampleFormControlInput1" />
+                                    <input type="text" class="form-control" @bind="FormattedQty" @onblur="OnchangeDataNonCeramic" id="exampleFormControlInput1" />
                                 </div>
                                 <div class="mb-3">
                                     <label for="exampleFormControlInput1" class="form-label">Unit Price</label>
-                                    <input type="text" class="form-control" @bind="UnitPrice" id="exampleFormControlInput1" />
+                                    <input type="text" class="form-control" @bind="FormattedUnitPrice" @onblur="OnchangeDataNonCeramic" id="exampleFormControlInput1" />
                                 </div>
                                 <div class="mb-3">
                                     <label for="exampleFormControlInput1" class="form-label">Box</label>
-                                    <input type="text" class="form-control" @bind="Box" id="exampleFormControlInput1" />
+                                    <input type="text" class="form-control" @bind="FormattedBox" @onblur="OnchangeDataNonCeramic" id="exampleFormControlInput1" />
                                 </div>
                                 <div class="mb-3">
                                     <label for="exampleFormControlInput1" class="form-label">Net Weight</label>
-                                    <input type="text" class="form-control" @bind="NetWeight" id="exampleFormControlInput1" />
+                                    <input type="text" class="form-control" @bind="FormattedNetWeight" @onblur="OnchangeDataNonCeramic" id="exampleFormControlInput1" />
                                 </div>
                                 <div class="mb-3">
                                     <label for="exampleFormControlInput1" class="form-label">Gross Weight</label>
-                                    <input type="text" class="form-control" @bind="GrossWeight" id="exampleFormControlInput1" />
+                                    <input type="text" class="form-control" @bind="FormattedGrossWeight" @onblur="OnchangeDataNonCeramic" id="exampleFormControlInput1" />
                                 </div>
                                 <div class="mb-3">
                                     <label for="exampleFormControlInput1" class="form-label">Total Net Weight</label>
-                                    <input type="text" class="form-control" @bind="TotalNetWeight" id="exampleFormControlInput1" />
+                                    <input type="text" class="form-control" @bind="TotalNetWeight" disabled="disabled" id="exampleFormControlInput1" />
                                 </div>
                                 <div class="mb-3">
                                     <label for="exampleFormControlInput1" class="form-label">Total Gross Weight</label>
-                                    <input type="text" class="form-control" @bind="TotalGrossWeight" id="exampleFormControlInput1" />
+                                    <input type="text" class="form-control" @bind="TotalGrossWeight" disabled="disabled" id="exampleFormControlInput1" />
                                 </div>
                                 <div class="mb-3">
                                     <label for="exampleFormControlInput1" class="form-label">Total Amount</label>
-                                    <input type="text" class="form-control" @bind="TotalAmount" id="exampleFormControlInput1" />
+                                    <input type="text" class="form-control" @bind="TotalAmount" disabled="disabled" id="exampleFormControlInput1" />
                                 </div>
                             }
                         }
@@ -1388,78 +1467,78 @@
                         {
                             <div class="mb-3">
                                 <label for="exampleFormControlInput1" class="form-label">Size</label>
-                                <input type="text" class="form-control" @bind="Size" id="exampleFormControlInput1" />
+                                <input type="text" class="form-control" @bind="Size" @onblur="OnchangeDataCeramic" id="exampleFormControlInput1" />
                             </div>
                             <div class="mb-3">
                                 <label for="exampleFormControlInput1" class="form-label">Unit Price</label>
-                                <input type="text" class="form-control" @bind="UnitPrice" id="exampleFormControlInput1" />
+                                <input type="text" class="form-control" @bind="FormattedUnitPrice" @onblur="OnchangeDataCeramic" id="exampleFormControlInput1" />
                             </div>
                             <div class="mb-3">
                                 <label for="exampleFormControlInput1" class="form-label">Pcs</label>
-                                <input type="text" class="form-control" @bind="PcsBox" id="exampleFormControlInput1" />
+                                <input type="text" class="form-control" @bind="FormattedPcsBox" @onblur="OnchangeDataCeramic" id="exampleFormControlInput1" />
                             </div>
                             <div class="mb-3">
                                 <label for="exampleFormControlInput1" class="form-label">Sqm</label>
-                                <input type="text" class="form-control" @bind="SqmBox" id="exampleFormControlInput1" />
+                                <input type="text" class="form-control" @bind="FormattedSqmBox" @onblur="OnchangeDataCeramic" id="exampleFormControlInput1" />
                             </div>
                             <div class="mb-3">
                                 <label for="exampleFormControlInput1" class="form-label">Box</label>
-                                <input type="text" class="form-control" @bind="Qty" id="exampleFormControlInput1" />
+                                <input type="text" class="form-control" @bind="FormattedQty" @onblur="OnchangeDataCeramic" id="exampleFormControlInput1" />
                             </div>
                             <div class="mb-3">
                                 <label for="exampleFormControlInput1" class="form-label">Kg/Box</label>
-                                <input type="text" class="form-control" @bind="NetWeight" id="exampleFormControlInput1" />
+                                <input type="text" class="form-control" @bind="FormattedNetWeight" @onblur="OnchangeDataCeramic" id="exampleFormControlInput1" />
                             </div>
                             <div class="mb-3">
                                 <label for="exampleFormControlInput1" class="form-label">Net Weight</label>
-                                <input type="text" class="form-control" @bind="GrossWeight" id="exampleFormControlInput1" />
+                                <input type="text" class="form-control" @bind="@FormattedGrossWeight" disabled="disabled" id="exampleFormControlInput1" />
                             </div>
                             <div class="mb-3">
                                 <label for="exampleFormControlInput1" class="form-label">Total Pcs</label>
-                                <input type="text" class="form-control" @bind="TotalPcs" id="exampleFormControlInput1" />
+                                <input type="text" class="form-control" @bind="@FormattedTotalPcs" disabled="disabled" id="exampleFormControlInput1" />
                             </div>
                             <div class="mb-3">
                                 <label for="exampleFormControlInput1" class="form-label">Total Sqm</label>
-                                <input type="text" class="form-control" @bind="TotalSqm" id="exampleFormControlInput1" />
+                                <input type="text" class="form-control" @bind="@FormattedTotalSqm" disabled="disabled" id="exampleFormControlInput1" />
                             </div>
                             <div class="mb-3">
                                 <label for="exampleFormControlInput1" class="form-label">Total Amount</label>
-                                <input type="text" class="form-control" @bind="TotalAmount" id="exampleFormControlInput1" />
+                                <input type="text" class="form-control" @bind="@FormattedTotalAmount" disabled="disabled" id="exampleFormControlInput1" />
                             </div>
                         }
                         else
                         {
                             <div class="mb-3">
                                 <label for="exampleFormControlInput1" class="form-label">Qty</label>
-                                <input type="text" class="form-control" @bind="Qty" id="exampleFormControlInput1" />
+                                <input type="text" class="form-control" @bind="FormattedQty" @onblur="OnchangeDataNonCeramic"  id="exampleFormControlInput1" />
                             </div>
                             <div class="mb-3">
                                 <label for="exampleFormControlInput1" class="form-label">Unit Price</label>
-                                <input type="text" class="form-control" @bind="UnitPrice" id="exampleFormControlInput1" />
+                                <input type="text" class="form-control" @bind="FormattedUnitPrice" @onblur="OnchangeDataNonCeramic"  id="exampleFormControlInput1" />
                             </div>
                             <div class="mb-3">
                                 <label for="exampleFormControlInput1" class="form-label">Box</label>
-                                <input type="text" class="form-control" @bind="Box" id="exampleFormControlInput1" />
+                                <input type="text" class="form-control" @bind="FormattedBox" @onblur="OnchangeDataNonCeramic" id="exampleFormControlInput1" />
                             </div>
                             <div class="mb-3">
                                 <label for="exampleFormControlInput1" class="form-label">Net Weight</label>
-                                <input type="text" class="form-control" @bind="NetWeight" id="exampleFormControlInput1" />
+                                <input type="text" class="form-control" @bind="FormattedNetWeight" @onblur="OnchangeDataNonCeramic"  id="exampleFormControlInput1" />
                             </div>
                             <div class="mb-3">
                                 <label for="exampleFormControlInput1" class="form-label">Gross Weight</label>
-                                <input type="text" class="form-control" @bind="GrossWeight" id="exampleFormControlInput1" />
+                                <input type="text" class="form-control" @bind="FormattedGrossWeight" @onblur="OnchangeDataNonCeramic" id="exampleFormControlInput1" />
                             </div>
                             <div class="mb-3">
                                 <label for="exampleFormControlInput1" class="form-label">Total Net Weight</label>
-                                <input type="text" class="form-control" @bind="TotalNetWeight" id="exampleFormControlInput1" />
+                                <input type="text" class="form-control" @bind="@FormattedTotalNetWeight" disabled="disabled" id="exampleFormControlInput1" />
                             </div>
                             <div class="mb-3">
                                 <label for="exampleFormControlInput1" class="form-label">Total Gross Weight</label>
-                                <input type="text" class="form-control" @bind="TotalGrossWeight" id="exampleFormControlInput1" />
+                                <input type="text" class="form-control" @bind="@FormattedTotalGrossWeight" disabled="disabled" id="exampleFormControlInput1" />
                             </div>
                             <div class="mb-3">
                                 <label for="exampleFormControlInput1" class="form-label">Total Amount</label>
-                                <input type="text" class="form-control" @bind="TotalAmount" id="exampleFormControlInput1" />
+                                <input type="text" class="form-control" @bind="@FormattedTotalAmount" disabled="disabled" id="exampleFormControlInput1" />
                             </div>
                         }
 

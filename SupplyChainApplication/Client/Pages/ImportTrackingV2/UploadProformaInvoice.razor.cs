@@ -598,10 +598,15 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                                                 Detail.SqmBox = IsDecimal(worksheet.Cell("H" + tmpVal).Value.ToString());
                                                 Detail.Qty = IsIntegerVal(worksheet.Cell("I" + tmpVal).Value.ToString());
                                                 Detail.NetWeight = IsDecimal(worksheet.Cell("J" + tmpVal).Value.ToString());
-                                                Detail.GrossWeight = IsDecimal(worksheet.Cell("K" + tmpVal).Value.ToString());
-                                                Detail.TotalPcs = IsDecimal(worksheet.Cell("L" + tmpVal).Value.ToString());
-                                                Detail.TotalSqm = IsDecimal(worksheet.Cell("M" + tmpVal).Value.ToString());
-                                                Detail.Amount = IsDecimal(worksheet.Cell("N" + tmpVal).Value.ToString());
+                                                //Detail.GrossWeight = IsDecimal(worksheet.Cell("K" + tmpVal).Value.ToString());
+                                                //Detail.TotalPcs = IsDecimal(worksheet.Cell("L" + tmpVal).Value.ToString());
+                                                //Detail.TotalSqm = IsDecimal(worksheet.Cell("M" + tmpVal).Value.ToString());
+                                                //Detail.Amount = IsDecimal(worksheet.Cell("N" + tmpVal).Value.ToString());
+                                                Detail.GrossWeight = Detail.Qty * Detail.NetWeight;
+                                                Detail.TotalPcs = Detail.PcsBox * Detail.Qty;
+                                                Detail.TotalSqm = Detail.SqmBox * Detail.Qty;
+                                                Detail.Amount = Detail.UnitPrice * Detail.TotalSqm;
+
                                                 Detail.HSCode = worksheet.Cell("O" + tmpVal).Value.ToString();
 
                                                 ResultDetail.Add(Detail);
@@ -627,25 +632,23 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
 
                                     if (worksheet.Cell("B" + tmpVal).Value.ToString() == "Total")
                                     {
-                                        //Header.TotalBoxes = IsIntegerVal(worksheet.Cell("E" + tmpVal).Value.ToString());
-                                        //Header.TotalNetWeight = IsDecimal(worksheet.Cell("I" + tmpVal).Value.ToString());
-                                        //Header.TotalGrossWeight = IsDecimal(worksheet.Cell("J" + tmpVal).Value.ToString());
-                                        //Header.TotalPcs = IsDecimal(worksheet.Cell("K" + tmpVal).Value.ToString());
-                                        //Header.TotalSqm = IsDecimal(worksheet.Cell("L" + tmpVal).Value.ToString());
-                                        //Header.TotalAmount = IsDecimal(worksheet.Cell("M" + tmpVal).Value.ToString());
 
+                                        //HeaderTotal.SumSize = IsDecimal(worksheet.Cell("E" + tmpVal).Value.ToString());
+                                        //HeaderTotal.SumUnitPrice = IsDecimal(worksheet.Cell("F" + tmpVal).Value.ToString());
+                                        //HeaderTotal.SumPcsBox = IsDecimal(worksheet.Cell("G" + tmpVal).Value.ToString());
+                                        //HeaderTotal.SumSqmBox = IsDecimal(worksheet.Cell("H" + tmpVal).Value.ToString());
+                                        //HeaderTotal.SumBox = IsDecimal(worksheet.Cell("I" + tmpVal).Value.ToString());
+                                        //HeaderTotal.SumNetWeight = IsDecimal(worksheet.Cell("J" + tmpVal).Value.ToString());
+                                        //HeaderTotal.SumGrossWeight = IsDecimal(worksheet.Cell("K" + tmpVal).Value.ToString());
+                                        //HeaderTotal.SumTotalPcs = IsDecimal(worksheet.Cell("L" + tmpVal).Value.ToString());
+                                        //HeaderTotal.SumTotalSqm = IsDecimal(worksheet.Cell("M" + tmpVal).Value.ToString());
+                                        //HeaderTotal.SumTotalAmount = IsDecimal(worksheet.Cell("N" + tmpVal).Value.ToString());
 
-                                      
-                                        HeaderTotal.SumSize = IsDecimal(worksheet.Cell("E" + tmpVal).Value.ToString());
-                                        HeaderTotal.SumUnitPrice = IsDecimal(worksheet.Cell("F" + tmpVal).Value.ToString());
-                                        HeaderTotal.SumPcsBox = IsDecimal(worksheet.Cell("G" + tmpVal).Value.ToString());
-                                        HeaderTotal.SumSqmBox = IsDecimal(worksheet.Cell("H" + tmpVal).Value.ToString());
-                                        HeaderTotal.SumBox = IsDecimal(worksheet.Cell("I" + tmpVal).Value.ToString());
-                                        HeaderTotal.SumNetWeight = IsDecimal(worksheet.Cell("J" + tmpVal).Value.ToString());
-                                        HeaderTotal.SumGrossWeight = IsDecimal(worksheet.Cell("K" + tmpVal).Value.ToString());
-                                        HeaderTotal.SumTotalPcs = IsDecimal(worksheet.Cell("L" + tmpVal).Value.ToString());
-                                        HeaderTotal.SumTotalSqm = IsDecimal(worksheet.Cell("M" + tmpVal).Value.ToString());
-                                        HeaderTotal.SumTotalAmount = IsDecimal(worksheet.Cell("N" + tmpVal).Value.ToString());
+                                        HeaderTotal.SumBox = ResultDetail.Sum(x => x.Qty);
+                                        HeaderTotal.SumGrossWeight = ResultDetail.Sum(x => x.GrossWeight);
+                                        HeaderTotal.SumTotalPcs = ResultDetail.Sum(x => x.TotalPcs);
+                                        HeaderTotal.SumTotalSqm = ResultDetail.Sum(x => x.TotalSqm);
+                                        HeaderTotal.SumTotalAmount = ResultDetail.Sum(x => x.Amount);
 
 
                                         while (true)
@@ -675,7 +678,8 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
 
                                     if (worksheet.Cell("B" + tmpVal).Value.ToString().Contains("Grand Total"))
                                     {
-                                        HeaderTotal.SumGrandTotal = IsDecimal(worksheet.Cell("N" + tmpVal).Value.ToString());
+                                        //HeaderTotal.SumGrandTotal = IsDecimal(worksheet.Cell("N" + tmpVal).Value.ToString());
+                                        HeaderTotal.SumGrandTotal = HeaderTotal.SumTotalAmount + OtherCostData.Sum(x => x.ValueCost);
                                     }
 
                                     tmpVal++;
@@ -941,9 +945,12 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                                                 Detail.Qty = IsIntegerVal(worksheet.Cell("E" + tmpVal).Value.ToString());
                                                 Detail.NetWeight = IsDecimal(worksheet.Cell("I" + tmpVal).Value.ToString());
                                                 Detail.GrossWeight = IsDecimal(worksheet.Cell("J" + tmpVal).Value.ToString());
-                                                Detail.TotalNetWeight = IsDecimal(worksheet.Cell("K" + tmpVal).Value.ToString());
-                                                Detail.TotalGrossWeight = IsDecimal(worksheet.Cell("L" + tmpVal).Value.ToString());
-                                                Detail.Amount = IsDecimal(worksheet.Cell("M" + tmpVal).Value.ToString());
+                                                //Detail.TotalNetWeight = IsDecimal(worksheet.Cell("K" + tmpVal).Value.ToString());
+                                                //Detail.TotalGrossWeight = IsDecimal(worksheet.Cell("L" + tmpVal).Value.ToString());
+                                                //Detail.Amount = IsDecimal(worksheet.Cell("M" + tmpVal).Value.ToString());
+                                                Detail.TotalNetWeight = Detail.NetWeight * Detail.Qty;
+                                                Detail.TotalGrossWeight = Detail.GrossWeight * Detail.Qty;
+                                                Detail.Amount = Detail.Qty * Detail.UnitPrice;
                                                 Detail.HSCode = worksheet.Cell("N" + tmpVal).Value.ToString();
 
                                                 ResultDetail.Add(Detail);
@@ -969,16 +976,22 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
 
                                     if (worksheet.Cell("B" + tmpVal).Value.ToString() == "Total")
                                     {
-                                      
-                                        HeaderTotal.SumQty = IsDecimal(worksheet.Cell("E" + tmpVal).Value.ToString());
-                                        HeaderTotal.SumUnitPrice = IsDecimal(worksheet.Cell("F" + tmpVal).Value.ToString());
-                                        HeaderTotal.SumUOM = IsDecimal(worksheet.Cell("G" + tmpVal).Value.ToString());
-                                        HeaderTotal.SumBox = IsDecimal(worksheet.Cell("H" + tmpVal).Value.ToString());
-                                        HeaderTotal.SumNetWeight = IsDecimal(worksheet.Cell("I" + tmpVal).Value.ToString());
-                                        HeaderTotal.SumGrossWeight = IsDecimal(worksheet.Cell("J" + tmpVal).Value.ToString());
-                                        HeaderTotal.SumTotalNetWeight = IsDecimal(worksheet.Cell("K" + tmpVal).Value.ToString());
-                                        HeaderTotal.SumTotalGrossWeight = IsDecimal(worksheet.Cell("L" + tmpVal).Value.ToString());
-                                        HeaderTotal.SumTotalAmount = IsDecimal(worksheet.Cell("M" + tmpVal).Value.ToString());
+
+                                        //HeaderTotal.SumQty = IsDecimal(worksheet.Cell("E" + tmpVal).Value.ToString());
+                                        //HeaderTotal.SumUnitPrice = IsDecimal(worksheet.Cell("F" + tmpVal).Value.ToString());
+                                        //HeaderTotal.SumUOM = IsDecimal(worksheet.Cell("G" + tmpVal).Value.ToString());
+                                        //HeaderTotal.SumBox = IsDecimal(worksheet.Cell("H" + tmpVal).Value.ToString());
+                                        //HeaderTotal.SumNetWeight = IsDecimal(worksheet.Cell("I" + tmpVal).Value.ToString());
+                                        //HeaderTotal.SumGrossWeight = IsDecimal(worksheet.Cell("J" + tmpVal).Value.ToString());
+                                        //HeaderTotal.SumTotalNetWeight = IsDecimal(worksheet.Cell("K" + tmpVal).Value.ToString());
+                                        //HeaderTotal.SumTotalGrossWeight = IsDecimal(worksheet.Cell("L" + tmpVal).Value.ToString());
+                                        //HeaderTotal.SumTotalAmount = IsDecimal(worksheet.Cell("M" + tmpVal).Value.ToString());
+
+                                        HeaderTotal.SumQty = ResultDetail.Sum(x => x.Qty);
+                                        HeaderTotal.SumBox = ResultDetail.Sum(x => x.CartonBox);
+                                        HeaderTotal.SumTotalNetWeight = ResultDetail.Sum(x => x.TotalNetWeight);
+                                        HeaderTotal.SumTotalGrossWeight = ResultDetail.Sum(x => x.TotalGrossWeight);
+                                        HeaderTotal.SumTotalAmount = ResultDetail.Sum(x => x.Amount);
 
 
                                         while (true)
@@ -1008,7 +1021,8 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
 
                                     if (worksheet.Cell("B" + tmpVal).Value.ToString().Contains("Grand Total"))
                                     {
-                                        HeaderTotal.SumGrandTotal = IsDecimal(worksheet.Cell("M" + tmpVal).Value.ToString());
+                                        //HeaderTotal.SumGrandTotal = IsDecimal(worksheet.Cell("M" + tmpVal).Value.ToString());
+                                        HeaderTotal.SumGrandTotal = HeaderTotal.SumTotalAmount + OtherCostData.Sum(x => x.ValueCost);
                                     }
 
                                     tmpVal++;

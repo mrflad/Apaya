@@ -37,6 +37,13 @@ namespace SupplyChainApplication.Client.Pages.ELogBook
         private int fundReturnPageActive = 0;
         private bool isAdvancedFilterActive { get; set; } = false;
 
+        private DateTime FromDate { get; set; } = DateTime.Today;
+        private DateTime EndDate { get; set; } = DateTime.Today;
+        private string ErrorMessage { get; set; } = string.Empty;
+        private bool IsDownloadDisabled => EndDate < FromDate || (EndDate - FromDate).TotalDays > 190;
+
+
+
         public class fundReturnFilterValue
         {
             public string type { get; set; } = string.Empty;
@@ -416,6 +423,45 @@ namespace SupplyChainApplication.Client.Pages.ELogBook
                 return false;
 
             return true;
+        }
+
+        private async Task DownloadAsync()
+        {
+            isLoading = true;
+            try
+            {
+                if (IsDownloadDisabled)
+                {
+                    ErrorMessage = "Invalid date range! Ensure the range is within 90 days.";
+                }
+                else
+                {
+                    QueryModel<LogBook> LogBookTmp = new QueryModel<LogBook>();
+                    LogBookTmp.Data = new LogBook();
+                    LogBookTmp.Data.EventDate = FromDate;
+                    LogBookTmp.Data.EventTime = EndDate;
+
+                    var data = await LogBookServices.GetLogBookExportALL(LogBookTmp, loginService.activeUser.token);
+                    if (data.Data != null)
+                    {
+                        var contentType = new MemoryStream(data.Data);
+                        using var streamRef = new DotNetStreamReference(stream: contentType);
+                        string filename = "LogBookData" + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".xlsx";
+
+                        await _jsModule.InvokeVoidAsync("exportStream", filename, streamRef);
+                    }
+                    else
+                    {
+                        alertMessage = data.ErrorMessage.ToString();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.ToString();
+            }
+            isLoading = false;
+            StateHasChanged();
         }
 
 

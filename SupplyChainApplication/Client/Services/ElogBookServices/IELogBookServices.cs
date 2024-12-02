@@ -29,6 +29,8 @@ namespace SupplyChainApplication.Client.Services.ElogBookServices
         Task<ResultModel<QueryModel<LogBookData>>> InsertLogBook(QueryModel<LogBookData> data, string Token);
         Task<ResultModel<QueryModel<LogBook>>> UpdateLogBookClosed(QueryModel<LogBook> data, string Token);
         Task<ResultModel<QueryModel<LogBook>>> UpdateLogBookRejected(QueryModel<LogBook> data, string Token);
+        Task<ResultModel<byte[]>> GetLogBookExport(QueryModel<LogBook> data, string Token);
+        Task<ResultModel<byte[]>> GetLogBookExportALL(QueryModel<LogBook> data, string Token);
 
     }
 }
