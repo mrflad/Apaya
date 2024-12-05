@@ -11,7 +11,7 @@
     <div class="row mb-4" >
         <div class="col text-center">
             <h4 class="fw-bold">@(ImportRequestVendorResult.Data.FirstOrDefault()?.Name ?? string.Empty)</h4>
-            <span>Address : @(ImportRequestVendorResult.Data.FirstOrDefault()?.Address ?? string.Empty)</span><br>
+            <span>Address : @(ImportRequestVendorResult.Data.FirstOrDefault()?.Address ?? string.Empty) @(ImportRequestVendorResult.Data.FirstOrDefault()?.Address2 ?? string.Empty)</span><br>
             <span>Tel : @(ImportRequestVendorResult.Data.FirstOrDefault()?.PhoneNo_ ?? string.Empty)</span><br>
             <span>Proforma Invoice</span>
         </div>
@@ -36,7 +36,7 @@
             <div class="row mb-1 g-0">
                 <div class="col-2"><strong>No Telp</strong></div>
                 <div class="col-1">:</div>
-                <div class="col-7">021-54204939</div>
+                <div class="col-7">021-54204999</div>
             </div>
             <div class="row mb-1 g-0">
                 <div class="col-2"><strong>Id System</strong></div>
@@ -79,6 +79,7 @@
             <table class="table table-bordered table-sm">
                 <thead class="thead-light">
                     <tr>
+                        <th style="text-align:center; vertical-align:middle;">No</th>
                         <th style="text-align:center; vertical-align:middle;">Id Item</th>
                         <th style="text-align:center; vertical-align:middle;">Item Name</th>
                         <th style="text-align:center; vertical-align:middle;">Size</th>
@@ -95,9 +96,14 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var data in Result.ImportPIDetail)
+                    @{
+                        int i = 1;
+                    }
+                    @foreach (var data in Result.ImportPIDetail.OrderBy(x=> x.IdItem))
                     {
+
                         <tr>
+                            <td>@i.ToString()</td>
                             <td>@data.IdItem</td>
                             @if (data.IdItem != "SAMPLE")
                             {
@@ -109,16 +115,17 @@
                             }
                             <td style="text-align:center">@data.Size.ToString()</td>
                             <td style="text-align:right">@data.UnitPrice.ToString("#,##0.00")</td>
-                            <td style="text-align:center">@data.PcsBox.ToString("#,##0.00")</td>
+                            <td style="text-align:center">@data.PcsBox.ToString("#,##0")</td>
                             <td style="text-align:right">@data.SqmBox.ToString("#,##0.00")</td>
-                            <td style="text-align:right">@data.Qty.ToString("#,##0.00")</td>
+                            <td style="text-align:right">@data.Qty.ToString("#,##0")</td>
                             <td style="text-align:right">@data.NetWeight.ToString("#,##0.00")</td>
                             <td style="text-align:right">@data.GrossWeight.ToString("#,##0.00")</td>
-                            <td style="text-align:right">@data.TotalPcs.ToString("#,##0.00")</td>
+                            <td style="text-align:right">@data.TotalPcs.ToString("#,##0")</td>
                             <td style="text-align:right">@data.TotalSqm.ToString("#,##0.00")</td>
                             <td style="text-align:right">@data.Amount.ToString("#,##0.00")</td>
                             <td style="text-align:center">@data.HSCode</td>
                         </tr>
+                        i++;
                     }
                     <tr>
 
@@ -150,7 +157,7 @@
                         <th style="text-align:right">
                             @if (Result.ImportPIHeaderTotal.SumBox != 0)
                             {
-                                @Result.ImportPIHeaderTotal.SumBox.ToString("#,##0.00")
+                                @Result.ImportPIHeaderTotal.SumBox.ToString("#,##0")
                             }
                         </th>
                         <th style="text-align:right">
@@ -168,7 +175,7 @@
                         <th style="text-align:right">
                             @if (Result.ImportPIHeaderTotal.SumTotalPcs != 0)
                             {
-                                @Result.ImportPIHeaderTotal.SumTotalPcs.ToString("#,##0.00")
+                                @Result.ImportPIHeaderTotal.SumTotalPcs.ToString("#,##0")
                             }
                         </th>
                         <th style="text-align:right">
@@ -206,6 +213,7 @@
             <table class="table table-bordered table-sm">
                 <thead class="thead-light">
                     <tr>
+                        <th style="text-align:center; vertical-align:middle;">No</th>
                         <th style="text-align:center; vertical-align:middle;">Id Item</th>
                         <th style="text-align:center; vertical-align:middle;">Item Name</th>
                         <th style="text-align:center; vertical-align:middle;">Quantity</th>
@@ -221,9 +229,13 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var data in Result.ImportPIDetail)
+                    @{
+                        int i = 1;
+                    }
+                    @foreach (var data in Result.ImportPIDetail.OrderBy(x => x.IdItem))
                     {
                         <tr>
+                            <td>@i.ToString()</td>
                             <td>@data.IdItem</td>
                             @if(data.IdItem != "SAMPLE")
                             {
@@ -233,10 +245,10 @@
                             {
                                 <td>@data.ItemName</td>
                             }
-                            <td style="text-align:right">@data.Qty.ToString("#,##0.00")</td>
+                            <td style="text-align:right">@data.Qty.ToString("#,##0")</td>
                             <td style="text-align:right">@data.UnitPrice.ToString("#,##0.00")</td>
                             <td style="text-align:center">@data.UOM</td>
-                            <td style="text-align:right">@data.CartonBox.ToString("#,##0.00")</td>
+                            <td style="text-align:right">@data.CartonBox.ToString("#,##0")</td>
                             <td style="text-align:right">@data.NetWeight.ToString("#,##0.00")</td>
                             <td style="text-align:right">@data.GrossWeight.ToString("#,##0.00")</td>
                             <td style="text-align:right">@data.TotalNetWeight.ToString("#,##0.00")</td>
@@ -244,13 +256,14 @@
                             <td style="text-align:right">@data.Amount.ToString("#,##0.00")</td>
                             <td style="text-align:center">@data.HSCode</td>
                         </tr>
+                        i++;
                     }
                     <tr>
-                        <th colspan="2" class="text-center">Total</th>
+                        <th colspan="3" class="text-center">Total</th>
                         <th style="text-align:right">
                             @if (Result.ImportPIHeaderTotal.SumQty != 0)
                             {
-                                @Result.ImportPIHeaderTotal.SumQty.ToString("#,##0.00")
+                                @Result.ImportPIHeaderTotal.SumQty.ToString("#,##0")
                             }
                         </th>
                         <th style="text-align:right">
@@ -268,7 +281,7 @@
                         <th style="text-align:right">
                             @if (Result.ImportPIHeaderTotal.SumBox != 0)
                             {
-                                @Result.ImportPIHeaderTotal.SumBox.ToString("#,##0.00")
+                                @Result.ImportPIHeaderTotal.SumBox.ToString("#,##0")
                             }
                         </th>
                         <th style="text-align:right">
@@ -306,13 +319,13 @@
                     @foreach (var valdata in Result.ImportPIOtherCost)
                     {
                         <tr>
-                            <th colspan="2" class="text-center">@valdata.ValueName</th>
+                            <th colspan="3" class="text-center">@valdata.ValueName</th>
                             <th style="text-align:right" colspan="9">@(valdata.ValueCost.ToString("#,##0.00") ?? string.Empty)</th>
                             <th style="text-align:right"></th>
                         </tr>
                     }
                     <tr>
-                        <th colspan="2" class="text-center">Grand Total</th>
+                        <th colspan="3" class="text-center">Grand Total</th>
                         <th style="text-align:right" colspan="9">@Result.ImportPIHeaderTotal.SumGrandTotal.ToString("#,##0.00")</th>
                         <th style="text-align:right"></th>
                     </tr>

@@ -83,7 +83,10 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var data in POData.ImportPODetail)
+                @{
+                    int i = 1;
+                }
+                @foreach (var data in POData.ImportPODetail.OrderBy(x => x.ItemNo))
                 {
                     <tr>
                         @{
@@ -91,7 +94,8 @@
                             decimal PriceTmp = data.Price * KursTmp;
                             decimal valTmp = data.Quantity * PriceTmp;
                         }
-                        <td style="text-align:center">@data.LineNo</td>
+                       @* <td style="text-align:center">@data.LineNo</td>*@
+                        <td style="text-align:center">@i.ToString()</td>
                         @if (data.LineType == 2)
                         {
                             <td>@data.ItemNo</td>
@@ -111,12 +115,13 @@
                             <td>@data.Description</td>
                         }
                         <td style="text-align:center">@data.UnitofMeasureCode</td>
-                        <td style="text-align:right">@data.Quantity.ToString("#,##0.00")</td>
+                        <td style="text-align:right">@data.Quantity.ToString("#,##0")</td>
                         <td style="text-align:right">@PriceTmp.ToString("#,##0.00")</td>
                         <td style="text-align:center">No</td>
                         <td style="text-align:center">0</td>
                         <td style="text-align:right">@valTmp.ToString("#,##0.00")</td>
                     </tr>
+                    i++;
                 }
                 <tr>
                     @{

@@ -602,10 +602,10 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                                                 //Detail.TotalPcs = IsDecimal(worksheet.Cell("L" + tmpVal).Value.ToString());
                                                 //Detail.TotalSqm = IsDecimal(worksheet.Cell("M" + tmpVal).Value.ToString());
                                                 //Detail.Amount = IsDecimal(worksheet.Cell("N" + tmpVal).Value.ToString());
-                                                Detail.GrossWeight = Detail.Qty * Detail.NetWeight;
-                                                Detail.TotalPcs = Detail.PcsBox * Detail.Qty;
-                                                Detail.TotalSqm = Detail.SqmBox * Detail.Qty;
-                                                Detail.Amount = Detail.UnitPrice * Detail.TotalSqm;
+                                                Detail.GrossWeight = Math.Round(Detail.Qty * Detail.NetWeight,2);
+                                                Detail.TotalPcs = Math.Round(Detail.PcsBox * Detail.Qty, 2);
+                                                Detail.TotalSqm = Math.Round(Detail.SqmBox * Detail.Qty, 2);
+                                                Detail.Amount = Math.Round(Detail.UnitPrice * Detail.TotalSqm, 2);
 
                                                 Detail.HSCode = worksheet.Cell("O" + tmpVal).Value.ToString();
 
@@ -948,9 +948,9 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                                                 //Detail.TotalNetWeight = IsDecimal(worksheet.Cell("K" + tmpVal).Value.ToString());
                                                 //Detail.TotalGrossWeight = IsDecimal(worksheet.Cell("L" + tmpVal).Value.ToString());
                                                 //Detail.Amount = IsDecimal(worksheet.Cell("M" + tmpVal).Value.ToString());
-                                                Detail.TotalNetWeight = Detail.NetWeight * Detail.Qty;
-                                                Detail.TotalGrossWeight = Detail.GrossWeight * Detail.Qty;
-                                                Detail.Amount = Detail.Qty * Detail.UnitPrice;
+                                                Detail.TotalNetWeight = Math.Round(Detail.NetWeight * Detail.Qty,2);
+                                                Detail.TotalGrossWeight = Math.Round(Detail.GrossWeight * Detail.Qty, 2);
+                                                Detail.Amount = Math.Round(Detail.Qty * Detail.UnitPrice, 2);
                                                 Detail.HSCode = worksheet.Cell("N" + tmpVal).Value.ToString();
 
                                                 ResultDetail.Add(Detail);
@@ -1152,7 +1152,7 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
 
             if (IsInt)
             {
-                Result = Convert.ToDecimal(val);
+                Result = Math.Round(Convert.ToDecimal(val),2);
             }
             return Result;
 
