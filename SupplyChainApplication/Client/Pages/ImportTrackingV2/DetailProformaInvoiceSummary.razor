@@ -315,9 +315,9 @@
                                             }
                                         </td>
                                         <td>
-                                            @if (Result.ImportPIHeaderTotal.SumBox != 0)
+                                            @if (Result.ImportPIHeaderTotal.SumQty != 0)
                                             {
-                                                @Result.ImportPIHeaderTotal.SumBox.ToString("#,##0.00")
+                                                @Result.ImportPIHeaderTotal.SumQty.ToString("#,##0.00")
                                             }
                                         </td>
                                         <td>
@@ -357,8 +357,40 @@
                                         }
                                     </tr>
                                 </tbody>
-                                @foreach (var valdata in Result.ImportPIOtherCost)
+                                @{
+                                    bool? previousPrintTotalPIAmount = null;
+                                }
+                                @foreach (var valdata in Result.ImportPIOtherCost.OrderByDescending(x => x.PrintTotalPIAmount))
                                 {
+                                    if (previousPrintTotalPIAmount == true && valdata.PrintTotalPIAmount == false)
+                                    {
+                                        <tbody>
+                                            <tr>
+                                                <td>Total Amount</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                   <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td>
+                                                    @if (Result.ImportPIHeaderTotal.SumTotalAmount != 0)
+                                                    {
+                                                        decimal TotalAmount = Math.Round(Result.ImportPIOtherCost.Where(x => x.PrintTotalPIAmount == true).Sum(y => y.ValueCost) + Result.ImportPIHeaderTotal.SumTotalAmount, 2);
+
+                                                        @TotalAmount.ToString("#,##0.00")
+                                                    }
+                                                </td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                        </tbody>
+                                    }
+
                                     <tbody>
                                         <tr>
                                             <td>@valdata.ValueName</td>
@@ -373,14 +405,33 @@
                                             <td></td>
                                             <td></td>
                                             <td>@valdata.ValueCost.ToString("#,##0.00")</td>
-                                            <td></td>
+                                            <td>
+                                                @if (valdata.PrintTotalPIAmount == true)
+                                                {
+                                                    <Icon Type="check" Theme="outline" />
+                                                }
+                                                else
+                                                {
+                                                    <Icon Type="close" Theme="outline" />
+                                                }
+                                            </td>
                                             @if (Result.ImportPIHeader.IdStatus == 1 || Result.ImportPIHeader.IdStatus == 5)
                                             {
                                                 <td>
+                                                    @if (userPriv.Contains("ED"))
+                                                    {
+                                                        <Button OnClick="(() => ShowModalEditPIOtherCost(valdata.Id))">
+                                                            <Icon Type="edit" Theme="outline" />
+                                                        </Button>
+                                                        <Button OnClick="(() => ShowModalDeletePIOtherCost(valdata.Id))">
+                                                            <Icon Type="delete" Theme="outline" />
+                                                        </Button>
+                                                    }
                                                 </td>
                                             }
                                         </tr>
                                     </tbody>
+                                    previousPrintTotalPIAmount = valdata.PrintTotalPIAmount;
                                 }
                                 <tbody>
                                     <tr>
@@ -521,8 +572,39 @@
                                         <td></td>
                                     </tr>
                                 </tbody>
-                                @foreach (var valdata in Result.ImportPIOtherCost)
+                                @{
+                                    bool? previousPrintTotalPIAmount = null;
+                                }
+                                @foreach (var valdata in Result.ImportPIOtherCost.OrderByDescending(x => x.PrintTotalPIAmount))
                                 {
+                                    if (previousPrintTotalPIAmount == true && valdata.PrintTotalPIAmount == false)
+                                    {
+                                        <tbody>
+                                            <tr>
+                                                <td>Total Amount</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td>
+                                                    @if (Result.ImportPIHeaderTotal.SumTotalAmount != 0)
+                                                    {
+                                                        decimal TotalAmount = Math.Round(Result.ImportPIOtherCost.Where(x => x.PrintTotalPIAmount == true).Sum(y => y.ValueCost) + Result.ImportPIHeaderTotal.SumTotalAmount, 2);
+
+                                                        @TotalAmount.ToString("#,##0.00")
+                                                    }
+                                                </td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                        </tbody>
+                                    }
+
                                     <tbody>
                                         <tr>
                                             <td>@valdata.ValueName</td>
@@ -536,14 +618,33 @@
                                             <td></td>
                                             <td></td>
                                             <td>@valdata.ValueCost.ToString("#,##0.00")</td>
-                                            <td></td>
+                                            <td>
+                                                @if (valdata.PrintTotalPIAmount == true)
+                                                {
+                                                    <Icon Type="check" Theme="outline" />
+                                                }
+                                                else
+                                                {
+                                                    <Icon Type="close" Theme="outline" />
+                                                }
+                                            </td>
                                             @if (Result.ImportPIHeader.IdStatus == 1 || Result.ImportPIHeader.IdStatus == 5)
                                             {
                                                 <td>
+                                                    @if (userPriv.Contains("ED"))
+                                                    {
+                                                        <Button OnClick="(() => ShowModalEditPIOtherCost(valdata.Id))">
+                                                            <Icon Type="edit" Theme="outline" />
+                                                        </Button>
+                                                        <Button OnClick="(() => ShowModalDeletePIOtherCost(valdata.Id))">
+                                                            <Icon Type="delete" Theme="outline" />
+                                                        </Button>
+                                                    }
                                                 </td>
                                             }
                                         </tr>
                                     </tbody>
+                                    previousPrintTotalPIAmount = valdata.PrintTotalPIAmount;
                                 }
                                 <tbody>
                                     <tr>

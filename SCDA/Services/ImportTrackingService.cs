@@ -176,7 +176,7 @@ namespace SCDA.Services
 
                         command.Parameters.Clear();
                         command.Parameters.AddWithValue("@Data", ImportPIDetail);
-                        command.Parameters.AddWithValue("@DataOtherCost", DataOtherCost);
+                        //command.Parameters.AddWithValue("@DataOtherCost", DataOtherCost);
                         command.Parameters.AddWithValue("@DataPOHeader", DataPOHeader);
                         command.Parameters.AddWithValue("@DataPODetail", DataPODetail);
 
@@ -2693,6 +2693,8 @@ namespace SCDA.Services
                         command.Parameters.AddWithValue("@ValueName", data.Data.ValueName);
                         command.Parameters.AddWithValue("@ValueCost", data.Data.ValueCost);
                         command.Parameters.AddWithValue("@AuditUsername", data.userEmail);
+                        command.Parameters.AddWithValue("@PrintTotalPIAmount", data.Data.PrintTotalPIAmount);
+                        command.Parameters.AddWithValue("@PrintText", data.Data.PrintText);
 
                         command.ExecuteNonQuery();
                         conBool = true;

@@ -389,6 +389,8 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
         int IdCost = 0;
         string ValueName = string.Empty;
         decimal ValueCost = 0;
+        bool PrintTotalPIAmount = false;
+        string PrintText = string.Empty;
 
         #endregion
 
@@ -2325,6 +2327,8 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
 
             ValueName = Result.ImportPIOtherCost.Where(x => x.Id == id).FirstOrDefault()?.ValueName ?? string.Empty;
             ValueCost = Result.ImportPIOtherCost.Where(x => x.Id == id).FirstOrDefault()?.ValueCost ?? 0;
+            PrintTotalPIAmount = Result.ImportPIOtherCost.Where(x => x.Id == id).FirstOrDefault()?.PrintTotalPIAmount ?? false;
+            PrintText = Result.ImportPIOtherCost.Where(x => x.Id == id).FirstOrDefault()?.PrintText ?? string.Empty;
 
         }
 
@@ -2338,6 +2342,8 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
             IdCost = 0;
             ValueName = string.Empty;
             ValueCost =  0;
+            PrintTotalPIAmount = false;
+            PrintText = string.Empty;
             loading = false;
 
         }
@@ -2348,6 +2354,8 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
             IdCost = 0;
             ValueName = string.Empty;
             ValueCost = 0;
+            PrintTotalPIAmount = false;
+            PrintText = string.Empty;
         }
 
         private async Task EditPIOtherCost()
@@ -2358,6 +2366,8 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
             HeaderData.Data.Id = IdCost;
             HeaderData.Data.ValueName = ValueName;
             HeaderData.Data.ValueCost = ValueCost;
+            HeaderData.Data.PrintTotalPIAmount = PrintTotalPIAmount;
+            HeaderData.Data.PrintText = PrintText;
 
             HeaderData.userEmail = loginService.activeUser.userName;
             await ImportTrackingServices.UpdateImportPIOtherCost(loginService.activeUser.token, HeaderData);
