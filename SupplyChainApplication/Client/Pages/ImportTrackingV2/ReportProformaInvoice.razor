@@ -7,7 +7,36 @@
 @inject IImportTrackingServices ImportTrackingServices
 @layout NonLayout
 
-<div class="container mt-4" style="font-size:10px;">
+
+<style>
+    .row {
+        margin-bottom: 5px !important;
+    }
+
+    .mb-4 {
+        margin-bottom: 5px !important;
+    }
+
+    .mb-2 {
+        margin-bottom: 3px !important;
+    }
+
+    table {
+        border-collapse: collapse;
+    }
+
+    th, td {
+        padding: 3px !important;
+        margin: 0 !important;
+    }
+
+    p {
+        margin-bottom: 3px !important;
+    }
+
+</style>
+
+<div class="container mt-1" style="font-size:9px;">
     <div class="row mb-4" >
         <div class="col text-center">
             <h4 class="fw-bold">@(ImportRequestVendorResult.Data.FirstOrDefault()?.Name ?? string.Empty)</h4>
@@ -425,6 +454,7 @@
                 <div class="col-2"><strong>Consignee</strong></div>
                 <div class="col-1">:</div>
                 <div class="col-7">
+                    <span>PT. CATUR MITRA SEJATI SENTOSA</span><br>
                     <span>Jl. Boulevard Gading Serpong Blok Mitra10</span><br>
                     <span>Desa Curug Sangereng Kec. Kelapa Dua</span><br>
                     <span>Kab. Tangerang, Indonesia</span>

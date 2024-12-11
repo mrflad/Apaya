@@ -1,0 +1,55 @@
+﻿/*.row {
+    margin-bottom: 5px !important;
+}
+
+.mb-4 {
+    margin-bottom: 5px !important;
+}
+
+.mb-2 {
+    margin-bottom: 3px !important;
+}
+
+table {
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 5px !important;
+    margin: 0 !important;*/ /* Pastikan tidak ada margin pada sel */
+/*}
+
+@media print {
+    .row {
+        margin-bottom: 5px !important;
+    }
+
+    .mb-4 {
+        margin-bottom: 5px !important;
+    }
+
+    .mb-2 {
+        margin-bottom: 3px !important;
+    }
+
+    table {
+        border-collapse: collapse;
+        width: 100%;*/ /* Pastikan tabel menggunakan lebar penuh halaman cetak */
+    /*}
+
+    th, td {
+        padding: 5px !important;
+        margin: 0 !important;
+        font-size: 12px;*/ /* Sesuaikan ukuran font jika diperlukan */
+    /*}
+
+    body {
+        margin: 0;*/ /* Hapus margin default browser */
+        /*padding: 0;
+    }*/
+
+    /* Hapus elemen yang tidak ingin dicetak */
+    /*.no-print {
+        display: none !important;
+    }
+}*/
