@@ -3658,7 +3658,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         }
 
 
-        public async Task<ResultModel<List<PiditiAddItem>>> GetInitialTransportTrackingService(QueryModel<GetItemoNoAddItem> data, string Token)
+        public async Task<ResultModel<List<PiditiAddItem>>> GetDataTambahItemToko(QueryModel<GetItemoNoAddItem> data, string Token)
         {
             ResultModel<List<PiditiAddItem>> res = new ResultModel<List<PiditiAddItem>>();
 
@@ -3666,7 +3666,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             {
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {Token}");
-                var result = await _http.PostAsJsonAsync<QueryModel<GetItemoNoAddItem>>($"api/PiditiToFacade/GetInitialTransportTrackingService", data);
+                var result = await _http.PostAsJsonAsync<QueryModel<GetItemoNoAddItem>>($"api/PiditiToFacade/GetDataTambahItemToko", data);
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<PiditiAddItem>>>();
 
                 if (respBody.isSuccess)

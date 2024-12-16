@@ -4875,15 +4875,15 @@ namespace SCFacade.Controllers
         }
 
 
-        [HttpPost("GetInitialTransportTrackingService")]
-        public async Task<IActionResult> GetInitialTransportTrackingService([FromHeader(Name = "Authorization")] string token, QueryModel<GetItemoNoAddItem> data)
+        [HttpPost("GetDataTambahItemToko")]
+        public async Task<IActionResult> GetDataTambahItemToko([FromHeader(Name = "Authorization")] string token, QueryModel<GetItemoNoAddItem> data)
         {
             ResultModel<List<PiditiAddItem>> res = new ResultModel<List<PiditiAddItem>>();
             IActionResult actionResult = null;
 
             try
             {
-                var result = await _http.PostAsJsonAsync<QueryModel<GetItemoNoAddItem>>($"api/PiditiBR/GetInitialTransportTrackingService", data);
+                var result = await _http.PostAsJsonAsync<QueryModel<GetItemoNoAddItem>>($"api/PiditiBR/GetDataTambahItemToko", data);
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<PiditiAddItem>>>();
 
                 if (respBody.isSuccess)

@@ -184,7 +184,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     Data = updateModelGetHeaderPicklistToko
                 };
 
-                var resultVendor = await PiditiService.GetInitialTransportTrackingService(acongvendor, token);
+                var resultVendor = await PiditiService.GetDataTambahItemToko(acongvendor, token);
 
                 if (result.isSuccess && resultVendor.Data.Any())
                 {

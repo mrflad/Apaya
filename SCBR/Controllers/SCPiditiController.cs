@@ -4391,15 +4391,15 @@ namespace SCBR.Controllers
             return actionResult;
         }
 
-        [HttpPost("GetInitialTransportTrackingService")]
-        public async Task<IActionResult> GetInitialTransportTrackingService(QueryModel<GetItemoNoAddItem> data)
+        [HttpPost("GetDataTambahItemToko")]
+        public async Task<IActionResult> GetDataTambahItemToko(QueryModel<GetItemoNoAddItem> data)
         {
             ResultModel<List<PiditiAddItem>> res = new ResultModel<List<PiditiAddItem>>();
             IActionResult actionResult = null;
 
             try
             {
-                var result = await _http.PostAsJsonAsync<QueryModel<GetItemoNoAddItem>>($"api/PiditiDA/GetInitialTransportTrackingService", data);
+                var result = await _http.PostAsJsonAsync<QueryModel<GetItemoNoAddItem>>($"api/PiditiDA/GetDataTambahItemToko", data);
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<PiditiAddItem>>>();
 
                 if (respBody.isSuccess)

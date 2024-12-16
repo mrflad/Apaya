@@ -4844,8 +4844,8 @@ public class PiditiDAController : Controller
         return actionResult;
     }
 
-    [HttpPost("GetInitialTransportTrackingService")]
-    public async Task<IActionResult> GetInitialTransportTrackingService(QueryModel<GetItemoNoAddItem> data)
+    [HttpPost("GetDataTambahItemToko")]
+    public async Task<IActionResult> GetDataTambahItemToko(QueryModel<GetItemoNoAddItem> data)
     {
         ResultModel<List<PiditiAddItem>> res = new ResultModel<List<PiditiAddItem>>();
         DataTable HeaderData = new DataTable();
@@ -4854,7 +4854,7 @@ public class PiditiDAController : Controller
 
         try
         {
-            HeaderData = PiditiDAService.GetInitialTransportTrackingService(_conString, data.Data.FromSite, data.Data.Initial);
+            HeaderData = PiditiDAService.GetDataTambahItemToko(_conString, data.Data.FromSite, data.Data.Initial);
             if (HeaderData.Rows.Count > 0)
             {
                 foreach (DataRow dt in HeaderData.Rows)

@@ -3672,7 +3672,7 @@ namespace SCDA.Services
         }
 
 
-        internal DataTable GetInitialTransportTrackingService(string _conString, Int32 fromSite, string Initial)
+        internal DataTable GetDataTambahItemToko(string _conString, Int32 fromSite, string Initial)
         {
             DataTable Data = new DataTable(); ;
             using (SqlConnection con = new SqlConnection(_conString))

@@ -220,7 +220,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         Task<ResultModel<int?>> GetHeaderSuggestBarsakDCSummaryTotalRow(string token, QueryModel<SummaryHeaderBarangBermasalahData> data);
 
         Task<ResultModel<List<DataNoKoli>>> GetDataIdApproved(QueryModel<DataNoKoliModel> data, string Token);
-        Task<ResultModel<List<PiditiAddItem>>> GetInitialTransportTrackingService(QueryModel<GetItemoNoAddItem> data, string Token);
+        Task<ResultModel<List<PiditiAddItem>>> GetDataTambahItemToko(QueryModel<GetItemoNoAddItem> data, string Token);
 
 
         Task<ResultModel<ReturnMessageInsertDC>> InsertAddItemBarangRusak(string token, QueryModel<InsertAddItemBarangRusakToko> File);
