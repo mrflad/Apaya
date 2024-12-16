@@ -1310,6 +1310,8 @@ namespace SCDA.Controllers
                             DataDetail.IdImportPIHeader = Convert.ToInt32(dt["IdImportPIHeader"]);
                             DataDetail.ValueName = dt["ValueName"] != DBNull.Value ? dt["ValueName"]?.ToString() ?? string.Empty : string.Empty;
                             DataDetail.ValueCost = dt["ValueCost"] != DBNull.Value ? Convert.ToDecimal(dt["ValueCost"].ToString()) : 0;
+                            DataDetail.PrintTotalPIAmount = dt["PrintTotalPIAmount"] != DBNull.Value ? Convert.ToBoolean(dt["PrintTotalPIAmount"].ToString()) : false;
+                            DataDetail.PrintText = dt["PrintText"] != DBNull.Value ? dt["PrintText"]?.ToString() ?? string.Empty : string.Empty;
                             Data.ImportPIOtherCost.Add(DataDetail);
                         }
                     }));

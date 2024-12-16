@@ -7,7 +7,36 @@
 @inject IImportTrackingServices ImportTrackingServices
 @layout NonLayout
 
-<div class="container mt-4" style="font-size:10px;">
+
+<style>
+    .row {
+        margin-bottom: 5px !important;
+    }
+
+    .mb-4 {
+        margin-bottom: 5px !important;
+    }
+
+    .mb-2 {
+        margin-bottom: 3px !important;
+    }
+
+    table {
+        border-collapse: collapse;
+    }
+
+    th, td {
+        padding: 3px !important;
+        margin: 0 !important;
+    }
+
+    p {
+        margin-bottom: 3px !important;
+    }
+
+</style>
+
+<div class="container mt-1" style="font-size:9px;">
     <div class="row mb-4" >
         <div class="col text-center">
             <h4 class="fw-bold">@(ImportRequestVendorResult.Data.FirstOrDefault()?.Name ?? string.Empty)</h4>
@@ -101,7 +130,6 @@
                     }
                     @foreach (var data in Result.ImportPIDetail.OrderBy(x=> x.IdItem))
                     {
-
                         <tr>
                             <td>@i.ToString()</td>
                             <td>@data.IdItem</td>
@@ -129,7 +157,7 @@
                     }
                     <tr>
 
-                        <th colspan="2" class="text-center">Total</th>
+                        <th colspan="3" class="text-center">Total</th>
                         <th style="text-align:right">
                             @if (Result.ImportPIHeaderTotal.SumSize != 0)
                             {
@@ -155,9 +183,9 @@
                             }
                         </th>
                         <th style="text-align:right">
-                            @if (Result.ImportPIHeaderTotal.SumBox != 0)
+                            @if (Result.ImportPIHeaderTotal.SumQty != 0)
                             {
-                                @Result.ImportPIHeaderTotal.SumBox.ToString("#,##0")
+                                @Result.ImportPIHeaderTotal.SumQty.ToString("#,##0")
                             }
                         </th>
                         <th style="text-align:right">
@@ -192,16 +220,36 @@
                         </th>
                         <th style="text-align:right"></th>
                     </tr>
-                    @foreach (var valdata in Result.ImportPIOtherCost)
+                    @{
+                        bool? previousPrintTotalPIAmount = null;
+                    }
+                    @foreach (var valdata in Result.ImportPIOtherCost.OrderByDescending(x => x.PrintTotalPIAmount))
                     {
+                        if (previousPrintTotalPIAmount == true && valdata.PrintTotalPIAmount == false)
+                        {
+                            <tr>
+                                <th colspan="3" class="text-center">@valdata.PrintText</th>
+                                <th style="text-align:right" colspan="10">
+                                    @if (Result.ImportPIHeaderTotal.SumTotalAmount != 0)
+                                    {
+                                        decimal TotalAmount = Math.Round(Result.ImportPIOtherCost.Where(x => x.PrintTotalPIAmount == true).Sum(y => y.ValueCost) + Result.ImportPIHeaderTotal.SumTotalAmount, 2);
+
+                                        @TotalAmount.ToString("#,##0.00")
+                                    }
+                                </th>
+                                <th style="text-align:right"></th>
+                            </tr>
+                        }
+
                         <tr>
-                            <th colspan="2" class="text-center">@valdata.ValueName</th>
+                            <th colspan="3" class="text-center">@valdata.ValueName</th>
                             <th style="text-align:right" colspan="10">@(valdata.ValueCost.ToString("#,##0.00") ?? string.Empty)</th>
                             <th style="text-align:right"></th>
                         </tr>
+                        previousPrintTotalPIAmount = valdata.PrintTotalPIAmount;
                     }
                     <tr>
-                        <th colspan="2" class="text-center">Grand Total</th>
+                        <th colspan="3" class="text-center">Grand Total</th>
                         <th style="text-align:right" colspan="10">@Result.ImportPIHeaderTotal.SumGrandTotal.ToString("#,##0.00")</th>
                         <th style="text-align:right"></th>
                     </tr>
@@ -316,13 +364,33 @@
                         </th>
                         <th style="text-align:right"></th>
                     </tr>
-                    @foreach (var valdata in Result.ImportPIOtherCost)
+                    @{
+                        bool? previousPrintTotalPIAmount = null;
+                    }
+                    @foreach (var valdata in Result.ImportPIOtherCost.OrderByDescending(x => x.PrintTotalPIAmount))
                     {
+                        if (previousPrintTotalPIAmount == true && valdata.PrintTotalPIAmount == false)
+                        {
+                            <tr>
+                                <th colspan="3" class="text-center">@valdata.PrintText</th>
+                                <th style="text-align:right" colspan="9">
+                                    @if (Result.ImportPIHeaderTotal.SumTotalAmount != 0)
+                                    {
+                                        decimal TotalAmount = Math.Round(Result.ImportPIOtherCost.Where(x => x.PrintTotalPIAmount == true).Sum(y => y.ValueCost) + Result.ImportPIHeaderTotal.SumTotalAmount, 2);
+
+                                        @TotalAmount.ToString("#,##0.00")
+                                    }
+                                </th>
+                                <th style="text-align:right"></th>
+                            </tr>
+                        }
+
                         <tr>
                             <th colspan="3" class="text-center">@valdata.ValueName</th>
                             <th style="text-align:right" colspan="9">@(valdata.ValueCost.ToString("#,##0.00") ?? string.Empty)</th>
                             <th style="text-align:right"></th>
                         </tr>
+                        previousPrintTotalPIAmount = valdata.PrintTotalPIAmount;
                     }
                     <tr>
                         <th colspan="3" class="text-center">Grand Total</th>
@@ -332,13 +400,11 @@
                 </tbody>
             </table>
         }
-
-
     </div>
 
     <div class="row mb-1">
         <div class="col-8">
-            <p><strong>Remarks:</strong></p>
+            <p><strong>Remarks</strong></p>
             <div class="row mb-1 g-0">
                 <div class="col-2"><strong>Incoterm</strong></div>
                 <div class="col-1">:</div>
@@ -388,6 +454,7 @@
                 <div class="col-2"><strong>Consignee</strong></div>
                 <div class="col-1">:</div>
                 <div class="col-7">
+                    <span>PT. CATUR MITRA SEJATI SENTOSA</span><br>
                     <span>Jl. Boulevard Gading Serpong Blok Mitra10</span><br>
                     <span>Desa Curug Sangereng Kec. Kelapa Dua</span><br>
                     <span>Kab. Tangerang, Indonesia</span>
@@ -422,7 +489,7 @@
     </div>
     <div class="row mb-1">
         <div class="col-8">
-            <p><strong>Seller's Bank Information:</strong></p>
+            <p><strong>Seller's Bank Information</strong></p>
             <div class="row mb-1 g-0">
                 <div class="col-2"><strong>Beneficiary</strong></div>
                 <div class="col-1">:</div>
