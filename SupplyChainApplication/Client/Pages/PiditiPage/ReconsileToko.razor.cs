@@ -156,7 +156,30 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
+        private bool CanApproveButton()
+        {
+            if (ReconciledTokoHeaders == null || !ReconciledTokoHeaders.Any())
+            {
+                return false;
+            }
 
+            var statuses = ReconciledTokoHeaders.Select(item => item.IdStatus).Distinct();
+
+            // Jika ada ID Status 4, enable tombol (termasuk jika ada 3 sekalipun)
+            if (statuses.Contains("4"))
+            {
+                return true;
+            }
+
+            // Jika tidak ada ID Status 4 tetapi ada 3 saja, disable tombol
+            if (statuses.Contains("3") && !statuses.Contains("4"))
+            {
+                return false;
+            }
+
+            // Default: disable tombol jika tidak ada 4 atau 3
+            return false;
+        }
 
 
         private static string Base64Encode(string plainText)
