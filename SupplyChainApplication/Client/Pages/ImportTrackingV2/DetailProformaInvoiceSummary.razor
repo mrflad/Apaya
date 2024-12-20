@@ -962,7 +962,7 @@
                         <tr>
                             <td>@data.ValueDate.ToString("dd-MM-yyyy")</td>
                             <td>@data.AuditUsername.ToString()</td>
-                            <td>@data.AuditDateTime.ToString("dd-MM-yyyy")</td>
+                            <td>@data.AuditDateTime.AddHours(7).ToString("dd-MM-yyyy")</td>
                         </tr>
                     }
                 </tbody>
@@ -993,7 +993,7 @@
                         <tr>
                             <td>@data.ValueDate.ToString("dd-MM-yyyy")</td>
                             <td>@data.AuditUsername.ToString()</td>
-                            <td>@data.AuditDateTime.ToString("dd-MM-yyyy")</td>
+                            <td>@data.AuditDateTime.AddHours(7).ToString("dd-MM-yyyy")</td>
                         </tr>
                     }
                 </tbody>
@@ -1033,7 +1033,7 @@
                             <td>
                                 @(ImportMasterStatusV2.Where(x => x.IdStatus == Convert.ToInt32(data.Status)).FirstOrDefault()?.StatusName ?? "")
                             </td>
-                            <td>@data.AuditDateTime.ToString("dd-MM-yyyy HH:mm:ss")</td>
+                            <td>@data.AuditDateTime.AddHours(7).ToString("dd-MM-yyyy HH:mm:ss")</td>
                         </tr>
                     }
                 </tbody>
@@ -1796,7 +1796,7 @@
                                 @(ImportMasterStatusV2.Where(x => x.IdStatus == data.IdStatus)
                                     .FirstOrDefault()?.StatusName ?? string.Empty)
                             </td>
-                            <td>@data.AuditDateTime.ToString("dd-MM-yyyy HH:mm:ss")</td>
+                            <td>@data.AuditDateTime.AddHours(7).ToString("dd-MM-yyyy HH:mm:ss")</td>
                             <td>@data.AuditUsername.ToString()</td>
                             <td>@data.Remark.ToString()</td>
                         </tr>

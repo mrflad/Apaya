@@ -179,7 +179,7 @@
                                             @(ImportMasterStatus.Where(x => x.IdStatus == data.IdStatus)
                                                 .FirstOrDefault()?.StatusName ?? string.Empty)
                                         </td>
-                                        <td>@data.AuditDateTime.ToString("dd-MM-yyyy HH:mm:ss")</td>
+                                        <td>@data.AuditDateTime.AddHours(7).ToString("dd-MM-yyyy HH:mm:ss")</td>
                                         <td>@data.AuditUsername.ToString()</td>
                                         <td>@data.Remark.ToString()</td>
                                     </tr>
