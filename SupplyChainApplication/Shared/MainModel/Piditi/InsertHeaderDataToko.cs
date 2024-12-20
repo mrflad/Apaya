@@ -9,7 +9,7 @@ namespace SupplyChainApplication.Shared.MainModel.Piditi
     public class InsertHeaderDataToko
     {
         public string NoKoli { get; set; }
-        public decimal ToSiteId { get; set; }
+        public Int32 ToSiteId { get; set; }
         public string Initial { get; set; }
        
     }

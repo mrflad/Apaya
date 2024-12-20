@@ -468,7 +468,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             var header = new InsertHeaderDataToko
             {
                 NoKoli = NoKoli,
-                ToSiteId = Convert.ToInt16(loginService.activeUser.location),
+                ToSiteId = Convert.ToInt32(loginService.activeUser.location),
                 Initial = itemDetailssss.FirstOrDefault()?.Initial
             };
             List<InsertDetailDataTokoItem> details = new List<InsertDetailDataTokoItem>();
@@ -510,7 +510,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 Data = data,
                 userEmail = loginService.activeUser.userName.ToString(),
-                locationid = Convert.ToInt16(loginService.activeUser.location)
+                locationid = Convert.ToInt32(loginService.activeUser.location)
             };
 
             var result = await PiditiService.InsertHeaderAndDetailDataToko(token, acong);
@@ -561,7 +561,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             var header = new InsertHeaderDataToko
             {
                 NoKoli = "",
-                ToSiteId = Convert.ToInt16(loginService.activeUser.location),
+                ToSiteId = Convert.ToInt32(loginService.activeUser.location),
                 Initial = Initial
             };
             List<InsertDetailDataTokoItem> details = new List<InsertDetailDataTokoItem>();
@@ -594,7 +594,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             var headerPicklistTambahanToko = new AInsertHeaderPicklistTokoTampungan
             {
                 Initial = Initial,
-                ToSiteId = Convert.ToInt16(loginService.activeUser.location)
+                ToSiteId = Convert.ToInt32(loginService.activeUser.location)
             };
 
             List<AInsertDetailPicklistTokoTampungan> detailsTampungan = new List<AInsertDetailPicklistTokoTampungan>();
@@ -631,7 +631,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 Data = data,
                 userEmail = loginService.activeUser.userName.ToString(),
-                locationid = Convert.ToInt16(loginService.activeUser.location)
+                locationid = Convert.ToInt32(loginService.activeUser.location)
             };
 
             var result = await PiditiService.InsertHeaderAndDetailDataToko(token, acong);
@@ -657,7 +657,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 Data = dataTampungnya,
                 userEmail = loginService.activeUser.userName.ToString(),
-                locationid = Convert.ToInt16(loginService.activeUser.location)
+                locationid = Convert.ToInt32(loginService.activeUser.location)
             };
 
             var resultTampungannya = await PiditiService.InsertHeaderAndDetailDataTokoPicklistTampungan(token, acongtampung);
