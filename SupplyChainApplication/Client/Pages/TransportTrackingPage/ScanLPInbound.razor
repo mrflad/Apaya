@@ -1,0 +1,162 @@
+﻿@page "/ScanInboundLP"
+@using Microsoft.AspNetCore.Components.Web
+@using SupplyChainApplication.Client.Services.TransportTrackingServices
+@inject ITransportTrackingService ITransportTrackingServices
+@inject NavigationManager navigate
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+
+<style>
+    .buttons-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 20px;
+        padding: 10px;
+        border-radius: 8px;
+        background-color: #f7f7f7;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-container {
+        padding: 15px;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        background-color: #f9f9f9;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .form-label {
+        font-weight: 500;
+        color: #333;
+    }
+
+    .btn {
+        border-radius: 8px;
+        font-size: 1rem;
+    }
+
+    .alert-danger {
+        margin-top: 20px;
+        padding: 15px;
+        color: #721c24;
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+        border-radius: 8px;
+        font-weight: 500;
+    }
+
+    .img-thumbnail {
+        border-radius: 12px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        margin-top: 10px;
+    }
+
+    .header-section {
+        background-color: #007bff;
+        color: white;
+        padding: 10px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        border: 2px solid #007bff;
+    }
+
+        .header-section h5 {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 0;
+        }
+</style>
+<div class="header-section">
+    <h5 style="color: #ffffff">
+        Scan Inbound
+        <Icon Type="reload" Theme="outline" />
+
+    </h5>
+</div>
+
+
+<div class="container mt-3">
+
+    <div class="d-flex align-items-center">
+        <div class="input-group mb-3">
+            <label for="NoPolisiSebelumMuat" class="form-label">No Polisi:</label>
+            <input type="text" class="form-control" id="NoPolisiSebelumMuat" @bind="NoPolisi" style="width: 100%;" @oninput="HandleInputNoKoli" />
+
+        </div>
+    </div>
+
+
+
+    @if (getDataByNoPolisiData.Count > 0)
+    {
+        <ul class="list-group">
+            @foreach (var item in getDataByNoPolisiData)
+            {
+                <li class="list-group-item" @key="item">
+                    <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center">
+                        <div class="flex-grow-1 mb-2 mb-lg-0">
+                            <div><strong>Nama Transporter : </strong> @item.TransporterName</div>
+                            <div><strong>Plat No:</strong> @item.Plat_Nomor</div>
+                            <div><strong>Tipe Kendaraan:</strong> @item.Type</div>
+                            <div><strong>Jenis Kendaraan:</strong> @item.Jenis_Kendaraan</div>
+                            <br />
+                            <div class="alert alert-info">
+                                <strong>Proses Terakhir</strong>
+                                @item.StatusName
+                            </div>
+
+                        </div>
+                    </div>
+                </li>
+
+                @if (isValid)
+                {
+
+
+                    <div class="buttons-container">
+
+                        <button type="button" class="btn btn-warning me-2" @onclick="addLine">Add Picture</button>
+
+                        <button class="btn btn-primary" @onclick="() => SaveOutboundData(item.IdHeaderLPDC)">Confirm Proses Bongkar</button>
+                    </div>
+                }
+
+                @if (isValidselesai)
+                {
+
+                    <div class="buttons-container">
+                        <button type="button" class="btn btn-warning me-2" @onclick="addLine">Add Picture</button>
+                        <button class="btn btn-primary" @onclick="() => SaveOutboundDataSelesaiBongkar(item.IdHeaderLPDC)">Confirm Selesai Bongkar Muat</button>
+                    </div>
+                }
+            }
+        </ul>
+    }
+
+
+
+    @if (TransportTrackingTypeFile.Any())
+    {
+        for (int i = 0; i < TransportTrackingTypeFile.Count; i++)
+        {
+            var line = TransportTrackingTypeFile[i];
+            <div class="form-container mb-3">
+                <h5>@PhotoTitles[i]</h5>
+                <label for="exampleFormControlInput1" class="form-label">Image (.jpeg/.jpg/.img/.png)</label>
+                <InputFile class="form-control" @key="@inputFileId" OnChange="@((e) => OnInputFileChange(e, line.Id))" accept=".jpeg,.jpg,.img,.png" maxFileSize="5242880" capture required />
+                @if (line.fileContent != null)
+                {
+                    <img src="data:image/png;base64,@Convert.ToBase64String(line.fileContent)" alt="Uploaded Image" class="img-thumbnail mt-2" style="max-width: 250px; max-height: 250px;" />
+                }
+                <button type="button" class="form-label btn btn-danger" @onclick="(() => deleteTask(line))">
+                    <i class="oi oi-delete"></i> Delete
+                </button>
+            </div>
+        }
+    }
+
+
+</div>

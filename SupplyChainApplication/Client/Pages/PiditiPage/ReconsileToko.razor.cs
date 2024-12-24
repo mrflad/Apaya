@@ -703,7 +703,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             ConfirmSuggest();
             var header = new InsertHeaderSuggestBarangRusak
             {
-                ToSiteId = Convert.ToInt16(loginService.activeUser.location),
+                ToSiteId = Convert.ToInt32(loginService.activeUser.location),
                 Initial = DetailDataSugestBarangRusakToko.FirstOrDefault()?.Initial
             };
 
@@ -738,7 +738,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
             //var headerInsertBarangRusakToko = new InsertHeaderSuggestBarangRusak
             //{
-            //    ToSiteId = Convert.ToInt16(loginService.activeUser.location),
+            //    ToSiteId = Convert.ToInt32(loginService.activeUser.location),
             //    Initial = DetailDataSugestBarangRusakToko.FirstOrDefault()?.Initial
             //};
 
@@ -776,7 +776,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 Data = data,
                 userEmail = loginService.activeUser.userName.ToString(),
-                locationid = Convert.ToInt16(loginService.activeUser.location)
+                locationid = Convert.ToInt32(loginService.activeUser.location)
             };
 
             var result = await PiditiService.InsertSugestBarangRusakToko(token, acong);
@@ -804,7 +804,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         //    {
         //        Data = datadetailBarangRusakToko,
         //        userEmail = loginService.activeUser.userName.ToString(),
-        //        locationid = Convert.ToInt16(loginService.activeUser.location)
+        //        locationid = Convert.ToInt32(loginService.activeUser.location)
         //    };
 
         //    var result = await PiditiService.InsertBarangRusakToko(token, acongBarangRusakToko);

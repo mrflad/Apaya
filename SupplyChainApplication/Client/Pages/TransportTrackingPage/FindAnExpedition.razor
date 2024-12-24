@@ -1,0 +1,349 @@
+﻿@page "/FindAnExpedition"
+@using Microsoft.AspNetCore.Components.Web
+@using SupplyChainApplication.Client.Services.TransportTrackingServices
+@inject ITransportTrackingService ITransportTrackingServices
+@inject NavigationManager navigate
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+
+<style>
+    .buttons-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 20px;
+        padding: 10px;
+        border-radius: 8px;
+        background-color: #f7f7f7;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-container {
+        padding: 15px;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        background-color: #f9f9f9;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .form-label {
+        font-weight: 500;
+        color: #333;
+    }
+
+    .btn {
+        border-radius: 8px;
+        font-size: 1rem;
+    }
+
+    .alert-danger {
+        margin-top: 20px;
+        padding: 15px;
+        color: #721c24;
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+        border-radius: 8px;
+        font-weight: 500;
+    }
+
+    .img-thumbnail {
+        border-radius: 12px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        margin-top: 10px;
+    }
+
+    .header-section {
+        background-color: #007bff;
+        color: white;
+        padding: 10px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        border: 2px solid #007bff;
+    }
+
+        .header-section h5 {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 0;
+        }
+</style>
+
+<div class="header-section">
+    <h5 style="color: #ffffff">
+       Cari Muatan
+        
+
+    </h5>
+</div>
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}
+else if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+else
+{
+    <div class="form-group">
+
+        @foreach (var index in Enumerable.Range(0, inputContainers.Count))
+        {
+            <div class="form-container mb-3 d-flex align-items-center">
+                <div style="flex-grow: 1;">
+                    <label for="exampleDataList3" class="form-label">Initial : </label>
+                    <input class="form-control" value="@inputContainers[index].SupplierTokoSelected" list="UserList3" @onchange="(e) => OnSupplierTokoChanged(e, index)" placeholder="Type to search..." />
+                    <datalist id="UserList3">
+                        @foreach (var proc in TransportTrackingVendor.OrderBy(x => x.Initial))
+                        {
+                            <option value="@proc.Initial">@proc.Initial - @proc.ToSiteId</option>
+                        }
+                    </datalist>
+                </div>
+
+                <!-- Tombol "Delete" hanya akan muncul jika index > 0 -->
+                @if (index > 0)
+                {
+                    <button class="btn btn-danger ms-2" @onclick="() => RemoveContainer(index)">Delete</button>
+                }
+            </div>
+        }
+
+       
+        <br>
+
+        <div class="form-container mb-3">
+            <label for="toSiteIdInput" class="form-label">Tujuan Pengiriman: </label>
+            <input class="form-control" id="toSiteIdInput" value="@FullLocationInfo" readonly />
+        </div>
+
+        <br>
+
+        <label for="expeditionSelect">Tipe Mobil :</label>
+        <select id="expeditionSelect" class="form-select" @onchange="OnExpeditionChanged" disabled="@(!SearchExpedition?.Any() ?? true)">
+            <option value="">-- Select an Expedition --</option>
+            @if (SearchExpedition != null && SearchExpedition.Any())
+            {
+                @foreach (var expedition in SearchExpedition)
+                {
+                    <option value="@expedition.Type">@expedition.Type</option>
+                }
+            }
+        </select>
+
+        <br>
+
+
+    <div class="buttons-container">
+            <button type="button" class="btn btn-warning me-2" @onclick="ConfirmSelected">Cari Mobil</button>
+         
+            <button class="btn btn-primary" @onclick="AddNewContainer">Tambah Initial</button>
+    </div>
+
+    
+    </div>
+
+    <br />
+
+    @if (SuggestExpeditionData.Count > 0)
+    {
+        <ul class="list-group">
+            @foreach (var item in SuggestExpeditionData)
+            {
+                <li class="list-group-item" @key="item">
+                    <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center">
+                        <div class="flex-grow-1 mb-2 mb-lg-0">
+                            <div><strong>Nama Transporter : </strong> @item.TransporterName</div>
+                            <div><strong>Plat No:</strong> @item.Plat_Nomor</div>
+                            <div><strong>Tipe Kendaraan:</strong> @item.Type</div>
+                            <div><strong>Jenis Kendaraan:</strong> @item.Jenis_Kendaraan</div>
+                        </div>
+                        <div class="d-flex flex-row-reverse bd-highlight">
+                            <button class="btn btn-success btn-sm" @onclick="() => OpenPopUpConfirm()">Simpan</button>
+                           
+                        </div>
+                        <div class="d-flex flex-column align-items-start">
+                            <button class="btn btn-danger btn-sm" @onclick="() => SaveCancel()">Delete</button>
+                        </div>
+                    </div>
+                   
+                </li>
+            }
+        </ul>
+    }
+    else if (searchPerformed)
+    {
+        <ul class="list-group">
+            <li class="list-group-item">DATA TIDAK DI TEMUKAN</li>
+        </ul>
+    }
+
+
+    @if (isConfirmSave)
+    {
+        <div class="modal d-block">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Yakin Ingin Melanjutkan ?</h5>
+                      
+                    </div>
+                    <div class="modal-body modal-body-custom">
+                        @foreach (var item in SuggestExpeditionData)
+                        {
+                            <li class="list-group-item" @key="item">
+                                <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center">
+                                    <div class="flex-grow-1 mb-2 mb-lg-0">
+                                        <div><strong>Nama Transporter : </strong> @item.TransporterName</div>
+                                        <div><strong>Plat No:</strong> @item.Plat_Nomor</div>
+                                        <div><strong>Tipe Kendaraan:</strong> @item.Type</div>
+                                        <div><strong>Jenis Kendaraan:</strong> @item.Jenis_Kendaraan</div>
+
+                                        @* Tampilkan apakah tanggal hari ini ganjil atau genap *@
+                                        <p>
+                                            Tanggal hari ini: <strong>@DateTime.Now.Day</strong> adalah
+                                            <strong>@IsOddOrEven(DateTime.Now.Day)</strong>
+                                        </p>
+
+                                        @* Tampilkan apakah digit terakhir dari Plat No ganjil atau genap *@
+                                        <p>
+                                            Digit terakhir dari Plat No: <strong>@GetLastDigit(item.Plat_Nomor)</strong> adalah
+                                            <strong>@IsOddOrEven(GetLastDigit(item.Plat_Nomor))</strong>
+                                        </p>
+
+
+                                        <br />
+                                    </div>
+                                </div>
+                            </li>
+                            <div class="modal-footer">
+                                <button class="btn btn-primary" @onclick="() => SimpanExpedition(item.IdHeaderLPDC)">Save</button>
+                                <button class="btn btn-danger" @onclick="() => isConfirmSave = false">Close</button>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+
+    @if (isEditPopupVisible)
+    {
+        <div class="modal d-block">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Cancel Proses Muat</h5>
+                        <button type="button" class="close" @onclick="() => isEditPopupVisible = false">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body modal-body-custom">
+                        @foreach (var item in SuggestExpeditionData)
+                        {
+                            <li class="list-group-item" @key="item">
+                                <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center">
+                                    <div class="flex-grow-1 mb-2 mb-lg-0">
+                                        <div><strong>Nama Transporter : </strong> @item.TransporterName</div>
+                                        <div><strong>Plat No:</strong> @item.Plat_Nomor</div>
+                                        <div><strong>Tipe Kendaraan:</strong> @item.Type</div>
+                                        <div><strong>Jenis Kendaraan:</strong> @item.Jenis_Kendaraan</div>
+                                        <br />
+                                       
+                                    </div>
+                                </div>
+                            </li>
+
+                           
+                            <div class="form-group">
+                                <label for="reasonSelect">Alasan:</label>
+                                <select class="form-control" id="reasonSelect" @bind="selectedReason" @bind:event="onchange">
+                                    <option value="">-- Select an Reason --</option>
+                                    <option value="DRIVER MENOLAK">DRIVER MENOLAK</option>
+                                    <option value="MUATAN TERLALU BANYAK">MUATAN TERLALU BANYAK</option>
+                                    <option value="GANJIL GENAP">GANJIL GENAP</option>
+                                    <option value="OTHER">OTHER</option>
+                                </select>
+                            </div>
+
+                            <!-- Conditional Text Input for "OTHER" -->
+                            @if (showOtherReasonInput)
+                            {
+                                <div class="form-group mt-2">
+                                    <input type="text" class="form-control" @bind="reasonnya" placeholder="Alasan Lainnya" />
+                                </div>
+                            }
+
+                            <div class="modal-footer">
+                                <button class="btn btn-primary" @onclick="() => SentCancel(item.IdHeaderLPDC)">Save Changes</button>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+
+    @if (isGanjilGenap)
+    {
+        <div class="modal d-block">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Cancel Proses Muat Ganjil Genap</h5>
+                        <button type="button" class="close" @onclick="() => isGanjilGenap = false">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body modal-body-custom">
+                        @foreach (var item in SuggestExpeditionData)
+                        {
+                            <li class="list-group-item" @key="item">
+                                <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center">
+                                    <div class="flex-grow-1 mb-2 mb-lg-0">
+                                        <div><strong>Nama Transporter : </strong> @item.TransporterName</div>
+                                        <div><strong>Plat No:</strong> @item.Plat_Nomor</div>
+                                        <div><strong>Tipe Kendaraan:</strong> @item.Type</div>
+                                        <div><strong>Jenis Kendaraan:</strong> @item.Jenis_Kendaraan</div>
+                                        <br />
+
+                                    </div>
+                                </div>
+                            </li>
+
+
+                            <div class="form-group">
+                                <label for="reasonSelect">Alasan:</label>
+                                <select class="form-control" id="reasonSelect" @bind="selectedReason" @bind:event="onchange">
+                                    <option value="">-- Select an Reason --</option>
+                                    <option value="GANJIL GENAP">GANJIL GENAP</option>
+                                    <option value="OTHER">OTHER</option>
+                                </select>
+                            </div>
+
+                            <!-- Conditional Text Input for "OTHER" -->
+                            @if (showOtherReasonInput)
+                            {
+                                <div class="form-group mt-2">
+                                    <input type="text" class="form-control" @bind="reasonnya" placeholder="Alasan Lainnya" />
+                                </div>
+                            }
+
+                            <div class="modal-footer">
+                                <button class="btn btn-primary" @onclick="() => SentCancel(item.IdHeaderLPDC)">Save Changes</button>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+}

@@ -1,0 +1,611 @@
+﻿@page "/TrackingExpeditionSummary"
+@using Microsoft.AspNetCore.Components.Web
+@using SupplyChainApplication.Client.Services.TransportTrackingServices
+@inject ITransportTrackingService ITransportTrackingServices
+@inject NavigationManager navigate
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+
+<style>
+    .buttons-container {
+        margin-top: 20px;
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        border: 2px solid #ddd;
+        padding: 10px;
+        border-radius: 8px;
+    }
+
+    .header-section {
+        background-color: #007bff;
+        color: white;
+        padding: 10px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        border: 2px solid #007bff;
+    }
+
+        .header-section h5 {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 0;
+            color: white;
+        }
+
+        .header-section .initial-info {
+            margin-top: 5px;
+            font-size: 14px;
+        }
+
+        .header-section Icon {
+            cursor: pointer;
+        }
+
+    .modal-content {
+        border-radius: 12px;
+        background-color: #343a40;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        color: #fff;
+    }
+
+    .modal-header, .modal-footer, .modal-body {
+        color: #fff;
+    }
+
+        .modal-header h5, .modal-footer button, .modal-body p {
+            color: #fff;
+        }
+
+    .image-gallery {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px; /* Space between images */
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .image-caption-container {
+        width: calc(50% - 20px); /* Set each item to half the modal width */
+        text-align: center;
+    }
+
+    .image-title {
+        font-size: 1rem;
+        font-weight: bold;
+        margin-bottom: 12px;
+        color: #fff;
+    }
+
+    .image-container {
+        width: 100%; /* Full width of the container */
+        height: 150px; /* Set proportional height */
+        border-radius: 12px;
+        overflow: hidden;
+        cursor: pointer;
+        position: relative;
+        border: 2px solid #fff;
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        background-color: #eaeaea;
+    }
+
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-container:hover {
+            transform: scale(1.08);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+    .clickable-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        border-radius: 12px;
+    }
+
+    .image-container:hover .clickable-overlay {
+        opacity: 1;
+    }
+
+    .zoom-icon {
+        font-size: 1.5rem;
+        color: #fff;
+        transform: scale(1);
+        transition: transform 0.3s ease;
+    }
+
+    .image-container:hover .zoom-icon {
+        transform: scale(1.2);
+    }
+
+    .detailed-image {
+        max-width: 90%;
+        max-height: 70vh;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .info-title {
+        font-weight: bold;
+        display: inline-block;
+        min-width: 120px;
+    }
+
+    .year-dropdown {
+        width: 120px; /* Adjust width as per your design */
+    }
+
+
+    .button-group {
+        width: 50%; /* Lebar tombol group lebih kecil */
+    }
+
+    .year-dropdown {
+        width: 30%; /* Lebar dropdown lebih kecil */
+    }
+
+    .form-select {
+        width: 100%; /* Dropdown mengisi seluruh area yang disediakan */
+        max-width: 100px; /* Maksimal lebar dropdown */
+    }
+
+    .btn {
+        padding: 5px 15px; /* Ukuran tombol lebih kecil dan proporsional */
+    }
+
+    .modal-overlay {
+        display: block;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.6);
+        z-index: 1050; /* Ensures it appears above other elements */
+    }
+
+    .modal-dialog {
+        z-index: 1060; /* Higher z-index for the modal itself */
+    }
+
+    .modal-body {
+        max-height: 400px;
+        overflow-y: auto;
+        padding: 20px;
+    }
+
+    .form-select, .btn {
+        width: auto;
+        margin-right: 8px;
+    }
+
+    .btn-close {
+        background: transparent;
+        border: none;
+        font-size: 1.2rem;
+        color: #fff;
+    }
+
+
+    .btn-close-custom {
+        filter: invert(0.5) sepia(1) saturate(5) hue-rotate(175deg);
+    }
+
+    .form-check {
+        display: inline-block;
+        min-width: 5px;
+    }
+
+    .form-check-label {
+        margin-right: 28px; /* Jarak antara label dan checkbox */
+    }
+
+</style>
+
+
+
+<div class="container mt-4">
+    <h3 class="text-center mb-4">All Summary Tracking Expeditions</h3>
+
+    <div class="row mt-1 mb-3">
+        <div class="col button-group d-flex">
+            <button class="btn btn-outline-info fw-bold m-0 me-2" type="button" @onclick="() => { if (advanceFilter.Count() < 3) { advanceFilter.Add(new()); } }">
+                <i class="oi oi-plus"></i> Add Filter
+            </button>
+            <button class="btn btn-outline-primary fw-bold m-0 me-2" type="button" @onclick="fundReturnAdvanceFilter">
+                <i class="oi oi-magnifying-glass"></i> Filter
+            </button>
+            <button class="btn btn-outline-secondary fw-bold m-0 me-2" type="button" @onclick="resetFundReturnFilter">
+                <i class="oi oi-reload"></i> Reset
+            </button>
+        </div>
+      @* 
+        <div class="year-dropdown d-flex justify-content-end">
+            <button class="btn btn-outline-primary dropdown-toggle" type="button" id="downloadDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                Download Report
+            </button>
+            <div class="dropdown-menu" aria-labelledby="downloadDropdown">
+                <button class="dropdown-item" type="button" @onclick="OpenPopUpReport">
+                    Report Expedition</button>
+            </div>
+        </div> *@
+
+
+
+    </div>
+
+    <form class="mb-4">
+        @foreach (var advFilter in advanceFilter)
+        {
+            <div class="input-group my-2">
+                <div class="input-group-prepend">
+                    <select class="form-select" @bind="advFilter.type">
+                        <option hidden disabled value="">Filter By</option>
+                        <option value="Plat_Nomor">Plat_Nomor</option>
+                    </select>
+                </div>
+                <input type="text" class="form-control" aria-label="Text input with dropdown button" @bind-value="advFilter.value">
+                <div class="input-group-append">
+                    <button class="btn btn-outline-danger fw-bold" type="button" @onclick="@(() => advanceFilter.Remove(advFilter))">
+                        <span class="me-1">×</span>
+                    </button>
+                </div>
+            </div>
+        }
+    </form>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="card-title mb-0">Transporter Details</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Transporter Name</th>
+                            <th>Plat Nomor</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (FileResult != null && FileResult.Any())
+                        {
+                            @foreach (var group in FileResult)
+                            {
+                                <tr>
+                                    <td>@group.TransporterName</td>
+                                    <td>@group.Plat_Nomor</td>
+                                    <td>@group.Type</td>
+                                    <td>@group.Nama_Status</td>
+                                     <td>@group.Tanggal.ToString("")</td>
+                                    <td class="text-center">
+                                        <button class="btn btn-warning" @onclick="() => SaveSelesaiBongkarToko(group.IdHeaderLPDC)">Detail</button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="5" class="text-center">Tidak ada data</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <nav aria-label="Fuel Stock Pagination">
+        <ul class="pagination pagination-sm justify-content-center my-2">
+            @if ((fuelStockPageActive - 2) > 0)
+            {
+                <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 2)))"><span class="page-link">@(fuelStockPageActive - 2)</span></li>
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+            }
+            else if ((fuelStockPageActive - 1) > 0)
+            {
+                <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+            }
+            else
+            {
+                <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Previous</span></li>
+                <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+            }
+
+            <li class="page-item active dis-paging-style"><span class="page-link">@fuelStockPageActive</span></li>
+
+            @if ((fuelStockPageActive + 1) < fuelStockNumberofPages)
+            {
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 2)))"><span class="page-link">@(fuelStockPageActive + 2)</span></li>
+                <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+            }
+            else if (fuelStockPageActive < fuelStockNumberofPages)
+            {
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+            }
+            else
+            {
+                <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+                <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Next</span></li>
+            }
+        </ul>
+    </nav>
+
+
+
+    @if (isHistoryRejectPopupVisible)
+    {
+        <div class="modal d-block" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5>History Tracking Expeditions</h5>
+                        <button type="button" class="btn-close btn-close-white" aria-label="Close" @onclick="() => isHistoryRejectPopupVisible = false"></button>
+                    </div>
+                    <div class="modal-body">
+                        <ul class="list-group">
+                            @foreach (var group in getLocationDataGrouped)
+                            {
+                                <li class="list-group-item mb-3 rounded shadow-sm p-3 bg-light" @key="group.Key" style="border: 1px solid #dcdcdc;">
+                                    <div class="d-flex flex-column align-items-start">
+                                        <div class="flex-grow-1 mb-1 p-2 rounded" style="width: 100%; background-color: #fdfdfd;">
+                                            <div class="d-flex justify-content-between">
+
+                                                @if (@group.Key.Initial == "")
+                                                {
+                                                    <div hidden>
+                                                        <span class="fw-bold text-primary">Initial:</span> @group.Key.Initial
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <div>
+                                                        <span class="fw-bold text-primary">Initial:</span> @group.Key.Initial
+                                                    </div>
+                                                }
+
+
+
+                                                @if (@group.Key.InitialCancel == "")
+                                                {
+
+                                                    <div hidden>
+
+                                                        <span class="fw-bold text-primary">Cancel Initial:</span> <span class="fw-bold text-dark">@group.Key.InitialCancel</span>
+
+
+                                                    </div>
+
+                                                }
+                                                else
+                                                {
+                                                    <div>
+
+                                                        <span class="fw-bold text-primary">Cancel Initial:</span> <span class="fw-bold text-dark">@group.Key.InitialCancel</span>
+
+
+                                                    </div>
+                                                }
+
+
+
+                                            </div>
+
+                                            <div class="d-flex justify-content-between">
+                                                @if (@tositeName == "")
+                                                {
+                                                    <div hidden>
+                                                        <span class="fw-bold text-primary">Tujuan Pengiriman</span> @tositeName
+
+
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <div>
+                                                        <span class="fw-bold text-primary">Tujuan Pengiriman</span> @tositeName
+
+
+                                                    </div>
+                                                }
+
+
+                                                <div>
+                                                    <span class="badge bg-success" style="font-size: 1.2rem;">@group.Key.Nomor_LD</span>
+                                                </div>
+
+                                            </div>
+                                            <hr class="my-1" />
+
+                                            <div class="d-flex flex-wrap mt-2">
+                                                @foreach (var item in group.OrderBy(i => i.AuditDateTime).Select((value, index) => new { value, index }))
+                                                {
+                                                    <div class="d-flex align-items-center mb-1 me-3 p-2 rounded shadow-sm"
+                                                         style="background: @(item.value.IdStatus == "14" ? "red" : "linear-gradient(135deg, #f5f7fa, #e4e8ec)");
+                                                            border-left: 4px solid #007bff;
+                                                            min-width: 300px;
+                                                            color: @(item.value.IdStatus == "14" ? "white" : "black");">
+                                                        <!-- Badge displaying item index -->
+                                                        <span class="badge bg-primary rounded-circle me-2" style="padding: 6px 10px; font-size: 0.9rem;">
+                                                            @(item.index + 1)
+                                                        </span>
+                                                        <div class="d-flex flex-column">
+                                                            <span class="fw-bold" style="font-size: 0.95rem;">
+                                                                @item.value.Nama_Status
+                                                            </span>
+                                                            <span style="font-size: 0.85rem; color: @(item.value.IdStatus == "14" ? "white" : "#6c757d");">
+                                                                ⏰ @item.value.AuditDateTime
+                                                            </span>
+
+                                                            <span class="text-muted" style="font-size: 0.85rem;">
+                                                                @if (item.value.IdStatus != "11" && item.value.IdStatus != "14" && item.value.IdStatus != "15" && item.value.IdStatus != "16" && item.value.IdStatus != "17")
+                                                                {
+                                                                    <button class="btn btn-outline-primary fw-bold" type="button" @onclick="() => ShowImage(item.value.IdStatus, item.value.IdHeaderLPDC, item.value.Id_Tracking)">
+                                                                        <span class="me-1">👁️</span> Lihat Foto
+                                                                    </button>
+                                                                }
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+
+
+    @if (isImagePopupVisible)
+    {
+        <div class="modal d-block" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-md" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">List of Tracking Images</h5>
+                        <button type="button" class="btn-close btn-close-white" aria-label="Close" @onclick="() => isImagePopupVisible = false"></button>
+                    </div>
+                    <div class="modal-body">
+                        @if (imageBase64List != null && imageBase64List.Any())
+                        {
+                            <div class="image-gallery d-flex flex-wrap justify-content-center">
+                                @foreach (var image in imageBase64List.Select((img, index) => new { img, index }))
+                                {
+                                    <div class="image-caption-container">
+                                        <p class="image-title">
+                                            @GetImageTitle(image.index)
+                                        </p>
+                                        <div class="image-container position-relative" @onclick="() => ShowImageDetails(image.img)">
+                                            <img src="data:image/jpeg;base64,@image.img" class="img-fluid" alt="Tracking Image" />
+                                            <div class="clickable-overlay">
+                                                <span class="zoom-icon">🔍</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <p>No images available.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+
+    @if (isDetailPopupVisible)
+    {
+        <div class="modal d-block" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5>Image Details</h5>
+                        <button type="button" class="btn-close btn-close-white" aria-label="Close" @onclick="() => isDetailPopupVisible = false"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <img src="data:image/jpeg;base64,@selectedImage" class="detailed-image img-fluid" alt="Detailed Image" />
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @onclick="() => isDetailPopupVisible = false">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+
+
+    @if (ShowPopUpGenerateReport)
+    {
+        <div class="modal-overlay" role="dialog">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 style="color:white">Generate Report Barang Bermasalah DC</h5>
+                        <button type="button" class="btn-close" @onclick="() => ClosePopUP()" aria-label="Close">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row mb-3">
+
+                            <!-- Checkbox untuk mengontrol tampilan dengan label di depan -->
+                            <div class="col-md-4 col-12">
+                                <div class="form-check d-flex align-items-center">
+                                    <!-- Label diletakkan sebelum checkbox -->
+                                    <label class="form-check-label" for="toggleMode">Gunakan Nama Transporter</label>
+                                    <input type="checkbox" class="form-check-input" id="toggleMode" @bind="isCheckboxChecked" />
+                                </div>
+                            </div>
+
+
+
+                            <!-- Tampilkan/Munculkan Berdasarkan Checkbox -->
+                            @if (!isCheckboxChecked)
+                            {
+
+                                <div class="col-md-4 col-12">
+                                    <label for="tanggalAwal" class="form-label">Tanggal Awal</label>
+                                    <input type="date" class="form-control" value="@tanggalAwal?.ToString("yyyy-MM-dd")" @oninput="HandleTanggalAwalChange" />
+                                </div>
+                                <div class="col-md-4 col-12">
+                                    <label for="tanggalAkhir" class="form-label">Tanggal Akhir</label>
+                                    <input type="date" class="form-control" @bind="tanggalAkhir" min="@tanggalAwal?.ToString("yyyy-MM-dd")" max="@tanggalAkhirLimit?.ToString("yyyy-MM-dd")" />
+                                </div>
+                            }
+
+                            @if (isCheckboxChecked)
+                            {
+                                <div class="col-md-4 col-12">
+                                    <input type="text" class="form-control" placeholder="Transporter Name" @bind="NamaSupplier" />
+                                </div>
+                            }
+
+                            <!-- Tombol Generate Report -->
+                            <div class="col-md-4 col-12">
+                                <button class="btn btn-primary w-100 fw-bold" type="button" @onclick="ProcessData">Generate Report</button>
+                            </div>
+                        </div>
+
+                        <div class="content-section">
+                            <!-- Additional content or tables here if needed -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+
+
+
+</div>

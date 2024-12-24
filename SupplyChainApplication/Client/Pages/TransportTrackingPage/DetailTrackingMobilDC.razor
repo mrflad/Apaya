@@ -1,0 +1,64 @@
+﻿@page "/DetailTrackingMobilDC/{DepartureSite}"
+@using Microsoft.AspNetCore.Components.Web
+@using SupplyChainApplication.Client.Services.TransportTrackingServices
+@inject ITransportTrackingService ITransportTrackingServices
+@inject NavigationManager navigate
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+<h3 class="text-center mb-3">Detail Tracking Mobil DC</h3>
+
+@if (getLocationDataGrouped.Count > 0)
+{
+    <ul class="list-group">
+        @foreach (var group in getLocationDataGrouped)
+        {
+            <li class="list-group-item mb-3 rounded shadow-sm p-3 bg-light" @key="group.Key" style="border: 1px solid #dcdcdc;">
+                <div class="d-flex flex-column align-items-start">
+                    <div class="flex-grow-1 mb-1 p-2 rounded" style="width: 100%; background-color: #fdfdfd;">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <span class="fw-bold text-primary">Initial:</span> @group.Key.Initial
+                            </div>
+                            <div>
+                                <span class="badge bg-success" style="font-size: 1.2rem;">@group.Key.Nomor_LD</span>
+                            </div>
+
+                        </div>
+                        <div><span class="fw-bold text-primary">To Side Id:</span> @group.Key.ToSideId</div>
+                        <hr class="my-1" />
+
+                        <div class="d-flex flex-wrap mt-2">
+                            @foreach (var item in group.OrderBy(i => statusOrder.IndexOf(int.Parse(i.IdStatus))).Select((value, index) => new { value, index }))
+                            {
+                                <div class="d-flex align-items-center mb-1 me-3 p-2 rounded shadow-sm" style="background: linear-gradient(135deg, #f5f7fa, #e4e8ec); border-left: 4px solid #007bff; min-width: 300px;">
+                                    <!-- Mengembangkan badge menjadi lebih menarik -->
+                                    <span class="badge bg-primary rounded-circle me-2" style="padding: 6px 10px; font-size: 0.9rem;">
+                                        @(item.index + 1)
+                                    </span>
+                                    <div class="d-flex flex-column">
+                                        <span class="fw-bold" style="font-size: 0.95rem;">
+                                            @item.value.Nama_Status
+                                        </span>
+                                        <span class="text-muted" style="font-size: 0.85rem;">
+                                            ⏰ @item.value.AuditDateTime
+                                        </span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </li>
+        }
+    </ul>
+}
+
+@if (isLoading)
+{
+    <div class="modal fade show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0, 0, 0, 0.7);">
+        <div class="d-flex justify-content-center align-items-center vh-100">
+            <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+        </div>
+    </div>
+}

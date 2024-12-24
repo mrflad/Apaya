@@ -12,6 +12,7 @@ using SupplyChainApplication.Client.Services.Monitoring;
 using SupplyChainApplication.Client.Services.CrossDock;
 using SupplyChainApplication.Client.Services.ImportTrackingV2;
 using SupplyChainApplication.Client.Services.ReportDC;
+using SupplyChainApplication.Client.Services.TransportTrackingServices;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
@@ -25,7 +26,7 @@ builder.Services.AddScoped<IMonitoringServices, MonitoringService>();
 builder.Services.AddScoped<ICrossDockServices, CrossDockServices>();
 builder.Services.AddScoped<IImportTrackingServices, ImportTrackingServices>();
 builder.Services.AddScoped<IReportDCServices, ReportDCServices>();
-
+builder.Services.AddScoped<ITransportTrackingService, TransportTrackingService>();
 
 builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
 
