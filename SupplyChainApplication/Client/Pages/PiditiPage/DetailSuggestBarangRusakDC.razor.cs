@@ -2554,7 +2554,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 Data = data,
                 userEmail = loginService.activeUser.userName.ToString(),
-                locationid = Convert.ToInt16(loginService.activeUser.location)
+                locationid = Convert.ToInt32(loginService.activeUser.location)
             };
 
             var result = await PiditiService.SendDataTR(token, DatanyaIni);
@@ -2571,7 +2571,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 Data = dataInsertTrackingUser,
                 userEmail = loginService.activeUser.userName.ToString(),
-                locationid = Convert.ToInt16(loginService.activeUser.location)
+                locationid = Convert.ToInt32(loginService.activeUser.location)
             };
 
             var result = await PiditiService.InsertTrackingUser(token, DatanyaIni);
