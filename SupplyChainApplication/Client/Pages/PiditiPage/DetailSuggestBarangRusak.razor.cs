@@ -63,6 +63,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private bool isTambahItem = false;
 
         private bool isRejectPopupVisible = false;
+        private bool isCancelBeritaAcaraPopupVisible = false;
         private ADetailSuggestBarangRusak currentItemForReject;
 
 
@@ -97,6 +98,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private string FullUOMInfo { get; set; } = string.Empty;
 
+        private List<ADetailSuggestBarangRusak> selectedItems = new List<ADetailSuggestBarangRusak>();
+
+        public bool IsDetailPopupVisible { get; set; } = false;
+
         public class InputContainer
         {
             public string SupplierTokoSelected { get; set; } = string.Empty;
@@ -111,7 +116,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             set => _comment = value;
         }
 
-      
+
         protected override async Task OnInitializedAsync()
         {
             isLoading = true;
@@ -190,7 +195,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 {
                     var groupedData = resultVendor.Data.Select(g => new PiditiAddItem
                     {
-                        
+
                         ItemNo = g.ItemNo,
                         ItemName = g.ItemName,
                         Lottable = g.Lottable,
@@ -215,6 +220,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 {
                     inputContainers.Add(new InputContainer { SupplierTokoSelected = string.Empty });
                 }
+
 
 
             }
@@ -300,7 +306,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     FullShipmentID = FullShipmentID;
 
 
-                   
+
 
                 }
                 else
@@ -456,7 +462,13 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         public bool IsAnyItemEditing => PagedFilteredData.Any(item => item.IsEditing);
 
 
-        public bool IsAnyItemEditingButton => PagedFilteredData.Any(item => item.IdStatus == 16);
+
+
+        public bool IsAnyItemValid()
+        {
+            return PagedFilteredData != null &&
+                   PagedFilteredData.Any(item => item.IdStatus == 17 || item.IdStatus == 2 || item.IdStatus == 4);
+        }
 
 
         public bool IsAnyItemValidApprovedSuggest()
@@ -465,9 +477,16 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         }
 
 
+
+
         public bool IsAnyItemValidResult()
         {
             return PagedFilteredData != null && PagedFilteredData.Any(item => item.IdStatus == 2);
+        }
+
+        public bool IsAnyItemApproved()
+        {
+            return PagedFilteredData != null && PagedFilteredData.Any(item => item.IdStatus == 17);
         }
 
 
@@ -612,6 +631,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         }
 
 
+        private async Task openPopUpEditItem()
+        {
+
+            IsDetailPopupVisible = true;
+        }
+
         private async Task ViewHistoryEditBarangRusak()
         {
             isLoading = true;
@@ -724,7 +749,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
             else
             {
-                isRejectPopupVisible = false;
+                isRejectPopupVisible = true;
                 message = "Error occurred: " + result.ErrorMessage;
                 showMessageModal = true;
             }
@@ -844,7 +869,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             ConfirmSuggest();
             var header = new InsertHeaderSuggestBarangRusak
             {
-                ToSiteId = Convert.ToInt16(loginService.activeUser.location),
+                ToSiteId = Convert.ToInt32(loginService.activeUser.location),
                 Initial = DetailDataSugestBarangRusakToko.FirstOrDefault()?.Initial
             };
 
@@ -889,7 +914,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 Data = data,
                 userEmail = loginService.activeUser.userName.ToString(),
-                locationid = Convert.ToInt16(loginService.activeUser.location)
+                locationid = Convert.ToInt32(loginService.activeUser.location)
             };
 
             var result = await PiditiService.InsertSugestBarangRusakToko(token, acong);
@@ -1061,7 +1086,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
                 var updateModel = new InsertHeaderEditBarangRusakModel
                 {
-                    ToSiteId = Convert.ToInt16(loginService.activeUser.location),
+                    ToSiteId = Convert.ToInt32(loginService.activeUser.location),
                     DepartureSite = Asal,
                     Initial = Initial,
                     externalDocumentNo = NomorBANYA,
@@ -1092,6 +1117,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     await JSRuntime.InvokeVoidAsync("alert", "Berhasil");
                     Comment = string.Empty;
                     await OnInitializedAsync();
+                    IsDetailPopupVisible = false;
+
+                    TotalQtySetelahEdit = QuantityLama;
+
                 }
                 else
                 {
@@ -1129,7 +1158,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
                 var updateModel = new InsertHeaderEditBarangRusakModel
                 {
-                    ToSiteId = Convert.ToInt16(loginService.activeUser.location),
+                    ToSiteId = Convert.ToInt32(loginService.activeUser.location),
                     DepartureSite = Asal,
                     Initial = Initial,
                     externalDocumentNo = NomorBANYA,
@@ -1165,12 +1194,15 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     await JSRuntime.InvokeVoidAsync("alert", "Behasil");
                     Comment = string.Empty;
                     await OnInitializedAsync();
+                    isRejectPopupVisible = false;
+                    TotalQtySetelahEdit = QuantityLama;
 
 
                 }
                 else
                 {
                     await JSRuntime.InvokeVoidAsync("alert", msg + " Silahkan Diperiksa Kembali ");
+
                 }
 
                 StateHasChanged();
@@ -1211,7 +1243,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         }
 
 
-     
+
 
         public async Task SubmiteTambahItem()
         {
@@ -1224,7 +1256,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     return;
                 }
 
-               
+
                 var updateModel = new InsertAddItemBarangRusakToko
                 {
                     Initial = Initial,
@@ -1291,5 +1323,70 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 ShowPopup = false;
             }
         }
-    }
+
+        private void HandleCheckboxChange(ADetailSuggestBarangRusak item)
+        {
+            selectedItems.Clear(); // Pastikan hanya satu item yang aktif
+            selectedItems.Add(item); // Tambahkan item yang dipilih ke daftar
+            StateHasChanged(); // Perbarui UI
+        }
+
+        private async Task OpenPopUpCancelBA()
+        {
+            isCancelBeritaAcaraPopupVisible = true;
+        }
+
+        private async Task ConfirmCancelBA()
+        {
+            try
+            {
+                token = sessionStorage.GetItem<string>("token");
+
+                var updateModel = new CancelBeritaAcara
+                {
+                    
+                    Initial = Initial,
+                    Tosite = loginService.activeUser.location.ToString(),
+                    NoBA = NomorBANYA,
+                    comment = Comment
+
+                };
+
+                QueryModel<CancelBeritaAcara> acong = new QueryModel<CancelBeritaAcara>();
+                acong = new QueryModel<CancelBeritaAcara>();
+                acong.Data = new CancelBeritaAcara();
+                acong.Data = updateModel;
+                acong.locationid = Convert.ToInt32(loginService.activeUser.location);
+                acong.userEmail = loginService.activeUser.userName.ToString();
+
+
+
+                var result = await PiditiService.CancelAllBA(token, acong);
+
+
+                if (result.isSuccess)
+                {
+                    message = "Data successfully updated.";
+                    showMessageModal = true;
+                    isCancelBeritaAcaraPopupVisible = false;
+                    await OnInitializedAsync();
+                }
+                else
+                {
+                    message = "Error occurred: " + result.ErrorMessage;
+                    showMessageModal = true;
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+                message = "Exception occurred: " + ex.Message;
+                showMessageModal = true;
+                ShowPopup = false;
+            }
+
+        }
+
+        }
 }

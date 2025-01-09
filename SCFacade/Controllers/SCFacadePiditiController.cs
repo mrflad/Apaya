@@ -2733,11 +2733,10 @@ namespace SCFacade.Controllers
             return actionResult;
         }
         [HttpPost("SendDocumentData")]
-        public async Task<IActionResult> SendDocumentData([FromHeader(Name = "Authorization")] string token, [FromBody] List<Document> data)
+        public async Task<IActionResult> SendDocumentData([FromHeader(Name = "Authorization")] string token, [FromQuery] string initial, [FromBody] List<Document> data)
         {
             // Buat objek ResultModel untuk mengembalikan hasil
             ResultModel<Root> res = new ResultModel<Root>();
-            //ResultModel<Root> bapakkau = new ResultModel<Root>();
             IActionResult actionResult;
 
             string tol;
@@ -2753,6 +2752,7 @@ namespace SCFacade.Controllers
             reqTok.ipClient = "";
             reqTok.macAddress = "";
 
+            // Mendapatkan token untuk API internal
             using (var httprequesttoken = new HttpClient())
             {
                 httprequesttoken.BaseAddress = new Uri(APIIT);
@@ -2762,81 +2762,157 @@ namespace SCFacade.Controllers
                 var responserequesttoken = await requesttoken.Content.ReadAsStringAsync();
 
                 string json = responserequesttoken.ToString();
-
                 resTok = JsonConvert.DeserializeObject<ReqTokenItRespModel>(json);
                 tol = resTok.Token;
             }
 
-
-
-
             try
             {
+                List<Root> temporaryResponse = new List<Root>(); // Tempat untuk menampung respon sementara
+                List<AHeaderTrackingSendTRStatusTypeModel> headerList = new List<AHeaderTrackingSendTRStatusTypeModel>();
+                List<ADetailTrackingSendTRStatusTypeModelInsert> detailList = new List<ADetailTrackingSendTRStatusTypeModelInsert>();
+                List<AInsertDetailTrackingUser> detailtrackingList = new List<AInsertDetailTrackingUser>();
+                List<ApprovedStatusDC> parameternyaupdateList = new List<ApprovedStatusDC>();
+
                 using (var httpClient = new HttpClient())
                 {
                     httpClient.BaseAddress = new Uri(APIIT);
                     httpClient.DefaultRequestHeaders.Clear();
-                    httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer " + tol + "");
+                    httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {tol}");
 
-
-                    // Serialisasi data ke JSON
-                    string jsonString = JsonConvert.SerializeObject(data);
-
-                    // Kirim data menggunakan HTTP POST
-                    var result = await httpClient.PostAsJsonAsync("api/Bridge/SynctoBridgePOTR", data);
-
-
-                    // Baca respon dari API dan deserialisasi ke model Root
-                    var respBody = await result.Content.ReadFromJsonAsync<Root>();
-
-
-
-                    if (result.IsSuccessStatusCode)
+                    foreach (var item in data)
                     {
-                        // Jika sukses, periksa errorResult dalam data item dari TR
-                        if (respBody != null && respBody.Data.TR.Data != null && respBody.Data.TR.Data.Any())
+                        // Buat objek Document tanpa ShipmentId
+                        var sanitizedItem = new Document
                         {
-                            var trDataItem = respBody.Data.TR.Data.FirstOrDefault(); // Ambil elemen pertama dari TR data list
+                            Id = item.Id,
+                            DocumentNo = item.DocumentNo,
+                            Store = item.Store,
+                            SourceId = item.SourceId,
+                            SourceofSupplied = item.SourceofSupplied,
+                            CategoryCode = item.CategoryCode,
+                            ExternalDocumentNo = item.ExternalDocumentNo,
+                            IsXDock = item.IsXDock,
+                            SourceofSuppliedType = item.SourceofSuppliedType,
+                            SourceLines = item.SourceLines.Select(line => new SourceLine
+                            {
+                                LineType = line.LineType,
+                                ItemNo = line.ItemNo,
+                                Quantity = line.Quantity,
+                                UnitofMeasureCode = line.UnitofMeasureCode,
+                                ItemBonus = line.ItemBonus,
+                                LotNo = line.LotNo
+                            }).ToList()
+                        };
 
-                            if (trDataItem != null && trDataItem.ErrorResult != null && trDataItem.ErrorResult.ErrorCode == "00")
-                            {
-                                res.isSuccess = true;
-                                res.Data = respBody;
-                                actionResult = Ok(res);
-                            }
-                            else
-                            {
-                                res.isSuccess = false;
-                                res.Data = respBody;
-                                actionResult = BadRequest(res);
-                            }
-                        }
-                        else
+                        // Kirim setiap item ke SynctoBridgePOTR tanpa ShipmentId
+                        var result = await httpClient.PostAsJsonAsync("api/Bridge/SynctoBridgePOTR", new List<Document> { sanitizedItem });
+
+                        // Baca respon dari API dan tambahkan ke daftar sementara
+                        var respBody = await result.Content.ReadFromJsonAsync<Root>();
+                        if (respBody != null)
                         {
-                            res.isSuccess = false;
-                            res.Data = respBody;
-                            actionResult = BadRequest(res);
+                            temporaryResponse.Add(respBody);
+
+                            // Buat header
+                            var header = new AHeaderTrackingSendTRStatusTypeModel
+                            {
+                                ToSiteId = item.SourceLines.FirstOrDefault()?.storenya ?? string.Empty,
+                                NomorBA = item.ExternalDocumentNo.Substring(0, item.ExternalDocumentNo.Length - 3),
+                                DepartureSite = item.SourceLines.FirstOrDefault()?.Asalnya ?? string.Empty,
+                                uName = item.SourceLines.FirstOrDefault()?.username ?? string.Empty
+                            };
+                            headerList.Add(header);
+
+                            // Tentukan status kirim
+                            string statusSend = (respBody.Data?.TR?.Data?.Any(tr => tr.ErrorResult != null && tr.ErrorResult.ErrorCode != "00") == true) ||
+                                                (respBody.ErrorResult != null && respBody.ErrorResult.ErrorCode != "00")
+                                                ? "False"
+                                                : "True";
+
+                            // Buat detail
+                            // Buat detail
+                            var detail = new ADetailTrackingSendTRStatusTypeModelInsert
+                            {
+                                JsonIsiData = JsonConvert.SerializeObject(new List<Document> { sanitizedItem }),
+                                StatusSend = JsonConvert.SerializeObject(respBody)
+                            };
+                            detailList.Add(detail);
+
+
+                            // Buat detail tracking user
+                            var detailtracking = new AInsertDetailTrackingUser
+                            {
+                                ItemNo = item.SourceLines.FirstOrDefault()?.ItemNo ?? string.Empty,
+                                TotalQty = item.SourceLines.FirstOrDefault()?.Quantity ?? 0,
+                                Lottable2 = item.SourceLines.FirstOrDefault()?.LotNo ?? string.Empty,
+                                sourceofSupplied = item.SourceofSupplied ?? string.Empty,
+                                store = item.Store ?? string.Empty,
+                                uom = item.SourceLines.FirstOrDefault()?.UnitofMeasureCode ?? string.Empty,
+                                NoBA = item.ExternalDocumentNo.ToString(),
+                                StatusSend = statusSend,
+                                ShipmentId = item.SourceLines.FirstOrDefault()?.ShipmentId ?? string.Empty,
+
+                            };
+                            detailtrackingList.Add(detailtracking);
                         }
                     }
-                    else
-                    {
-                        res.isSuccess = false;
-                        res.Data = respBody;
-                        actionResult = BadRequest(res);
-                    }
+                }
 
+                // Buat objek untuk dikirimkan ke API berikutnya
+                var allHeaderDetailTrackingSendTR = new AllHeaderDetailTrackingSendTR
+                {
+                    HeaderTrackingSend = headerList.FirstOrDefault(),
+                    DetailTrackingSend = detailList,
+                    DetailTrackingUserInsert = detailtrackingList
+                };
+
+                // Kirimkan data ke "api/PiditiBR/SendDataTR"
+                QueryModel<AllHeaderDetailTrackingSendTR> DatanyaIni = new QueryModel<AllHeaderDetailTrackingSendTR>
+                {
+                    Data = allHeaderDetailTrackingSendTR
+                   
+                };
+                var re = await _http.PostAsJsonAsync<QueryModel<AllHeaderDetailTrackingSendTR>>("api/PiditiBR/SendDataTR", DatanyaIni);
+
+                
+
+
+
+                // Periksa apakah ada ErrorCode != "00"
+                bool hasError = temporaryResponse.Any(resp =>
+                    (resp?.Data?.TR?.Data?.Any(tr => tr.ErrorResult != null && tr.ErrorResult.ErrorCode != "00") == true) ||
+                    (resp?.ErrorResult != null && resp.ErrorResult.ErrorCode != "00"));
+
+                if (!hasError)
+                {
+                    res.isSuccess = true;
+                    res.Data = temporaryResponse.FirstOrDefault();
+                    actionResult = Ok(res);
+                    
+
+
+                }
+                else
+                {
+                    res.isSuccess = false;
+                    res.Data = temporaryResponse.FirstOrDefault();
+                    actionResult = BadRequest(res);
                 }
             }
             catch (Exception ex)
             {
-                // Tangani exception
                 res.isSuccess = false;
                 res.Data = null;
+                res.ErrorCode = "99";
+                res.ErrorMessage = $"Exception occurred in Facade: {ex.Message}";
                 actionResult = BadRequest(res);
             }
 
             return actionResult;
         }
+
+
         [HttpPost("GetDataByBarcode")]
         public async Task<IActionResult> GetDataByBarcode([FromHeader(Name = "Authorization")] string token, QueryModel<AddOnModelInsert> data)
         {
@@ -5084,6 +5160,82 @@ namespace SCFacade.Controllers
 
                     actionResult = Ok(res);
                 }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+
+        [HttpPost("AGetNoBAExisting")]
+        public async Task<IActionResult> AGetNoBAExisting([FromHeader(Name = "Authorization")] string token, QueryModel<AGetNoBAExistingInsert> File)
+        {
+            IActionResult actionResult = null;
+            ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
+
+            try
+            {
+
+                var re = await _http.PostAsJsonAsync<QueryModel<AGetNoBAExistingInsert>>("api/PiditiBR/AGetNoBAExisting", File);
+                var result = await re.Content.ReadFromJsonAsync<ResultModel<ReturnMessageInsertDC>>();
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+            }
+
+
+            return actionResult;
+        }
+
+        [HttpPost("CancelAllBA")]
+        public async Task<IActionResult> CancelAllBA([FromHeader(Name = "Authorization")] string token, QueryModel<CancelBeritaAcara> data)
+        {
+
+            ResultModel<QueryModel<CancelBeritaAcara>> res = new ResultModel<QueryModel<CancelBeritaAcara>>();
+            IActionResult actionResult = null;
+
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<CancelBeritaAcara>>("api/PiditiBR/CancelAllBA", data);
+
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<CancelBeritaAcara>>>();
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+                actionResult = Ok(res);
 
             }
             catch (Exception ex)

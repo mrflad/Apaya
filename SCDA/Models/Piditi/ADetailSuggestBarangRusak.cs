@@ -19,6 +19,9 @@
         public string KeteranganBarang { get; set; }
         public string Decision { get; set; }
         public string StatusName { get; set; }
+
+        public string BaSistem { get; set; }
+
         public string AuditDateTime { get; set; }
 
 

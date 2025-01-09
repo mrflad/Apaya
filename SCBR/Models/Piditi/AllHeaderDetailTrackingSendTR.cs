@@ -4,5 +4,7 @@
     {
         public AHeaderTrackingSendTRStatusTypeModel HeaderTrackingSend { get; set; }
         public List<ADetailTrackingSendTRStatusTypeModelInsert> DetailTrackingSend { get; set; }
+        public List<AInsertDetailTrackingUser> DetailTrackingUserInsert { get; set; }
+
     }
 }

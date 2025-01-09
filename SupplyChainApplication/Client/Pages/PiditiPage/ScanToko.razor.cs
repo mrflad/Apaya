@@ -555,8 +555,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private async Task PrepareAndSubmitDataBarcode()
         {
-
-
+            // Validasi: Cek apakah UOM ada yang kosong atau null
+            if (getDataByBarcode.Any(itemsbarcode => string.IsNullOrWhiteSpace(itemsbarcode.UOM)))
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "DATA UOM TIDAK BOLEH KOSONG");
+                return;
+            }
 
             var header = new InsertHeaderDataToko
             {
@@ -564,21 +568,21 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 ToSiteId = Convert.ToInt32(loginService.activeUser.location),
                 Initial = Initial
             };
-            List<InsertDetailDataTokoItem> details = new List<InsertDetailDataTokoItem>();
 
+            List<InsertDetailDataTokoItem> details = new List<InsertDetailDataTokoItem>();
             foreach (var itemsbarcode in getDataByBarcode)
             {
                 InsertDetailDataTokoItem detailItem = new InsertDetailDataTokoItem
                 {
                     ItemNo = itemsbarcode.ItemNo,
-                    Description = itemsbarcode.Description,
-                    Lottable2 = itemsbarcode.Lottable2,
+                    Description = itemsbarcode.Description ?? "", // Isi default jika null
+                    Lottable2 = itemsbarcode.Lottable2 ?? "", // Isi default jika null
                     TotalQty = Convert.ToDecimal(itemsbarcode.Qty),
-                    UOM = itemsbarcode.UOM,
+                    UOM = itemsbarcode.UOM ?? "", // Isi default jika null
                     TanggalKadaluarsa = itemsbarcode.TanggalKadaluarsa,
-                    Keterangan = itemsbarcode.Keterangan,
-                    Remark = string.IsNullOrEmpty(itemsbarcode.Remark) ? "" : itemsbarcode.Remark,
-                    Comment = "",
+                    Keterangan = itemsbarcode.Keterangan ?? "barangnormal", // Default jika null
+                    Remark = itemsbarcode.Remark ?? "", // Isi default jika null
+                    Comment = "", // Kosongkan jika tidak ada komentar
                     cek = "2"
                 };
 
@@ -598,16 +602,15 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             };
 
             List<AInsertDetailPicklistTokoTampungan> detailsTampungan = new List<AInsertDetailPicklistTokoTampungan>();
-
             foreach (var itemsbarcode in getDataByBarcode)
             {
                 AInsertDetailPicklistTokoTampungan detailItemTampungannya = new AInsertDetailPicklistTokoTampungan
                 {
                     ItemNo = itemsbarcode.ItemNo,
-                    Description = itemsbarcode.Description,
-                    Lottable2 = itemsbarcode.Lottable2,
+                    Description = itemsbarcode.Description ?? "", // Isi default jika null
+                    Lottable2 = itemsbarcode.Lottable2 ?? "", // Isi default jika null
                     TotalQty = Convert.ToDecimal(itemsbarcode.Qty),
-                    UOM = itemsbarcode.UOM
+                    UOM = itemsbarcode.UOM ?? "" // Isi default jika null
                 };
 
                 detailsTampungan.Add(detailItemTampungannya);
@@ -622,6 +625,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             await SubmitDataBarcode(data, dataTampungnya);
             StateHasChanged();
         }
+
+
 
         private async Task SubmitDataBarcode(HeaderDetailDataTokoModelInsert data, AHeaderDetailDataTokoModelInsertPicklistTampungan dataTampungnya)
         {

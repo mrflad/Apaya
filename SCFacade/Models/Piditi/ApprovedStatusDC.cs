@@ -6,7 +6,7 @@
         public string itemNo { get; set; }
         public string ShipmentId { get; set; }
         public string Lottable { get; set; }
-        public Int32 WaveNumber { get; set; }
+        public string WaveNumber { get; set; }
 
 
 

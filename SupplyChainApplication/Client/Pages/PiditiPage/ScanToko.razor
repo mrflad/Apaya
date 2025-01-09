@@ -99,8 +99,15 @@
 
                                         <div class="col-md-2">
                                             <label for="lottable2" class="form-label">Lottable 2</label>
-                                            <input type="text" class="form-control" id="lottable2" @bind="@itembarcode.Lottable2" placeholder="Lottable" />
+                                           
+                                            <input type="text"
+                                                   class="form-control"
+                                                   id="lottable2"
+                                                   @bind="@itembarcode.Lottable2"
+                                                   placeholder="Lottable"
+                                                   @oninput="(e => itembarcode.Lottable2 = e.Value.ToString().ToUpper())" />
                                         </div>
+
 
                                         <div class="col-md-2">
                                             <label for="tanggalPilih" class="form-label">Kadaluarsa</label>
@@ -109,7 +116,13 @@
 
                                         <div class="col-md-2">
                                             <label for="UOM" class="form-label">UOM</label>
-                                            <input type="text" class="form-control" id="UOM" @bind="@itembarcode.UOM" placeholder="UOM" />
+                                            
+                                            <input type="text"
+                                                   class="form-control"
+                                                   id="UOM"
+                                                   @bind="@itembarcode.UOM"
+                                                   placeholder="UOM"
+                                                   @oninput="(e => itembarcode.UOM = e.Value.ToString().ToUpper())" />
                                         </div>
 
                                         <div class="col-md-4">

@@ -97,7 +97,22 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         }
 
 
+        private string ResolveLocationName(string siteId)
+        {
+            // Cari data lokasi di loginService.locationsList berdasarkan siteId
+            // Misalnya property bernama locationId dan locationName
+            var matchedLocation = loginService.locationsList
+                .FirstOrDefault(loc => loc.locationId == siteId);
 
+            // Jika ketemu, tampilkan locationName
+            if (matchedLocation != null)
+            {
+                return matchedLocation.locationName;
+            }
+
+            // Kalau tidak ketemu, fallback ke nilai siteId
+            return siteId;
+        }
         private async Task resetFundReturnFilter()
         {
             try

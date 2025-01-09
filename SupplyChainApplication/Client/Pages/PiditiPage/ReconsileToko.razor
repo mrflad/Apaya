@@ -287,7 +287,7 @@
                         <th>Lottable</th>
                         <th>UOM</th>
                         <th>Status</th>
-                        <th>Action</th>
+                       
                     </tr>
                 </thead>
                 <tbody>
@@ -341,12 +341,7 @@
                                     <p style="color:white; cursor:pointer" @onclick="() => ShowHistoryrEJECTPicklist(item.IdDetailPicklist)">*History*</p>
                                 }
                             </td>
-                            <td>
-                                @if (item.StatusName != "Cancel DC" && item.AdjustedQtyPicklist == 0 && item.StatusName != "Approved Toko" && item.StatusName != "Cancel Toko")
-                                {
-                                    <button class="btn btn-danger btn-sm" @onclick="(() => OpenEditPopupStatus(item))">Reject</button>
-                                }
-                            </td>
+                          
                         </tr>
                     }
                 </tbody>

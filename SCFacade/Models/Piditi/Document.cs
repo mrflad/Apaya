@@ -19,6 +19,7 @@
         public List<SourceLine> SourceLines { get; set; }
         public string VendorShipmentNo { get; set; } = string.Empty;
         public string VendorInvoiceNo { get; set; } = string.Empty;
+        public string Notes { get; set; } = string.Empty;
     }
 
     public class SourceLine
@@ -29,5 +30,10 @@
         public string UnitofMeasureCode { get; set; } = string.Empty;
         public bool ItemBonus { get; set; } = false;
         public string LotNo { get; set; } = string.Empty;
+        public string ShipmentId { get; set; } = string.Empty;
+        public string username { get; set; } = string.Empty;
+        public string BaSistem { get; set; } = string.Empty;
+        public string storenya { get; set; } = string.Empty;
+        public string Asalnya { get; set; } = string.Empty;
     }
 }

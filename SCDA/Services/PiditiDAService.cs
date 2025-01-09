@@ -2284,60 +2284,92 @@ namespace SCDA.Services
                 }
             }
         }
-        internal DataTable SendDataTR(AHeaderTrackingSendTRStatusTypeModel header, List<ADetailTrackingSendTRStatusTypeModelInsert> details, string _conString, string UserEmail)
+        internal DataTable SendDataTR(
+        AHeaderTrackingSendTRStatusTypeModel header,
+        List<ADetailTrackingSendTRStatusTypeModelInsert> details,
+        List<AInsertDetailTrackingUser> detailsSentDetailTrackingUser,
+        string _conString,
+        string userEmail)
         {
             lock (_lockObject)
             {
                 DataTable data = new DataTable();
+
                 using (SqlConnection con = new SqlConnection(_conString))
                 {
                     con.Open();
-                    SqlCommand command = new SqlCommand();
-                    try
+                    using (SqlCommand command = new SqlCommand("[Piditi].[InsertTrackingSend]", con))
                     {
-                        command.Connection = con;
                         command.CommandType = CommandType.StoredProcedure;
-                        command.CommandText = "[Piditi].[InsertTrackingSendTRStatus]";
                         command.CommandTimeout = 1000;
 
-                        command.Parameters.Clear();
+                        // Tambahkan parameter header
                         command.Parameters.Add(new SqlParameter("@ToSiteId", SqlDbType.NVarChar) { Value = header.ToSiteId });
                         command.Parameters.Add(new SqlParameter("@NoBA", SqlDbType.NVarChar) { Value = header.NomorBA });
-                        command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = UserEmail });
+                        command.Parameters.Add(new SqlParameter("@DepartureSite", SqlDbType.NVarChar) { Value = header.DepartureSite });
+                        command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = header.uName });
 
+                        // Tambahkan parameter details
                         DataTable dtDetails = new DataTable();
-
                         dtDetails.Columns.Add("JsonIsiData", typeof(string));
                         dtDetails.Columns.Add("StatusSend", typeof(string));
-
                         foreach (var detail in details)
                         {
                             dtDetails.Rows.Add(detail.JsonIsiData, detail.StatusSend);
                         }
 
-                        SqlParameter paramDetails = new SqlParameter("@TrackingSendTRStatusData", SqlDbType.Structured)
+                        command.Parameters.Add(new SqlParameter("@TrackingSendTRStatusData", SqlDbType.Structured)
                         {
                             TypeName = "[Piditi].TrackingSendTRStatusType",
                             Value = dtDetails
-                        };
-                        command.Parameters.Add(paramDetails);
+                        });
 
-                        SqlDataAdapter da = new SqlDataAdapter();
-                        da.SelectCommand = command;
-                        da.Fill(data);
-                    }
-                    catch (SqlException ex)
-                    {
-                        throw ex;
-                    }
-                    finally
-                    {
-                        con.Close();
+                        // Tambahkan parameter detail tracking user
+                        DataTable dtDetailsTrackingUser = new DataTable();
+                        dtDetailsTrackingUser.Columns.Add("itemNo", typeof(string));
+                        dtDetailsTrackingUser.Columns.Add("quantity", typeof(decimal));
+                        dtDetailsTrackingUser.Columns.Add("lotNo", typeof(string));
+                        dtDetailsTrackingUser.Columns.Add("sourceofSupplied", typeof(string));
+                        dtDetailsTrackingUser.Columns.Add("store", typeof(string));
+                        dtDetailsTrackingUser.Columns.Add("uom", typeof(string));
+                        dtDetailsTrackingUser.Columns.Add("NoBA", typeof(string));
+                        dtDetailsTrackingUser.Columns.Add("StatusSend", typeof(string));
+                        dtDetailsTrackingUser.Columns.Add("ShipmentId", typeof(string));
+                        foreach (var detail in detailsSentDetailTrackingUser)
+                        {
+                            dtDetailsTrackingUser.Rows.Add(
+                                detail.ItemNo,
+                                detail.TotalQty,
+                                detail.Lottable2,
+                                detail.sourceofSupplied,
+                                detail.store,
+                                detail.uom,
+                                detail.NoBA,
+                                detail.StatusSend,
+                                detail.ShipmentId
+                            );
+                        }
+
+                        command.Parameters.Add(new SqlParameter("@TrackingUserTypeData", SqlDbType.Structured)
+                        {
+                            TypeName = "[Piditi].TrackingUserType",
+                            Value = dtDetailsTrackingUser
+                        });
+
+                        // Eksekusi perintah SQL dan isi DataTable
+                        using (SqlDataAdapter da = new SqlDataAdapter(command))
+                        {
+                            da.Fill(data);
+                        }
                     }
                 }
+
                 return data;
             }
         }
+
+
+
         internal DataTable InsertTrackingUser(AInsertHeaderTrackingUser header, List<AInsertDetailTrackingUser> details, string _conString, string UserEmail)
         {
             lock (_lockObject)
@@ -2488,7 +2520,7 @@ namespace SCDA.Services
         //    }
         //    return data;
         //}
-        internal void UpdateApprovedBarangRusakDC(string _conString, string itemNo, string ShipmentId, Int32 WaveNumber, string Lottable, string nomorBA, string UserEmail, int toSideId)
+        internal void UpdateApprovedBarangRusakDC(string _conString, string itemNo, string ShipmentId, string WaveNumber, string Lottable, string nomorBA, string UserEmail, int toSideId)
         {
             using (SqlConnection con = new SqlConnection(_conString))
             {
@@ -2504,7 +2536,7 @@ namespace SCDA.Services
                 command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = UserEmail });
                 command.Parameters.AddWithValue("@itemNo", itemNo);
                 command.Parameters.AddWithValue("@ShipmentId", ShipmentId);
-                command.Parameters.AddWithValue("@WaveNumber", WaveNumber);
+                command.Parameters.AddWithValue("@Initial", WaveNumber);
                 command.Parameters.AddWithValue("@Lottable", Lottable);
                 command.Parameters.AddWithValue("@NomorBA", nomorBA);
                 command.Parameters.Add(new SqlParameter("@DepartureSite", SqlDbType.Int) { Value = toSideId });
@@ -3913,6 +3945,84 @@ namespace SCDA.Services
                 }
             }
             return Data;
+        }
+
+
+        internal DataTable AGetNoBAExisting(AGetNoBAExisting HeaderCheck, string _conString)
+        {
+            lock (_lockObject)
+            {
+                DataTable data = new DataTable();
+                using (SqlConnection con = new SqlConnection(_conString))
+                {
+                    con.Open();
+                    SqlCommand command = new SqlCommand();
+                    try
+                    {
+                        command.Connection = con;
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.CommandText = "[Piditi].[CheckNoBAHeader]";
+                        command.CommandTimeout = 1000;
+
+                        command.Parameters.Clear();
+                     
+                        command.Parameters.Add(new SqlParameter("@ToSiteId", SqlDbType.NVarChar) { Value = HeaderCheck.ToSiteId });
+                        command.Parameters.Add(new SqlParameter("@ExternalDocumentNo", SqlDbType.NVarChar) { Value = HeaderCheck.NomorBA });
+
+                        SqlDataAdapter da = new SqlDataAdapter();
+                        da.SelectCommand = command;
+                        da.Fill(data);
+                    }
+                    catch (SqlException ex)
+                    {
+                        throw ex;
+                    }
+                    finally
+                    {
+                        con.Close();
+                    }
+                }
+                return data;
+            }
+        }
+
+
+
+
+        internal void CancelAllBA(string _conString, string Initial, string tosite, string noBa, string comment, string auditUsername, int DepartureSite)
+        {
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand("[Piditi].[SP_UpdateBarangRusak]", con)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
+
+                // Menambahkan parameter yang diperlukan untuk stored procedure
+                command.Parameters.AddWithValue("@DepartureSite", DepartureSite);
+                command.Parameters.AddWithValue("@Initial", Initial);
+                command.Parameters.AddWithValue("@NomorBA", noBa);
+                command.Parameters.AddWithValue("@AuditUsername", auditUsername);
+               
+                
+               
+               
+               
+
+                try
+                {
+                    command.ExecuteNonQuery();
+                }
+                catch (Exception ex)
+                {
+                    throw ex; // Atau penanganan eksepsi yang lebih spesifik
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
         }
 
     }

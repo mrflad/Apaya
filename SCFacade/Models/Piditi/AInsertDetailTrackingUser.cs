@@ -2,13 +2,14 @@
 {
     public class AInsertDetailTrackingUser
     {
-        public string ItemNo { get; set; }
+        public string ItemNo { get; set; } = string.Empty;
         public decimal TotalQty { get; set; }
-        public string Lottable2 { get; set; }
-        public string sourceofSupplied { get; set; }
-        public string store { get; set; }
-        public string uom { get; set; }
-        public string NoBA { get; set; }
-        public string StatusSend { get; set; }
+        public string Lottable2 { get; set; } = string.Empty;
+        public string sourceofSupplied { get; set; } = string.Empty;
+        public string store { get; set; } = string.Empty;
+        public string uom { get; set; } = string.Empty;
+        public string NoBA { get; set; } = string.Empty;
+        public string StatusSend { get; set; } = string.Empty;
+        public string ShipmentId { get; set; } = string.Empty;
     }
 }

@@ -235,7 +235,7 @@
                         <th>Nomor Berita Acara Terkirim</th>
                         <th>Qty</th>
                         <th>Status Send Data</th>
-                        <th></th>
+                       
 
                     </tr>
                 </thead>
@@ -250,15 +250,7 @@
                             <td>@item.NoBA</td>
                             <td>@item.quantity</td>
                             <td>@item.StatusSend</td>
-                            <td>
-                                
-                                @if (item.StatusSend == "False")
-                                {
-                                    <div>
-                                        <button class="btn btn-warning" @onclick="@(() => SaveSendAgain(item.IdDetailTrackingUser))">SEND AGAIN</button>
-                                    </div>
-                                }
-                            </td>
+                           
                         </tr>
                     }
                 </tbody>

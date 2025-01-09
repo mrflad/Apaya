@@ -96,6 +96,9 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
         Task<ResultModel<ReturnMessageInsertDC>> InsertHeaderAndDetailDataToko(string token, QueryModel<HeaderDetailDataTokoModelInsert> File);
 
+
+       
+
         Task<ResultModel<List<Item>>> GetItemByItemNoMasterItem(QueryModel<ItemModel> data, string Token);
 
         Task<ResultModel<List<DataScale>>> GetDetailDataDCScale(QueryModel<DataScale> File, string token);
@@ -140,7 +143,8 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
         Task<ResultModel<QueryModel<AllApprovedModelcs>>> UpdateReadBarangRusakDC(string token, QueryModel<AllApprovedModelcs> data);
 
-        Task<ResultModel<Root>> SendDocumentData(string token, List<Document> data);
+        Task<ResultModel<Root>> SendDocumentData(string token, List<Document> data, string initial);
+
 
         Task<ResultModel<List<AddOn>>> GetDataByBarcode(QueryModel<AddOnModelInsert> data, string Token);
 
@@ -230,6 +234,10 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
         Task<ResultModel<ReturnMessageInsertDC>> CheckItemPicklist(string token, QueryModel<CheckHeaderDetailDataDCModel> File);
         Task<ResultModel<byte[]>> GetBarangRusakReportDC(string Token, QueryModel<BAReportParamDC> data);
+        Task<ResultModel<ReturnMessageInsertDC>> AGetNoBAExisting(string token, QueryModel<AGetNoBAExistingInsert> File);
+
+
+        Task<ResultModel<QueryModel<CancelBeritaAcara>>> CancelAllBA(string token, QueryModel<CancelBeritaAcara> data);
 
     }
 }

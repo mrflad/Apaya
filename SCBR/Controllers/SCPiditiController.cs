@@ -2726,34 +2726,48 @@ namespace SCBR.Controllers
             return actionResult;
         }
         [HttpPost("SendDataTR")]
-        public async Task<IActionResult> SendDataTR(QueryModel<AllHeaderDetailTrackingSendTR> File)
+        public async Task<IActionResult> SendDataTR(QueryModel<AllHeaderDetailTrackingSendTR> file)
         {
-            IActionResult actionResult = null;
+            IActionResult actionResult;
             ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
+
             try
             {
-                var result = await _http.PostAsJsonAsync<QueryModel<AllHeaderDetailTrackingSendTR>>($"api/PiditiDA/SendDataTR", File);
+                // Panggil API DA untuk menyimpan data
+                var result = await _http.PostAsJsonAsync<QueryModel<AllHeaderDetailTrackingSendTR>>("api/PiditiDA/SendDataTR", file);
 
+                // Baca respon dari DA API
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<ReturnMessageInsertDC>>();
-                res.Data = respBody.Data;
-                res.isSuccess = respBody.isSuccess;
-                res.ErrorCode = respBody.ErrorCode;
-                res.ErrorMessage = respBody.ErrorMessage;
 
-                actionResult = Ok(res);
+                if (respBody != null)
+                {
+                    res.Data = respBody.Data;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.isSuccess = false;
+                    res.ErrorCode = "03";
+                    res.ErrorMessage = "Response body is null.";
+                    actionResult = BadRequest(res);
+                }
             }
             catch (Exception ex)
             {
-                res.Data = null;
-                res.isSuccess = res.isSuccess;
-                res.ErrorCode = res.ErrorCode;
-                res.ErrorMessage = res.ErrorMessage;
-
-                actionResult = BadRequest(res);
+                // Tangani error
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+                actionResult = StatusCode(500, res);
             }
 
             return actionResult;
         }
+
         [HttpPost("InsertTrackingUser")]
         public async Task<IActionResult> InsertTrackingUser(QueryModel<HeaderDetaiTrackingUserInsert> File)
         {
@@ -4694,6 +4708,65 @@ namespace SCBR.Controllers
             }
 
             return dataTable;
+        }
+        [HttpPost("AGetNoBAExisting")]
+        public async Task<IActionResult> AGetNoBAExisting(QueryModel<AGetNoBAExistingInsert> File)
+        {
+            IActionResult actionResult = null;
+            ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<AGetNoBAExistingInsert>>($"api/PiditiDA/AGetNoBAExisting", File);
+
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<ReturnMessageInsertDC>>();
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = res.isSuccess;
+                res.ErrorCode = res.ErrorCode;
+                res.ErrorMessage = res.ErrorMessage;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+
+        [HttpPost("CancelAllBA")]
+        public async Task<IActionResult> CancelAllBA(QueryModel<CancelBeritaAcara> data)
+        {
+            ResultModel<QueryModel<CancelBeritaAcara>> res = new ResultModel<QueryModel<CancelBeritaAcara>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<CancelBeritaAcara>>($"api/PiditiDA/CancelAllBA", data);
+
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<CancelBeritaAcara>>>();
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
         }
 
     }

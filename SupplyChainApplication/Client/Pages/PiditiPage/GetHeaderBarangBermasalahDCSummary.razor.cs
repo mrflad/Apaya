@@ -105,6 +105,21 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             StateHasChanged();
         }
 
+        private string ResolveLocationName(string siteId)
+        {
+            
+            var matchedLocation = loginService.locationsList
+                .FirstOrDefault(loc => loc.locationId == siteId);
+
+            // Jika ketemu, tampilkan locationName
+            if (matchedLocation != null)
+            {
+                return matchedLocation.locationName;
+            }
+
+            // Kalau tidak ketemu, fallback ke nilai siteId
+            return siteId;
+        }
         private async Task resetFundReturnFilter()
         {
             try

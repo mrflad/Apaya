@@ -2189,18 +2189,21 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
             return res;
         }
-        public async Task<ResultModel<Root>> SendDocumentData(string token, List<Document> data)
+        public async Task<ResultModel<Root>> SendDocumentData(string token, List<Document> data, string initial)
         {
             ResultModel<Root> res = new ResultModel<Root>();
 
             try
             {
+                // Bersihkan dan tambahkan header baru
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
 
-                var result = await _http.PostAsJsonAsync<List<Document>>("api/PiditiToFacade/SendDocumentData", data);
+                // Kirim data dengan parameter initial sebagai query string
+                var result = await _http.PostAsJsonAsync($"api/PiditiToFacade/SendDocumentData?initial={initial}", data);
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<Root>>();
 
+                // Map respons ke ResultModel
                 res.Data = respBody.Data;
                 res.isSuccess = respBody.isSuccess;
                 res.ErrorCode = respBody.ErrorCode;
@@ -2216,6 +2219,7 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
             return res;
         }
+
         public async Task<ResultModel<List<AddOn>>> GetDataByBarcode(QueryModel<AddOnModelInsert> data, string Token)
         {
             ResultModel<List<AddOn>> res = new ResultModel<List<AddOn>>();
@@ -3831,6 +3835,61 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
                 res.ErrorMessage = ex.Message;
 
             }
+            return res;
+        }
+        public async Task<ResultModel<ReturnMessageInsertDC>> AGetNoBAExisting(string token, QueryModel<AGetNoBAExistingInsert> File)
+        {
+            ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+
+                var resault = await _http.PostAsJsonAsync<QueryModel<AGetNoBAExistingInsert>>("api/PiditiToFacade/AGetNoBAExisting", File);
+                var result = await resault.Content.ReadFromJsonAsync<ResultModel<ReturnMessageInsertDC>>();
+
+                res.Data = result.Data;
+                res.isSuccess = result.isSuccess;
+                res.ErrorCode = result.ErrorCode;
+                res.ErrorMessage = result.ErrorMessage;
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+            return res;
+        }
+
+        public async Task<ResultModel<QueryModel<CancelBeritaAcara>>> CancelAllBA(string token, QueryModel<CancelBeritaAcara> data)
+        {
+            ResultModel<QueryModel<CancelBeritaAcara>> res = new ResultModel<QueryModel<CancelBeritaAcara>>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+
+                var result = await _http.PostAsJsonAsync<QueryModel<CancelBeritaAcara>>("api/PiditiToFacade/CancelAllBA", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<CancelBeritaAcara>>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+
             return res;
         }
     }

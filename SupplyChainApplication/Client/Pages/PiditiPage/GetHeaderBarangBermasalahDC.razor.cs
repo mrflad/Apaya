@@ -2,6 +2,7 @@
 using Microsoft.JSInterop;
 using SupplyChainApplication.Client.Services.PiditiServices;
 using SupplyChainApplication.Shared.DbModel;
+using SupplyChainApplication.Shared.MainModel.Login;
 using SupplyChainApplication.Shared.MainModel.Piditi;
 
 namespace SupplyChainApplication.Client.Pages.PiditiPage
@@ -52,6 +53,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         IJSObjectReference _jsModule;
         private List<ADetailRejectBarangRusak> historyReject;
         private bool isHistoryRejectPopupVisible = false;
+
+        
         private class fundReturnFilterValue
         {
             public string type { get; set; } = string.Empty;
@@ -62,7 +65,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         {
             token = sessionStorage.GetItem<string>("token");
             isLoading = true;
-
+          
             //await GetCrossDockHeaderTotalRow("");
             fuelStockPageActive = 1;
             await LoadData(fuelStockPageActive, "");
@@ -91,6 +94,24 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
             StateHasChanged();
         }
+
+        private string ResolveLocationName(string siteId)
+        {
+            // Cari data lokasi di loginService.locationsList berdasarkan siteId
+            // Misalnya property bernama locationId dan locationName
+            var matchedLocation = loginService.locationsList
+                .FirstOrDefault(loc => loc.locationId == siteId);
+
+            // Jika ketemu, tampilkan locationName
+            if (matchedLocation != null)
+            {
+                return matchedLocation.locationName;
+            }
+
+            // Kalau tidak ketemu, fallback ke nilai siteId
+            return siteId;
+        }
+
 
 
 

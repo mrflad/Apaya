@@ -66,8 +66,9 @@
                 <thead class="table-light fs-6">
                     <tr>
                         <th>Initial</th>
-                        <th>Departure Site</th>
+                        
                         <th>Nomor BA</th>
+                        <th>Departure Site</th>
                         <th>Status</th>
                         <th>Tanggal & Waktu</th>
                         <th class="text-center">Action</th>
@@ -80,8 +81,11 @@
                         {
                             <tr>
                                 <td>@group.Initial</td>
-                                <td>@group.DepartureSite</td>
+                               
                                 <td>@group.NomorBA</td>
+
+                                <td> @group.DepartureSite - @ResolveLocationName(group.DepartureSite)</td>
+
                                 <td>
                                     @group.StatusName
                                     @if (group.IdStatusReject == "16")
@@ -91,7 +95,9 @@
                                         </button>
                                     }
                                 </td>
-                                <td>@group.AuditDateTime</td>
+                                <td>
+                                    @(group.AuditDateTime.AddHours(7).ToString("yyyy-MM-dd HH:mm:ss"))
+                                </td>
                                 <td class="text-center">
                                     <button class="btn btn-warning btn-sm" @onclick="() => NavigateToDetailBarsak(group.Initial, group.NomorBA, group.DepartureSite)">Detail</button>
                                 </td>

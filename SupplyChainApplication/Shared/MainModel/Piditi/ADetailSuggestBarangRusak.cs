@@ -28,6 +28,9 @@ namespace SupplyChainApplication.Shared.MainModel.Piditi
 
         public string Decisionbaru { get; set; } = string.Empty;
         public string StatusName { get; set; }
+
+        public string BaSistem { get; set; }
+
         public string AuditDateTime { get; set; }
 
 

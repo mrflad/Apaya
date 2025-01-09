@@ -55,8 +55,11 @@
                 <tr>
                     <th>Initial</th>
                     <th>Nomor BA</th>
+                    <th hidden>From Site</th>
+                    
                     <th>From Site</th>
                     <th>Status</th>
+                    <th> Date</th>
                     <th class="text-center">Action</th>
                 </tr>
             </thead>
@@ -68,7 +71,9 @@
                         <tr>
                             <td>@group.Initial</td>
                             <td>@group.NomorBA</td>
-                            <td>@group.ToSiteId</td>
+                            <td hidden>@group.ToSiteId</td>
+
+                            <td> @group.ToSiteId - @ResolveLocationName(group.ToSiteId)</td>
                             <td>
                                 @group.StatusName
                                 @if (group.IdStatusReject == "16")
@@ -78,19 +83,27 @@
                                     </button>
                                 }
                             </td>
+                            <td>
+                                @(group.AuditDateTime.AddHours(7).ToString("yyyy-MM-dd HH:mm:ss"))
+                            </td>
+
                             <td class="text-center">
-                                <button class="btn btn-warning" @onclick="() => NavigateToDetailBarsak(group.Initial, group.NomorBA, group.ToSiteId, group.IdStatus)">Detail</button>
+                                <button class="btn btn-warning"
+                                        @onclick="() => NavigateToDetailBarsak(group.Initial, group.NomorBA, group.ToSiteId, group.IdStatus)">
+                                    Detail
+                                </button>
                             </td>
                         </tr>
                     }
                 }
                 else
                 {
-                    <tr><td colspan="5" class="text-center">Tidak ada data</td></tr>
+                    <tr><td colspan="6" class="text-center">Tidak ada data</td></tr>
                 }
             </tbody>
         </table>
     </div>
+
 
     <nav aria-label="Fuel Stock Pagination">
         <ul class="pagination pagination-sm justify-content-center my-2">

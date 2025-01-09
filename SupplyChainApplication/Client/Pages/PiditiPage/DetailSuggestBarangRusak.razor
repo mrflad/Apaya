@@ -5,7 +5,9 @@
 
 
 <style>
-    /* Warna tema modern */
+
+
+
     :root {
         --primary-color: #1A73E8;
         --secondary-color: #D1D1D1;
@@ -19,25 +21,13 @@
         color: var(--text-color);
     }
 
-    .buttons-container {
-        margin-top: 20px;
-        display: flex;
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: 10px;
-        padding: 10px;
-        border-radius: 8px;
-    }
 
-    .header-section {
-        background-color: var(--primary-color);
-        color: #fff;
-        padding: 10px 20px;
-        border-radius: 8px;
-        margin-bottom: 20px;
+
+    .header-section h5 {
         display: flex;
-        align-items: center;
         justify-content: space-between;
+        align-items: center;
+        margin: 0;
     }
 
     .modal-content {
@@ -69,10 +59,10 @@
         transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .image-container:hover {
-        transform: scale(1.05);
-        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
-    }
+        .image-container:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+        }
 
     .table-responsive {
         margin-top: 20px;
@@ -99,12 +89,12 @@
         margin-left: auto;
     }
 
-    .search-input input {
-        border: 1px solid var(--secondary-color);
-        border-radius: 8px;
-        padding: 8px 12px;
-        width: 100%;
-    }
+        .search-input input {
+            border: 1px solid var(--secondary-color);
+            border-radius: 8px;
+            padding: 8px 12px;
+            width: 100%;
+        }
 
     .btn {
         border-radius: 8px;
@@ -126,6 +116,15 @@
     .btn-warning {
         background-color: #FFC107;
         color: #fff;
+    }
+
+
+    .btn-small-fix {
+        padding: 10px 10px; 
+        margin: 2px 0; /* Beri sedikit jarak antar tombol */
+        border-radius: 8px; /* Atur sudut agar tidak terlalu bulat */
+        font-size: 15px; /* Kecilkan ukuran font */
+        line-height: 1.2; /* Atur tinggi garis agar lebih rapat */
     }
 
     .btn-outline-primary {
@@ -185,27 +184,58 @@
     .btn-close:hover {
         background-color: #e8e8e8;
     }
-   
+
+    .d-flex {
+        display: flex;
+        justify-content: space-between; /* Elemen START dan END sejajar kiri-kanan */
+        align-items: center; /* Vertikal sejajar */
+    }
+
+    .buttons-container button {
+        margin-right: 10px; /* Jarak antar tombol */
+    }
+
+    .year-dropdown {
+        margin-left: auto; /* Mendorong dropdown ke kanan */
+    }
+
+
+    .btn-primary {
+        background-color: #00264e !important; /* Biru Bootstrap */
+        color: white !important; /* Teks putih */
+        border-color: #007bff;
+    }
+
+    .btn-dangers {
+        background-color: #00939b !important; /* Merah Bootstrap */
+        color: white !important; /* Teks putih */
+        border-color: #dc3545;
+    }
 </style>
 
 
 <div class="form-group">
     <div class="header-section">
-        <h5 style="color:white">
-            Detail Suggest Barang Bermasalah
-            <Icon Type="reload" Theme="outline" OnClick="NavigateToDetailBarsak" />
-        </h5>
+        @if (IsAnyItemValidApprovedSuggest() == false)
+        {
+            <h5 style="color:black; margin-bottom: 10px;">
+                Detail Berita Acara Barang Bermasalah
+            </h5>
+        }
+        else
+        {
+            <h5 style="color:black; margin-bottom: 10px;">
+                Edit Berita Acara Barang Bermasalah
+            </h5>
+        }
+
+        <p style="color:black; margin-top: 50px;">
+            <strong>Initial:</strong> @Initial
+        </p>
+        <p style="color:black; margin-top: 10px;">
+            <strong>Nomor Berita Acara:</strong> @NomorBANYA
+        </p>
     </div>
-
-
-
-
-    <p class="text-secondary"><strong>Initial:</strong> @Initial</p>
-
-    
-
-
-
 
     @if (isDataNotFoundVisible)
     {
@@ -233,18 +263,38 @@
 
     <div class="buttons-container">
 
-        <button class="btn btn-warning me-2" @onclick="GetDetailSuggestBarangRusakDownload">Download Berita Acara</button>
-       
+        <button class="btn btn-warning me-2" @onclick="GetDetailSuggestBarangRusakDownload" hidden="@(!IsAnyItemValid())">
+            Download Berita Acara
+        </button>
         <button class="btn btn-primary me-2" @onclick="@(() => ResultSentTR())" hidden="@(IsAnyItemValidResult() == false)">View Respon Sent TR</button>
-        <button class="btn btn-secondary" @onclick="@(() => ViewHistoryEditBarangRusak())" hidden="@(IsAnyItemValidApprovedSuggest() == false)">View History Edit</button>
-
-        <button class="btn btn-success" @onclick="SentDataRevisiBarangRusak" hidden="@(IsAnyItemValidApprovedSuggest() == false)">Approved Edit BA</button>
-        <button class="btn btn-primary" @onclick="@(() => openPopUpEdit())" hidden="@(IsAnyItemValidApprovedSuggest() == false)">Tambah Item</button>
-    
        
     </div>
 
 
+
+
+    <div class="d-flex justify-content-between align-items-center mt-3">
+        <!-- START: Buttons Container -->
+        <div class="buttons-container">
+            <button class="btn btn-success me-2" @onclick="SentDataRevisiBarangRusak" hidden="@(IsAnyItemValidApprovedSuggest() == false)">
+                Approved
+            </button>
+            <button class="btn btn-danger" @onclick="OpenPopUpCancelBA" hidden="@(IsAnyItemValidApprovedSuggest() == false)">
+                Reject 
+            </button>
+        </div>
+        <!-- END: Year Dropdown -->
+        <div class="year-dropdown" hidden="@(IsAnyItemValidApprovedSuggest() == false)">
+            <button class="btn btn-outline-primary dropdown-toggle" type="button" id="downloadDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                Action
+            </button>
+            <div class="dropdown-menu" aria-labelledby="downloadDropdown">
+                <button class="dropdown-item" type="button" @onclick="@(() => openPopUpEdit())">New Item</button>
+            </div>
+        </div>
+    </div>
+
+    <br />
     <div class="col-md-3 ms-auto">
         <div class="search-input">
             <input type="text" class="form-control" placeholder="Search..." @bind="SearchTerm" @bind:event="oninput" />
@@ -261,108 +311,79 @@
     }
     else
     {
-        <div class="table-responsive">
-            <table class="table table-striped table-bordered table-hover align-middle">
-                <thead class="table-light">
-                    <tr>
-                        <th hidden>Id Detail Suggest BarangRusak</th>
-                        <th>Shipment Id</th>
-                        <th>ItemNo</th>
-                        <th>Item Name</th>
-                        <th>Lottable2</th>
-                        <th>TotalQty</th>
-                        <th>UOM</th>
-                        <th>Decision</th>
-                        <th>Status</th>
 
-                        <th hidden ="@(IsAnyItemValidApprovedSuggest() == false)"></th>
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0"></h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th hidden="@(IsAnyItemValidApprovedSuggest() == false)"> </th>
+                                <th hidden>Id Detail Suggest BarangRusak</th>
+                                <th>Shipment Id</th>
+                                <th>ItemNo</th>
+                                <th>Item Name</th>
+                                <th>Lottable2</th>
+                                <th>TotalQty</th>
+                                <th>UOM</th>
+                                <th>Decision</th>
+                                <th>Status</th>
 
-
-
-
-                        <th hidden="@(IsAnyItemValidApprovedSuggest() == false)"></th>
-
-
-
-                        <th hidden="@(IsAnyItemValidApprovedSuggest() == false)"></th>
-                       
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in PagedFilteredData.Where(item => item.TotalQty != 0))
-                    {
-                        <tr>
-                            <td hidden>@item.IdDetailSuggestBarangRusak</td>
-                            <td>@item.ShipmentId</td>
-                            <td>@item.ItemNo</td>
-                            <td>@item.Description</td>
-                            <td>@item.Lottable2</td>
-                            <td>
-                                @if (item.IsEditing)
-                                {
-                                    <input type="number" class="form-control form-control-sm" value="@item.TotalQty" hidden="@(IsAnyItemValidApprovedSuggest() == false)" @onchange="@(e => item.TotalQtySetelahEdit = int.Parse(e.Value.ToString()))" />
-                                }
-                                else
-                                {
-                                    @item.TotalQty
-                                }
-                            </td>
-                            <td>@item.UOM</td>
-                            <td>@item.Decision</td>
-                            <td>@item.StatusName</td>
-                            <td>
-                                @if (item.IsEditing)
-                                {
-                                    <select class="form-select form-select-sm"  hidden="@(IsAnyItemValidApprovedSuggest() == false)" @onchange="@(e => SelectDataEditDecision(e, item))">
-                                        <option value="">Pilih Keterangan</option>
-                                        <option value="Terima" selected="@((item.Decisionbaru == "Terima"))">Terima</option>
-                                        <option value="Tolak" selected="@((item.Decisionbaru == "Tolak"))">Tolak</option>
-                                    </select>
-                                }
-                            </td>
-
-                            <td>
-                                @if (item.IsEditing)
-                                {
-                                    <input type="text" class="form-control form-control-sm"  hidden="@(IsAnyItemValidApprovedSuggest() == false)" @bind="Comment" placeholder="Reason">
-                                }
-                            </td>
-
-                            <td>
-                                @if (!item.IsEditing)
-                                {
-                                    <div class="d-flex justify-content-between" hidden="@(IsAnyItemValidApprovedSuggest() == false)">
-
-                                        <button class="btn btn-sm btn-outline-primary me-2" @onclick="() => ToggleEditMode(item)" hidden="@(IsAnyItemValidApprovedSuggest() == false)">
-                                                ✏️ Edit
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in PagedFilteredData.Where(item => item.TotalQty != 0))
+                            {
+                                <tr>
+                                    <td hidden="@(IsAnyItemValidApprovedSuggest() == false)">
+                                        <div class="button-group">
+                                            <button type="button" class="btn btn-primary btn-small-fix" value="@item.ItemNo"
+                                                    @onclick="@(() => { HandleCheckboxChange(item); openPopUpEditItem(); })" hidden="@(item.IdStatus == 7 || IsAnyItemValidApprovedSuggest() == false)">
+                                                Edit
                                             </button>
-                                        <button class="btn btn-sm btn-outline-danger" @onclick="() => CancelBarangRusaak(item.IdDetailSuggestBarangRusak)" hidden="@(IsAnyItemValidApprovedSuggest() == false)">
-                                                ❌ Cancel
+                                            <button class="btn btn-danger btn-small-fix"
+                                                    @onclick="() => CancelBarangRusaak(item.IdDetailSuggestBarangRusak)"
+                                                    hidden="@(item.IdStatus == 7 || IsAnyItemValidApprovedSuggest() == false)">
+                                                Cancel
                                             </button>
-                                       
-                                    </div>
-                                }
-                                else
-                                {
-                                    <div class="d-flex justify-content-between" hidden="@(IsAnyItemValidApprovedSuggest() == false)">
-                                        <button class="btn btn-sm btn-danger me-2" hidden="@(IsAnyItemValidApprovedSuggest() == false)" @onclick="() => CancelEdit(item)">
-                                            ❌ Close
-                                        </button>
-                                        <button class="btn btn-sm btn-success" hidden="@(IsAnyItemValidApprovedSuggest() == false)" @onclick="() => {
-                                            if (string.IsNullOrEmpty(item.Decisionbaru)) item.Decisionbaru = item.Decision;
-                                            if (item.TotalQtySetelahEdit == 0) item.TotalQtySetelahEdit = item.TotalQty;
-                                            SubmiteEditBarangRusak(item.IdDetailSuggestBarangRusak, item.ItemNo, item.TotalQtySetelahEdit, item.TotalQty, item.Lottable2, item.Decision, item.Decisionbaru);
-                                        }">
-                                            ✔ Confirm
-                                        </button>
-                                    </div>
-                                }
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+
+
+
+                                        </div>
+                                    </td>
+
+                                    <td hidden>@item.IdDetailSuggestBarangRusak</td>
+                                    <td>@item.ShipmentId</td>
+                                    <td>@item.ItemNo</td>
+                                    <td>@item.Description</td>
+                                    <td>@item.Lottable2</td>
+                                    <td>
+
+                                        @item.TotalQty
+
+                                    </td>
+                                    <td>@item.UOM</td>
+                                    <td>@item.Decision</td>
+                                    <td>@item.StatusName</td>
+
+
+
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
+
+
+
+
+
+
 
 
 
@@ -791,6 +812,113 @@
                         </div>
                         <div class="modal-body">
                             <p>@message</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+
+
+
+        @if (IsDetailPopupVisible)
+        {
+            <div class="modal d-block">
+                <div class="modal-dialog modal-lg">
+                    <!-- Ubah ukuran modal sesuai kebutuhan -->
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Detail Information</h5>
+                            <button type="button" class="btn-close" @onclick="() => IsDetailPopupVisible = false"></button>
+                        </div>
+                        <div class="modal-body" style="overflow-y: auto;">
+                          
+                            @if (selectedItems != null && selectedItems.Any())
+                            {
+                                var firstDetail = selectedItems.First(); 
+
+                                <div>
+                                    <span style="font-size: 14px;"> Item No : </span><br>
+                                    <span style="font-size: 14px;">  @firstDetail.ItemNo</span><br>
+                                    <span style="font-size: 14px;"> Description : </span><br>
+                                    <span style="font-size: 14px;"> @firstDetail.Description</span><br>
+                                    <span style="font-size: 14px;"> Qty: </span><br>
+
+
+                                    <input type="number" class="form-control form-control-sm" value="@firstDetail.TotalQty" hidden="@(IsAnyItemValidApprovedSuggest() == false)" @onchange="@(e => firstDetail.TotalQtySetelahEdit = int.Parse(e.Value.ToString()))" />
+
+                                    <br />
+                                    <span style="font-size: 14px;"> Keputusan: </span><br>
+                                    <select class="form-select form-select-sm" hidden="@(IsAnyItemValidApprovedSuggest() == false)" @onchange="@(e => SelectDataEditDecision(e, @firstDetail))">
+                                        <option value="">Pilih Keterangan</option>
+                                        <option value="Terima" selected="@((@firstDetail.Decisionbaru == "Terima"))">Terima</option>
+                                        <option value="Tolak" selected="@((@firstDetail.Decisionbaru == "Tolak"))">Tolak</option>
+                                    </select>
+
+                                    <br />
+                                     <span style="font-size: 14px;"> Comment: </span><br>
+
+                                    <input type="text" class="form-control form-control-sm" hidden="@(IsAnyItemValidApprovedSuggest() == false)" @bind="Comment" placeholder="Reason">
+
+
+                                    <br />
+                                     <button class="btn btn-sm btn-success" hidden="@(IsAnyItemValidApprovedSuggest() == false)" @onclick="() => {
+                                            if (string.IsNullOrEmpty(firstDetail.Decisionbaru)) firstDetail.Decisionbaru = firstDetail.Decision;
+                                            if (firstDetail.TotalQtySetelahEdit == 0) firstDetail.TotalQtySetelahEdit = firstDetail.TotalQty;
+                                            SubmiteEditBarangRusak(firstDetail.IdDetailSuggestBarangRusak, firstDetail.ItemNo, firstDetail.TotalQtySetelahEdit, firstDetail.TotalQty, firstDetail.Lottable2, firstDetail.Decision, firstDetail.Decisionbaru);
+                                        }">
+                                            ✔ Confirm
+                                        </button>
+
+                                </div>
+
+                                
+                            }
+                            else
+                            {
+                                <p>Loading...</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+
+
+
+
+        @if (isCancelBeritaAcaraPopupVisible)
+        {
+            <div class="modal d-block">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="header-section">Cancel Berita Acara</h5>
+                            <button type="button" class="close" @onclick="() => isCancelBeritaAcaraPopupVisible = false">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body modal-body-custom">
+                            <div class="info-row mb-2">
+                                <span class="info-title">Initial:</span>
+                                <div>@Initial</div>
+                            </div>
+
+                            <div class="info-row mb-2">
+                                <span class="info-title">Nomor Berita Acara:</span>
+                                <div>@NomorBANYA</div>
+                            </div>
+
+                            <div class="info-row mb-3">
+                                <label for="reason" class="info-title">Masukan Reason:</label>
+                                <input type="text" class="form-control form-control-sm" @bind="Comment" placeholder="Reason">
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" @onclick="ConfirmCancelBA">
+                                Save Changes
+                            </button>
                         </div>
                     </div>
                 </div>

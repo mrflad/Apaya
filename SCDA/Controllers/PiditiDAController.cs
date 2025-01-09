@@ -2513,6 +2513,7 @@ public class PiditiDAController : Controller
                     tmp.Decision = dt["StatusBarang"].ToString();
                     tmp.StatusName = dt["StatusName"].ToString();
                     tmp.store = dt["ToSiteId"].ToString();
+                    tmp.BaSistem = dt["NoBA"].ToString();
                     Data.Add(tmp);
 
                 }
@@ -2866,50 +2867,59 @@ public class PiditiDAController : Controller
     [HttpPost("SendDataTR")]
     public async Task<IActionResult> SendDataTR(QueryModel<AllHeaderDetailTrackingSendTR> data)
     {
-        DataTable dataTable = new DataTable();
         ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
-        ReturnMessageInsertDC dataResult = new ReturnMessageInsertDC();
-        IActionResult actionResult = null;
 
         try
         {
-            dataTable = PiditiDAService.SendDataTR(data.Data.HeaderTrackingSend, data.Data.DetailTrackingSend, _conString, data.userEmail);
+            // Proses data melalui service
+            DataTable dataTable = await Task.Run(() =>
+                PiditiDAService.SendDataTR(
+                    data.Data.HeaderTrackingSend,
+                    data.Data.DetailTrackingSend,
+                    data.Data.DetailTrackingUserInsert,
+                    _conString,
+                    data.userEmail
+                )
+            );
 
-            if (dataTable.Rows.Count > 0)
+            if (dataTable?.Rows.Count > 0)
             {
-                foreach (DataRow detailRow in dataTable.Rows)
+                // Jika data berhasil disimpan
+                res.Data = new ReturnMessageInsertDC
                 {
-                    dataResult.message = detailRow["MESSAGE"].ToString();
-
-                }
-
-                res.Data = dataResult;
+                    message = dataTable.Rows[0]["MESSAGE"].ToString()
+                };
                 res.isSuccess = true;
                 res.ErrorCode = "00";
-                res.ErrorMessage = "";
-
-                actionResult = Ok(res);
+                return Ok(res);
             }
+
+            // Jika tidak ada data yang dikembalikan
+            res.isSuccess = false;
+            res.ErrorCode = "02";
+            res.ErrorMessage = "No data returned.";
+            return BadRequest(res);
         }
         catch (SqlException ex)
         {
-            res.Data = null;
+            // Tangani error SQL
             res.isSuccess = false;
             res.ErrorCode = "01";
-            res.ErrorMessage = "Error validasi TotalQty: " + ex.Message;
-            actionResult = BadRequest(res);
+            res.ErrorMessage = $"Database error: {ex.Message}";
+            return StatusCode(500, res);
         }
         catch (Exception ex)
         {
-            res.Data = null;
+            // Tangani error umum
             res.isSuccess = false;
             res.ErrorCode = "99";
             res.ErrorMessage = ex.Message;
-            actionResult = BadRequest(res);
+            return StatusCode(500, res);
         }
-
-        return actionResult;
     }
+
+
+
     [HttpPost("InsertTrackingUser")]
     public async Task<IActionResult> InsertTrackingUser(QueryModel<HeaderDetaiTrackingUserInsert> data)
     {
@@ -5141,4 +5151,78 @@ public class PiditiDAController : Controller
         }
         return actionResult;
     }
+
+    [HttpPost("AGetNoBAExisting")]
+    public async Task<IActionResult> AGetNoBAExisting(QueryModel<AGetNoBAExistingInsert> data)
+    {
+        DataTable dataTable = new DataTable();
+        ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
+        ReturnMessageInsertDC dataResult = new ReturnMessageInsertDC();
+        IActionResult actionResult = null;
+
+        try
+        {
+            dataTable = PiditiDAService.AGetNoBAExisting(data.Data.HeaderNya, _conString);
+
+
+
+            if (dataTable.Rows.Count > 0)
+            {
+                foreach (DataRow detailRow in dataTable.Rows)
+                {
+                    dataResult.message = detailRow["Result"].ToString();
+
+                }
+
+                res.Data = dataResult;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
+            }
+        }
+        catch (SqlException ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "01";
+            res.ErrorMessage = "Error validasi TotalQty: " + ex.Message;
+            actionResult = BadRequest(res);
+        }
+        catch (Exception ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+            actionResult = BadRequest(res);
+        }
+
+        return actionResult;
+    }
+
+    [HttpPost("CancelAllBA")]
+    public async Task<IActionResult> CancelAllBA(QueryModel<CancelBeritaAcara> data)
+    {
+        ResultModel<QueryModel<CancelBeritaAcara>> res = new ResultModel<QueryModel<CancelBeritaAcara>>();
+        IActionResult actionResult = null;
+        try
+        {
+            // Memanggil fungsi dengan argumen yang benar
+            PiditiDAService.CancelAllBA(_conString, data.Data.Initial, data.Data.Tosite, data.Data.NoBA, data.Data.comment, data.userEmail, data.locationid);
+
+            res.Data = data;
+            res.isSuccess = true;
+            res.ErrorCode = "00";
+            res.ErrorMessage = "";
+            actionResult = Ok(res);
+            return actionResult;
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { success = false, message = ex.Message });
+        }
+    }
+
 }

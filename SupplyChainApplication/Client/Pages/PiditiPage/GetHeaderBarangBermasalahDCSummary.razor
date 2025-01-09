@@ -175,8 +175,10 @@
                 <tr>
                     <th>Initial</th>
                     <th>Nomor BA</th>
+                    <th hidden>From Site</th>
                     <th>From Site</th>
                     <th>Status</th>
+                    <th> Date</th>
                     <th class="text-center">Action</th>
                 </tr>
             </thead>
@@ -188,10 +190,16 @@
                         <tr>
                             <td>@group.Initial</td>
                             <td>@group.NomorBA</td>
-                            <td>@group.ToSiteId</td>
+                            <td hidden>@group.ToSiteId</td>
+                            <td> @group.ToSiteId - @ResolveLocationName(group.ToSiteId)</td>
                             <td>
                                 @group.StatusName
                             </td>
+
+                            <td>
+                                @(group.AuditDateTime.AddHours(7).ToString("yyyy-MM-dd HH:mm:ss"))
+                            </td>
+
                             <td class="text-center">
                                 <button class="btn btn-warning" @onclick="() => NavigateToDetailBarsak(group.Initial, group.NomorBA, group.ToSiteId, group.IdStatus)">Detail</button>
                             </td>
