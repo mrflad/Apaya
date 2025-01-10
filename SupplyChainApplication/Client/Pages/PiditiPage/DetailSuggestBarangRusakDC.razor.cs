@@ -218,10 +218,20 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             var results = new List<ADetailSuggestBarangRusak>();
 
             var groupedDatas = BarangRusak
-             .Where(item => (item.IdStatus == 4 || item.IdStatus == 17) && item.IdStatus != 2)
-             .GroupBy(item => new { item.ShipmentId, item.ItemNo, item.WaveNumber, item.Description, item.Lottable2, item.UOM, item.BaSistem, item.store })
+             .Where(item => (item.IdStatus == 4 || item.IdStatus == 17)
+                            && item.TotalQty != 0)
+             .GroupBy(item => new
+             {
+                 item.ShipmentId,
+                 item.ItemNo,
+                 item.WaveNumber,
+                 item.Description,
+                 item.Lottable2,
+                 item.UOM,
+                 item.BaSistem,
+                 item.store
+             })
              .ToList();
-
 
             foreach (var group in groupedDatas)
             {
