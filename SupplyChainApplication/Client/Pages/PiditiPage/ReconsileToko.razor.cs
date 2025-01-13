@@ -305,10 +305,19 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         {
             var attributes = new Dictionary<string, object>();
 
+            // Ambil semua item dengan ItemNo dan Lottable2 yang sama
             var itemsWithSameItemNo = DetailDataSugestBarangRusakToko
                 .Where(x => x.ItemNo == item.ItemNo && x.Lottable2 == item.Lottable2)
                 .ToList();
 
+          
+            var countCacat = itemsWithSameItemNo.Count(x => x.KeteranganBarang == "BARANG CACAT");
+            if (countCacat > 1 && item.KeteranganBarang == "BARANG CACAT")
+            {
+                attributes.Add("disabled", "disabled");
+            }
+
+            // EXISTING CODE YANG SUDAH ADA SEBELUMNYA (tidak diubah kecuali menyesuaikan penulisan):
             if (itemsWithSameItemNo.Count > 1)
             {
                 if (itemsWithSameItemNo.Any(x => x.KeteranganBarang == "BARANG NORMAL" && x.BARANGBERMASALAH > 0) &&
@@ -322,15 +331,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     {
                         attributes.Add("disabled", "disabled");
                     }
-
-                    // Tambahan: Jika KeteranganBarang == "BARANG CACAT", defaultkan "Terima" & disable
-                    if (item.KeteranganBarang == "BARANG CACAT")
-                    {
-                        item.Decision = "Terima";
-                        attributes["disabled"] = "disabled";
-                    }
                 }
 
+                // Additional check to disable if item.BARANGBERMASALAH < 0
                 if (itemsWithSameItemNo.Any(x => x.KeteranganBarang == "BARANG NORMAL, BEDA SERI") ||
                     itemsWithSameItemNo.Any(x => x.KeteranganBarang == "BARANG CACAT, BEDA SERI") ||
                     itemsWithSameItemNo.Any(x => x.KeteranganBarang == "BARANG RUSAK, BEDA SERI") ||
@@ -341,28 +344,14 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     {
                         attributes.Add("disabled", "disabled");
                     }
-
-                    // Tambahan: Jika KeteranganBarang == "BARANG CACAT", defaultkan "Terima" & disable
-                    if (item.KeteranganBarang == "BARANG CACAT")
-                    {
-                        item.Decision = "Terima";
-                        attributes["disabled"] = "disabled";
-                    }
                 }
             }
             else
             {
-                // Bagian else logic lama Anda
                 if ((item.KeteranganBarang == "BARANG NORMAL" && item.BARANGBERMASALAH < 0)
                     || item.KeteranganBarang == "BARANG CACAT")
                 {
                     attributes.Add("disabled", "disabled");
-
-                    // Tambahan: khusus "BARANG CACAT", defaultkan "Terima"
-                    if (item.KeteranganBarang == "BARANG CACAT")
-                    {
-                        item.Decision = "Terima";
-                    }
                 }
             }
 
