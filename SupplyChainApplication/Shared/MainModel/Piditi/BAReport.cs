@@ -22,7 +22,7 @@ namespace SupplyChainApplication.Shared.MainModel.Piditi
         public string KeteranganBarang { get; set; }
         public string StatusBarang { get; set; }
         public string AuditDateTime { get; set; }
-
+        public string ToSideID { get; set; }
 
     }
 }

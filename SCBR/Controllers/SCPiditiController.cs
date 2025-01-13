@@ -4686,6 +4686,7 @@ namespace SCBR.Controllers
             dataTable.Columns.Add("KeteranganBarang", typeof(string));
             dataTable.Columns.Add("StatusBarang", typeof(string));
             dataTable.Columns.Add("AuditDateTime", typeof(string));
+            dataTable.Columns.Add("ToSiteId", typeof(string));
 
             // Mengisi data ke DataTable
             foreach (var item in data)
@@ -4704,7 +4705,8 @@ namespace SCBR.Controllers
                 item.UOM,
                 item.KeteranganBarang,
                 item.StatusBarang,
-                item.AuditDateTime);
+                item.AuditDateTime,
+                item.ToSideID);
             }
 
             return dataTable;

@@ -2,6 +2,7 @@
 using Microsoft.JSInterop;
 using SupplyChainApplication.Client.Services.PiditiServices;
 using SupplyChainApplication.Shared.DbModel;
+using SupplyChainApplication.Shared.MainModel;
 using SupplyChainApplication.Shared.MainModel.Login;
 using SupplyChainApplication.Shared.MainModel.Piditi;
 
@@ -53,13 +54,15 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         IJSObjectReference _jsModule;
         private List<ADetailRejectBarangRusak> historyReject;
         private bool isHistoryRejectPopupVisible = false;
+        private List<LocationResp> filteredLocations = new();
 
-        
         private class fundReturnFilterValue
         {
             public string type { get; set; } = string.Empty;
-            public string value { get; set; } = string.Empty;
+            public string value { get; set; } = string.Empty; // LocationId atau lainnya
+            public string displayValue { get; set; } = string.Empty; // Nama lokasi untuk ditampilkan
         }
+
 
         protected override async Task OnInitializedAsync()
         {
@@ -95,6 +98,22 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             StateHasChanged();
         }
 
+
+        private void SearchLocations(string searchTerm)
+        {
+            // Cari lokasi berdasarkan nama (case-insensitive)
+            filteredLocations = loginService.locationsList
+                .Where(loc => loc.locationName.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+
+        private void SelectLocation(fundReturnFilterValue advFilter, LocationResp location)
+        {
+            advFilter.value = location.locationId; // Simpan LocationId untuk query
+            advFilter.displayValue = location.locationName; // Simpan nama lokasi untuk ditampilkan
+            filteredLocations.Clear(); // Hapus daftar suggestion
+        }
+
         private string ResolveLocationName(string siteId)
         {
             // Cari data lokasi di loginService.locationsList berdasarkan siteId
@@ -111,6 +130,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             // Kalau tidak ketemu, fallback ke nilai siteId
             return siteId;
         }
+
 
 
 
@@ -183,8 +203,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     {
                         compileCond += $"hp.NomorBA LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                     }
-
+                    else if (fil.type.Equals("LocationId"))
+                    {
+                        compileCond += $"hp.ToSiteId LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                    }
                 }
+
 
                 compileCond = compileCond.Substring(0, compileCond.Length - (advanceFilterOperandi.Length + 2));
                 //compileCond = $"{activeUser.location}!_!" + compileCond;
@@ -248,7 +272,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                         {
                             compileCond += $"hp.NomorBA LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                         }
-
+                        else if (fil.type.Equals("LocationId"))
+                        {
+                            compileCond += $"hp.ToSiteId LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                        }
                     }
 
 

@@ -17,6 +17,9 @@
         public string StatusBarang { get; set; }
         public string AuditDateTime { get; set; }
 
+        public string ToSideID { get; set; }
+   
+
 
     }
 }

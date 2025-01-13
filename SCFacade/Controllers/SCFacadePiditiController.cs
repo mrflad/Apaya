@@ -2851,7 +2851,7 @@ namespace SCFacade.Controllers
                                 uom = item.SourceLines.FirstOrDefault()?.UnitofMeasureCode ?? string.Empty,
                                 NoBA = item.ExternalDocumentNo.ToString(),
                                 StatusSend = statusSend,
-                                ShipmentId = item.SourceLines.FirstOrDefault()?.ShipmentId ?? string.Empty,
+                                ShipmentId = item.SourceLines.FirstOrDefault()?.ShipmentId ?? string.Empty
 
                             };
                             detailtrackingList.Add(detailtracking);
@@ -4434,7 +4434,7 @@ namespace SCFacade.Controllers
             string DateNow = data.Data.Date;
             string DateNowMinus = Convert.ToDateTime(DateNow).AddDays(Convert.ToInt32(_Days)).ToString("yyyy-MM-dd");
 
-            string url = ReportServiceTransferRequestStatusDetail + DateNow + "&EndDate=" + DateNowMinus + "&FromSiteId=" + data.Data.FromSideId + "&ToSiteId=" + data.Data.ToSideID +"&"+data.Data.Category +"&rs:Format=EXCELOPENXML";
+            string url = ReportServiceTransferRequestStatusDetail + "2025-01-09" + "&EndDate=" + DateNowMinus + "&FromSiteId=" + data.Data.FromSideId + "&ToSiteId=" + data.Data.ToSideID + "&" + data.Data.Category + "&rs:Format=EXCELOPENXML";
 
             try
             {
@@ -4449,7 +4449,7 @@ namespace SCFacade.Controllers
                         {
                             var worksheet = workbook.Worksheet(1);
 
-                           
+
                             while (!string.IsNullOrEmpty(worksheet.Cell("A" + tmpVal).Value.ToString()))
                             {
                                 try
@@ -4517,7 +4517,7 @@ namespace SCFacade.Controllers
 
 
                             }
-                           
+
                             // Cek apakah data.Data.NoBA mengandung koma atau hanya satu elemen
                             List<string> noBAs;
                             if (data.Data.NoBA.Contains(","))
@@ -4634,6 +4634,7 @@ namespace SCFacade.Controllers
                 ? Ok(new { isSuccess = true, message = "Process completed successfully" })
                 : BadRequest(new { isSuccess = false, message = "Process failed" });
         }
+
 
 
 

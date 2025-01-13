@@ -8,6 +8,7 @@ using Microsoft.JSInterop;
 using SupplyChainApplication.Shared.DbModel;
 using SupplyChainApplication.Client.Services.CrossDock;
 using DocumentFormat.OpenXml.Wordprocessing;
+using SupplyChainApplication.Shared.MainModel;
 
 namespace SupplyChainApplication.Client.Pages.PiditiPage
 {
@@ -63,11 +64,14 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private DateTime? tanggalAkhirLimit;
 
         private bool isCheckboxChecked = false;
+        private List<LocationResp> filteredLocations = new();
         private class fundReturnFilterValue
         {
             public string type { get; set; } = string.Empty;
-            public string value { get; set; } = string.Empty;
+            public string value { get; set; } = string.Empty; // LocationId atau lainnya
+            public string displayValue { get; set; } = string.Empty; // Nama lokasi untuk ditampilkan
         }
+
 
 
 
@@ -104,6 +108,22 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
             StateHasChanged();
         }
+
+        private void SearchLocations(string searchTerm)
+        {
+            // Cari lokasi berdasarkan nama (case-insensitive)
+            filteredLocations = loginService.locationsList
+                .Where(loc => loc.locationName.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+
+        private void SelectLocation(fundReturnFilterValue advFilter, LocationResp location)
+        {
+            advFilter.value = location.locationId; // Simpan LocationId untuk query
+            advFilter.displayValue = location.locationName; // Simpan nama lokasi untuk ditampilkan
+            filteredLocations.Clear(); // Hapus daftar suggestion
+        }
+
 
         private string ResolveLocationName(string siteId)
         {
@@ -185,14 +205,22 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 {
                     if (fil.type.Equals("Initial"))
                     {
-                        compileCond += $"hp.Initial LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                        compileCond += $"HP.Initial LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                     }
                     else if (fil.type.Equals("NomorBA"))
                     {
-                        compileCond += $"hp.NomorBA LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                        compileCond += $"HP.NomorBA LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                     }
-                    
+                    else if (fil.type.Equals("LocationId"))
+                    {
+                        compileCond += $"HP.ToSiteId LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                    }
+                    else if (fil.type.Equals("IdStatus"))
+                    {
+                        compileCond += $"HP.IdStatus = {fil.value} {advanceFilterOperandi} "; // Gunakan nilai langsung (2 atau 4)
+                    }
                 }
+
 
                 compileCond = compileCond.Substring(0, compileCond.Length - (advanceFilterOperandi.Length + 2));
                 //compileCond = $"{activeUser.location}!_!" + compileCond;
@@ -250,14 +278,22 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     {
                         if (fil.type.Equals("Initial"))
                         {
-                            compileCond += $"hp.Initial LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                            compileCond += $"HP.Initial LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                         }
                         else if (fil.type.Equals("NomorBA"))
                         {
-                            compileCond += $"hp.NomorBA LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                            compileCond += $"HP.NomorBA LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                         }
-
+                        else if (fil.type.Equals("LocationId"))
+                        {
+                            compileCond += $"HP.ToSiteId LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                        }
+                        else if (fil.type.Equals("IdStatus"))
+                        {
+                            compileCond += $"HP.IdStatus = {fil.value} {advanceFilterOperandi} "; // Gunakan nilai langsung (2 atau 4)
+                        }
                     }
+
 
 
                     compileCond = compileCond.Substring(0, compileCond.Length - (advanceFilterOperandi.Length + 2));

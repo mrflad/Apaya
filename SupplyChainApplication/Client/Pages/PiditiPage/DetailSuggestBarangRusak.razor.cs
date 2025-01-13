@@ -535,7 +535,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                         var requestReportingService = new GetReportingService
                         {
                             FromSideId = Convert.ToInt32(loginService.activeUser.location),
-                            ToSideID = TrackingUser.FirstOrDefault()?.sourceofSupplied,
+                            ToSideID = TrackingUser.FirstOrDefault()?.store,
                             NoBA = string.Join(",", noBAsToCheck),
                             Category = "Category:isNull=True",
                             Date = TrackingUser.FirstOrDefault()?.AuditDateTime.ToString("yyyy-MM-dd")
@@ -620,7 +620,6 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 isLoading = false;
             }
         }
-
 
 
 

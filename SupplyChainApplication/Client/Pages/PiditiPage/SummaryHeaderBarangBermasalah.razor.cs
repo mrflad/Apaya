@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using SupplyChainApplication.Client.Services.PiditiServices;
 using Microsoft.JSInterop;
 using SupplyChainApplication.Shared.DbModel;
+using SupplyChainApplication.Shared.MainModel;
 
 namespace SupplyChainApplication.Client.Pages.PiditiPage
 {
@@ -49,18 +50,26 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         IJSObjectReference _jsModule;
 
 
-        public DateTime StartDate { get; set; } = DateTime.Today.AddMonths(-1);
-        public DateTime EndDate { get; set; } = DateTime.Today;
+        public bool ShowPopUpGenerateReport { get; set; }
+
+        private DateTime? tanggalAwal;
+        private DateTime? tanggalAkhir;
+        private DateTime? tanggalAkhirLimit;
+
+        private bool isCheckboxChecked = false;
+
         public string NomorBa { get; set; }
         public string IdStatusnya = "2";
 
         private List<ADetailRejectBarangRusak> historyReject;
         private bool isHistoryRejectPopupVisible = false;
 
+        private List<LocationResp> filteredLocations = new();
         private class fundReturnFilterValue
         {
             public string type { get; set; } = string.Empty;
-            public string value { get; set; } = string.Empty;
+            public string value { get; set; } = string.Empty; // LocationId atau lainnya
+            public string displayValue { get; set; } = string.Empty; // Nama lokasi untuk ditampilkan
         }
 
         protected override async Task OnInitializedAsync()
@@ -97,10 +106,25 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         }
 
 
+        private void SearchLocations(string searchTerm)
+        {
+            // Cari lokasi berdasarkan nama (case-insensitive)
+            filteredLocations = loginService.locationsList
+                .Where(loc => loc.locationName.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+
+        private void SelectLocation(fundReturnFilterValue advFilter, LocationResp location)
+        {
+            advFilter.value = location.locationId; // Simpan LocationId untuk query
+            advFilter.displayValue = location.locationName; // Simpan nama lokasi untuk ditampilkan
+            filteredLocations.Clear(); // Hapus daftar suggestion
+        }
+
+
         private string ResolveLocationName(string siteId)
         {
-            // Cari data lokasi di loginService.locationsList berdasarkan siteId
-            // Misalnya property bernama locationId dan locationName
+
             var matchedLocation = loginService.locationsList
                 .FirstOrDefault(loc => loc.locationId == siteId);
 
@@ -184,7 +208,14 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     {
                         compileCond += $"hp.NomorBA LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                     }
-
+                    else if (fil.type.Equals("LocationId"))
+                    {
+                        compileCond += $"hp.DepartureSite LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                    }
+                    else if (fil.type.Equals("IdStatus"))
+                    {
+                        compileCond += $"hp.IdStatus = {fil.value} {advanceFilterOperandi} "; // Gunakan nilai langsung (2 atau 4)
+                    }
                 }
 
                 compileCond = compileCond.Substring(0, compileCond.Length - (advanceFilterOperandi.Length + 2));
@@ -249,7 +280,14 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                         {
                             compileCond += $"hp.NomorBA LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                         }
-
+                        else if (fil.type.Equals("LocationId"))
+                        {
+                            compileCond += $"hp.DepartureSite LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                        }
+                        else if (fil.type.Equals("IdStatus"))
+                        {
+                            compileCond += $"hp.IdStatus = {fil.value} {advanceFilterOperandi} "; // Gunakan nilai langsung (2 atau 4)
+                        }
                     }
 
 
@@ -326,6 +364,24 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         }
 
 
+        private void HandleTanggalAwalChange(ChangeEventArgs e)
+        {
+            if (DateTime.TryParse(e.Value?.ToString(), out DateTime selectedTanggalAwal))
+            {
+                tanggalAwal = selectedTanggalAwal;
+
+
+                tanggalAkhirLimit = selectedTanggalAwal.AddDays(FileResult.First()?.days ?? 1);
+
+
+                if (tanggalAkhir.HasValue && (tanggalAkhir < tanggalAwal || tanggalAkhir > tanggalAkhirLimit))
+                {
+                    tanggalAkhir = null;
+                }
+
+                StateHasChanged();
+            }
+        }
 
         public async Task ProcessData()
         {
@@ -334,8 +390,11 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 ToSiteId = loginService.activeUser?.location ?? string.Empty,
                 IdStatus = IdStatusnya,
                 Initial = NomorBa ?? string.Empty,
-                StartDate = StartDate.ToString("yyy-MM-dd"),
-                EndDate = EndDate.ToString("yyy-MM-dd")
+                StartDate = tanggalAwal.Value.ToString("yyyy-MM-dd"),
+                EndDate = tanggalAkhir.Value.ToString("yyyy-MM-dd")
+
+
+
             };
 
             QueryModel<BAReportParam> acong = new QueryModel<BAReportParam>();
@@ -352,7 +411,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 using (var stream = new MemoryStream(result.Data))
                 {
-                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "Barang Bermasalah " + "(" + StartDate.ToString("dd-MM-yyy") + " - " + EndDate.ToString("dd-MM-yyy") + ")" + ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", stream.ToArray());
+                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "Barang Bermasalah " + "(" + tanggalAwal.Value.ToString("yyyy-MM-dd") + " - " + tanggalAkhir.Value.ToString("yyyy-MM-dd") + ")" + ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", stream.ToArray());
+                    ShowPopUpGenerateReport = false;
+                    tanggalAwal = null;
+                    tanggalAkhir = null;
                 }
             }
             else Console.WriteLine("Error: " + result.ErrorMessage);
@@ -360,7 +422,17 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
+        public async Task OpenPopUpReport()
+        {
+            ShowPopUpGenerateReport = true;
+        }
 
+        public async Task ClosePopUP()
+        {
+            ShowPopUpGenerateReport = false;
+            tanggalAwal = null;
+            tanggalAkhir = null;
+        }
 
 
 

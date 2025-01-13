@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using SupplyChainApplication.Client.Services.PiditiServices;
 using Microsoft.JSInterop;
 using SupplyChainApplication.Shared.DbModel;
+using SupplyChainApplication.Shared.MainModel;
 
 namespace SupplyChainApplication.Client.Pages.PiditiPage
 {
@@ -50,12 +51,13 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private List<fundReturnFilterValue> advanceFilter = new();
         IJSObjectReference _jsModule;
 
+        private List<LocationResp> filteredLocations = new();
         private class fundReturnFilterValue
         {
             public string type { get; set; } = string.Empty;
-            public string value { get; set; } = string.Empty;
+            public string value { get; set; } = string.Empty; // LocationId atau lainnya
+            public string displayValue { get; set; } = string.Empty; // Nama lokasi untuk ditampilkan
         }
-
 
 
         protected override async Task OnInitializedAsync()
@@ -89,6 +91,39 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             StateHasChanged();
         }
 
+
+
+        private void SearchLocations(string searchTerm)
+        {
+            // Cari lokasi berdasarkan nama (case-insensitive)
+            filteredLocations = loginService.locationsList
+                .Where(loc => loc.locationName.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+
+        private void SelectLocation(fundReturnFilterValue advFilter, LocationResp location)
+        {
+            advFilter.value = location.locationId; // Simpan LocationId untuk query
+            advFilter.displayValue = location.locationName; // Simpan nama lokasi untuk ditampilkan
+            filteredLocations.Clear(); // Hapus daftar suggestion
+        }
+
+
+        private string ResolveLocationName(string siteId)
+        {
+
+            var matchedLocation = loginService.locationsList
+                .FirstOrDefault(loc => loc.locationId == siteId);
+
+            // Jika ketemu, tampilkan locationName
+            if (matchedLocation != null)
+            {
+                return matchedLocation.locationName;
+            }
+
+            // Kalau tidak ketemu, fallback ke nilai siteId
+            return siteId;
+        }
 
         private async Task resetFundReturnFilter()
         {
@@ -158,6 +193,14 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     {
                         compileCond += $"hp.Initial LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                     }
+                    else if (fil.type.Equals("LocationId"))
+                    {
+                        compileCond += $"HP.DepartureSite LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                    }
+                    else if (fil.type.Equals("IdStatus"))
+                    {
+                        compileCond += $"HP.IdStatus = {fil.value} {advanceFilterOperandi} "; // Gunakan nilai langsung (2 atau 4)
+                    }
 
 
                 }
@@ -220,7 +263,14 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                         {
                             compileCond += $"hp.Initial LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                         }
-
+                        else if (fil.type.Equals("LocationId"))
+                        {
+                            compileCond += $"HP.DepartureSite LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                        }
+                        else if (fil.type.Equals("IdStatus"))
+                        {
+                            compileCond += $"HP.IdStatus = {fil.value} {advanceFilterOperandi} "; // Gunakan nilai langsung (2 atau 4)
+                        }
 
                     }
 

@@ -152,22 +152,68 @@
         @foreach (var advFilter in advanceFilter)
         {
             <div class="input-group my-2">
+                <!-- Dropdown Filter -->
                 <div class="input-group-prepend">
-                    <select class="form-select" @bind="advFilter.type">
+                    <select class="form-select form-control" @bind="advFilter.type">
                         <option hidden disabled value="">Filter By</option>
                         <option value="Initial">Initial</option>
                         <option value="NomorBA">Nomor BA</option>
+                        <option value="LocationId">Location Name</option>
+                        <option value="IdStatus">Status Approved</option>
                     </select>
                 </div>
-                <input type="text" class="form-control" aria-label="Text input with dropdown button" @bind-value="advFilter.value">
+
+                <!-- Conditional Input Field -->
+                @if (advFilter.type == "LocationId")
+                {
+                    <input type="text" class="form-control" aria-label="Search Location"
+                           @bind="advFilter.displayValue"
+                           @oninput="(e) => SearchLocations(e.Value.ToString())"
+                           placeholder="Search Location">
+
+                    @if (filteredLocations != null && filteredLocations.Any())
+                    {
+                        <ul class="list-group position-absolute w-100"
+                            style="z-index: 1000; max-height: 150px; overflow-y: auto;">
+                            @foreach (var location in filteredLocations)
+                            {
+                                <li class="list-group-item list-group-item-action"
+                                    @onclick="() => SelectLocation(advFilter, location)">
+                                    @location.locationName
+                                </li>
+                            }
+                        </ul>
+                    }
+                }
+                else if (advFilter.type == "IdStatus")
+                {
+                    <select class="form-control" @bind="advFilter.value" style="height: auto;">
+                        <option hidden disabled value="">Select Status</option>
+                        <option value="2">Approved DC</option>
+                        <option value="4">Approved Toko</option>
+                        <option value="7">Cancel Toko</option>
+                    </select>
+                }
+                else
+                {
+                    <input type="text" class="form-control" aria-label="Text input with dropdown button"
+                           @bind-value="advFilter.value"
+                           placeholder="Enter value">
+                }
+
+                <!-- Remove Button -->
                 <div class="input-group-append">
-                    <button class="btn btn-outline-danger fw-bold" type="button" @onclick="@(() => advanceFilter.Remove(advFilter))">
+                    <button class="btn btn-outline-danger fw-bold" type="button"
+                            @onclick="@(() => advanceFilter.Remove(advFilter))">
                         <span class="me-1">×</span>
                     </button>
                 </div>
             </div>
         }
     </form>
+
+
+
 
     <div class="table-responsive">
         <table class="table table-bordered table-hover">

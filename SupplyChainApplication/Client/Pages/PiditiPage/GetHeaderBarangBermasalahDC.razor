@@ -32,22 +32,58 @@
         @foreach (var advFilter in advanceFilter)
         {
             <div class="input-group my-2">
+                <!-- Dropdown Filter -->
                 <div class="input-group-prepend">
                     <select class="form-select" @bind="advFilter.type">
                         <option hidden disabled value="">Filter By</option>
                         <option value="Initial">Initial</option>
                         <option value="NomorBA">Nomor BA</option>
+                        <option value="LocationId">Location Name</option>
                     </select>
                 </div>
-                <input type="text" class="form-control" aria-label="Text input with dropdown button" @bind-value="advFilter.value">
+
+                <!-- Input Field -->
+                @if (advFilter.type == "LocationId")
+                {
+                    <div class="position-relative flex-grow-1">
+                        <input type="text" class="form-control" aria-label="Search Location"
+                               @bind="advFilter.displayValue"
+                               @oninput="(e) => SearchLocations(e.Value.ToString())"
+                               placeholder="Search Location">
+                        @if (filteredLocations != null && filteredLocations.Any())
+                        {
+                            <ul class="list-group position-absolute w-100" style="z-index: 1000; max-height: 150px; overflow-y: auto;">
+                                @foreach (var location in filteredLocations)
+                                {
+                                    <li class="list-group-item list-group-item-action"
+                                        @onclick="() => SelectLocation(advFilter, location)">
+                                        @location.locationName
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <input type="text" class="form-control flex-grow-1" aria-label="Text input with dropdown button"
+                           @bind-value="advFilter.value" placeholder="Enter value">
+                }
+
+                <!-- Remove Button -->
                 <div class="input-group-append">
-                    <button class="btn btn-outline-danger fw-bold" type="button" @onclick="@(() => advanceFilter.Remove(advFilter))">
+                    <button class="btn btn-outline-danger fw-bold" type="button"
+                            @onclick="@(() => advanceFilter.Remove(advFilter))">
                         <span class="me-1">×</span>
                     </button>
                 </div>
             </div>
         }
     </form>
+
+
+
+
 
     <div class="table-responsive">
         <table class="table table-bordered table-hover">

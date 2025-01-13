@@ -6,6 +6,106 @@
 @inject ILoginServices loginService
 @inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
 
+
+<style>
+    .reconsile-page .dynamic-modal {
+        max-width: 100%;
+        width: auto;
+    }
+
+    .reconsile-page .notes p {
+        margin: 2px 0;
+        font-style: italic;
+    }
+
+    .modal-body-custom {
+        font-size: 0.9rem;
+    }
+
+    .info-row {
+        margin-bottom: 10px;
+    }
+
+    .info-title {
+        font-weight: bold;
+        display: inline-block;
+        min-width: 120px;
+    }
+
+    .year-dropdown {
+        width: 120px; /* Adjust width as per your design */
+    }
+
+
+    .button-group {
+        width: 50%; /* Lebar tombol group lebih kecil */
+    }
+
+    .year-dropdown {
+        width: 30%; /* Lebar dropdown lebih kecil */
+    }
+
+    .form-select {
+        width: 100%; /* Dropdown mengisi seluruh area yang disediakan */
+        max-width: 100px; /* Maksimal lebar dropdown */
+    }
+
+    .btn {
+        padding: 5px 15px; /* Ukuran tombol lebih kecil dan proporsional */
+    }
+
+    .modal-overlay {
+        display: block;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.6);
+        z-index: 1050; /* Ensures it appears above other elements */
+    }
+
+    .modal-dialog {
+        z-index: 1060; /* Higher z-index for the modal itself */
+    }
+
+    .modal-body {
+        max-height: 400px;
+        overflow-y: auto;
+        padding: 20px;
+    }
+
+    .form-select, .btn {
+        width: auto;
+        margin-right: 8px;
+    }
+
+    .btn-close {
+        background: transparent;
+        border: none;
+        font-size: 1.2rem;
+        color: #fff;
+    }
+
+
+    .btn-close-custom {
+        filter: invert(0.5) sepia(1) saturate(5) hue-rotate(175deg);
+    }
+
+    .form-check {
+        display: inline-block;
+        min-width: 5px;
+       
+    }
+
+    .form-check-label {
+        margin-right: 28px; /* Jarak antara label dan checkbox */
+    }
+
+</style>
+
+
+
 <div class="container mt-5">
     @if (isLoading)
     {
@@ -17,16 +117,43 @@
     {
         <h3 class="text-center mb-4 text-dark">Summary Barang Bermasalah</h3>
 
-        <div class="d-flex flex-wrap justify-content-start gap-2 mb-4">
-            <button class="btn btn-outline-info" @onclick="@(() => { if (advanceFilter.Count() < 3) {advanceFilter.Add(new()); } })">
-                <span class="me-1">+</span> Add Filter
-            </button>
-            <button class="btn btn-outline-primary" @onclick="fundReturnAdvanceFilter">
-                <span class="me-1">🔍</span> Filter
-            </button>
-            <button class="btn btn-outline-secondary" @onclick="resetFundReturnFilter">
-                <span class="me-1">🔄</span> Reset
-            </button>
+        <div class="row mt-1 mb-3">
+            <div class="col button-group d-flex">
+                <button class="btn btn-outline-info fw-bold m-0 me-2" type="button" @onclick="() => { if (advanceFilter.Count() < 3) { advanceFilter.Add(new()); } }">
+                    <i class="oi oi-plus"></i> Add Filter
+                </button>
+                <button class="btn btn-outline-primary fw-bold m-0 me-2" type="button" @onclick="fundReturnAdvanceFilter">
+                    <i class="oi oi-magnifying-glass"></i> Filter
+                </button>
+                <button class="btn btn-outline-secondary fw-bold m-0 me-2" type="button" @onclick="resetFundReturnFilter">
+                    <i class="oi oi-reload"></i> Reset
+                </button>
+            </div>
+            @*  <div class="year-dropdown d-flex justify-content-end">
+        <!-- Tanggal Awal -->
+        <input type="date" class="form-select me-2" value="@tanggalAwal?.ToString("yyyy-MM-dd")" @oninput="HandleTanggalAwalChange" />
+
+        <!-- Tanggal Akhir dengan batasan 90 hari dari Tanggal Awal -->
+        <input type="date" class="form-select me-2" @bind="tanggalAkhir" max="@tanggalAkhirLimit?.ToString("yyyy-MM-dd")" />
+
+        <!-- Tombol Generate Report -->
+        <button class="btn btn-outline-primary fw-bold m-0" type="button" @onclick="GetReportChecker">
+        Generate Report
+        </button>
+        </div> *@
+            <div class="year-dropdown d-flex justify-content-end">
+                <button class="btn btn-outline-primary dropdown-toggle" type="button" id="downloadDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    Download Report
+                </button>
+                <div class="dropdown-menu" aria-labelledby="downloadDropdown">
+                    <button class="dropdown-item" type="button" @onclick="OpenPopUpReport">
+                        Report Barang Bermasalah
+                    </button>
+                </div>
+            </div>
+
+
+
         </div>
 
         <form class="mb-4">
@@ -37,29 +164,58 @@
                         <option hidden disabled value="">Filter By</option>
                         <option value="Initial">Initial</option>
                         <option value="NomorBA">Nomor BA</option>
+                        <option value="LocationId">Location Name</option>
+                        <option value="IdStatus">Status Approved</option>
                     </select>
-                    <input type="text" class="form-control form-control-sm" @bind-value="advFilter.value">
-                    <button class="btn btn-outline-danger btn-sm" @onclick="@(() => advanceFilter.Remove(advFilter))">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    @if (advFilter.type == "LocationId")
+                    {
+                        <input type="text" class="form-control" aria-label="Search Location"
+                               @bind="advFilter.displayValue"
+                               @oninput="(e) => SearchLocations(e.Value.ToString())"
+                               placeholder="Search Location">
+
+                        @if (filteredLocations != null && filteredLocations.Any())
+                        {
+                            <ul class="list-group position-absolute w-100"
+                                style="z-index: 1000; max-height: 150px; overflow-y: auto;">
+                                @foreach (var location in filteredLocations)
+                                {
+                                    <li class="list-group-item list-group-item-action"
+                                        @onclick="() => SelectLocation(advFilter, location)">
+                                        @location.locationName
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    }
+                    else if (advFilter.type == "IdStatus")
+                    {
+                        <select class="form-control" @bind="advFilter.value" style="height: auto;">
+                            <option hidden disabled value="">Select Status</option>
+                            <option value="2">Approved DC</option>
+                            <option value="4">Approved Toko</option>
+                            <option value="7">Cancel Toko</option>
+                        </select>
+                    }
+                    else
+                    {
+                        <input type="text" class="form-control" aria-label="Text input with dropdown button"
+                               @bind-value="advFilter.value"
+                               placeholder="Enter value">
+                    }
+
+                    <!-- Remove Button -->
+                    <div class="input-group-append">
+                        <button class="btn btn-outline-danger fw-bold" type="button"
+                                @onclick="@(() => advanceFilter.Remove(advFilter))">
+                            <span class="me-1">×</span>
+                        </button>
+                    </div>
                 </div>
             }
         </form>
 
-        <div class="row mb-4">
-            <div class="col-md-3 mb-2">
-                <input type="text" class="form-control form-control-sm" placeholder="Nomor Berita Acara" @bind="NomorBa" />
-            </div>
-            <div class="col-md-2 mb-2">
-                <input type="date" class="form-control form-control-sm" @bind="StartDate" />
-            </div>
-            <div class="col-md-2 mb-2">
-                <input type="date" class="form-control form-control-sm" @bind="EndDate" />
-            </div>
-            <div class="col-md-2">
-                <button class="btn btn-primary btn-sm w-100" @onclick="ProcessData">Generate Report</button>
-            </div>
-        </div>
+      
 
         <div class="table-responsive mb-4">
             <table class="table table-striped table-hover table-bordered table-sm align-middle">
@@ -200,5 +356,65 @@
                 </div>
             </div>
         }
+
+        @if (ShowPopUpGenerateReport)
+        {
+            <div class="modal-overlay" role="dialog">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 style="color:black">Generate Report Barang Bermasalah</h5>
+                            <button type="button" class="btn-close" @onclick="() => ClosePopUP()" aria-label="Close">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row mb-3">
+
+                                <!-- Checkbox untuk mengontrol tampilan dengan label di depan -->
+                                <div class="col-md-4 col-12">
+                                    <div class="form-check d-flex align-items-center">
+                                        <!-- Label diletakkan sebelum checkbox -->
+                                        <label class="form-check-label" for="toggleMode">Gunakan Nomor BA</label>
+                                        <input type="checkbox" class="form-check-input" id="toggleMode" @bind="isCheckboxChecked" />
+                                    </div>
+                                </div>
+
+
+
+                                <!-- Tampilkan/Munculkan Berdasarkan Checkbox -->
+                                @if (!isCheckboxChecked)
+                                {
+
+                                    <div class="col-md-4 col-12">
+                                        <label for="tanggalAwal" class="form-label">Tanggal Awal</label>
+                                        <input type="date" class="form-control" value="@tanggalAwal?.ToString("yyyy-MM-dd")" @oninput="HandleTanggalAwalChange" />
+                                    </div>
+                                    <div class="col-md-4 col-12">
+                                        <label for="tanggalAkhir" class="form-label">Tanggal Akhir</label>
+                                        <input type="date" class="form-control" @bind="tanggalAkhir" min="@tanggalAwal?.ToString("yyyy-MM-dd")" max="@tanggalAkhirLimit?.ToString("yyyy-MM-dd")" />
+                                    </div>
+                                }
+
+                                @if (isCheckboxChecked)
+                                {
+                                    <div class="col-md-4 col-12">
+                                        <input type="text" class="form-control" placeholder="Nomor Berita Acara" @bind="NomorBa" />
+                                    </div>
+                                }
+
+                                <!-- Tombol Generate Report -->
+                                <div class="col-md-4 col-12">
+                                    <button class="btn btn-primary w-100 fw-bold" type="button" @onclick="ProcessData">Generate Report</button>
+                                </div>
+                            </div>
+
+                            <div class="content-section">
+                                <!-- Additional content or tables here if needed -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
     }
 </div>
