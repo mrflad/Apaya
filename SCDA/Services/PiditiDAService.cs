@@ -2306,6 +2306,7 @@ namespace SCDA.Services
                         // Tambahkan parameter header
                         command.Parameters.Add(new SqlParameter("@ToSiteId", SqlDbType.NVarChar) { Value = header.ToSiteId });
                         command.Parameters.Add(new SqlParameter("@NoBA", SqlDbType.NVarChar) { Value = header.NomorBA });
+                        command.Parameters.Add(new SqlParameter("@Comment", SqlDbType.NVarChar) { Value = header.Comment });
                         command.Parameters.Add(new SqlParameter("@DepartureSite", SqlDbType.NVarChar) { Value = header.DepartureSite });
                         command.Parameters.Add(new SqlParameter("@AuditUsername", SqlDbType.NVarChar) { Value = header.uName });
 

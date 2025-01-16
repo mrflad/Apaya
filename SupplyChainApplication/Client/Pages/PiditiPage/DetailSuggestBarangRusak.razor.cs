@@ -32,7 +32,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         [Parameter]
         public string SideidNya { get; set; }
-
+        [Parameter]
+        public string InitialNya { get; set; }
 
 
         private bool isLoading = true;
@@ -125,8 +126,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 token = sessionStorage.GetItem<string>("token");
 
                 GetDataDO(Base64Decode(DepartureSite));
-                GetDataDO(Base64Decode(NomorBANYA));
-                GetDataDO(Base64Decode(Asal));
+                //GetDataDO(Base64Decode(NomorBANYA));
+                //GetDataDO(Base64Decode(Asal));
 
 
 
@@ -171,7 +172,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     {
                         NomorBANYA = BarangRusak.First().NomorBA;
 
-
+                        InitialNya = BarangRusak.First().Initial;
 
                     }
                 }
@@ -181,7 +182,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 var updateModelGetHeaderPicklistToko = new GetItemoNoAddItem
                 {
                     FromSite = Convert.ToInt32(loginService.activeUser.location),
-                    Initial = Initial
+                    Initial = InitialNya
                 };
 
                 QueryModel<GetItemoNoAddItem> acongvendor = new QueryModel<GetItemoNoAddItem>
@@ -358,7 +359,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         public async Task NavigateToDetailBarsak()
         {
-            string tempurl = Base64Encode($"{loginService.activeUser.location};{Initial};{NomorBANYA};");
+            string tempurl = Base64Encode($"{loginService.activeUser.location};{InitialNya};{NomorBANYA};");
 
             NavigationManager.NavigateTo($"/DetailSuggestBA/{tempurl}");
             await OnInitializedAsync();
@@ -394,7 +395,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 using (var stream = new MemoryStream(result.Data))
                 {
-                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "BeritaAcara" + Initial + ".pdf", "application/pdf", stream.ToArray());
+                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "BeritaAcara" + InitialNya + ".pdf", "application/pdf", stream.ToArray());
                 }
             }
             else Console.WriteLine("Error: " + result.ErrorMessage);
@@ -642,7 +643,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             var getDataDetailHistoryEdit = new GetDetailHistoryEdit
             {
                 NoBA = NomorBANYA,
-                Initial = Initial
+                Initial = InitialNya
             };
 
             QueryModel<GetDetailHistoryEdit> acong = new QueryModel<GetDetailHistoryEdit>();
@@ -679,7 +680,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 var ParameterSentRevisiBarangRusak = new GetDetailHistoryEdit
                 {
                     NoBA = NomorBANYA,
-                    Initial = Initial
+                    Initial = InitialNya
                 };
 
                 QueryModel<GetDetailHistoryEdit> acong = new QueryModel<GetDetailHistoryEdit>();
@@ -764,7 +765,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             var suggestmodel = new DataByBarangRusakTokoSuggest
             {
 
-                Initial = Initial
+                Initial = InitialNya
             };
 
 

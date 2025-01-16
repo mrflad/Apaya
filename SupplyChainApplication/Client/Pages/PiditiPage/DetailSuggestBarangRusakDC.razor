@@ -193,7 +193,7 @@
         {
             <div class="action-buttons">
                 <button class="btn btn-danger m-1" @onclick="@(() => OpenPopUp())" disabled="@(IsAnyItemValid() == false)">Cancel</button>
-                <button class="btn btn-success m-1" @onclick="ConfirmSelected" disabled="@(IsAnyItemValid() == false)">Confirm</button>
+                <button class="btn btn-success m-1" @onclick="CommentInsert" disabled="@(IsAnyItemValid() == false)">Confirm</button>
             </div>
         }
     </div>
@@ -235,6 +235,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-primary" @onclick="@(() => SaveEditApproved())">Yes</button>
+                        <button type="button" class="btn btn-danger" @onclick="@(() => CommentInsert())">No</button>
                     </div>
                 </div>
             </div>
@@ -512,5 +513,34 @@
                 </div>
             </div>
         }
+
+
+    @if (isCommentPopupVisible)
+    {
+        <div class="modal d-block" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="header-section">Masukan Comment</h5>
+                        <button type="button" class="close" @onclick="() => CommentInputClose()">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+
+                    <div class="modal-body modal-body-custom">
+                        <div class="info-row mb-3">
+                            <label for="reason" class="info-title">Masukan Comment:</label>
+                            <br />
+                            <textarea class="form-control form-control-sm" @bind="Comment"
+                                      placeholder="Reason" rows="3" id="reason"></textarea>
+                        </div>
+                        <button class="btn btn-primary" @onclick="@(() => ConfirmSelected())">
+                            Save Changes
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
 
 </div>

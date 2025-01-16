@@ -39,5 +39,7 @@ namespace SupplyChainApplication.Shared.MainModel.Piditi
         public string storenya { get; set; } = string.Empty;
         public string Asalnya { get; set; } = string.Empty;
 
+        public string Commentnya { get; set; } = string.Empty;
+
     }
 }

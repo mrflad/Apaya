@@ -5112,7 +5112,7 @@ public class PiditiDAController : Controller
                     tmp.AuditDateTime = dt["AuditDateTime"].ToString();
 
                     tmp.ToSideID = dt["ToSiteId"].ToString();
-
+                    tmp.Keterangan_Comment = dt["Keterangan_Comment"].ToString();
 
 
                     if (tmp.TotalQty < 0 && tmp.KeteranganBarang != "BARANG RUSAK, BEDA SERI" && tmp.KeteranganBarang != "BARANG CACAT, BEDA SERI")

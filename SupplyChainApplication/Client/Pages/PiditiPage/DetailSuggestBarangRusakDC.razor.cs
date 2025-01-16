@@ -63,7 +63,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         public string token;
         private bool isRejectPopupVisible = false;
 
-
+        private bool isCommentPopupVisible = false;
         public List<ADetailSuggestBarangRusak> TempData { get; set; }  // Perubahan dari List<dynamic>
         public bool ShowPopup { get; set; }
         List<string> DataItemErr = new List<string>();
@@ -373,10 +373,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         {
             isRejectApprove = true;
             isModalVisible = true;
-
+            isCommentPopupVisible = false;
             StateHasChanged();
         }
-
 
 
         public async Task SaveEditApproved()
@@ -409,7 +408,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                             
                             BaSistem = item.BaSistem,
                             storenya = item.store ?? string.Empty,
-                            Asalnya = loginService.activeUser.location ?? string.Empty
+                            Asalnya = loginService.activeUser.location ?? string.Empty,
+                            Commentnya = Comment
                         }).ToList();
 
                     if (negativeQtyDocuments != null && negativeQtyDocuments.Any())
@@ -464,7 +464,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                            
                             BaSistem = item.BaSistem,
                             storenya = item.store ?? string.Empty,
-                            Asalnya = loginService.activeUser.location ?? string.Empty
+                            Asalnya = loginService.activeUser.location ?? string.Empty,
+                            Commentnya = Comment
 
 
                         }).ToList();
@@ -531,10 +532,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     // ---------------------------------------------------------
                     if (allProcessesSucceeded)
                     {
+                        await OnInitializedAsync();
                         message = "Data berhasil dikirimkan.";
+
                         showMessageModal = true;
                         isModalVisible = false;
-                        await OnInitializedAsync();
+                       
                     }
                 }
             }
@@ -852,7 +855,17 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             get => _comment;
             set => _comment = value;
         }
-
+        public async Task CommentInputClose()
+        {
+            isRejectApprove = false;
+            isModalVisible = false;
+            isCommentPopupVisible = false;
+            StateHasChanged();
+        }
+        private void CommentInsert()
+        {
+            isCommentPopupVisible = true;
+        }
 
     }
 }

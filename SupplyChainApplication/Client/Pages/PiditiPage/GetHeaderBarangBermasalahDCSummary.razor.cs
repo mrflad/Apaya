@@ -367,10 +367,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         public async Task ProcessData()
         {
+            isLoading = true;
             var updateModel = new BAReportParamDC
             {
                 FromSide = loginService.activeUser?.location ?? string.Empty,
-                
                 Initial = NomorBa ?? string.Empty,
                 StartDate = tanggalAwal.Value.ToString("yyyy-MM-dd"),
                 EndDate = tanggalAkhir.Value.ToString("yyyy-MM-dd")
@@ -394,9 +394,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     ShowPopUpGenerateReport = false;
                     tanggalAwal = null;
                     tanggalAkhir = null;
+                    isLoading = false;
                 }
             }
+
             else Console.WriteLine("Error: " + result.ErrorMessage);
+            isLoading = false;
         }
     }
 }

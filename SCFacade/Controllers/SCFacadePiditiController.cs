@@ -2819,6 +2819,7 @@ namespace SCFacade.Controllers
                             {
                                 ToSiteId = item.SourceLines.FirstOrDefault()?.storenya ?? string.Empty,
                                 NomorBA = item.ExternalDocumentNo.Substring(0, item.ExternalDocumentNo.Length - 3),
+                                Comment = item.SourceLines.FirstOrDefault()?.Commentnya ?? string.Empty,
                                 DepartureSite = item.SourceLines.FirstOrDefault()?.Asalnya ?? string.Empty,
                                 uName = item.SourceLines.FirstOrDefault()?.username ?? string.Empty
                             };

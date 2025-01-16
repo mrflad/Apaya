@@ -385,39 +385,96 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         public async Task ProcessData()
         {
-            var updateModel = new BAReportParam
+            try
             {
-                ToSiteId = loginService.activeUser?.location ?? string.Empty,
-                IdStatus = IdStatusnya,
-                Initial = NomorBa ?? string.Empty,
-                StartDate = tanggalAwal.Value.ToString("yyyy-MM-dd"),
-                EndDate = tanggalAkhir.Value.ToString("yyyy-MM-dd")
+                // Tampilkan Loading
+                isLoading = true;
+                StateHasChanged();
 
-
-
-            };
-
-            QueryModel<BAReportParam> acong = new QueryModel<BAReportParam>();
-            acong = new QueryModel<BAReportParam>();
-            acong.Data = new BAReportParam();
-            acong.Data = updateModel;
-            acong.userEmail = loginService.activeUser.userName.ToString();
-            acong.locationid = Convert.ToInt32(loginService.activeUser.location);
-
-            var queryModel = acong;
-            var result = await PiditiService.GetHeaderSuggestBarsakTokoReport(token, queryModel);
-
-            if (result.isSuccess && result.Data != null)
-            {
-                using (var stream = new MemoryStream(result.Data))
+                // ---- Validasi (opsional, sesuai kebutuhan Anda) ----
+                // Jika checkbox tidak dicentang, kita butuh tanggal
+                // atau jika dicentang, kita butuh nomor BA, dsb.
+                // Contoh:
+                if (!isCheckboxChecked)
                 {
-                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "Barang Bermasalah " + "(" + tanggalAwal.Value.ToString("yyyy-MM-dd") + " - " + tanggalAkhir.Value.ToString("yyyy-MM-dd") + ")" + ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", stream.ToArray());
-                    ShowPopUpGenerateReport = false;
-                    tanggalAwal = null;
-                    tanggalAkhir = null;
+                    if (tanggalAwal == null || tanggalAkhir == null)
+                    {
+                        // matikan loading kalau gagal validasi
+                        isLoading = false;
+                        StateHasChanged();
+                        await JSRuntime.InvokeVoidAsync("alert", "Silakan isi Tanggal Awal dan Tanggal Akhir!");
+                        return;
+                    }
+                }
+                else
+                {
+                    // Jika dicentang, pastikan NomorBa terisi
+                    if (string.IsNullOrWhiteSpace(NomorBa))
+                    {
+                        isLoading = false;
+                        StateHasChanged();
+                        await JSRuntime.InvokeVoidAsync("alert", "Silakan isi Nomor Berita Acara!");
+                        return;
+                    }
+                }
+                // ---- end Validasi ----
+
+                var updateModel = new BAReportParam
+                {
+                    ToSiteId = loginService.activeUser?.location ?? string.Empty,
+                    IdStatus = IdStatusnya,
+                    // Jika checkbox di centang, maka gunakan Nomor BA
+                    // kalau tidak, maka gunakan tanggal
+                    Initial = isCheckboxChecked ? NomorBa : string.Empty,
+                    StartDate = isCheckboxChecked ? "" : tanggalAwal.Value.ToString("yyyy-MM-dd"),
+                    EndDate = isCheckboxChecked ? "" : tanggalAkhir.Value.ToString("yyyy-MM-dd")
+                };
+                isLoading = true;
+                var acong = new QueryModel<BAReportParam>
+                {
+                    Data = updateModel,
+                    userEmail = loginService.activeUser.userName.ToString(),
+                    locationid = Convert.ToInt32(loginService.activeUser.location)
+                };
+
+                var result = await PiditiService.GetHeaderSuggestBarsakTokoReport(token, acong);
+
+                if (result.isSuccess && result.Data != null)
+                {
+                    using (var stream = new MemoryStream(result.Data))
+                    {
+                        // Setelah data diterima, matikan loading
+                        isLoading = false;
+                        StateHasChanged();
+
+                        // Download file
+                        await JSRuntime.InvokeVoidAsync("BlazorDownloadFile",
+                            "Barang Bermasalah " + "(" + (tanggalAwal?.ToString("yyyy-MM-dd") ?? "") + " - " + (tanggalAkhir?.ToString("yyyy-MM-dd") ?? "") + ")" + ".xlsx",
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                            stream.ToArray());
+
+                        ShowPopUpGenerateReport = false;
+                        tanggalAwal = null;
+                        tanggalAkhir = null;
+                    }
+                }
+                else
+                {
+                    Console.WriteLine("Error: " + result.ErrorMessage);
+                    isLoading = false;
                 }
             }
-            else Console.WriteLine("Error: " + result.ErrorMessage);
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error: {ex.Message}");
+                isLoading = false;
+            }
+            finally
+            {
+                // Pastikan loading dimatikan dan UI di-update 
+                isLoading = false;
+                StateHasChanged();
+            }
         }
 
 
