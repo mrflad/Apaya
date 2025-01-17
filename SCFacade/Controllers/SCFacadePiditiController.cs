@@ -4435,7 +4435,7 @@ namespace SCFacade.Controllers
             string DateNow = data.Data.Date;
             string DateNowMinus = Convert.ToDateTime(DateNow).AddDays(Convert.ToInt32(_Days)).ToString("yyyy-MM-dd");
 
-            string url = ReportServiceTransferRequestStatusDetail + "2025-01-09" + "&EndDate=" + DateNowMinus + "&FromSiteId=" + data.Data.FromSideId + "&ToSiteId=" + data.Data.ToSideID + "&" + data.Data.Category + "&rs:Format=EXCELOPENXML";
+            string url = ReportServiceTransferRequestStatusDetail + DateNow + "&EndDate=" + DateNowMinus + "&FromSiteId=" + data.Data.FromSideId + "&ToSiteId=" + data.Data.ToSideID + "&" + data.Data.Category + "&rs:Format=EXCELOPENXML";
 
             try
             {

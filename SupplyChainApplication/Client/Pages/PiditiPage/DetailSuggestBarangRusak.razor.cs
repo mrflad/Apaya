@@ -507,103 +507,28 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     IdDetailTrackingUsers = ""
                 };
 
-                var acong = new QueryModel<GetDetailTRDC>
+                var queryModel = new QueryModel<GetDetailTRDC>
                 {
                     Data = updateModelGetHeaderPicklistToko,
                     locationid = Convert.ToInt32(loginService.activeUser.location)
                 };
 
                 // Dapatkan data TrackingUser
-                var result = await PiditiService.GetDetailTrackingUser(acong, token);
+                var result = await PiditiService.GetDetailTrackingUser(queryModel, token);
                 if (result.isSuccess)
                 {
                     TrackingUser = result.Data ?? new List<GetDetailTrackingUserModel>();
                     SentTR = true;
 
-                    // Loop melalui TrackingUser dan ambil NoBA yang OriginalTRNo-nya kosong
-                    foreach (var user in TrackingUser)
-                    {
-                        if (string.IsNullOrEmpty(user.OriginalTRNo))
-                        {
-                            noBAsToCheck.Add(user.NoBA);
-                        }
-                    }
+                    // Loop untuk mendapatkan NoBA yang OriginalTRNo-nya kosong
+                    noBAsToCheck = TrackingUser
+                        .Where(user => string.IsNullOrEmpty(user.OriginalTRNo))
+                        .Select(user => user.NoBA)
+                        .ToList();
 
-                    // Hanya jika ada NoBA yang OriginalTRNo-nya kosong
                     if (noBAsToCheck.Any())
                     {
-                        // Buat request dengan NoBA yang sudah dikumpulkan
-                        var requestReportingService = new GetReportingService
-                        {
-                            FromSideId = Convert.ToInt32(loginService.activeUser.location),
-                            ToSideID = TrackingUser.FirstOrDefault()?.store,
-                            NoBA = string.Join(",", noBAsToCheck),
-                            Category = "Category:isNull=True",
-                            Date = TrackingUser.FirstOrDefault()?.AuditDateTime.ToString("yyyy-MM-dd")
-
-                        };
-
-                        var acongRequestReportingService = new QueryModel<GetReportingService>
-                        {
-                            Data = requestReportingService,
-                            userEmail = loginService.activeUser.userName.ToString(),
-                            locationid = Convert.ToInt32(loginService.activeUser.location)
-                        };
-
-                        // Jalankan RequestReportingServiceTransferRequest untuk NoBA yang belum ada OriginalTRNo
-                        var resultRequestReportingService = await PiditiService.RequestReportingServiceTransferRequest(acongRequestReportingService, token);
-
-                        if (resultRequestReportingService.isSuccess)
-                        {
-                            // Reload halaman dan update data TrackingUser
-                            SentTR = false; // Hide the SentTR section
-                            await Task.Delay(500); // Optional delay for better UX during reload
-                            await OnInitializedAsync(); // Reload the data
-
-                            // After reload, display SentTR section again
-                            SentTR = true;
-
-                            // Dapatkan kembali data TrackingUser setelah reload
-                            var acongdatanya = new QueryModel<GetDetailTRDC>
-                            {
-                                Data = updateModelGetHeaderPicklistToko,
-                                locationid = Convert.ToInt32(loginService.activeUser.location)
-                            };
-
-                            var datanya = await PiditiService.GetDetailTrackingUser(acongdatanya, token);
-                            if (datanya.isSuccess)
-                            {
-                                TrackingUser = datanya.Data ?? new List<GetDetailTrackingUserModel>();
-
-                                // Cek kembali apakah ada OriginalTRNo yang masih kosong setelah reload
-                                noBAsToCheck.Clear(); // Reset daftar NoBA
-                                foreach (var user in TrackingUser)
-                                {
-                                    if (string.IsNullOrEmpty(user.OriginalTRNo))
-                                    {
-                                        noBAsToCheck.Add(user.NoBA);
-                                    }
-                                }
-
-                                // Jika masih ada yang kosong, lakukan pengecekan ulang
-                                if (noBAsToCheck.Any())
-                                {
-                                    var resultRequestCheck = await PiditiService.RequestReportingServiceTransferRequest(acongRequestReportingService, token);
-                                    if (resultRequestCheck.isSuccess)
-                                    {
-                                        // Reload ulang jika masih ada item yang belum terisi
-                                        SentTR = false;
-                                        await Task.Delay(500);
-                                        await OnInitializedAsync();
-                                        SentTR = true;
-                                    }
-                                }
-                            }
-                        }
-                        else
-                        {
-                            SentTR = true; // Tampilkan lagi SentTR jika request gagal
-                        }
+                        await ProcessReportingService(noBAsToCheck);
                     }
 
                     if (result.Data == null)
@@ -620,6 +545,86 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 isLoading = false;
             }
+        }
+
+        private async Task ProcessReportingService(List<string> noBAsToCheck)
+        {
+            var requestReportingService = new GetReportingService
+            {
+                FromSideId = Convert.ToInt32(loginService.activeUser.location),
+                ToSideID = TrackingUser.FirstOrDefault()?.store,
+                NoBA = string.Join(",", noBAsToCheck),
+                Category = "Category:isNull=True",
+                Date = TrackingUser.FirstOrDefault()?.AuditDateTime.ToString("yyyy-MM-dd")
+            };
+
+            var requestModel = new QueryModel<GetReportingService>
+            {
+                Data = requestReportingService,
+                userEmail = loginService.activeUser.userName,
+                locationid = Convert.ToInt32(loginService.activeUser.location)
+            };
+
+            var result = await PiditiService.RequestReportingServiceTransferRequest(requestModel, token);
+            if (result.isSuccess)
+            {
+                await ReloadTrackingUser();
+            }
+            else
+            {
+                SentTR = true;
+            }
+        }
+
+        private async Task ReloadTrackingUser()
+        {
+            SentTR = false;
+            await Task.Delay(500);
+            await OnInitializedAsync();
+            SentTR = true;
+
+            var queryModel = new QueryModel<GetDetailTRDC>
+            {
+                Data = new GetDetailTRDC { NoBA = NomorBANYA, IdDetailTrackingUsers = "" },
+                locationid = Convert.ToInt32(loginService.activeUser.location)
+            };
+
+            var result = await PiditiService.GetDetailTrackingUser(queryModel, token);
+            if (result.isSuccess)
+            {
+                TrackingUser = result.Data ?? new List<GetDetailTrackingUserModel>();
+
+                var noBAsToCheck = TrackingUser
+                    .Where(user => string.IsNullOrEmpty(user.OriginalTRNo))
+                    .Select(user => user.NoBA)
+                    .ToList();
+
+                if (noBAsToCheck.Any())
+                {
+                    await ProcessReversedReportingService(noBAsToCheck);
+                }
+            }
+        }
+
+        private async Task ProcessReversedReportingService(List<string> noBAsToCheck)
+        {
+            var reversedRequest = new GetReportingService
+            {
+                FromSideId = Convert.ToInt32(TrackingUser.FirstOrDefault()?.store),
+                ToSideID = loginService.activeUser.location.ToString(),
+                NoBA = string.Join(",", noBAsToCheck),
+                Category = "Category:isNull=True",
+                Date = TrackingUser.FirstOrDefault()?.AuditDateTime.ToString("yyyy-MM-dd")
+            };
+
+            var requestModel = new QueryModel<GetReportingService>
+            {
+                Data = reversedRequest,
+                userEmail = loginService.activeUser.userName,
+                locationid = Convert.ToInt32(loginService.activeUser.location)
+            };
+
+            await PiditiService.RequestReportingServiceTransferRequest(requestModel, token);
         }
 
 
