@@ -310,14 +310,25 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 .Where(x => x.ItemNo == item.ItemNo && x.Lottable2 == item.Lottable2)
                 .ToList();
 
-          
             var countCacat = itemsWithSameItemNo.Count(x => x.KeteranganBarang == "BARANG CACAT");
+
+            // **Tambahan**: Jika barang cacat, selalu di-enable (tidak di-disable).
+            // Supaya konsisten, kita skip semua logic disable kalau KeteranganBarang == "BARANG CACAT".
+            if (item.KeteranganBarang == "BARANG CACAT")
+            {
+                // Tidak melakukan apa-apa (tidak ada "disabled"),
+                // langsung return attributes (yang kosong).
+                return attributes;
+            }
+
+            // EXISTING CODE YANG SUDAH ADA SEBELUMNYA:
             if (countCacat > 1 && item.KeteranganBarang == "BARANG CACAT")
             {
+                // Dulu men-disable bila banyak cacat, sekarang sudah ter-bypass di atas
+                // (tetap dibiarkan, tapi tidak akan terpanggil karena kita sudah return lebih dulu).
                 attributes.Add("disabled", "disabled");
             }
 
-            // EXISTING CODE YANG SUDAH ADA SEBELUMNYA (tidak diubah kecuali menyesuaikan penulisan):
             if (itemsWithSameItemNo.Count > 1)
             {
                 if (itemsWithSameItemNo.Any(x => x.KeteranganBarang == "BARANG NORMAL" && x.BARANGBERMASALAH > 0) &&
@@ -348,8 +359,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
             else
             {
-                if ((item.KeteranganBarang == "BARANG NORMAL" && item.BARANGBERMASALAH < 0)
-                    || item.KeteranganBarang == "BARANG CACAT")
+                // Semula: jika (BARANG NORMAL KURANG) ATAU (BARANG CACAT) => disable
+                // Karena sekarang "BARANG CACAT" harus selalu enable, kita hanya disable jika BARANG NORMAL KURANG.
+                if (item.KeteranganBarang == "BARANG NORMAL" && item.BARANGBERMASALAH < 0)
                 {
                     attributes.Add("disabled", "disabled");
                 }
