@@ -366,8 +366,43 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private bool IsAnyItemStatus2()
         {
-            // Jika ada item berstatus == 2 atau == 16, maka return true (tombol akan disabled).
-            return BarangRusak != null && BarangRusak.Any(x => x.IdStatus == 2 || x.IdStatus == 16);
+            // 1) Ambil data awal (IdStatus == 4 atau 17, dan TotalQty != 0), lalu group
+            var groupedDatas = BarangRusak?
+                .Where(item => item.TotalQty != 0)
+                .GroupBy(item => new
+                {
+                    item.ShipmentId,
+                    item.ItemNo,
+                    item.WaveNumber,
+                    item.Description,
+                    item.Lottable2,
+                    item.UOM,
+                    item.BaSistem,
+                    item.store
+                })
+                .ToList();
+
+            // 2) Jika setelah di-filter & group, tidak ada data, maka tombol enable (return false)
+            if (groupedDatas == null || !groupedDatas.Any())
+            {
+                return false;
+            }
+
+            // 3) Cek IdStatus tiap detail item di dalam group.
+            //    Begitu ketemu 1 item bukan status 2/16, langsung enable tombol (return false).
+            foreach (var group in groupedDatas)
+            {
+                foreach (var detail in group)
+                {
+                    if (detail.IdStatus != 2 && detail.IdStatus != 16)
+                    {
+                        return false; // Tombol enable
+                    }
+                }
+            }
+
+            // 4) Kalau semua item di groupedDatas ternyata statusnya 2 atau 16 => disable tombol (true)
+            return true;
         }
 
 
