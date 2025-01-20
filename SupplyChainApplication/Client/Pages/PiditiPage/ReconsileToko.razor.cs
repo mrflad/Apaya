@@ -227,6 +227,18 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 return "background-color: #ff0000; color: white;";
             }
+            else if (item.StatusName == "Open")
+            {
+                return "background-color: #00ffff; color: black;";
+            }
+            else if (item.AdjustedQtyPicklist < item.OriginalTotalQtyPicklist && item.Diferent == 0)
+            {
+                return "background-color: #ff0000; color: white;";
+            }
+            else if (item.Diferent > 0)
+            {
+                return "background-color: #00ff00; color: black;";
+            }
 
             if (item.Diferent == 0) return "background-color: transparent; color: black;";
             return "background-color: transparent;";
@@ -338,10 +350,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                      itemsWithSameItemNo.Any(x => x.KeteranganBarang == "BARANG CACAT") ||
                      itemsWithSameItemNo.Any(x => x.KeteranganBarang == "BARANG RUSAK")))
                 {
-                    if (item.KeteranganBarang == "BARANG NORMAL" && item.BARANGBERMASALAH > 0)
-                    {
-                        attributes.Add("disabled", "disabled");
-                    }
+                    //if (item.KeteranganBarang == "BARANG NORMAL" && item.BARANGBERMASALAH > 0)
+                    //{
+                    //    attributes.Add("disabled", "disabled");
+                    //}
                 }
 
                 // Additional check to disable if item.BARANGBERMASALAH < 0
