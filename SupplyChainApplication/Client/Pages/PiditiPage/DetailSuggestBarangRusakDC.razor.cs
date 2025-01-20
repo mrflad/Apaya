@@ -364,10 +364,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
-        public bool IsAnyItemValid()
+        private bool IsAnyItemStatus2()
         {
-            return BarangRusak != null && BarangRusak.Any(item => item.IdStatus == 4 || item.IdStatus == 17);
+            // Jika ada item berstatus == 2 atau == 16, maka return true (tombol akan disabled).
+            return BarangRusak != null && BarangRusak.Any(x => x.IdStatus == 2 || x.IdStatus == 16);
         }
+
 
         private void ConfirmSelected()
         {
@@ -636,7 +638,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
                 // Dapatkan data TrackingUser
                 var result = await PiditiService.GetDetailTrackingUserDC(acong, token);
-                if (result.isSuccess && result.Data != null)
+                if (result.isSuccess && result.Data != null && result.Data.Any())
                 {
                     TrackingUser = result.Data;
                     SentTR = true;
@@ -650,18 +652,20 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     {
                         await ProcessReportingService(noBAsToCheck);
                     }
+                    else
+                    {
+                        isLoading = false;
+                    }
                 }
                 else
                 {
                     isDataNotFoundVisible = true;
+                    isLoading = false; // Stop loading jika data tidak ditemukan
                 }
             }
             catch (Exception ex)
             {
                 await JSRuntime.InvokeVoidAsync("alert", ex.Message);
-            }
-            finally
-            {
                 isLoading = false;
             }
         }
@@ -699,6 +703,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 SentTR = true;
             }
+            isLoading = false;
         }
 
         private async Task ReloadAndRecheck()
@@ -716,7 +721,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             };
 
             var datanya = await PiditiService.GetDetailTrackingUserDC(acongdatanya, token);
-            if (datanya.isSuccess && datanya.Data != null)
+            if (datanya.isSuccess && datanya.Data != null && datanya.Data.Any())
             {
                 TrackingUser = datanya.Data;
 
@@ -728,6 +733,14 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 {
                     await ProcessReverseReportingService(noBAsToCheck);
                 }
+                else
+                {
+                    isLoading = false;
+                }
+            }
+            else
+            {
+                isLoading = false;
             }
         }
 
@@ -753,21 +766,14 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
             if (resultRequestReportingServicedibalik.isSuccess)
             {
-
                 SentTR = false;
                 await Task.Delay(500);
                 await OnInitializedAsync();
                 SentTR = true;
-
-                await ReloadAndRecheck();
-
-
             }
-            else
-            {
-                SentTR = true;
-            }
+            isLoading = false;
         }
+
 
 
         public async Task RejectItem(string IdDetailTrackingUsernya)

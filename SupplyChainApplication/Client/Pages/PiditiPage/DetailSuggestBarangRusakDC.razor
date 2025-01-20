@@ -192,10 +192,20 @@
         @if (AnyItemNotApproved)
         {
             <div class="action-buttons">
-                <button class="btn btn-danger m-1" @onclick="@(() => OpenPopUp())" disabled="@(IsAnyItemValid() == false)">Cancel</button>
-                <button class="btn btn-success m-1" @onclick="CommentInsert" disabled="@(IsAnyItemValid() == false)">Confirm</button>
+                <button class="btn btn-danger m-1"
+                        @onclick="@(() => OpenPopUp())"
+                        disabled="@IsAnyItemStatus2()">
+                    Cancel
+                </button>
+                <button class="btn btn-success m-1"
+                        @onclick="CommentInsert"
+                        disabled="@IsAnyItemStatus2()">
+                    Confirm
+                </button>
             </div>
         }
+
+
     </div>
 
    

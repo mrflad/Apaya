@@ -515,26 +515,29 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
                 // Dapatkan data TrackingUser
                 var result = await PiditiService.GetDetailTrackingUser(queryModel, token);
-                if (result.isSuccess)
+                if (result.isSuccess && result.Data != null)
                 {
-                    TrackingUser = result.Data ?? new List<GetDetailTrackingUserModel>();
+                    TrackingUser = result.Data;
                     SentTR = true;
 
-                    // Loop untuk mendapatkan NoBA yang OriginalTRNo-nya kosong
-                    noBAsToCheck = TrackingUser
-                        .Where(user => string.IsNullOrEmpty(user.OriginalTRNo))
-                        .Select(user => user.NoBA)
-                        .ToList();
+                    // Ambil NoBA yang OriginalTRNo-nya kosong
+                    noBAsToCheck = TrackingUser.Where(user => string.IsNullOrEmpty(user.OriginalTRNo))
+                                               .Select(user => user.NoBA)
+                                               .ToList();
 
                     if (noBAsToCheck.Any())
                     {
                         await ProcessReportingService(noBAsToCheck);
                     }
-
-                    if (result.Data == null)
+                    else
                     {
-                        isDataNotFoundVisible = true;
+                        isLoading = false;
                     }
+                }
+                else
+                {
+                    isDataNotFoundVisible = true;
+                    isLoading = false;
                 }
             }
             catch (Exception ex)
@@ -573,6 +576,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             else
             {
                 SentTR = true;
+                isLoading = false;
             }
         }
 
@@ -590,19 +594,26 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             };
 
             var result = await PiditiService.GetDetailTrackingUser(queryModel, token);
-            if (result.isSuccess)
+            if (result.isSuccess && result.Data != null)
             {
-                TrackingUser = result.Data ?? new List<GetDetailTrackingUserModel>();
+                TrackingUser = result.Data;
 
-                var noBAsToCheck = TrackingUser
-                    .Where(user => string.IsNullOrEmpty(user.OriginalTRNo))
-                    .Select(user => user.NoBA)
-                    .ToList();
+                var noBAsToCheck = TrackingUser.Where(user => string.IsNullOrEmpty(user.OriginalTRNo))
+                                               .Select(user => user.NoBA)
+                                               .ToList();
 
                 if (noBAsToCheck.Any())
                 {
                     await ProcessReversedReportingService(noBAsToCheck);
                 }
+                else
+                {
+                    isLoading = false;
+                }
+            }
+            else
+            {
+                isLoading = false;
             }
         }
 
@@ -625,6 +636,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             };
 
             await PiditiService.RequestReportingServiceTransferRequest(requestModel, token);
+            isLoading = false;
         }
 
 
