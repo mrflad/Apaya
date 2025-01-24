@@ -392,7 +392,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 foreach (var detail in group)
                 {
-                    if (detail.IdStatus != 2 && detail.IdStatus != 16)
+                    if (detail.IdStatus != 2 && detail.IdStatus != 16 && detail.IdStatus != 3)
                     {
                         return false; // Tombol enable
                     }
@@ -932,6 +932,19 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         {
             isCommentPopupVisible = true;
         }
+
+        private bool ShouldDisableButtons()
+        {
+            // Jika data kosong atau null, tombol tidak usah di-disable
+            if (BarangRusak == null || !BarangRusak.Any())
+                return false;
+
+            // Jika SEMUA IdStatus == 2 atau 16, maka tombol di-disable (return true)
+            // Jika ada satu saja yang bukan 2 / 16, maka return false (tombol enabled)
+            return BarangRusak.All(x => x.IdStatus == 2 || x.IdStatus == 16);
+        }
+
+
 
     }
 }

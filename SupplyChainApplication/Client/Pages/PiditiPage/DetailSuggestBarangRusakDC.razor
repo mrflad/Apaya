@@ -189,21 +189,19 @@
         <p class="text-secondary"><strong>Initial:</strong> @Initialsss</p>
         <p class="text-secondary"><strong>Nomor Berita Acara:</strong> @NomorBANYA</p>
 
-        @if (AnyItemNotApproved)
-        {
-            <div class="action-buttons">
-                <button class="btn btn-danger m-1"
-                        @onclick="@(() => OpenPopUp())"
-                        disabled="@IsAnyItemStatus2()">
-                    Cancel
-                </button>
-                <button class="btn btn-success m-1"
-                        @onclick="CommentInsert"
-                        disabled="@IsAnyItemStatus2()">
-                    Confirm
-                </button>
-            </div>
-        }
+        <div class="action-buttons">
+            <button class="btn btn-danger m-1"
+                    @onclick="@(() => OpenPopUp())"
+                    disabled="@ShouldDisableButtons()">
+                Cancel
+            </button>
+            <button class="btn btn-success m-1"
+                    @onclick="CommentInsert"
+                    disabled="@ShouldDisableButtons()">
+                Confirm
+            </button>
+        </div>
+
 
 
     </div>
