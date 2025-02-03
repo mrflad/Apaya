@@ -57,42 +57,45 @@
             </div>
 
 
-          
+
 
             <!-- Checkbox baru, SCAN ITEM -->
             @* <div class="form-check ms-3">
-                <input class="form-check-input" type="checkbox" id="checkboxScanItem" @bind="isScanItemChecked" />
-                <label class="form-check-label" for="checkboxScanItem">
-                    SCAN ITEM
-                </label>
+            <input class="form-check-input" type="checkbox" id="checkboxScanItem" @bind="isScanItemChecked" />
+            <label class="form-check-label" for="checkboxScanItem">
+            SCAN ITEM
+            </label>
             </div> *@
         </div>
     </div>
 
     @if (getDataByNoKoli != null && getDataByNoKoli.Count > 0)
-{
-    <!-- Satu tombol untuk toggle ALL items -->
-    <button class="btn btn-sm btn-primary mb-2" @onclick="ToggleAllItems">
-        @(isCollapsed ? "Show Items" : "Hide Items")
-    </button>
+    {
+        <!-- Satu tombol untuk toggle ALL items -->
+        <button class="btn btn-sm btn-primary mb-2" @onclick="ToggleAllItems">
+            @(isCollapsed ? "Show Items" : "Hide Items")
+        </button>
 
-    <!-- Bungkus seluruh isi list ke dalam satu div -->
-    <div class="mt-2 @(isCollapsed ? "collapse" : "collapse show")">
-        <ul class="list-group mb-4">
-            @foreach (var item in getDataByNoKoli)
-            {
-                <li class="list-group-item mb-3 shadow-sm rounded">
-                    <!-- Konten item yang akan disembunyikan bila collapse -->
-                    <div><strong>Item No:</strong> @item.ItemNo</div>
-                    <div><strong>Item Name:</strong> @item.Description</div>
-                    <div><strong>Lottable2:</strong> @item.Lottable2</div>
-                    <div><strong>UOM:</strong> @item.UOM</div>
-                    <div><strong>Comment:</strong> @item.Comment</div>
-                </li>
-            }
-        </ul>
-    </div>
-}
+        <!-- Bungkus seluruh isi list ke dalam satu div -->
+        <div class="mt-2 @(isCollapsed ? "collapse" : "collapse show")">
+            <ul class="list-group mb-4">
+                @foreach (var item in getDataByNoKoli)
+                {
+                    <li class="list-group-item mb-3 shadow-sm rounded">
+                        <!-- Konten item yang akan disembunyikan bila collapse -->
+                        <div><strong>Item No:</strong> @item.ItemNo  <button class="btn btn-sm btn-success mb-2" @onclick="() => SearchData(item.ItemNo)"><div style="color:white">Cek Barcode</div></button></div>
+
+                        <div><strong>Item Name:</strong> @item.Description</div>
+                        <div><strong>Lottable2:</strong> @item.Lottable2</div>
+                        <div><strong>UOM:</strong> @item.UOM</div>
+                        <div><strong>Comment:</strong> @item.Comment</div>
+                        <br />
+
+                    </li>
+                }
+            </ul>
+        </div>
+    }
 
 
 
@@ -309,4 +312,53 @@
             <button class="btn btn-primary mt-4 shadow-sm" @onclick="PrepareAndSubmitData">Submit</button>
         }
     }
+    @if (IsDetailPopupVisible)
+    {
+        <div class="modal d-block">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" style="color:black;">Detail Information</h5>
+                        <button type="button" class="btn-close" @onclick="() => IsDetailPopupVisible = false"></button>
+                    </div>
+                    <div class="modal-body">
+                        @if (loadedData != null && loadedData.Any())
+                        {
+                            var firstDetail = loadedData.First();
+
+                            <div>
+                                <span style="font-size: 14px; font-weight: bold;">Item No :</span><br />
+                                <span style="font-size: 14px;">@firstDetail.ItemNo</span><br />
+                                <span style="font-size: 14px; font-weight: bold;">Description :</span><br />
+                                <span style="font-size: 14px;">@firstDetail.ItemName</span><br />
+                            </div>
+
+                            <div class="container-sm">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Barcode</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in loadedData)
+                                        {
+                                            <tr>
+                                                <td>@item.Barcode</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <p>Loading...</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
 </div>

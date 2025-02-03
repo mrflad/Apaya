@@ -3616,6 +3616,7 @@ namespace SCBR.Controllers
             dataTable.Columns.Add("NomorBA", typeof(string));
             dataTable.Columns.Add("NoBA", typeof(string));
             dataTable.Columns.Add("ShipmentId", typeof(string));
+            dataTable.Columns.Add("StatusName", typeof(string));
             dataTable.Columns.Add("OriginalTRNo", typeof(string));
             dataTable.Columns.Add("ItemNo", typeof(string));
             dataTable.Columns.Add("Description", typeof(string));
@@ -3625,6 +3626,8 @@ namespace SCBR.Controllers
             dataTable.Columns.Add("KeteranganBarang", typeof(string));
             dataTable.Columns.Add("StatusBarang", typeof(string));
             dataTable.Columns.Add("AuditDateTime", typeof(string));
+            dataTable.Columns.Add("ToSiteId", typeof(string));
+            dataTable.Columns.Add("Keterangan_Comment", typeof(string));
 
             // Mengisi data ke DataTable
             foreach (var item in data)
@@ -3635,6 +3638,7 @@ namespace SCBR.Controllers
                 item.NomorBA,
                 item.NomorBASystem,
                 item.ShipmentId,
+                item.StatusName,
                 item.OriginalTRNo,
                 item.ItemNo,
                 item.Description,
@@ -3643,7 +3647,9 @@ namespace SCBR.Controllers
                 item.UOM,
                 item.KeteranganBarang,
                 item.StatusBarang,
-                item.AuditDateTime);
+                item.AuditDateTime,
+                item.ToSideID,
+                item.Keterangan_Comment);
             }
 
             return dataTable;
@@ -3726,6 +3732,12 @@ namespace SCBR.Controllers
                     res.isSuccess = respBody.isSuccess;
                     res.ErrorCode = respBody.ErrorCode;
                     res.ErrorMessage = respBody.ErrorMessage;
+
+
+                    foreach (var item in respBody.Data)
+                    {
+                        item.days = _Days;
+                    }
 
                     actionResult = Ok(res);
                 }
@@ -4677,6 +4689,7 @@ namespace SCBR.Controllers
             dataTable.Columns.Add("NomorBA", typeof(string));
             dataTable.Columns.Add("NoBA", typeof(string));
             dataTable.Columns.Add("ShipmentId", typeof(string));
+            dataTable.Columns.Add("StatusName", typeof(string));
             dataTable.Columns.Add("OriginalTRNo", typeof(string));
             dataTable.Columns.Add("ItemNo", typeof(string));
             dataTable.Columns.Add("Description", typeof(string));
@@ -4698,6 +4711,7 @@ namespace SCBR.Controllers
                 item.NomorBA,
                 item.NomorBASystem,
                 item.ShipmentId,
+                item.StatusName,
                 item.OriginalTRNo,
                 item.ItemNo,
                 item.Description,
@@ -4709,7 +4723,7 @@ namespace SCBR.Controllers
                 item.AuditDateTime,
                 item.ToSideID,
                 item.Keterangan_Comment);
-                
+
             }
 
             return dataTable;

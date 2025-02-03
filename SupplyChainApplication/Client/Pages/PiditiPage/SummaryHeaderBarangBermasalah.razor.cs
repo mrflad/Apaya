@@ -56,6 +56,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private DateTime? tanggalAkhir;
         private DateTime? tanggalAkhirLimit;
 
+
         private bool isCheckboxChecked = false;
 
         public string NomorBa { get; set; }
@@ -422,7 +423,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 var updateModel = new BAReportParam
                 {
                     ToSiteId = loginService.activeUser?.location ?? string.Empty,
-                    IdStatus = IdStatusnya,
+                    IdStatus = "",
                     // Jika checkbox di centang, maka gunakan Nomor BA
                     // kalau tidak, maka gunakan tanggal
                     Initial = isCheckboxChecked ? NomorBa : string.Empty,
@@ -448,10 +449,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                         StateHasChanged();
 
                         // Download file
-                        await JSRuntime.InvokeVoidAsync("BlazorDownloadFile",
-                            "Barang Bermasalah " + "(" + (tanggalAwal?.ToString("yyyy-MM-dd") ?? "") + " - " + (tanggalAkhir?.ToString("yyyy-MM-dd") ?? "") + ")" + ".xlsx",
-                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                            stream.ToArray());
+                        await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "Barang Bermasalah " + "(" + tanggalAwal.Value.ToString("yyyy-MM-dd") + " - " + tanggalAkhir.Value.ToString("yyyy-MM-dd") + ")" + ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", stream.ToArray());
+
 
                         ShowPopUpGenerateReport = false;
                         tanggalAwal = null;

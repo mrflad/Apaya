@@ -182,7 +182,8 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 var updateModelGetHeaderPicklistToko = new GetItemoNoAddItem
                 {
                     FromSite = Convert.ToInt32(loginService.activeUser.location),
-                    Initial = InitialNya
+                    Initial = InitialNya,
+                    NoBa = NomorBANYA
                 };
 
                 QueryModel<GetItemoNoAddItem> acongvendor = new QueryModel<GetItemoNoAddItem>
@@ -1361,7 +1362,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
                 var updateModel = new CancelBeritaAcara
                 {
-                    
+
                     Initial = Initial,
                     Tosite = loginService.activeUser.location.ToString(),
                     NoBA = NomorBANYA,
@@ -1405,5 +1406,5 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         }
 
-        }
+    }
 }

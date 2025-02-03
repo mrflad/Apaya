@@ -19,6 +19,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         // Add On
         private bool isCheckboxChecked;
+        private bool isLoading = false;
 
         // Checkbox baru: SCAN ITEM
         private bool isScanItemChecked = true;
@@ -77,6 +78,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private bool isBarcodeReadOnly = false;
         private bool showAddOnPopup = false;
 
+        private List<Item> loadedData = new List<Item>();
+        private bool searchResultsLoaded = false;
+        public bool IsDetailPopupVisible { get; set; } = false;
         private bool IsCheckboxChecked
         {
             get => isCheckboxChecked;
@@ -696,6 +700,42 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             showAddOnPopup = false;
             StateHasChanged();
         }
+
+        private async Task SearchData(string itemno)
+        {
+            isLoading = true;
+            StateHasChanged();
+
+            var updateModelsss = new ItemModel
+            {
+                ItemNo = itemno
+            };
+
+            var acong = new QueryModel<ItemModel>
+            {
+                Data = updateModelsss,
+                locationid = Convert.ToInt32(loginService.activeUser.location)
+            };
+
+            var searchResults = await PiditiService.GetItemByItemNoMasterItem(acong, token);
+
+            isLoading = false;
+
+            if (searchResults.isSuccess && searchResults.Data != null && searchResults.Data.Any())
+            {
+
+                loadedData = searchResults.Data.ToList();
+
+                IsDetailPopupVisible = true;
+            }
+            else
+            {
+                loadedData = new List<Item>();
+
+            }
+            StateHasChanged();
+        }
+
 
     }
 }

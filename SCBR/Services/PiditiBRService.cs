@@ -1197,7 +1197,9 @@ namespace SCBR.Services
                     worksheet.Cell(row, 13).Value = "Keterangan Barang";
                     worksheet.Cell(row, 14).Value = "Status Barang";
                     worksheet.Cell(row, 15).Value = "Tanggal";
-                    worksheet.Cell(row, 16).Value = "Comment";
+                    worksheet.Cell(row, 16).Value = "Status";
+
+                    worksheet.Cell(row, 17).Value = "Comment";
 
 
 
@@ -1221,7 +1223,8 @@ namespace SCBR.Services
                         worksheet.Cell(row, 13).Value = item["KeteranganBarang"].ToString();
                         worksheet.Cell(row, 14).Value = item["StatusBarang"].ToString();
                         worksheet.Cell(row, 15).Value = item["AuditDateTime"].ToString();
-                        worksheet.Cell(row, 16).Value = item["Keterangan_Comment"].ToString();
+                        worksheet.Cell(row, 16).Value = item["StatusName"].ToString();
+                        worksheet.Cell(row, 17).Value = item["Keterangan_Comment"].ToString();
 
                     }
 
@@ -1242,6 +1245,7 @@ namespace SCBR.Services
             }
             return result;
         }
+
 
         public async Task<byte[]> GetDatCheckerDC(DataTable data)
         {

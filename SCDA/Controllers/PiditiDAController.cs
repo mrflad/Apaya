@@ -3810,6 +3810,7 @@ public class PiditiDAController : Controller
                     tmp.NomorBA = dt["NomorBA"].ToString();
                     tmp.NomorBASystem = dt["NoBA"].ToString();
                     tmp.ShipmentId = dt["ShipmentId"].ToString();
+                    tmp.StatusName = dt["StatusName"].ToString();
                     tmp.OriginalTRNo = dt["OriginalTRNo"].ToString();
                     tmp.ItemNo = dt["ItemNo"].ToString();
                     tmp.Description = dt["Description"].ToString();
@@ -3819,14 +3820,20 @@ public class PiditiDAController : Controller
                     tmp.KeteranganBarang = dt["KeteranganBarang"].ToString();
                     tmp.StatusBarang = dt["StatusBarang"].ToString();
                     tmp.AuditDateTime = dt["AuditDateTime"].ToString();
+                    tmp.ToSideID = dt["ToSiteId"].ToString();
+                    tmp.Keterangan_Comment = dt["Keterangan_Comment"].ToString();
 
-                    if (tmp.TotalQty < 0 && tmp.KeteranganBarang != "BARANG RUSAK, BEDA SERI" && tmp.KeteranganBarang != "BARANG CACAT, BEDA SERI")
+
+                    if (tmp.KeteranganBarang == "BARANG NORMAL")
                     {
-                        tmp.KeteranganBarang = "BARANG KURANG";
-                    }
-                    else if (tmp.TotalQty > 0 && tmp.KeteranganBarang != "BARANG RUSAK, BEDA SERI" && tmp.KeteranganBarang != "BARANG CACAT, BEDA SERI")
-                    {
-                        tmp.KeteranganBarang = "BARANG LEBIH";
+                        if (tmp.TotalQty < 0)
+                        {
+                            tmp.KeteranganBarang = "BARANG KURANG";
+                        }
+                        else if (tmp.TotalQty > 0)
+                        {
+                            tmp.KeteranganBarang = "BARANG LEBIH";
+                        }
                     }
 
                     Data.Add(tmp);
@@ -4864,7 +4871,7 @@ public class PiditiDAController : Controller
 
         try
         {
-            HeaderData = PiditiDAService.GetDataTambahItemToko(_conString, data.Data.FromSite, data.Data.Initial);
+            HeaderData = PiditiDAService.GetDataTambahItemToko(_conString, data.Data.FromSite, data.Data.Initial, data.Data.NoBa);
             if (HeaderData.Rows.Count > 0)
             {
                 foreach (DataRow dt in HeaderData.Rows)
@@ -5101,6 +5108,7 @@ public class PiditiDAController : Controller
                     tmp.NomorBA = dt["NomorBA"].ToString();
                     tmp.NomorBASystem = dt["NoBA"].ToString();
                     tmp.ShipmentId = dt["ShipmentId"].ToString();
+                    tmp.StatusName = dt["StatusName"].ToString();
                     tmp.OriginalTRNo = dt["OriginalTRNo"].ToString();
                     tmp.ItemNo = dt["ItemNo"].ToString();
                     tmp.Description = dt["Description"].ToString();
@@ -5115,13 +5123,16 @@ public class PiditiDAController : Controller
                     tmp.Keterangan_Comment = dt["Keterangan_Comment"].ToString();
 
 
-                    if (tmp.TotalQty < 0 && tmp.KeteranganBarang != "BARANG RUSAK, BEDA SERI" && tmp.KeteranganBarang != "BARANG CACAT, BEDA SERI")
+                    if (tmp.KeteranganBarang == "BARANG NORMAL")
                     {
-                        tmp.KeteranganBarang = "BARANG KURANG";
-                    }
-                    else if (tmp.TotalQty > 0 && tmp.KeteranganBarang != "BARANG RUSAK, BEDA SERI" && tmp.KeteranganBarang != "BARANG CACAT, BEDA SERI")
-                    {
-                        tmp.KeteranganBarang = "BARANG LEBIH";
+                        if (tmp.TotalQty < 0)
+                        {
+                            tmp.KeteranganBarang = "BARANG KURANG";
+                        }
+                        else if (tmp.TotalQty > 0)
+                        {
+                            tmp.KeteranganBarang = "BARANG LEBIH";
+                        }
                     }
 
                     Data.Add(tmp);

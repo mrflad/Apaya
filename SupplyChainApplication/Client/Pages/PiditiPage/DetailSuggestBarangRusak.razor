@@ -120,7 +120,7 @@
 
 
     .btn-small-fix {
-        padding: 10px 10px; 
+        padding: 10px 10px;
         margin: 2px 0; /* Beri sedikit jarak antar tombol */
         border-radius: 8px; /* Atur sudut agar tidak terlalu bulat */
         font-size: 15px; /* Kecilkan ukuran font */
@@ -267,7 +267,7 @@
             Download Berita Acara
         </button>
         <button class="btn btn-primary me-2" @onclick="@(() => ResultSentTR())" hidden="@(IsAnyItemValidResult() == false)">View Respon Sent TR</button>
-       
+
     </div>
 
 
@@ -280,7 +280,7 @@
                 Approved
             </button>
             <button class="btn btn-danger" @onclick="OpenPopUpCancelBA" hidden="@(IsAnyItemValidApprovedSuggest() == false)">
-                Reject 
+                Reject
             </button>
         </div>
         <!-- END: Year Dropdown -->
@@ -329,6 +329,7 @@
                                 <th>Lottable2</th>
                                 <th>TotalQty</th>
                                 <th>UOM</th>
+                                <th>Item Description</th>
                                 <th>Decision</th>
                                 <th>Status</th>
 
@@ -366,6 +367,24 @@
 
                                     </td>
                                     <td>@item.UOM</td>
+                                    <td>
+                                        @if (@item.KeteranganBarang == "BARANG NORMAL" && @item.TotalQty < 0)
+                                        {
+                                            <span class="text-warning">BARANG KURANG</span>
+                                        }
+                                        else if (@item.KeteranganBarang == "BARANG NORMAL" && @item.TotalQty > 0)
+                                        {
+                                            <span class="text-success">BARANG LEBIH</span>
+                                        }
+                                        else if (@item.KeteranganBarang == "TIDAK ADA" && @item.TotalQty < 0)
+                                        {
+                                            <span class="text-warning">BARANG KURANG</span>
+                                        }
+                                        else
+                                        {
+                                            @item.KeteranganBarang
+                                        }
+                                    </td>
                                     <td>@item.Decision</td>
                                     <td>@item.StatusName</td>
 
@@ -387,7 +406,7 @@
 
 
 
-       
+
 
         @if (isRejectPopupVisible && currentItemForReject != null)
         {
@@ -458,10 +477,10 @@
                                         @foreach (var index in Enumerable.Range(0, inputContainers.Count))
                                         {
 
-                                             
-                                               
-                           
-                                                
+
+
+
+
 
                                             <div class="form-row">
 
@@ -519,7 +538,7 @@
                                             }
                                         </div>
 
-                                     
+
 
 
                                         <div class="form-row">
@@ -590,14 +609,16 @@
                                                 bool showErrorDecition = string.IsNullOrWhiteSpace(FullDecition);
                                                 if (showErrorDecition)
                                                 {
-                                                  
+
                                                     <label style="color: red;" for="Decision" class="form-label">Decision</label>
                                                     <select class="form-control" id="Decision" @bind="FullDecition" style="border: 1px solid red;">
                                                         <option value="">Pilih Decision</option>
                                                         <option value="Terima">Terima</option>
                                                         <option value="Tolak">Tolak</option>
                                                     </select>
-                                                }else{
+                                                }
+                                                else
+                                                {
                                                     <label for="Decision" class="form-label">Decision</label>
                                                     <select class="form-control" id="Decision" @bind="FullDecition">
                                                         <option value="">Pilih Decision</option>
@@ -606,16 +627,16 @@
                                                     </select>
                                                 }
 
-                                              }
-                                           
-                                       
+                                            }
+
+
                                         </div>
 
 
 
 
                                         <button class="btn btn-primary" @onclick="@(() => SubmiteTambahItem())" hidden="@(IsAnyItemValidApprovedSuggest() == false)">Simpan Item</button>
-    
+
 
                                     </div>
                                 </div>
@@ -626,7 +647,7 @@
             </div>
         }
 
-       
+
 
 
 
@@ -832,10 +853,10 @@
                             <button type="button" class="btn-close" @onclick="() => IsDetailPopupVisible = false"></button>
                         </div>
                         <div class="modal-body" style="overflow-y: auto;">
-                          
+
                             @if (selectedItems != null && selectedItems.Any())
                             {
-                                var firstDetail = selectedItems.First(); 
+                                var firstDetail = selectedItems.First();
 
                                 <div>
                                     <span style="font-size: 14px;"> Item No : </span><br>
@@ -856,23 +877,23 @@
                                     </select>
 
                                     <br />
-                                     <span style="font-size: 14px;"> Comment: </span><br>
+                                    <span style="font-size: 14px;"> Comment: </span><br>
 
                                     <input type="text" class="form-control form-control-sm" hidden="@(IsAnyItemValidApprovedSuggest() == false)" @bind="Comment" placeholder="Reason">
 
 
                                     <br />
-                                     <button class="btn btn-sm btn-success" hidden="@(IsAnyItemValidApprovedSuggest() == false)" @onclick="() => {
+                                    <button class="btn btn-sm btn-success" hidden="@(IsAnyItemValidApprovedSuggest() == false)" @onclick="() => {
                                             if (string.IsNullOrEmpty(firstDetail.Decisionbaru)) firstDetail.Decisionbaru = firstDetail.Decision;
                                             if (firstDetail.TotalQtySetelahEdit == 0) firstDetail.TotalQtySetelahEdit = firstDetail.TotalQty;
                                             SubmiteEditBarangRusak(firstDetail.IdDetailSuggestBarangRusak, firstDetail.ItemNo, firstDetail.TotalQtySetelahEdit, firstDetail.TotalQty, firstDetail.Lottable2, firstDetail.Decision, firstDetail.Decisionbaru);
                                         }">
-                                            ✔ Confirm
-                                        </button>
+                                        ✔ Confirm
+                                    </button>
 
                                 </div>
 
-                                
+
                             }
                             else
                             {

@@ -7,6 +7,7 @@
         public string NomorBA { get; set; }
         public string NomorBASystem { get; set; }
         public string ShipmentId { get; set; }
+        public string StatusName { get; set; }
         public string OriginalTRNo { get; set; }
         public string ItemNo { get; set; }
         public string Description { get; set; }
@@ -20,4 +21,5 @@
 
         public string Keterangan_Comment { get; set; }
     }
+
 }

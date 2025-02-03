@@ -3705,7 +3705,7 @@ namespace SCDA.Services
         }
 
 
-        internal DataTable GetDataTambahItemToko(string _conString, Int32 fromSite, string Initial)
+        internal DataTable GetDataTambahItemToko(string _conString, Int32 fromSite, string Initial, string noba)
         {
             DataTable Data = new DataTable(); ;
             using (SqlConnection con = new SqlConnection(_conString))
@@ -3724,6 +3724,8 @@ namespace SCDA.Services
                     command.Parameters.AddWithValue("@ToSiteId", fromSite);
 
                     command.Parameters.AddWithValue("@Initial", Initial);
+
+                    command.Parameters.AddWithValue("@NoBA", noba);
 
 
 
@@ -3745,7 +3747,7 @@ namespace SCDA.Services
             return Data;
         }
 
-        internal DataTable InsertAddItemBarangRusak(string _conString, 
+        internal DataTable InsertAddItemBarangRusak(string _conString,
             Int32 ToSiteId,
             string Initial,
             string itemNo,
