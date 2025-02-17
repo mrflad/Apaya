@@ -1,6 +1,7 @@
 ﻿using SupplyChainApplication.Shared.MainModel;
 using SupplyChainApplication.Shared.MainModel.Login;
 using System.Net.Http.Json;
+using System.Text;
 
 namespace SupplyChainApplication.Client.Services.LoginServices
 {
@@ -194,6 +195,51 @@ namespace SupplyChainApplication.Client.Services.LoginServices
                 if (result.IsSuccessStatusCode)
                 {
                     var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<LocationResp>>>();
+
+                    if (respBody.isSuccess)
+                    {
+                        resData.Data = respBody.Data;
+                        resData.isSuccess = respBody.isSuccess;
+                        resData.ErrorCode = respBody.ErrorCode;
+                        resData.ErrorMessage = respBody.ErrorMessage;
+                    }
+                    else
+                    {
+                        resData.Data = respBody.Data;
+                        resData.isSuccess = respBody.isSuccess;
+                        resData.ErrorCode = respBody.ErrorCode;
+                        resData.ErrorMessage = respBody.ErrorMessage;
+                    }
+
+                }
+            }
+            catch (Exception ex)
+            {
+                resData.Data = null;
+                resData.isSuccess = false;
+                resData.ErrorCode = "99";
+                resData.ErrorMessage = ex.Message;
+            }
+
+            return resData;
+
+        }
+
+        public async Task<ResultModel<CategoryResponse>> GetUserCategoryMD(string token)
+        {
+            ResultModel<CategoryResponse> resData = new ResultModel<CategoryResponse>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                var content = new StringContent(string.Empty, Encoding.UTF8, "application/json");
+
+                var result = await _http.PostAsync("api/ToFacade/GetUserCategoryMD", content);
+
+                if (result.IsSuccessStatusCode)
+                {
+                    var respBody = await result.Content.ReadFromJsonAsync<ResultModel<CategoryResponse>>();
 
                     if (respBody.isSuccess)
                     {

@@ -48,6 +48,8 @@
                         <option value="IdCode">Id System</option>
                         <option value="SiteName">Site Name</option>
                         <option value="InvoiceNumber">PI Number</option>
+                        <option value="CategoryName">Category Name</option>
+                        <option value="StatusName">Status Name</option>
                     </select>
                 </div>
                 <input type="text" class="form-control" aria-label="Text input with dropdown button" @bind-value="advFilter.value">
@@ -75,6 +77,7 @@
                     <th>Id System</th>
                     @*<th>File Name</th>*@
                     <th>Vendor Name</th>
+                    <th>Category Name</th>
                     <th>SiteName</th>
                     <th>PI Number</th>
                     <th>PI Date</th>
@@ -91,6 +94,9 @@
                         <td>@data.ImportPIHeader.IdCode.ToString()</td>
 
                         <td>@data.ImportPIHeader.VendorName.ToString()</td>
+                        <td>
+                            @string.Join(", ", data.ImportPIDetail.Select(x => x.CategoryName))
+                        </td>
                         <td>@data.ImportPIHeader.SiteName.ToString()</td>
                         <td>@data.ImportPIHeader.InvoiceNumber.ToString()</td>
                         <td>@data.ImportPIHeader.InvoiceDate.ToString()</td>

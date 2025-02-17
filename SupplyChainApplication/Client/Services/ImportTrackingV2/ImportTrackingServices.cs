@@ -405,6 +405,46 @@ namespace SupplyChainApplication.Client.Services.ImportTrackingV2
             return res;
         }
 
+        public async Task<ResultModel<ImportPIPriceRespond>> GetPrice(string token, QueryModel<List<ImportPIPriceRequest>> data)
+        {
+            ResultModel<ImportPIPriceRespond> res = new ResultModel<ImportPIPriceRespond>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<List<ImportPIPriceRequest>>>($"api/ImportTracking/GetPrice", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<ImportPIPriceRespond>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+            return res;
+        }
+
         #endregion
 
         public async Task<ResultModel<List<ImportDataV2>>> GetImportHeader(string token, QueryModel<ImportDataV2> data)
@@ -726,7 +766,7 @@ namespace SupplyChainApplication.Client.Services.ImportTrackingV2
             return res;
         }
 
-        public async Task<ResultModel<ImportPIContainerV2>> GetImportPIContainer( string token, QueryModel<ImportPIContainerV2> data)
+        public async Task<ResultModel<ImportPIContainerV2>> GetImportPIContainer(string token, QueryModel<ImportPIContainerV2> data)
         {
             ResultModel<ImportPIContainerV2> res = new ResultModel<ImportPIContainerV2>();
 
@@ -768,7 +808,7 @@ namespace SupplyChainApplication.Client.Services.ImportTrackingV2
             return res;
         }
 
-        public async Task<ResultModel<List<ImportPIDetailV2>>> GetImportPIDetail( string token, QueryModel<ImportPIDetailV2> data)
+        public async Task<ResultModel<List<ImportPIDetailV2>>> GetImportPIDetail(string token, QueryModel<ImportPIDetailV2> data)
         {
             ResultModel<List<ImportPIDetailV2>> res = new ResultModel<List<ImportPIDetailV2>>();
 
@@ -808,7 +848,7 @@ namespace SupplyChainApplication.Client.Services.ImportTrackingV2
             return res;
         }
 
-        public async Task<ResultModel<List<ImportPIDataV2>>> GetImportPIHeader( string token, QueryModel<ImportPIDataV2> data)
+        public async Task<ResultModel<List<ImportPIDataV2>>> GetImportPIHeader(string token, QueryModel<ImportPIDataV2> data)
         {
             ResultModel<List<ImportPIDataV2>> res = new ResultModel<List<ImportPIDataV2>>();
 
@@ -850,7 +890,7 @@ namespace SupplyChainApplication.Client.Services.ImportTrackingV2
             return res;
         }
 
-        public async Task<ResultModel<int?>> GetImportPIHeaderTotalRow( string token, QueryModel<ImportPIDataV2> data)
+        public async Task<ResultModel<int?>> GetImportPIHeaderTotalRow(string token, QueryModel<ImportPIDataV2> data)
         {
             ResultModel<int?> res = new ResultModel<int?>();
 
@@ -890,7 +930,7 @@ namespace SupplyChainApplication.Client.Services.ImportTrackingV2
             return res;
         }
 
-        public async Task<ResultModel<ImportPIDataV2>> GetImportPIHeaderById( string token, QueryModel<ImportPIHeaderV2> data)
+        public async Task<ResultModel<ImportPIDataV2>> GetImportPIHeaderById(string token, QueryModel<ImportPIHeaderV2> data)
         {
             ResultModel<ImportPIDataV2> res = new ResultModel<ImportPIDataV2>();
 
@@ -930,7 +970,7 @@ namespace SupplyChainApplication.Client.Services.ImportTrackingV2
             return res;
         }
 
-        public async Task<ResultModel<ImportPIHeaderFileV2>> GetImportPIHeaderFile( string token, QueryModel<ImportPIHeaderFileV2> data)
+        public async Task<ResultModel<ImportPIHeaderFileV2>> GetImportPIHeaderFile(string token, QueryModel<ImportPIHeaderFileV2> data)
         {
             ResultModel<ImportPIHeaderFileV2> res = new ResultModel<ImportPIHeaderFileV2>();
 
@@ -967,7 +1007,7 @@ namespace SupplyChainApplication.Client.Services.ImportTrackingV2
             return res;
         }
 
-        public async Task<ResultModel<List<ImportPIHeaderTrackingV2>>> GetImportPIHeaderTracking( string token, QueryModel<ImportPIHeaderTrackingV2> data)
+        public async Task<ResultModel<List<ImportPIHeaderTrackingV2>>> GetImportPIHeaderTracking(string token, QueryModel<ImportPIHeaderTrackingV2> data)
         {
             ResultModel<List<ImportPIHeaderTrackingV2>> res = new ResultModel<List<ImportPIHeaderTrackingV2>>();
 
@@ -1007,7 +1047,7 @@ namespace SupplyChainApplication.Client.Services.ImportTrackingV2
             return res;
         }
 
-        public async Task<ResultModel<ImportPIRemarksV2>> GetImportPIRemarks( string token, QueryModel<ImportPIRemarksV2> data)
+        public async Task<ResultModel<ImportPIRemarksV2>> GetImportPIRemarks(string token, QueryModel<ImportPIRemarksV2> data)
         {
             ResultModel<ImportPIRemarksV2> res = new ResultModel<ImportPIRemarksV2>();
 
@@ -1046,7 +1086,7 @@ namespace SupplyChainApplication.Client.Services.ImportTrackingV2
             return res;
         }
 
-        public async Task<ResultModel<ImportPISellerBankV2>> GetImportPISellerBank( string token, QueryModel<ImportPISellerBankV2> data)
+        public async Task<ResultModel<ImportPISellerBankV2>> GetImportPISellerBank(string token, QueryModel<ImportPISellerBankV2> data)
         {
             ResultModel<ImportPISellerBankV2> res = new ResultModel<ImportPISellerBankV2>();
 
@@ -1916,6 +1956,88 @@ namespace SupplyChainApplication.Client.Services.ImportTrackingV2
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
                 var result = await _http.PostAsJsonAsync<QueryModel<ImportPOCost_2_V2>>($"api/ImportTracking/GetImportPOCost", data);
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ImportPOCost_2_V2>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+            }
+            return res;
+        }
+
+        public async Task<ResultModel<List<ImportPIExportV2>>> GetImportProgress(string token, QueryModel<ImportPIDataV2> data)
+        {
+            ResultModel<List<ImportPIExportV2>> res = new ResultModel<List<ImportPIExportV2>>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ImportPIDataV2>>($"api/ImportTracking/GetImportProgress", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ImportPIExportV2>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+            }
+            return res;
+        }
+
+        public async Task<ResultModel<int?>> GetImportProgressTotalRow(string token, QueryModel<ImportPIDataV2> data)
+        {
+            ResultModel<int?> res = new ResultModel<int?>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ImportPIDataV2>>($"api/ImportTracking/GetImportProgressTotalRow", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<int?>>();
 
                 if (respBody.isSuccess)
                 {

@@ -28,6 +28,11 @@ namespace SCFacade.Controllers
         string ImportTrackingAppId = string.Empty;
         string ImportTrackingUrl = string.Empty;
 
+        string ImportTrackingUser2 = string.Empty;
+        string ImportTrackingPassword2 = string.Empty;
+        string ImportTrackingAppId2 = string.Empty;
+        string ImportTrackingUrl2 = string.Empty;
+
         public ImportTrackingController(HttpClient http, IConfiguration config)
         {
             _http = http;
@@ -39,6 +44,11 @@ namespace SCFacade.Controllers
             ImportTrackingPassword = config.GetValue<string>("ImportTrackingAuth:password");
             ImportTrackingAppId = config.GetValue<string>("ImportTrackingAuth:fromApplicationId");
             ImportTrackingUrl = config.GetValue<string>("ConnectionStrings:ImportAPI");
+
+            ImportTrackingUser2 = config.GetValue<string>("RequestToken:userName");
+            ImportTrackingPassword2 = config.GetValue<string>("RequestToken:password");
+            ImportTrackingAppId2 = config.GetValue<string>("RequestToken:fromApplicationId");
+            ImportTrackingUrl2 = config.GetValue<string>("ConnectionStrings:ITAPI");
         }
 
         #region insert
@@ -55,12 +65,12 @@ namespace SCFacade.Controllers
 
                 if (Token != string.Empty)
                 {
-                    Task<string> CheckItem = Task.Run(() =>  ImportTrackingService.CheckItem(ImportTrackingUrl, Token, data.Data));
+                    Task<string> CheckItem = Task.Run(() => ImportTrackingService.CheckItem(ImportTrackingUrl, Token, data.Data));
                     Task<string> CheckVendor = Task.Run(() => ImportTrackingService.CheckVendor(ImportTrackingUrl, Token, data.Data));
 
                     await Task.WhenAll(CheckItem, CheckVendor);
 
-                    if (CheckItem.Result ==  string.Empty && CheckVendor.Result == string.Empty)
+                    if (CheckItem.Result == string.Empty && CheckVendor.Result == string.Empty)
                     {
                         var result = await _http.PostAsJsonAsync<QueryModel<ImportDataV2>>($"api/ImportTrackingBR/InsertImportHeader", data);
                         var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<ImportDataV2>>>();
@@ -75,7 +85,7 @@ namespace SCFacade.Controllers
                         res.Data = null;
                         res.isSuccess = false;
                         res.ErrorCode = "99";
-                        res.ErrorMessage = "Invalid data " +  CheckItem.Result + " " + CheckVendor.Result;
+                        res.ErrorMessage = "Invalid data " + CheckItem.Result + " " + CheckVendor.Result;
                     }
                 }
                 else
@@ -108,7 +118,7 @@ namespace SCFacade.Controllers
             IActionResult actionResult = null;
 
             try
-            {              
+            {
                 var result = await _http.PostAsJsonAsync<QueryModel<ImportPIDataV2>>($"api/ImportTrackingBR/InsertImportPIHeader", data);
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<ImportPIDataV2>>>();
 
@@ -116,7 +126,7 @@ namespace SCFacade.Controllers
                 res.isSuccess = respBody.isSuccess;
                 res.ErrorCode = respBody.ErrorCode;
                 res.ErrorMessage = respBody.ErrorMessage;
-    
+
                 actionResult = Ok(res);
             }
             catch (Exception ex)
@@ -492,6 +502,59 @@ namespace SCFacade.Controllers
                 if (Token != string.Empty)
                 {
                     result = ImportTrackingService.GetItem(ImportTrackingUrl, Token, data.Data).Result;
+
+                    if (result.Data != null)
+                    {
+                        res.Data = result;
+                        res.isSuccess = true;
+                        res.ErrorCode = string.Empty;
+                        res.ErrorMessage = string.Empty;
+                    }
+                    else
+                    {
+                        res.Data = null;
+                        res.isSuccess = false;
+                        res.ErrorCode = string.Empty;
+                        res.ErrorMessage = "";
+                    }
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = false;
+                    res.ErrorCode = "99";
+                    res.ErrorMessage = "Token Invalid..!";
+                }
+
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("GetPrice")]
+        public async Task<IActionResult> GetPrice(QueryModel<List<ImportPIPriceRequest>> data)
+        {
+            ResultModel<ImportPIPriceRespond> res = new ResultModel<ImportPIPriceRespond>();
+            ImportPIPriceRespond result = new ImportPIPriceRespond();
+            IActionResult actionResult = null;
+
+            try
+            {
+                string Token = await ImportTrackingService.GetToken(ImportTrackingAppId2, ImportTrackingUrl2, ImportTrackingUser2, ImportTrackingPassword2);
+
+                if (Token != string.Empty)
+                {
+                    result = ImportTrackingService.CheckPrice(ImportTrackingUrl2, Token, data.Data).Result;
 
                     if (result.Data != null)
                     {
@@ -1707,6 +1770,7 @@ namespace SCFacade.Controllers
             ResultModel<byte[]> res = new ResultModel<byte[]>();
             IActionResult actionResult = null;
             ImportRequestVendorResultV2 ResData = new ImportRequestVendorResultV2();
+            ImportPIPriceRespond ResDataPrice = new ImportPIPriceRespond();
 
             try
             {
@@ -1714,17 +1778,37 @@ namespace SCFacade.Controllers
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<ImportPIDataV2>>();
 
                 string Token = await ImportTrackingService.GetToken(ImportTrackingAppId, ImportTrackingUrl, ImportTrackingUser, ImportTrackingPassword);
+                string Token2 = await ImportTrackingService.GetToken(ImportTrackingAppId2, ImportTrackingUrl2, ImportTrackingUser2, ImportTrackingPassword2);
 
-                if (Token != string.Empty)
+                if (Token != string.Empty && Token2 != string.Empty)
                 {
                     QueryModel<ImportDataV2> val = new QueryModel<ImportDataV2>();
                     val.Data = new ImportDataV2();
                     val.Data.ImportHeader.IdVendor = respBody.Data.ImportPIHeader.IdVendor;
                     ResData = ImportTrackingService.GetVendor(ImportTrackingUrl, Token, val.Data).Result;
+
+
+                    List<ImportPIPriceRequest> price = new List<ImportPIPriceRequest>();
+                    foreach (var dataitem in respBody.Data.ImportPIDetail)
+                    {
+                        ImportPIPriceRequest tmp = new ImportPIPriceRequest();
+
+                        tmp.ItemNo = dataitem.IdItem;
+                        tmp.VendorNo = respBody.Data.ImportPIHeader.IdVendor;
+                        tmp.StoreGroup = respBody.Data.ImportPIHeader.IdSite;
+                        tmp.StartDate = DateTime.Now;
+                        tmp.PurhaseUOM = dataitem.UOM;
+                        tmp.SalesUOM = string.Empty;
+                        tmp.FphNo = string.Empty;
+                        tmp.Currency = respBody.Data.ImportPIHeader.IdCurrency;
+                        price.Add(tmp);
+                    }
+                    ResDataPrice = ImportTrackingService.CheckPrice(ImportTrackingUrl2, Token2, price).Result;
+
                 }
 
-                byte[] DataStream = await ImportTrackingService.QuotationNonCeramic(respBody.Data, _http, (ResData.Data.FirstOrDefault()?.Address ?? string.Empty) + " " + (ResData.Data.FirstOrDefault()?.Address2 ?? string.Empty), 
-                    ResData.Data.FirstOrDefault()?.PhoneNo_ ?? string.Empty);
+                byte[] DataStream = await ImportTrackingService.QuotationNonCeramic(respBody.Data, _http, (ResData.Data.FirstOrDefault()?.Address ?? string.Empty) + " " + (ResData.Data.FirstOrDefault()?.Address2 ?? string.Empty),
+                    ResData.Data.FirstOrDefault()?.PhoneNo_ ?? string.Empty, ResDataPrice);
 
                 if (respBody.isSuccess)
                 {
@@ -1766,6 +1850,7 @@ namespace SCFacade.Controllers
             ResultModel<byte[]> res = new ResultModel<byte[]>();
             IActionResult actionResult = null;
             ImportRequestVendorResultV2 ResData = new ImportRequestVendorResultV2();
+            ImportPIPriceRespond ResDataPrice = new ImportPIPriceRespond();
 
             try
             {
@@ -1773,17 +1858,37 @@ namespace SCFacade.Controllers
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<ImportPIDataV2>>();
 
                 string Token = await ImportTrackingService.GetToken(ImportTrackingAppId, ImportTrackingUrl, ImportTrackingUser, ImportTrackingPassword);
+                string Token2 = await ImportTrackingService.GetToken(ImportTrackingAppId2, ImportTrackingUrl2, ImportTrackingUser2, ImportTrackingPassword2);
 
-                if (Token != string.Empty)
+                if (Token != string.Empty && Token2 != string.Empty)
                 {
                     QueryModel<ImportDataV2> val = new QueryModel<ImportDataV2>();
                     val.Data = new ImportDataV2();
                     val.Data.ImportHeader.IdVendor = respBody.Data.ImportPIHeader.IdVendor;
                     ResData = ImportTrackingService.GetVendor(ImportTrackingUrl, Token, val.Data).Result;
+
+
+                    List<ImportPIPriceRequest> price = new List<ImportPIPriceRequest>();
+                    foreach (var dataitem in respBody.Data.ImportPIDetail)
+                    {
+                        ImportPIPriceRequest tmp = new ImportPIPriceRequest();
+
+                        tmp.ItemNo = dataitem.IdItem;
+                        tmp.VendorNo = respBody.Data.ImportPIHeader.IdVendor;
+                        tmp.StoreGroup = respBody.Data.ImportPIHeader.IdSite;
+                        tmp.StartDate = DateTime.Now;
+                        tmp.PurhaseUOM = dataitem.UOM;
+                        tmp.SalesUOM = string.Empty;
+                        tmp.FphNo = string.Empty;
+                        tmp.Currency = respBody.Data.ImportPIHeader.IdCurrency;
+                        price.Add(tmp);
+                    }
+                    ResDataPrice = ImportTrackingService.CheckPrice(ImportTrackingUrl2, Token2, price).Result;
+
                 }
 
                 byte[] DataStream = await ImportTrackingService.QuotationCeramic(respBody.Data, _http, (ResData.Data.FirstOrDefault()?.Address ?? string.Empty) + " " + (ResData.Data.FirstOrDefault()?.Address2 ?? string.Empty),
-                    ResData.Data.FirstOrDefault()?.PhoneNo_ ?? string.Empty);
+                    ResData.Data.FirstOrDefault()?.PhoneNo_ ?? string.Empty, ResDataPrice);
 
                 if (respBody.isSuccess)
                 {
@@ -2311,6 +2416,96 @@ namespace SCFacade.Controllers
             return actionResult;
         }
 
+        [HttpPost("GetImportProgress")]
+        public async Task<IActionResult> GetImportProgress(QueryModel<ImportPIDataV2> data)
+        {
+            ResultModel<List<ImportPIExportV2>> res = new ResultModel<List<ImportPIExportV2>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<ImportPIDataV2>>($"api/ImportTrackingBR/GetImportProgress", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ImportPIExportV2>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("GetImportProgressTotalRow")]
+        public async Task<IActionResult> GetImportProgressTotalRow(QueryModel<ImportPIDataV2> data)
+        {
+            ResultModel<int?> res = new ResultModel<int?>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<ImportPIDataV2>>($"api/ImportTrackingBR/GetImportProgressTotalRow", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<int?>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
         #endregion
 
         #region Update
@@ -2330,7 +2525,7 @@ namespace SCFacade.Controllers
                 res.isSuccess = respBody.isSuccess;
                 res.ErrorCode = respBody.ErrorCode;
                 res.ErrorMessage = respBody.ErrorMessage;
-              
+
                 actionResult = Ok(res);
             }
             catch (Exception ex)

@@ -34,7 +34,7 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
 
         private ImportPIDataV2 FileResult = new ImportPIDataV2();
         private ImportRequestVendorResultV2 ImportRequestVendorResult = new ImportRequestVendorResultV2();
-        private ImportRequestItemResultV2 ImportRequestItemResult = new ImportRequestItemResultV2();
+        //private ImportRequestItemResultV2 ImportRequestItemResult = new ImportRequestItemResultV2();
         private ImportPortResultV2 ImportPortResult = new ImportPortResultV2();
         IJSObjectReference _jsModule;
         List<ImportPOHeaderV2> ImportPOHeaderData = new List<ImportPOHeaderV2>();
@@ -122,23 +122,16 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
 
                 tasks.Add(Task.Run(async () =>
                 {
-                    QueryModel<ImportDataV2> item = new QueryModel<ImportDataV2>();
-                    item.Data = new ImportDataV2();
+                    Result = new ImportPIDataV2();
 
-                    foreach (var data in POData.ImportPODetail)
-                    {
-                        if (data.LineType == 2)
-                        {
-                            ImportDetailV2 valData = new ImportDetailV2();
-                            valData.IdItem = data.ItemNo;
-                            item.Data.ImportDetail.Add(valData);
-                        }
-                    }
+                    QueryModel<ImportPIHeaderV2> ImportDataV2 = new QueryModel<ImportPIHeaderV2>();
+                    ImportDataV2.Data = new ImportPIHeaderV2();
+                    ImportDataV2.Data.Id = Convert.ToInt32(POData.ImportPOHeader.IdImportPIHeader);
 
-                    var getItem = await ImportTrackingServices.GetItem(loginService.activeUser.token, item);
-                    if (getItem.Data != null)
+                    var PiData = await ImportTrackingServices.GetImportPIHeaderById(loginService.activeUser.token, ImportDataV2);
+                    if (PiData.Data != null)
                     {
-                        ImportRequestItemResult = getItem.Data;
+                        Result = PiData.Data;
                     }
                 }));
 

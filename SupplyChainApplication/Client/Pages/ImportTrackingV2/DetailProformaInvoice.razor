@@ -7,7 +7,6 @@
 
 @page "/DetailProformaInvoice/{Id}"
 
-
 @if (userPriv.Contains("VW"))
 {
     <div class="row">
@@ -47,8 +46,19 @@
     </div>
     <hr />
     <Spin Spinning="loading">
+
+        <div class="row">
+            <div class="col-8">
+             
+            </div>
+            <div class="col-4 d-flex justify-content-end">
+                <a class="btn btn-link text-danger" @onclick="() => GoBack()"><strong>Back</strong></a>
+            </div>
+        </div>
+
+
         <div class="container">
-            <div class="row mb-2">
+            <div class="row mb-2">          
             <div class="col-md-6">
                 <div class="row mb-2">
                     <div class="col-3"><strong>ID System</strong></div>
@@ -281,10 +291,10 @@
                                 <a class="dropdown-item btn btn-secondary" @onclick="QuotationNonCeramic">Non Ceramic</a>
                             </div>
                         </div>
-                        @if (userPriv.Contains("CR"))
+                     @*   @if (userPriv.Contains("CR"))
                         {
                              <button class="btn btn-primary m-1" @onclick="(() => ShowModalItem())">Add Item</button>
-                        }
+                        }*@
                     }
                     <button class="btn btn-secondary m-1" @onclick="(() => PIImport(Result.ImportPIHeader.Id.ToString()))">Preview</button>
                 </div>
@@ -561,7 +571,7 @@
                                     {
                                         <tr>
                                             <td>@data.IdItem.ToString()</td>
-                                            <td>@(ImportRequestItemResult?.Data?.Where(x => x.no == data.IdItem).FirstOrDefault()?.itemName ?? string.Empty)</td>
+                                            <td>@data.ItemName</td>
                                             <td>@data.Qty.ToString("#,##0.00")</td>
                                             <td>@data.UnitPrice.ToString("#,##0.00")</td>
                                             <td>@data.UOM.ToString()</td>
@@ -961,7 +971,7 @@
                                             }
                                             else
                                             {
-                                                <td>@(ImportRequestItemResultPO?.Data?.Where(x => x.no == data.ItemNo).FirstOrDefault()?.itemName ?? string.Empty)</td>
+                                                <td>@(Result.ImportPIDetail?.Where(x => x.IdItem == data.ItemNo).FirstOrDefault()?.ItemName ?? string.Empty)</td>
                                             }
                                             <td>@data.UnitofMeasureCode</td>
                                             <td>@data.Quantity.ToString("#,##0.00")</td>
@@ -1430,7 +1440,7 @@
                                 </div>
                                 <div class="mb-3">
                                     <label for="exampleFormControlInput1" class="form-label">Unit Price</label>
-                                    <input type="text" class="form-control" @bind="FormattedUnitPrice" @onblur="OnchangeDataCeramic" id="exampleFormControlInput1" />
+                                    <input type="text" class="form-control" @bind="FormattedUnitPrice" @onblur="OnchangeDataCeramic" id="exampleFormControlInput1" readonly/>
                                 </div>
                                 <div class="mb-3">
                                     <label for="exampleFormControlInput1" class="form-label">Pcs/Box</label>
@@ -1473,7 +1483,7 @@
                                 </div>
                                 <div class="mb-3">
                                     <label for="exampleFormControlInput1" class="form-label">Unit Price</label>
-                                    <input type="text" class="form-control" @bind="FormattedUnitPrice" @onblur="OnchangeDataNonCeramic" id="exampleFormControlInput1" />
+                                    <input type="text" class="form-control" @bind="FormattedUnitPrice" @onblur="OnchangeDataNonCeramic" id="exampleFormControlInput1" readonly/>
                                 </div>
                                 <div class="mb-3">
                                     <label for="exampleFormControlInput1" class="form-label">Box</label>
@@ -1559,7 +1569,7 @@
                             </div>
                             <div class="mb-3">
                                 <label for="exampleFormControlInput1" class="form-label">Unit Price</label>
-                                <input type="text" class="form-control" @bind="FormattedUnitPrice" @onblur="OnchangeDataCeramic" id="exampleFormControlInput1" />
+                                <input type="text" class="form-control" @bind="FormattedUnitPrice" @onblur="OnchangeDataCeramic" id="exampleFormControlInput1" readonly />
                             </div>
                             <div class="mb-3">
                                 <label for="exampleFormControlInput1" class="form-label">Pcs</label>
@@ -1602,7 +1612,7 @@
                             </div>
                             <div class="mb-3">
                                 <label for="exampleFormControlInput1" class="form-label">Unit Price</label>
-                                <input type="text" class="form-control" @bind="FormattedUnitPrice" @onblur="OnchangeDataNonCeramic"  id="exampleFormControlInput1" />
+                                <input type="text" class="form-control" @bind="FormattedUnitPrice" @onblur="OnchangeDataNonCeramic" id="exampleFormControlInput1" readonly />
                             </div>
                             <div class="mb-3">
                                 <label for="exampleFormControlInput1" class="form-label">Box</label>

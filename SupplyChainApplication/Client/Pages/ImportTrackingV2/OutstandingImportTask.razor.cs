@@ -1,13 +1,10 @@
 ﻿using Microsoft.AspNetCore.Components;
 using SupplyChainApplication.Shared.DbModel;
 using SupplyChainApplication.Shared.MainModel.ImportTracking;
-using SupplyChainApplication.Client.Services.ImportTrackingV2;
 using Microsoft.JSInterop;
-using DocumentFormat.OpenXml.Drawing.Charts;
 using SupplyChainApplication.Shared.MainModel.Login;
 using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json;
-using DocumentFormat.OpenXml.Wordprocessing;
 
 namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
 {
@@ -17,6 +14,7 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
         //public List<ImportHeaderPI> TmpFileResult = new List<ImportHeaderPI>();
         List<ImportPIHeaderTrackingV2> StatusResult = new List<ImportPIHeaderTrackingV2>();
         List<ImportMasterStatusV2> ImportMasterStatus = new List<ImportMasterStatusV2>();
+        CategoryResponse CategoryResponse = new CategoryResponse();
 
         public List<ImportHeaderV2> FileResultHeader = new List<ImportHeaderV2>();
         public bool showModal = false;
@@ -40,6 +38,7 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
 
         private string advanceFilterOperandi = "AND";
         private int fundReturnPageActive = 0;
+        private string pageActive = string.Empty;
 
         private UserPrivileges privilegeDataParam = new();
         private List<string> userPriv = new();
@@ -52,22 +51,49 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
         [Inject]
         private IJSRuntime JSRuntime { get; set; }
 
-        public class fundReturnFilterValue
-        {
-            public string type { get; set; } = string.Empty;
-            public string value { get; set; } = string.Empty;
-        }
-
 
         protected override async Task OnInitializedAsync()
         {
             isLoading = true;
             await GetPriv();
-            //_jsModule = await iJSRuntime.InvokeAsync<IJSObjectReference>("import", "./Pages/ImportTrackingV2/OutstandingProformaInvoice.razor.js");
-            fuelStockPageActive = 1;
+            _jsModule = await iJSRuntime.InvokeAsync<IJSObjectReference>("import", "./Pages/ImportTrackingV2/Summary.razor.js");
             await GetMasterStatus();
-            await GetImportPIHeaderTotalRow("");
-            await LoadData(fuelStockPageActive, "");
+            await GetCategoryMD();
+
+            var paginationStateJson = sessionStorage.GetItem<string>("paginationState");
+
+            if (!string.IsNullOrEmpty(paginationStateJson))
+            {
+                LoadPaginationState();
+
+                if (pageActive == "OutstandingImportTask")
+                {
+                    if (advanceFilter.Count != 0)
+                    {
+
+                        await fundReturnAdvanceFilterPaginationState();
+                    }
+                    else
+                    {
+                        await GetImportPIHeaderTotalRow("");
+                        await LoadData(fuelStockPageActive, "");
+                    }
+                }
+                else
+                {
+                    resetPagination();
+                    advanceFilter.Clear();
+                    fuelStockPageActive = 1;
+                    await GetImportPIHeaderTotalRow("");
+                    await LoadData(fuelStockPageActive, "");
+                }
+            }
+            else
+            {
+                fuelStockPageActive = 1;
+                await GetImportPIHeaderTotalRow("");
+                await LoadData(fuelStockPageActive, "");
+            }
 
             isLoading = false;
         }
@@ -151,6 +177,19 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
             StateHasChanged();
         }
 
+        private async Task GetCategoryMD()
+        {
+            CategoryResponse = new();
+
+            var data = await loginService.GetUserCategoryMD(loginService.activeUser.token);
+            if (data.Data != null)
+            {
+                CategoryResponse = data.Data;
+            }
+
+            StateHasChanged();
+        }
+
         private async Task LoadData(int PageNumber, string filter)
         {
             FileResult.Clear();
@@ -159,6 +198,13 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
             ImportData.Data.IdStatusRequest = "2,4";
             ImportData.Data.PageNumber = PageNumber;
             ImportData.Data.Condition = filter;
+
+            foreach (var val in CategoryResponse.Data)
+            {
+                ImportPIDetailV2 tmp = new ImportPIDetailV2();
+                tmp.IdCategory = val.CategoryId;
+                ImportData.Data.ImportPIDetail.Add(tmp);
+            }
 
             var data = await ImportTrackingServices.GetImportPIHeader(loginService.activeUser.token, ImportData);
             if (data.Data != null)
@@ -182,6 +228,13 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                 ImportData.Data = new ImportPIDataV2();
                 ImportData.Data.IdStatusRequest = "2,4";
                 ImportData.Data.Condition = filter;
+
+                foreach (var val in CategoryResponse.Data)
+                {
+                    ImportPIDetailV2 tmp = new ImportPIDetailV2();
+                    tmp.IdCategory = val.CategoryId;
+                    ImportData.Data.ImportPIDetail.Add(tmp);
+                }
 
                 var restRow = await ImportTrackingServices.GetImportPIHeaderTotalRow(loginService.activeUser.token, ImportData);
                 fuelStockNumberofPages = restRow.Data;
@@ -209,6 +262,7 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
 
         private void GetDetail(string id)
         {
+            SavePaginationState();
             navigate.NavigateTo($"/DetailProformaInvoice/{id}");
         }
 
@@ -279,6 +333,19 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                     {
                         compileCond += $"pih.InvoiceNumber LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                     }
+                    else if (fil.type.Equals("CategoryName"))
+                    {
+                        compileCond += $"PID2.CategoryName LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                    }
+                    else if (fil.type.Equals("StatusName"))
+                    {
+                        var status = ImportMasterStatus.Where(x => x.StatusName.ToLower().Contains(fil.value.ToLower())).FirstOrDefault()?.IdStatus;
+                        if (status != null)
+                        {
+                            compileCond += $"pih.IdStatus = \'{status}\' {advanceFilterOperandi} ";
+                        }
+
+                    }
                 }
 
                 compileCond = compileCond.Substring(0, compileCond.Length - (advanceFilterOperandi.Length + 2));
@@ -292,7 +359,7 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                 fuelStockPageActive = page;
                 await LoadData(fuelStockPageActive, "");
             }
-
+            SavePaginationState();
             isLoading = false;
             StateHasChanged();
         }
@@ -337,6 +404,19 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                         {
                             compileCond += $"pih.InvoiceNumber LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                         }
+                        else if (fil.type.Equals("CategoryName"))
+                        {
+                            compileCond += $"PID2.CategoryName LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                        }
+                        else if (fil.type.Equals("StatusName"))
+                        {
+                            var status = ImportMasterStatus.Where(x => x.StatusName.ToLower().Contains(fil.value.ToLower())).FirstOrDefault()?.IdStatus;
+                            if (status != null)
+                            {
+                                compileCond += $"pih.IdStatus = \'{status}\' {advanceFilterOperandi} ";
+                            }
+
+                        }
                     }
 
                     compileCond = compileCond.Substring(0, compileCond.Length - (advanceFilterOperandi.Length + 2));
@@ -346,7 +426,7 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
 
                     await GetImportPIHeaderTotalRow(compileCond);
 
-
+                    SavePaginationState();
                     isLoading = false;
                     StateHasChanged();
                 }
@@ -371,6 +451,7 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                 //fundReturnFilterActive = false;
                 isAdvancedFilterActive = false;
                 fundReturnPageActive = 1;
+                resetPagination();
                 QueryModel<string> param = new();
 
                 await GetImportPIHeaderTotalRow("");
@@ -378,7 +459,6 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
 
                 isLoading = false;
                 advanceFilter.Clear();
-                advanceFilter.Add(new());
                 StateHasChanged();
             }
             catch (Exception ex)
@@ -417,6 +497,144 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
         {
             string url = navigate.ToAbsoluteUri($"/ReportSuggestPOLocal/{Id}").ToString();
             iJSRuntime.InvokeVoidAsync("open", url, "_blank");
+        }
+
+        private void resetPagination()
+        {
+            try
+            {
+                fuelStockPageActive = 1;
+                fuelStockNumberofPages = 1;
+                List<fundReturnFilterValue> advanceFilter = new();
+                advanceFilterOperandi = "AND";
+                fundReturnPageActive = 1;
+                isAdvancedFilterActive = false;
+                pageActive = string.Empty;
+                sessionStorage.RemoveItem("paginationState");
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+            }
+        }
+
+        private void SavePaginationState()
+        {
+            try
+            {
+                ImportPageV2 paginationState = new();
+
+                paginationState.fuelStockPageActive = fuelStockPageActive;
+                paginationState.fundReturnPageActive = fundReturnPageActive;
+                paginationState.isAdvancedFilterActive = isAdvancedFilterActive;
+                paginationState.advanceFilter = advanceFilter;
+                paginationState.advanceFilterOperandi = advanceFilterOperandi;
+                paginationState.pageActive = "OutstandingImportTask";
+
+                string paginationStateJson = System.Text.Json.JsonSerializer.Serialize(paginationState);
+                sessionStorage.SetItem("paginationState", paginationStateJson);
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+            }
+        }
+
+        private void LoadPaginationState()
+        {
+            try
+            {
+                var paginationStateJson = sessionStorage.GetItem<string>("paginationState");
+
+                if (!string.IsNullOrEmpty(paginationStateJson))
+                {
+                    var paginationState = System.Text.Json.JsonSerializer.Deserialize<ImportPageV2>(paginationStateJson);
+
+                    fuelStockPageActive = paginationState.fuelStockPageActive;
+                    fundReturnPageActive = paginationState.fundReturnPageActive;
+                    isAdvancedFilterActive = paginationState.isAdvancedFilterActive;
+                    advanceFilter = paginationState.advanceFilter;
+                    advanceFilterOperandi = paginationState.advanceFilterOperandi;
+                    pageActive = paginationState.pageActive;
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+            }
+        }
+
+        private async Task fundReturnAdvanceFilterPaginationState()
+        {
+            try
+            {
+                if (!advanceFilter.Any(x => x.type.Length < 1))
+                {
+                    if (advanceFilter.Any(x => !validateInputFilter(x.value)))
+                    {
+                        await _jsModule.InvokeVoidAsync("showAlert", "Input Value is not Valid !");
+                        return;
+                    }
+
+                    QueryModel<string> param = new();
+                    isAdvancedFilterActive = true;
+                    isLoading = true;
+
+                    string compileCond = "WHERE ";
+
+                    foreach (var fil in advanceFilter)
+                    {
+                        if (fil.type.Equals("VendorName"))
+                        {
+                            compileCond += $"pih.VendorName LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                        }
+                        else if (fil.type.Equals("IdCode"))
+                        {
+                            compileCond += $"pih.IdCode LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                        }
+                        else if (fil.type.Equals("SiteName"))
+                        {
+                            compileCond += $"pih.SiteName LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                        }
+                        else if (fil.type.Equals("InvoiceNumber"))
+                        {
+                            compileCond += $"pih.InvoiceNumber LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                        }
+                        else if (fil.type.Equals("CategoryName"))
+                        {
+                            compileCond += $"PID2.CategoryName LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                        }
+                        else if (fil.type.Equals("StatusName"))
+                        {
+                            var status = ImportMasterStatus.Where(x => x.StatusName.ToLower().Contains(fil.value.ToLower())).FirstOrDefault()?.IdStatus;
+                            if (status != null)
+                            {
+                                compileCond += $"pih.IdStatus = \'{status}\' {advanceFilterOperandi} ";
+                            }
+
+                        }
+                    }
+
+                    compileCond = compileCond.Substring(0, compileCond.Length - (advanceFilterOperandi.Length + 2));
+                    await LoadData(fuelStockPageActive, compileCond);
+
+                    await GetImportPIHeaderTotalRow(compileCond);
+
+                    SavePaginationState();
+                    isLoading = false;
+                    StateHasChanged();
+                }
+                else
+                {
+                    await _jsModule.InvokeVoidAsync("showAlert", "Please Select Filter Type !");
+                }
+            }
+            catch (Exception ex)
+            {
+                isLoading = false;
+                StateHasChanged();
+                await _jsModule.InvokeVoidAsync("showAlert", $"Error : {ex.Message} from {ex.Source} {ex.InnerException} !");
+            }
         }
 
 

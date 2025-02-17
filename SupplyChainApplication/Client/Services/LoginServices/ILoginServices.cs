@@ -22,5 +22,7 @@ namespace SupplyChainApplication.Client.Services.LoginServices
         Task<ResultModel<List<UserPrivilegesResp>>> frameworkApiFacadePrivilege2(List<UserPrivileges> data, string token);
 
         Task<ResultModel<List<LocationResp>>> getCompanyLocation(Location data);
+
+        Task<ResultModel<CategoryResponse>> GetUserCategoryMD(string token);
     }
 }

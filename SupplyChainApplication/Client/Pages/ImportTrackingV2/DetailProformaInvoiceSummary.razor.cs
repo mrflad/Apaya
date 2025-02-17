@@ -58,8 +58,8 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
         private bool userChoice;
         private byte[] imageData;
         string activeKey { get; set; } = "1";
-        private ImportRequestItemResultV2 ImportRequestItemResult = new ImportRequestItemResultV2();
-        private ImportRequestItemResultV2 ImportRequestItemResultPO = new ImportRequestItemResultV2();
+        //private ImportRequestItemResultV2 ImportRequestItemResult = new ImportRequestItemResultV2();
+        //private ImportRequestItemResultV2 ImportRequestItemResultPO = new ImportRequestItemResultV2();
         ImportPortResultV2 MasterPort = new ImportPortResultV2();
         List<ImportPIHeaderTrackingV2> StatusResult = new List<ImportPIHeaderTrackingV2>();
 
@@ -69,6 +69,9 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
         private List<string> userPriv = new();
         private int selectedId = 1;
         string Remark = string.Empty;
+
+        [Inject]
+        private IJSRuntime JSRuntime { get; set; }
 
 
         private bool isConfirmCost = false;
@@ -404,21 +407,21 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                 Result = data.Data;
             }
 
-            QueryModel<ImportDataV2> item = new QueryModel<ImportDataV2>();
-            item.Data = new ImportDataV2();
+            //QueryModel<ImportDataV2> item = new QueryModel<ImportDataV2>();
+            //item.Data = new ImportDataV2();
 
-            foreach (var valdataitem in Result.ImportPIDetail)
-            {
-                ImportDetailV2 valData = new ImportDetailV2();
-                valData.IdItem = valdataitem.IdItem;
-                item.Data.ImportDetail.Add(valData);
-            }
+            //foreach (var valdataitem in Result.ImportPIDetail)
+            //{
+            //    ImportDetailV2 valData = new ImportDetailV2();
+            //    valData.IdItem = valdataitem.IdItem;
+            //    item.Data.ImportDetail.Add(valData);
+            //}
 
-            var getItem = await ImportTrackingServices.GetItem(loginService.activeUser.token, item);
-            if (getItem.Data != null)
-            {
-                ImportRequestItemResult = getItem.Data;
-            }
+            //var getItem = await ImportTrackingServices.GetItem(loginService.activeUser.token, item);
+            //if (getItem.Data != null)
+            //{
+            //    ImportRequestItemResult = getItem.Data;
+            //}
 
 
             ImportPOHeaderData.Clear();
@@ -448,24 +451,24 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                 }
 
 
-                QueryModel<ImportDataV2> item = new QueryModel<ImportDataV2>();
-                item.Data = new ImportDataV2();
+                //QueryModel<ImportDataV2> item = new QueryModel<ImportDataV2>();
+                //item.Data = new ImportDataV2();
 
-                foreach (var valdataitem in POData.ImportPODetail)
-                {
-                    if (valdataitem.LineType == 2)
-                    {
-                        ImportDetailV2 valData = new ImportDetailV2();
-                        valData.IdItem = valdataitem.ItemNo;
-                        item.Data.ImportDetail.Add(valData);
-                    }
-                }
+                //foreach (var valdataitem in POData.ImportPODetail)
+                //{
+                //    if (valdataitem.LineType == 2)
+                //    {
+                //        ImportDetailV2 valData = new ImportDetailV2();
+                //        valData.IdItem = valdataitem.ItemNo;
+                //        item.Data.ImportDetail.Add(valData);
+                //    }
+                //}
 
-                var getItem = await ImportTrackingServices.GetItem(loginService.activeUser.token, item);
-                if (getItem.Data != null)
-                {
-                    ImportRequestItemResultPO = getItem.Data;
-                }
+                //var getItem = await ImportTrackingServices.GetItem(loginService.activeUser.token, item);
+                //if (getItem.Data != null)
+                //{
+                //    ImportRequestItemResultPO = getItem.Data;
+                //}
 
 
             }
@@ -1130,31 +1133,31 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
         {
             loadingitem = true;
 
-            QueryModel<ImportDataV2> valdata = new QueryModel<ImportDataV2>();
-            valdata.Data = new ImportDataV2();
+            //QueryModel<ImportDataV2> valdata = new QueryModel<ImportDataV2>();
+            //valdata.Data = new ImportDataV2();
 
-            ImportDetailV2 valData = new ImportDetailV2();
-            valData.IdItem = item;
-            valdata.Data.ImportDetail.Add(valData);
+            //ImportDetailV2 valData = new ImportDetailV2();
+            //valData.IdItem = item;
+            //valdata.Data.ImportDetail.Add(valData);
 
-            var getItem = await ImportTrackingServices.GetItem(loginService.activeUser.token, valdata);
-            if (getItem.Data != null)
-            {
-                foreach (var valitem in getItem.Data.Data)
-                {
-                    ItemName = valitem.itemName;
-                    UOM = valitem.purchaseUOM;
-                    HSCode = valitem.hSCode;
-                    IdCategory = valitem.categoryCode;
-                    CategoryName = valitem.categoryName;
-                    ItemMasterBrand = valitem.masterBrandName;
-                }
-                itemActive = true;
-            }
-            else
-            {
-                itemActive = false;
-            }
+            //var getItem = await ImportTrackingServices.GetItem(loginService.activeUser.token, valdata);
+            //if (getItem.Data != null)
+            //{
+            //    foreach (var valitem in getItem.Data.Data)
+            //    {
+            //        ItemName = valitem.itemName;
+            //        UOM = valitem.purchaseUOM;
+            //        HSCode = valitem.hSCode;
+            //        IdCategory = valitem.categoryCode;
+            //        CategoryName = valitem.categoryName;
+            //        ItemMasterBrand = valitem.masterBrandName;
+            //    }
+            //    itemActive = true;
+            //}
+            //else
+            //{
+            //    itemActive = false;
+            //}
             loadingitem = false;
             StateHasChanged();
         }
@@ -2104,6 +2107,10 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
             _visibleHistoryAnalisa = false;
         }
 
+        private async Task GoBack()
+        {
+            await JSRuntime.InvokeVoidAsync("history.go", -1);
+        }
 
     }
 }

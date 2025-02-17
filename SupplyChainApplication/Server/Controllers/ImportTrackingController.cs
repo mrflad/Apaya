@@ -476,6 +476,53 @@ namespace SupplyChainApplication.Server.Controllers
             return actionResult;
         }
 
+        [HttpPost("GetPrice")]
+        public async Task<IActionResult> GetPrice([FromHeader(Name = "Authorization")] string token, QueryModel<List<ImportPIPriceRequest>> data)
+        {
+            ResultModel<ImportPIPriceRespond> res = new ResultModel<ImportPIPriceRespond>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<List<ImportPIPriceRequest>>>($"api/ImportTrackingFacade/GetPrice", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<ImportPIPriceRespond>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
         #endregion
 
         [HttpPost("GetImportHeader")]
@@ -1429,7 +1476,7 @@ namespace SupplyChainApplication.Server.Controllers
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
                 var result = await _http.PostAsJsonAsync<QueryModel<ImportPIHeaderV2>>($"api/ImportTrackingFacade/GetImportPOHeaderByIdPI", data);
-                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ImportPOHeaderV2>>> ();
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ImportPOHeaderV2>>>();
 
                 if (respBody.isSuccess)
                 {
@@ -2268,6 +2315,100 @@ namespace SupplyChainApplication.Server.Controllers
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
                 var result = await _http.PostAsJsonAsync<QueryModel<ImportPOCost_2_V2>>($"api/ImportTrackingFacade/GetImportPOCost", data);
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ImportPOCost_2_V2>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("GetImportProgress")]
+        public async Task<IActionResult> GetImportProgress([FromHeader(Name = "Authorization")] string token, QueryModel<ImportPIDataV2> data)
+        {
+            ResultModel<List<ImportPIExportV2>> res = new ResultModel<List<ImportPIExportV2>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ImportPIDataV2>>($"api/ImportTrackingFacade/GetImportProgress", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ImportPIExportV2>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("GetImportProgressTotalRow")]
+        public async Task<IActionResult> GetImportProgressTotalRow([FromHeader(Name = "Authorization")] string token, QueryModel<ImportPIDataV2> data)
+        {
+            ResultModel<int?> res = new ResultModel<int?>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ImportPIDataV2>>($"api/ImportTrackingFacade/GetImportProgressTotalRow", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<int?>>();
 
                 if (respBody.isSuccess)
                 {

@@ -11,6 +11,7 @@ namespace SCDA.Services
     {
         private static object _lockObject = new object();
 
+
         #region Insert
 
         internal bool InsertImportHeader(QueryModel<ImportDataV2> data, DataTable ListData, string _conString)
@@ -970,6 +971,7 @@ namespace SCDA.Services
 
                     command.Parameters.Clear();
                     command.Parameters.AddWithValue("@IdStatus", data.IdStatusRequest);
+                    command.Parameters.AddWithValue("@IdCategory", string.Join(",", data.ImportPIDetail.Select(x => x.IdCategory)));
                     command.Parameters.AddWithValue("@PageNumber", data.PageNumber);
                     command.Parameters.AddWithValue("@RowsOfPage", Convert.ToInt32(RowsOfPage));
                     command.Parameters.AddWithValue("@Condition", data.Condition);
@@ -1039,6 +1041,7 @@ namespace SCDA.Services
                     command.CommandTimeout = 1000;
 
                     command.Parameters.AddWithValue("@IdStatus", data.IdStatusRequest);
+                    command.Parameters.AddWithValue("@IdCategory", string.Join(",", data.ImportPIDetail.Select(x => x.IdCategory)));
                     command.Parameters.AddWithValue("@RowsOfPage", Convert.ToInt32(RowsOfPage));
                     command.Parameters.AddWithValue("@Condition", data.Condition);
 
@@ -1963,6 +1966,76 @@ namespace SCDA.Services
             return Data;
         }
 
+        internal DataTable GetImportProgress(string _conString, ImportPIDataV2 data, string RowsOfPage)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[ImportTracking].[GetImportProgress]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@PageNumber", data.PageNumber);
+                    command.Parameters.AddWithValue("@RowsOfPage", Convert.ToInt32(RowsOfPage));
+                    command.Parameters.AddWithValue("@Condition", data.Condition);
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
+        internal DataTable GetImportProgressTotalRow(string _conString, ImportPIDataV2 data, string RowsOfPage)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[ImportTracking].[GetImportProgressTotalRow]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.AddWithValue("@RowsOfPage", Convert.ToInt32(RowsOfPage));
+                    command.Parameters.AddWithValue("@Condition", data.Condition);
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
         #endregion
 
         #region Update
@@ -2341,7 +2414,7 @@ namespace SCDA.Services
                         command.Parameters.AddWithValue("@TotalGrossWeight", data.Data.TotalGrossWeight);
                         command.Parameters.AddWithValue("@TotalPcs", data.Data.TotalPcs);
                         command.Parameters.AddWithValue("@TotalSqm", data.Data.TotalSqm);
-                        command.Parameters.AddWithValue("@Amount", data.Data.Amount);                      
+                        command.Parameters.AddWithValue("@Amount", data.Data.Amount);
 
                         command.Parameters.AddWithValue("@AuditUsername", data.userEmail);
 
@@ -2562,7 +2635,7 @@ namespace SCDA.Services
                         command.Parameters.AddWithValue("@Sizes", data.Data.Sizes);
                         command.Parameters.AddWithValue("@Total", data.Data.Total);
                         command.Parameters.AddWithValue("@Type", data.Data.Type);
-                     
+
                         command.Parameters.AddWithValue("@AuditUsername", data.userEmail);
 
                         command.ExecuteNonQuery();
@@ -2650,7 +2723,7 @@ namespace SCDA.Services
 
                         command.Parameters.Clear();
                         command.Parameters.AddWithValue("@Id", data.Data.Id);
-                        command.Parameters.AddWithValue("@IdImportPIHeader", data.Data.IdImportPIHeader);                  
+                        command.Parameters.AddWithValue("@IdImportPIHeader", data.Data.IdImportPIHeader);
 
                         command.ExecuteNonQuery();
                         conBool = true;

@@ -34,7 +34,7 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
 
         private ImportPIDataV2 FileResult = new ImportPIDataV2();
         private ImportRequestVendorResultV2 ImportRequestVendorResult = new ImportRequestVendorResultV2();
-        private ImportRequestItemResultV2 ImportRequestItemResult = new ImportRequestItemResultV2();
+       // private ImportRequestItemResultV2 ImportRequestItemResult = new ImportRequestItemResultV2();
         private ImportPortResultV2 ImportPortResult = new ImportPortResultV2();
         IJSObjectReference _jsModule;
         List<ImportPOHeaderV2> ImportPOHeaderData = new List<ImportPOHeaderV2>();
@@ -117,24 +117,24 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                     ImportRequestVendorResult = getVendor.Data;
                 }
 
-                QueryModel<ImportDataV2> item = new QueryModel<ImportDataV2>();
-                item.Data = new ImportDataV2();
+                //QueryModel<ImportDataV2> item = new QueryModel<ImportDataV2>();
+                //item.Data = new ImportDataV2();
 
-                foreach (var data in Result.ImportPIDetail)
-                {
-                    if (data.IdItem != "SAMPLE")
-                    {
-                        ImportDetailV2 valData = new ImportDetailV2();
-                        valData.IdItem = data.IdItem;
-                        item.Data.ImportDetail.Add(valData);
-                    }
-                }
+                //foreach (var data in Result.ImportPIDetail)
+                //{
+                //    if (data.IdItem != "SAMPLE")
+                //    {
+                //        ImportDetailV2 valData = new ImportDetailV2();
+                //        valData.IdItem = data.IdItem;
+                //        item.Data.ImportDetail.Add(valData);
+                //    }
+                //}
 
-                var getItem = await ImportTrackingServices.GetItem(loginService.activeUser.token, item);
-                if (getItem.Data != null)
-                {
-                    ImportRequestItemResult = getItem.Data;
-                }
+                //var getItem = await ImportTrackingServices.GetItem(loginService.activeUser.token, item);
+                //if (getItem.Data != null)
+                //{
+                //    ImportRequestItemResult = getItem.Data;
+                //}
 
                 DestinationName = loginService.locationsList.Where(x => x.locationId == Result.ImportHeader.IdSite).FirstOrDefault()?.locationName ?? string.Empty;
 

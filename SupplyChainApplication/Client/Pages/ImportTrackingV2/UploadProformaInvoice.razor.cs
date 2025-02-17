@@ -21,7 +21,7 @@ using DocumentFormat.OpenXml.Spreadsheet;
 using System.Linq;
 using System.ComponentModel;
 using AntDesign;
-using SupplyChainApplication.Shared.MainModel.Piditi;
+
 
 namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
 {
@@ -53,6 +53,9 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
         List<ImportPOHeaderV2> listPOHeader = new List<ImportPOHeaderV2>();
         List<ImportPODetailV2> listPODetail = new List<ImportPODetailV2>();
         List<ImportPOSourceOtherInformationV2> listPOSourceOtherInformation = new List<ImportPOSourceOtherInformationV2>();
+        private ImportRequestItemResultV2 ImportRequestItemResult = new ImportRequestItemResultV2();
+        private ImportRequestVendorResultV2 ImportRequestVendorResult = new ImportRequestVendorResultV2();
+        private ImportPIPriceRespond ImportRequestPriceResult = new ImportPIPriceRespond();
 
         private bool isModalVisible = false;
         private bool isConfirmButtonClicked = false;
@@ -89,7 +92,6 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
             await LoadData();
             isLoading = false;
         }
-
 
         private async Task LoadData()
         {
@@ -277,6 +279,10 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                     else
                     {
                         await SplitData(e.File);
+                        await CheckItem();
+                        await CheckPrice();
+
+
                         if (MasterPort.Data.Where(x => x.PortName == Remarks.Destination).FirstOrDefault() == null)
                         {
                             isLoading = false;
@@ -322,6 +328,16 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                             await NoticeWithIcon(NotificationType.Error, "Invalid EBSCIC " + Remarks.EBSCIC);
                             return;
                         }
+
+                        //if (ImportRequestPriceResult.Data.Count == 0)
+                        //{
+                        //    isLoading = false;
+                        //    Clear();
+                        //    StateHasChanged();
+                        //    await NoticeWithIcon(NotificationType.Error, "Invalid Master Price ");
+                        //    return;
+                        //}
+
 
                     }
                 }
@@ -436,6 +452,30 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                         StateHasChanged();
                         await NoticeWithIcon(NotificationType.Error, "Qty Order not Matched..!");
                     }
+                    else if (CheckItemName() == false)
+                    {
+                        isModalVisible = false;
+                        StateHasChanged();
+                        await NoticeWithIcon(NotificationType.Error, "ItemName Invalid..!");
+                    }
+                    else if (CheckUOM() == false)
+                    {
+                        isModalVisible = false;
+                        StateHasChanged();
+                        await NoticeWithIcon(NotificationType.Error, "UOM Invalid..!");
+                    }
+                    else if (CheckPriceItem() == false)
+                    {
+                        isModalVisible = false;
+                        StateHasChanged();
+                        await NoticeWithIcon(NotificationType.Error, "Price Order not Matched..!");
+                    }
+                    else if (CheckHSCode() == false)
+                    {
+                        isModalVisible = false;
+                        StateHasChanged();
+                        await NoticeWithIcon(NotificationType.Error, "HS Code Invalid..!");
+                    }
                     else
                     {
                         GetDataPO();
@@ -548,7 +588,6 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                             importHeader.Data.ImportHeader.IdCode = worksheet.Cell("C12").Value.ToString();
 
                             var CheckVal = await ImportTrackingServices.GetImportDetailByIdCode(loginService.activeUser.token, importHeader);
-
 
                             if (CheckVal.Data != null)
                             {
@@ -1303,6 +1342,111 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
             return result;
         }
 
+        private bool CheckPriceItem()
+        {
+            bool result = false;
+            try
+            {
+                foreach (var val in ResultDetail)
+                {
+                    var Price = ImportRequestPriceResult?.Data?.FirstOrDefault(x => x.ItemNo == val.IdItem)?.DirectUnitCost ?? 0;
+                    if (Price != val.UnitPrice)
+                    {
+                        result = false;
+                        break;
+                    }
+                    else
+                    {
+                        result = true;
+                    }
+
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.ToString();
+            }
+            return result;
+        }
+
+        private bool CheckHSCode()
+        {
+            bool result = false;
+            try
+            {
+                foreach (var val in ResultDetail)
+                {
+                    var HsCode = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == val.IdItem)?.hSCode ?? string.Empty;
+                    if (val.HSCode == string.Empty || val.HSCode != HsCode)
+                    {
+                        result = false;
+                        break;
+                    }
+                    else
+                    {
+                        result = true;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.ToString();
+            }
+            return result;
+        }
+
+        private bool CheckUOM()
+        {
+            bool result = false;
+            try
+            {
+                foreach (var val in ResultDetail)
+                {
+                    var UOM = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == val.IdItem)?.purchaseUOM ?? string.Empty;
+                    if (val.UOM == string.Empty || val.UOM != UOM)
+                    {
+                        result = false;
+                        break;
+                    }
+                    else
+                    {
+                        result = true;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.ToString();
+            }
+            return result;
+        }
+
+        private bool CheckItemName()
+        {
+            bool result = false;
+            try
+            {
+                foreach (var val in ResultDetail)
+                {
+                    var ItemName = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == val.IdItem)?.itemName ?? string.Empty;
+                    if (val.ItemName == string.Empty || val.ItemName != ItemName)
+                    {
+                        result = false;
+                        break;
+                    }
+                    else
+                    {
+                        result = true;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.ToString();
+            }
+            return result;
+        }
+
         private async void OnTopClick(decimal boxesSuggest, string Item)
         {
             await OpenWithPlacement(NotificationPlacement.Top, boxesSuggest, Item);
@@ -1320,5 +1464,164 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
 
             await _notice.Open(config);
         }
+
+        private async void OnTopClickPrice(decimal Price, string Item)
+        {
+            await OpenWithPlacementPrice(NotificationPlacement.Top, Price, Item);
+        }
+
+        private async Task OpenWithPlacementPrice(NotificationPlacement placement, decimal Price, string Item)
+        {
+            var config = new NotificationConfig()
+            {
+                Message = "Price Data",
+                Description = "Item: " + Item + ", Price: " + Price.ToString("#,##0.00"),
+                Placement = placement
+            };
+            config.Duration = 0;
+
+            await _notice.Open(config);
+        }
+
+        private async void OnTopClickItem(string Itemname, string Item)
+        {
+            await OpenWithPlacementItem(NotificationPlacement.Top, Itemname, Item);
+        }
+
+        private async Task OpenWithPlacementItem(NotificationPlacement placement, string Itemname, string Item)
+        {
+            var config = new NotificationConfig()
+            {
+                Message = "Item NAV",
+                Description = "Item: " + Item + ", Data: " + Itemname,
+                Placement = placement
+            };
+            config.Duration = 0;
+
+            await _notice.Open(config);
+        }
+
+        private async Task CheckItem()
+        {
+            try
+            {
+                QueryModel<ImportDataV2> item = new QueryModel<ImportDataV2>();
+                item.Data = new ImportDataV2();
+
+                foreach (var data in ResultDetail)
+                {
+                    if (data.IdItem != "SAMPLE")
+                    {
+                        ImportDetailV2 valData = new ImportDetailV2();
+                        valData.IdItem = data.IdItem;
+                        item.Data.ImportDetail.Add(valData);
+                    }
+                }
+
+                var getItem = await ImportTrackingServices.GetItem(loginService.activeUser.token, item);
+                if (getItem.Data != null)
+                {
+                    ImportRequestItemResult = getItem.Data;
+
+                    //foreach (var valitem in ImportRequestItemResult.Data)
+                    //{
+                    //    var matchingItem = ResultDetail.FirstOrDefault(td => td.IdItem == valitem.no);
+                    //    if (matchingItem != null)
+                    //    {
+                    //        matchingItem.ItemName = valitem.itemName;
+                    //        matchingItem.HSCode = valitem.hSCode;
+                    //        matchingItem.IdCategory = valitem.categoryCode;
+                    //        matchingItem.CategoryName = valitem.categoryName;
+                    //        matchingItem.UOM = valitem.purchaseUOM;
+                    //        matchingItem.ItemMasterBrand = valitem.masterBrandName;
+                    //    }
+                    //}
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.ToString();
+            }
+        }
+
+        private async Task CheckPrice()
+        {
+            try
+            {
+                ImportPIDataV2 ImportDataTmp = new ImportPIDataV2();
+
+                List<ImportPIHeaderTrackingV2> DataStatus = new List<ImportPIHeaderTrackingV2>();
+
+                QueryModel<ImportPIHeaderTrackingV2> Tracking = new();
+                Tracking.Data = new();
+                Tracking.Data.IdImportPIHeader = ImportData.ImportHeader.Id;
+                var GetStatus = await ImportTrackingServices.GetImportPIHeaderTracking(loginService.activeUser.token, Tracking);
+                if (GetStatus != null)
+                {
+                    DataStatus = GetStatus.Data;
+                }
+
+                QueryModel<ImportPIHeaderV2> TmpHeader = new();
+                TmpHeader.Data = new();
+                TmpHeader.Data.Id = ImportData.ImportHeader.Id;
+                var data = await ImportTrackingServices.GetImportPIHeaderById(loginService.activeUser.token, TmpHeader);
+                if (data.Data != null)
+                {
+                    ImportDataTmp = data.Data;
+                }
+
+                ImportPIPriceRespond ImportPIPriceRespond = new();
+
+                if (DataStatus.Any(x => x.IdStatus == 4) == true)
+                {
+                    foreach (var detail in ImportDataTmp.ImportPIDetail)
+                    {
+                        Data valData = new Data
+                        {
+                            ItemNo = detail.IdItem,
+                            ItemDesc = detail.ItemName, 
+                            DirectUnitCost = detail.UnitPrice, 
+                            Uom = detail.UOM, 
+                        };
+
+                        ImportPIPriceRespond.Data.Add(valData);
+                    }
+                    ImportRequestPriceResult = ImportPIPriceRespond;
+                }
+                else
+                {
+                    QueryModel<List<ImportPIPriceRequest>> item = new QueryModel<List<ImportPIPriceRequest>>();
+                    item.Data = new List<ImportPIPriceRequest>();
+
+                    foreach (var dataval in ResultDetail)
+                    {
+                        if (dataval.IdItem != "SAMPLE")
+                        {
+                            ImportPIPriceRequest valData = new ImportPIPriceRequest();
+                            valData.ItemNo = dataval.IdItem;
+                            valData.VendorNo = ImportData.ImportHeader.IdVendor;
+                            valData.StoreGroup = ImportData.ImportHeader.IdSite;
+                            valData.StartDate = DateTime.Now;
+                            valData.PurhaseUOM = dataval.UOM;
+                            valData.SalesUOM = string.Empty;
+                            valData.FphNo = string.Empty;
+                            valData.Currency = Header.IdCurrency;
+                            item.Data.Add(valData);
+                        }
+                    }
+
+                    var getItem = await ImportTrackingServices.GetPrice(loginService.activeUser.token, item);
+                    if (getItem.Data != null)
+                    {
+                        ImportRequestPriceResult = getItem.Data;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.ToString();
+            }
+        }
+
     }
 }

@@ -139,4 +139,21 @@ namespace SCFacade.Models.Login
         public string? errorMessage { get; set; } = string.Empty;
     }
 
+    public class Category
+    {
+        public string CategoryId { get; set; } = string.Empty;
+    }
+
+    public class ErrorResult
+    {
+        public string ErrorCode { get; set; } = string.Empty;
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class CategoryResponse
+    {
+        public List<Category> Data { get; set; } = new List<Category>();
+        public ErrorResult ErrorResult { get; set; } = new ErrorResult();
+    }
+
 }

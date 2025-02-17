@@ -39,7 +39,7 @@
 <div class="container mt-1" style="font-size:9px;">
     <div class="row mb-4" >
         <div class="col text-center">
-            <h4 class="fw-bold">@(ImportRequestVendorResult.Data.FirstOrDefault()?.Name ?? string.Empty)</h4>
+            <h4 class="fw-bold">@(Result.ImportPIHeader.VendorName ?? string.Empty)</h4>
             <span>Address : @(ImportRequestVendorResult.Data.FirstOrDefault()?.Address ?? string.Empty) @(ImportRequestVendorResult.Data.FirstOrDefault()?.Address2 ?? string.Empty)</span><br>
             <span>Tel : @(ImportRequestVendorResult.Data.FirstOrDefault()?.PhoneNo_ ?? string.Empty)</span><br>
             <span>Proforma Invoice</span>
@@ -135,7 +135,7 @@
                             <td>@data.IdItem</td>
                             @if (data.IdItem != "SAMPLE")
                             {
-                                <td>@(ImportRequestItemResult.Data.Where(x => x.no == data.IdItem).FirstOrDefault()?.itemName ?? string.Empty)</td>
+                                <td>@data.ItemName</td>
                             }
                             else
                             {
@@ -287,7 +287,7 @@
                             <td>@data.IdItem</td>
                             @if(data.IdItem != "SAMPLE")
                             {
-                                <td>@(ImportRequestItemResult.Data.Where(x => x.no == data.IdItem).FirstOrDefault()?.itemName ?? string.Empty)</td>
+                                <td>@data.ItemName</td>
                             }
                             else
                             {
