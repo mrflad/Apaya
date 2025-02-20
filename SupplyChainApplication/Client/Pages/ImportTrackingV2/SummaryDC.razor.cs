@@ -91,7 +91,7 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                     int moduleid = 0;
                     if (loginService.moduleList.Count != 0)
                     {
-                        moduleid = Convert.ToInt32(loginService.moduleList.SingleOrDefault(x => x.url.Equals("/SummaryImport")).moduleId);
+                        moduleid = Convert.ToInt32(loginService.moduleList.SingleOrDefault(x => x.url.Equals("/SummaryDC")).moduleId);
                     }
                     else
                     {
@@ -101,7 +101,7 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                             List<FacadeUserModuleResp>? tmpData = JsonConvert.DeserializeObject<List<FacadeUserModuleResp>>(json);
                             if (tmpData.Count != 0)
                             {
-                                moduleid = Convert.ToInt32(tmpData.SingleOrDefault(x => x.url.Equals("/SummaryImport")).moduleId);
+                                moduleid = Convert.ToInt32(tmpData.SingleOrDefault(x => x.url.Equals("/SummaryDC")).moduleId);
                             }
 
                         }
