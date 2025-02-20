@@ -20,6 +20,7 @@ using ClosedXML.Excel;
 using DocumentFormat.OpenXml.Spreadsheet;
 using DocumentFormat.OpenXml.Drawing.Charts;
 using System.Data;
+using Newtonsoft.Json;
 
 namespace SCFacade.Services
 {
@@ -28,7 +29,7 @@ namespace SCFacade.Services
 
         public async Task<string> GetToken(string _appId, string _smsApi, string Username, string Password)
         {
-            HttpClient _http =  new HttpClient();
+            HttpClient _http = new HttpClient();
             ResultModel<FacadeLoginResponse> res = new ResultModel<FacadeLoginResponse>();
             res.Data = new FacadeLoginResponse();
 
@@ -67,7 +68,7 @@ namespace SCFacade.Services
 
         }
 
-        public async Task<string> CheckItem( string _smsApi, string Token, ImportDataV2 Data)
+        public async Task<string> CheckItem(string _smsApi, string Token, ImportDataV2 Data)
         {
             HttpClient _http = new HttpClient();
             List<ImportRequestItemV2> ValData = new List<ImportRequestItemV2>();
@@ -86,7 +87,7 @@ namespace SCFacade.Services
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {Token}");
 
-                var result = await _http.PostAsJsonAsync<List<ImportRequestItemV2>>("/Api/ImportTracking/getImportTrackItem", ValData);
+                var result = await _http.PostAsJsonAsync<List<ImportRequestItemV2>>("Api/ImportTracking/getImportTrackItem", ValData);
 
                 if (result.IsSuccessStatusCode)
                 {
@@ -102,6 +103,36 @@ namespace SCFacade.Services
             catch (Exception ex)
             {
                 resultVal = ex.Message.ToString();
+            }
+
+            return resultVal;
+
+        }
+
+        public async Task<ImportPIPriceRespond> CheckPrice(string _smsApi, string Token, List<ImportPIPriceRequest> Data)
+        {
+            HttpClient _http = new HttpClient();
+            ImportPIPriceRespond resultVal = new ImportPIPriceRespond();
+
+            string json = JsonConvert.SerializeObject(Data, Newtonsoft.Json.Formatting.Indented);
+            try
+            {
+                _http.BaseAddress = new Uri(_smsApi);
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {Token}");
+
+                var result = await _http.PostAsJsonAsync<List<ImportPIPriceRequest>>("Api/Purchase/GetPurchasePrice", Data);
+
+
+                if (result.IsSuccessStatusCode)
+                {
+                    resultVal = await result.Content.ReadFromJsonAsync<ImportPIPriceRespond>();
+
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.ToString();
             }
 
             return resultVal;
@@ -126,7 +157,7 @@ namespace SCFacade.Services
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {Token}");
 
-                var result = await _http.PostAsJsonAsync<ImportRequestVendorV2>("/Api/ImportTracking/getImportTrackVendor", ValData);
+                var result = await _http.PostAsJsonAsync<ImportRequestVendorV2>("Api/ImportTracking/getImportTrackVendor", ValData);
 
 
                 if (result.IsSuccessStatusCode)
@@ -135,9 +166,9 @@ namespace SCFacade.Services
 
                     if (respBody.Data.Count() == 0)
                     {
-                        resultVal =  Data.ImportHeader.IdVendor;
+                        resultVal = Data.ImportHeader.IdVendor;
                     }
-                   
+
                 }
             }
             catch (Exception ex)
@@ -163,7 +194,7 @@ namespace SCFacade.Services
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {Token}");
                 _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("*/*"));
 
-                var result = await _http.PostAsync("/Api/ImportTracking/getImportTrackPort", ValData);
+                var result = await _http.PostAsync("Api/ImportTracking/getImportTrackPort", ValData);
 
                 if (result.IsSuccessStatusCode)
                 {
@@ -197,7 +228,7 @@ namespace SCFacade.Services
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {Token}");
 
-                var result = await _http.PostAsync("/Api/ImportTracking/getImportTrackCurrency", ValData);
+                var result = await _http.PostAsync("Api/ImportTracking/getImportTrackCurrency", ValData);
 
                 if (result.IsSuccessStatusCode)
                 {
@@ -236,7 +267,7 @@ namespace SCFacade.Services
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {Token}");
 
-                var result = await _http.PostAsJsonAsync<ImportRequestVendorV2>("/Api/ImportTracking/getImportTrackVendor", ValData);
+                var result = await _http.PostAsJsonAsync<ImportRequestVendorV2>("Api/ImportTracking/getImportTrackVendor", ValData);
 
 
                 if (result.IsSuccessStatusCode)
@@ -278,7 +309,7 @@ namespace SCFacade.Services
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {Token}");
 
-                var result = await _http.PostAsJsonAsync<List<ImportRequestItemV2>>("/Api/ImportTracking/getImportTrackItem", ValData);
+                var result = await _http.PostAsJsonAsync<List<ImportRequestItemV2>>("Api/ImportTracking/getImportTrackItem", ValData);
 
                 if (result.IsSuccessStatusCode)
                 {
@@ -299,7 +330,7 @@ namespace SCFacade.Services
 
         }
 
-        public async Task<byte[]> QuotationNonCeramic(ImportPIDataV2 Data, HttpClient _http, string Address, string Telp)
+        public async Task<byte[]> QuotationNonCeramic(ImportPIDataV2 Data, HttpClient _http, string Address, string Telp, ImportPIPriceRespond Price)
         {
             byte[]? result = null;
             int inttmp = 1;
@@ -416,6 +447,8 @@ namespace SCFacade.Services
                         worksheet.Cell(row, 3).Value = dataRow.IdItem.ToString();
                         worksheet.Cell(row, 4).Value = dataRow.ItemName.ToString();
                         worksheet.Cell(row, 5).Value = dataRow.Qty;
+                        //worksheet.Cell(row, 6).Value = Price.Data.Where(x => x.ItemNo == dataRow.IdItem).Select(p => p.DirectUnitCost).DefaultIfEmpty(0).First();
+                        worksheet.Cell(row, 6).Value = string.Empty;
                         worksheet.Cell(row, 7).Value = dataRow.UOM;
                         worksheet.Cell(row, 14).Value = dataRow.HSCode;
 
@@ -661,7 +694,7 @@ namespace SCFacade.Services
 
         }
 
-        public async Task<byte[]> QuotationCeramic(ImportPIDataV2 Data, HttpClient _http, string Address, string Telp)
+        public async Task<byte[]> QuotationCeramic(ImportPIDataV2 Data, HttpClient _http, string Address, string Telp, ImportPIPriceRespond Price)
         {
             byte[]? result = null;
             int inttmp = 1;
@@ -775,6 +808,8 @@ namespace SCFacade.Services
 
                         worksheet.Cell(row, 3).Value = dataRow.IdItem.ToString();
                         worksheet.Cell(row, 4).Value = dataRow.ItemName.ToString();
+                        //worksheet.Cell(row, 6).Value = Price.Data.Where(x => x.ItemNo == dataRow.IdItem).Select(p => p.DirectUnitCost).DefaultIfEmpty(0).First();
+                        worksheet.Cell(row, 6).Value = string.Empty;
                         worksheet.Cell(row, 9).Value = dataRow.Qty;
                         worksheet.Cell(row, 15).Value = dataRow.HSCode;
 
@@ -1167,7 +1202,7 @@ namespace SCFacade.Services
                 var Master = workbook.Worksheets.Add("MasterEBSCIC");
                 result = Master.Cell("A1").InsertData(table.AsEnumerable());
                 Master.Hide();
-                
+
             }
             catch (Exception ex)
             {

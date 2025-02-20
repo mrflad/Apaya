@@ -34,6 +34,15 @@
     <hr />
 
     <Spin Spinning="loading">
+        <div class="row">
+            <div class="col-8">
+            </div>
+            <div class="col-4 d-flex justify-content-end">
+                <a class="btn btn-link text-danger" @onclick="() => GoBack()"><strong>Back</strong></a>
+            </div>
+        </div>
+
+
         <div class="container">
             <div class="row mb-2">
             <div class="col-md-6">
@@ -490,7 +499,7 @@
                                     {
                                         <tr>
                                             <td>@data.IdItem.ToString()</td>
-                                            <td>@(ImportRequestItemResult?.Data?.Where(x => x.no == data.IdItem).FirstOrDefault()?.itemName ?? string.Empty)</td>
+                                            <td>@data.ItemName</td>
                                             <td>@data.Qty.ToString("#,##0.00")</td>
                                             <td>@data.UnitPrice.ToString("#,##0.00")</td>
                                             <td>@data.UOM.ToString()</td>
@@ -862,7 +871,7 @@
                                             }
                                             else
                                             {
-                                                <td>@(ImportRequestItemResultPO?.Data?.Where(x => x.no == data.ItemNo).FirstOrDefault()?.itemName ?? string.Empty)</td>
+                                                <td>@(Result.ImportPIDetail?.Where(x => x.IdItem == data.ItemNo).FirstOrDefault()?.ItemName ?? string.Empty)</td>
                                             }
                                             <td>@data.UnitofMeasureCode</td>
                                             <td>@data.Quantity.ToString("#,##0.00")</td>

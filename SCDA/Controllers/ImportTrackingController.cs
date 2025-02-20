@@ -176,7 +176,7 @@ namespace SCDA.Controllers
             {
                 DataTable ImportPODetaildata = DAService.ListToDataTable<ImportPODetailV2>(data.Data.ImportPODetail, data.userEmail, data.userAction, data.userActionDate, "ImportDetailType");
 
-                bool val = ImportTrackingService.InsertImportPODetail(data,  ImportPODetaildata, _conString);
+                bool val = ImportTrackingService.InsertImportPODetail(data, ImportPODetaildata, _conString);
 
                 if (val == true)
                 {
@@ -1088,7 +1088,7 @@ namespace SCDA.Controllers
                         tmp = new ImportPIDataV2();
                         tmp.ImportPIHeader.Id = Convert.ToInt32(dt["Id"].ToString());
                         tmp.ImportPIHeader.IdStatus = Convert.ToInt32(dt["IdStatus"].ToString());
-                        tmp.ImportPIHeader.Type = dt["Type"] != DBNull.Value ? Convert.ToInt32(dt["Type"].ToString()) : 0; 
+                        tmp.ImportPIHeader.Type = dt["Type"] != DBNull.Value ? Convert.ToInt32(dt["Type"].ToString()) : 0;
                         tmp.ImportPIHeader.IdCurrency = dt["IdCurrency"] != DBNull.Value ? Convert.ToInt32(dt["IdCurrency"].ToString()) : 0;
                         tmp.ImportPIHeader.InvoiceNumber = dt["InvoiceNumber"] != DBNull.Value ? dt["InvoiceNumber"]?.ToString() ?? string.Empty : string.Empty;
                         tmp.ImportPIHeader.InvoiceDate = dt["InvoiceDate"] != DBNull.Value ? dt["InvoiceDate"]?.ToString() ?? string.Empty : string.Empty;
@@ -1099,6 +1099,10 @@ namespace SCDA.Controllers
                         tmp.ImportPIHeader.SiteName = dt["SiteName"].ToString();
                         tmp.ImportPIHeader.IdStatus = Convert.ToInt32(dt["IdStatus"].ToString());
                         tmp.ImportPIHeader.PlanETA = dt["PlanETA"] != DBNull.Value ? dt["PlanETA"]?.ToString() ?? string.Empty : string.Empty;
+
+                        ImportPIDetailV2 tmp7 = new ImportPIDetailV2();
+                        tmp7.CategoryName = dt["CategoryName"].ToString();
+                        tmp.ImportPIDetail.Add(tmp7);
 
                         ImportPIHeaderETDV2 tmp8 = new ImportPIHeaderETDV2();
                         tmp8.IdImportPIHeader = tmp.ImportPIHeader.Id;
@@ -1213,7 +1217,7 @@ namespace SCDA.Controllers
         {
             ResultModel<ImportPIDataV2> res = new ResultModel<ImportPIDataV2>();
             ImportPIDataV2 Data = new ImportPIDataV2();
-            
+
             DataTable HeaderData = new DataTable();
             DataTable Detail = new DataTable();
             DataTable Total = new DataTable();
@@ -2220,7 +2224,7 @@ namespace SCDA.Controllers
                         PurchaseHeader PurchaseHeader = new PurchaseHeader();
                         PurchaseHeader.No = dt["DocumentNo"].ToString();
 
-                        Data.PurchaseHeader.Add(PurchaseHeader); 
+                        Data.PurchaseHeader.Add(PurchaseHeader);
                     }
 
                     res.Data = Data;
@@ -2824,6 +2828,122 @@ namespace SCDA.Controllers
             return actionResult;
         }
 
+        [HttpPost("GetImportProgress")]
+        public async Task<IActionResult> GetImportProgress(QueryModel<ImportPIDataV2> data)
+        {
+            ResultModel<List<ImportPIExportV2>> res = new ResultModel<List<ImportPIExportV2>>();
+            List<ImportPIExportV2> Data = new List<ImportPIExportV2>();
+            DataTable HeaderData = new DataTable();
+
+            IActionResult actionResult = null;
+
+            try
+            {
+                HeaderData = ImportTrackingService.GetImportProgress(_conString, data.Data, _RowsOfPage);
+                if (HeaderData.Rows.Count > 0)
+                {
+                    foreach (DataRow dt in HeaderData.Rows)
+                    {
+                        ImportPIExportV2 PurchaseHeader = new ImportPIExportV2();
+                        PurchaseHeader.Id = dt["Id"] != DBNull.Value ? Convert.ToInt32(dt["Id"].ToString()) : 0;
+                        PurchaseHeader.IdCode = dt["IdCode"] != DBNull.Value ? dt["IdCode"]?.ToString() ?? string.Empty : string.Empty;
+                        PurchaseHeader.SiteName = dt["SiteName"] != DBNull.Value ? dt["SiteName"]?.ToString() ?? string.Empty : string.Empty;
+                        PurchaseHeader.VendorName = dt["VendorName"] != DBNull.Value ? dt["VendorName"]?.ToString() ?? string.Empty : string.Empty;
+                        PurchaseHeader.PlanETA = dt["PlanETA"] != DBNull.Value ? dt["PlanETA"]?.ToString() ?? string.Empty : string.Empty;
+                        PurchaseHeader.IdStatus = dt["IdStatus"] != DBNull.Value ? Convert.ToInt32(dt["IdStatus"].ToString()) : 0;
+                        PurchaseHeader.StatusName = dt["StatusName"] != DBNull.Value ? dt["StatusName"]?.ToString() ?? string.Empty : string.Empty;
+                        PurchaseHeader.InvoiceNumber = dt["InvoiceNumber"] != DBNull.Value ? dt["InvoiceNumber"]?.ToString() ?? string.Empty : string.Empty;
+                        PurchaseHeader.InvoiceDate = dt["InvoiceDate"] != DBNull.Value ? dt["InvoiceDate"]?.ToString() ?? string.Empty : string.Empty;
+                        PurchaseHeader.Incoterm = dt["Incoterm"] != DBNull.Value ? dt["Incoterm"]?.ToString() ?? string.Empty : string.Empty;
+                        PurchaseHeader.SizeContainer = dt["SizeContainer"] != DBNull.Value ? Convert.ToInt32(dt["SizeContainer"].ToString()) : 0;
+                        PurchaseHeader.TotalContainer = dt["TotalContainer"] != DBNull.Value ? Convert.ToInt32(dt["TotalContainer"].ToString()) : 0;
+                        PurchaseHeader.ContainerType = dt["ContainerType"] != DBNull.Value ? dt["ContainerType"]?.ToString() ?? string.Empty : string.Empty;
+                        PurchaseHeader.EBSCIC = dt["EBSCIC"] != DBNull.Value ? dt["EBSCIC"]?.ToString() ?? string.Empty : string.Empty;
+                        PurchaseHeader.DeliveryTime = dt["DeliveryTime"] != DBNull.Value ? dt["DeliveryTime"]?.ToString() ?? string.Empty : string.Empty;
+                        PurchaseHeader.TermOfPayment = dt["TermOfPayment"] != DBNull.Value ? dt["TermOfPayment"]?.ToString() ?? string.Empty : string.Empty;
+                        PurchaseHeader.PortOfLoading = dt["PortOfLoading"] != DBNull.Value ? dt["PortOfLoading"]?.ToString() ?? string.Empty : string.Empty;
+                        PurchaseHeader.Destination = dt["Destination"] != DBNull.Value ? dt["Destination"]?.ToString() ?? string.Empty : string.Empty;
+                        PurchaseHeader.ETD = dt["ETD"] != DBNull.Value ? Convert.ToDateTime(dt["ETD"].ToString()) : null;
+                        PurchaseHeader.ETA = dt["ETA"] != DBNull.Value ? Convert.ToDateTime(dt["ETA"].ToString()) : null;
+                        PurchaseHeader.DP = dt["DP"] != DBNull.Value ? Convert.ToDateTime(dt["DP"].ToString()) : null;
+                        PurchaseHeader.Payment = dt["Payment"] != DBNull.Value ? Convert.ToDateTime(dt["Payment"].ToString()) : null;
+
+
+                        Data.Add(PurchaseHeader);
+                    }
+
+                    res.Data = Data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = true;
+                    res.ErrorCode = "01";
+                    res.ErrorMessage = "Fetch Empty";
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("GetImportProgressTotalRow")]
+        public async Task<IActionResult> GetImportProgressTotalRow(QueryModel<ImportPIDataV2> data)
+        {
+            ResultModel<int?> res = new ResultModel<int?>();
+            int ListData = 0;
+            DataTable HeaderData = new DataTable();
+            IActionResult actionResult = null;
+
+            try
+            {
+                HeaderData = ImportTrackingService.GetImportProgressTotalRow(_conString, data.Data, _RowsOfPage);
+                if (HeaderData.Rows.Count > 0)
+                {
+                    foreach (DataRow dt in HeaderData.Rows)
+                    {
+                        ListData = Convert.ToInt32(dt["NumberRows"]);
+                    }
+
+                    res.Data = ListData;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = true;
+                    res.ErrorCode = "01";
+                    res.ErrorMessage = "Fetch Empty";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
 
         #endregion
 
@@ -3041,7 +3161,7 @@ namespace SCDA.Controllers
                 DataTable val2 = DAService.ListToDataTable<ImportPIContainerV2>(data.Data.ImportPIContainer, data.userEmail, data.userAction, data.userActionDate, "V2ImportPOReceivingType");
                 DataTable val3 = DAService.ListToDataTable<ImportPIOtherCostV2>(data.Data.ImportPIOtherCost, data.userEmail, data.userAction, data.userActionDate, "V2ImportPOReceivingType");
 
-                bool val = ImportTrackingService.UpdateImportPIHeaderNew(data, val1,val3, val2, _conString);
+                bool val = ImportTrackingService.UpdateImportPIHeaderNew(data, val1, val3, val2, _conString);
 
                 if (val == true)
                 {

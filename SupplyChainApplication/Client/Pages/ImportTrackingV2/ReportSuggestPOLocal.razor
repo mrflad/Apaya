@@ -72,7 +72,7 @@
                     </div>
                     <div class="col-md-5 border-right" style="padding: 20px;">
                         <h6>To:</h6>
-                        <p class="mb-0"><strong>@(ImportRequestVendorResult.Data.FirstOrDefault()?.Name ?? string.Empty)</strong></p>
+                        <p class="mb-0"><strong>@(Result.ImportPIHeader.VendorName)</strong></p>
                         <p class="mb-0">@(ImportRequestVendorResult.Data.FirstOrDefault()?.Address ?? string.Empty)</p>
                         <p class="mb-0">@(ImportRequestVendorResult.Data.FirstOrDefault()?.Address2 ?? string.Empty)</p>
                         <p class="mb-0">Telp: @(ImportRequestVendorResult.Data.FirstOrDefault()?.PhoneNo_ ?? string.Empty)</p>
@@ -137,7 +137,7 @@
                         <td></td>
                         @if (data.LineType == 2)
                         {
-                            <td>@(ImportRequestItemResult.Data.Where(x => x.no == data.ItemNo).FirstOrDefault()?.itemName ?? string.Empty)</td>
+                            <td>@(Result.ImportPIDetail?.Where(x => x.IdItem == data.ItemNo).FirstOrDefault()?.ItemName ?? string.Empty)</td>
                         }
                         else
                         {

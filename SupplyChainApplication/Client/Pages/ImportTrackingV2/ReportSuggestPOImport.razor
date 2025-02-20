@@ -49,7 +49,7 @@
             <div class="row mb-2">
                 <div class="col-2"><strong>To</strong></div>
                 <div class="col-1">:</div>
-                <div class="col-7">@(ImportRequestVendorResult.Data.FirstOrDefault()?.Name ?? string.Empty)</div>
+                <div class="col-7">@(Result.ImportPIHeader.VendorName)</div>
             </div>
             <div class="row mb-2">
                 <div class="col-2"><strong>Address</strong></div>
@@ -127,7 +127,7 @@
                         @*<td>@data.LineNo</td>*@
                         <td>@i.ToString()</td>
                         <td>@data.ItemNo</td>
-                        <td>@(ImportRequestItemResult.Data.Where(x => x.no == data.ItemNo).FirstOrDefault()?.itemName ?? string.Empty)</td>
+                        <td>@(Result.ImportPIDetail?.Where(x => x.IdItem == data.ItemNo).FirstOrDefault()?.ItemName ?? string.Empty)</td>
                         <td style="text-align:right">@data.Quantity.ToString("#,##0")</td>
                         <td style="text-align:right">@data.Price.ToString("#,##0.00")</td>
                         <td style="text-align:center">@data.UnitofMeasureCode</td>

@@ -27,6 +27,7 @@ namespace SupplyChainApplication.Client.Services.ImportTrackingV2
         Task<ResultModel<ImportCurrencyResultV2>> GetCurrency(string token);
         Task<ResultModel<ImportRequestVendorResultV2>> GetVendor(string token, QueryModel<ImportDataV2> data);
         Task<ResultModel<ImportRequestItemResultV2>> GetItem(string token, QueryModel<ImportDataV2> data);
+        Task<ResultModel<ImportPIPriceRespond>> GetPrice(string token, QueryModel<List<ImportPIPriceRequest>> data);
 
         #endregion
 
@@ -69,6 +70,8 @@ namespace SupplyChainApplication.Client.Services.ImportTrackingV2
         Task<ResultModel<byte[]>> GetImportPIExportCost(string token);
         Task<ResultModel<byte[]>> GetImportPIExportOutstanding(string token);
         Task<ResultModel<List<ImportPOCost_2_V2>>> GetImportPOCost(string token, QueryModel<ImportPOCost_2_V2> data);
+        Task<ResultModel<List<ImportPIExportV2>>> GetImportProgress(string token, QueryModel<ImportPIDataV2> data);
+        Task<ResultModel<int?>> GetImportProgressTotalRow(string token, QueryModel<ImportPIDataV2> data);
 
         #endregion
 

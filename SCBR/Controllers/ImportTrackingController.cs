@@ -38,11 +38,11 @@ namespace SCBR.Controllers
 
             try
             {
-                
+
                 string RdnName = Path.GetRandomFileName();
                 data.Data.ImportFile.FileName = RdnName + "_" + data.Data.ImportFile.FileName;
-                data.Data.ImportFile.FilePath = ImportTrackingService.getDateFolder() + "\\"  + data.Data.ImportFile.FileName;
-              
+                data.Data.ImportFile.FilePath = ImportTrackingService.getDateFolder() + "\\" + data.Data.ImportFile.FileName;
+
                 var result = await _http.PostAsJsonAsync<QueryModel<ImportDataV2>>($"api/ImportTrackingDA/InsertImportHeader", data);
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<ImportDataV2>>>();
 
@@ -117,7 +117,7 @@ namespace SCBR.Controllers
                 data.Data.ImportSuggestFile.FileName = RdnName + "_" + data.Data.ImportSuggestFile.FileName;
                 data.Data.ImportSuggestFile.FilePath = ImportTrackingService.getDateFolder() + "\\" + data.Data.ImportSuggestFile.FileName;
 
-               
+
                 foreach (var tmpFile in data.Data.ImportAnalisaFile)
                 {
                     string RdnName2 = Path.GetRandomFileName();
@@ -997,7 +997,7 @@ namespace SCBR.Controllers
             try
             {
                 var result = await _http.PostAsJsonAsync<QueryModel<ImportPIRemarksV2>>($"api/ImportTrackingDA/GetImportPIRemarks", data);
-                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<ImportPIRemarksV2>> ();
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<ImportPIRemarksV2>>();
 
                 if (respBody.isSuccess)
                 {
@@ -1982,6 +1982,96 @@ namespace SCBR.Controllers
             {
                 var result = await _http.PostAsJsonAsync<QueryModel<ImportPOCost_2_V2>>($"api/ImportTrackingDA/GetImportPOCost", data);
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ImportPOCost_2_V2>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("GetImportProgress")]
+        public async Task<IActionResult> GetImportProgress(QueryModel<ImportPIDataV2> data)
+        {
+            ResultModel<List<ImportPIExportV2>> res = new ResultModel<List<ImportPIExportV2>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<ImportPIDataV2>>($"api/ImportTrackingDA/GetImportProgress", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ImportPIExportV2>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("GetImportProgressTotalRow")]
+        public async Task<IActionResult> GetImportProgressTotalRow(QueryModel<ImportPIDataV2> data)
+        {
+            ResultModel<int?> res = new ResultModel<int?>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<ImportPIDataV2>>($"api/ImportTrackingDA/GetImportProgressTotalRow", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<int?>>();
 
                 if (respBody.isSuccess)
                 {

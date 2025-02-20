@@ -307,6 +307,63 @@ namespace SupplyChainApplication.Server.Controllers
             return actionResult;
         }
 
+        [HttpPost("GetUserCategoryMD")]
+        public async Task<IActionResult> GetUserCategoryMD([FromHeader(Name = "Authorization")] string token)
+        {
+            ResultModel<CategoryResponse> res = new ResultModel<CategoryResponse>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+
+                var content = new StringContent(string.Empty, Encoding.UTF8, "application/json");
+                var result = await _http.PostAsync("api/Login/GetUserCategoryMD", content);
+
+                if (result.IsSuccessStatusCode)
+                {
+
+                    var respBody = await result.Content.ReadFromJsonAsync<ResultModel<CategoryResponse>>();
+
+                    if (respBody.isSuccess == true)
+                    {
+                        res.Data = respBody.Data;
+
+                        res.isSuccess = result.IsSuccessStatusCode;
+                        res.ErrorCode = "00";
+                        res.ErrorMessage = "Fetch Module Success";
+
+                        actionResult = Ok(res);
+                    }
+                    else
+                    {
+                        res.Data = respBody.Data;
+                        // res.Data.token = string.Empty;
+
+                        res.isSuccess = false;
+                        res.ErrorCode = "01";
+                        res.ErrorMessage = "Fetch Module Failed";
+
+                        actionResult = Ok(respBody);
+                    }
+
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+
         [HttpPost("InsImport")]
         public async Task<IActionResult> InsImport([FromHeader(Name = "Authorization")] string token, QueryModel<ImportData> File)
         {

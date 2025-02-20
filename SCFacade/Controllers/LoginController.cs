@@ -279,7 +279,58 @@ namespace SCFacade.Controllers
             return actionResult;
         }
 
+        [HttpPost("GetUserCategoryMD")]
+        public async Task<IActionResult> GetUserCategoryMD([FromHeader(Name = "Authorization")] string token)
+        {
+            ResultModel<CategoryResponse> res = new ResultModel<CategoryResponse>();
+            IActionResult actionResult = null;
 
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+
+                var content = new StringContent(string.Empty, Encoding.UTF8, "application/json");
+                var response = await _http.PostAsync(_frameworkApi + "api/User", content);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var respBody = await response.Content.ReadFromJsonAsync<CategoryResponse>();
+
+                    if (respBody != null)
+                    {
+                        res.Data = respBody;
+
+                        res.isSuccess = true;
+                        res.ErrorCode = "00";
+                        res.ErrorMessage = "Fetch User Category Success";
+
+                        actionResult = Ok(res);
+                    }
+                    else
+                    {
+                        res.Data = respBody;
+                        res.isSuccess = false;
+                        res.ErrorCode = "01";
+                        res.ErrorMessage = "Fetch User Category Failed";
+
+                        actionResult = Ok(respBody);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
 
 
     }
