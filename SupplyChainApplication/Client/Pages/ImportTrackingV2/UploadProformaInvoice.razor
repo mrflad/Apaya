@@ -124,32 +124,46 @@
                                 <tr>
                                     <td>@data.IdItem.ToString()</td>
                                     @{
-                                        string ItemNameVal = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == data.IdItem)?.itemName ?? string.Empty;
-
-                                        @if (ItemNameVal == string.Empty || ItemNameVal != data.ItemName)
+                                        if (data.IdItem == "SAMPLE")
                                         {
-                                            <td class="bg-danger text-white ">
-                                                <a @onclick="() => OnTopClickItem(ItemNameVal, data.IdItem)">@data.ItemName</a>
-                                            </td>
+                                            <td>@data.ItemName</td>
                                         }
                                         else
                                         {
-                                            <td>@data.ItemName</td>
+                                            string ItemNameVal = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == data.IdItem)?.itemName ?? string.Empty;
+
+                                            @if (ItemNameVal == string.Empty || ItemNameVal != data.ItemName)
+                                            {
+                                                <td class="bg-danger text-white ">
+                                                    <a @onclick="() => OnTopClickItem(ItemNameVal, data.IdItem)">@data.ItemName</a>
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <td>@data.ItemName</td>
+                                            }
                                         }
                                     }
                                     <td>@data.Size.ToString()</td>
                                     @{
-                                        decimal priceNav = ImportRequestPriceResult?.Data?.FirstOrDefault(x => x.ItemNo == data.IdItem)?.DirectUnitCost ?? 0;
-
-                                        @if (data.UnitPrice != priceNav || priceNav == 0)
+                                        if (data.IdItem == "SAMPLE")
                                         {
-                                            <td class="bg-danger text-white ">
-                                                <a @onclick="() => OnTopClickPrice(priceNav, data.IdItem)">@data.UnitPrice.ToString("#,##0.00")</a>
-                                            </td>
+                                            <td>@data.UnitPrice.ToString("#,##0.00")</td>
                                         }
                                         else
                                         {
-                                            <td>@data.UnitPrice.ToString("#,##0.00")</td>
+                                            decimal priceNav = ImportRequestPriceResult?.Data?.FirstOrDefault(x => x.ItemNo == data.IdItem)?.DirectUnitCost ?? 0;
+
+                                            @if (data.UnitPrice != priceNav || priceNav == 0)
+                                            {
+                                                <td class="bg-danger text-white ">
+                                                    <a @onclick="() => OnTopClickPrice(priceNav, data.IdItem)">@data.UnitPrice.ToString("#,##0.00")</a>
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <td>@data.UnitPrice.ToString("#,##0.00")</td>
+                                            }                                            
                                         }
                                     }
                                     <td>@data.PcsBox.ToString("#,##0.00")</td>
@@ -170,18 +184,27 @@
                                     <td>@data.TotalSqm.ToString("#,##0.00")</td>
                                     <td>@data.Amount.ToString("#,##0.00")</td>
                                     @{
-                                        string ItemHsCode = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == data.IdItem)?.hSCode ?? string.Empty;
-
-                                        @if (ItemHsCode == string.Empty || ItemHsCode != data.HSCode)
-                                        {
-                                            <td class="bg-danger text-white ">
-                                                <a @onclick="() => OnTopClickItem(ItemHsCode, data.IdItem)">@data.HSCode.ToString()</a>
-                                            </td>
-                                        }
-                                        else
+                                        if (data.IdItem == "SAMPLE")
                                         {
                                             <td>@data.HSCode.ToString()</td>
                                         }
+                                        else
+                                        {
+                                            string ItemHsCode = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == data.IdItem)?.hSCode ?? string.Empty;
+
+                                            @if (ItemHsCode == string.Empty || ItemHsCode != data.HSCode)
+                                            {
+                                                <td class="bg-danger text-white ">
+                                                    <a @onclick="() => OnTopClickItem(ItemHsCode, data.IdItem)">@data.HSCode.ToString()</a>
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <td>@data.HSCode.ToString()</td>
+                                            }
+                                            
+                                        }
+
                                     }
                                 </tr>
                             }                                
@@ -196,32 +219,46 @@
                                 <tr>
                                     <td>@data.IdItem.ToString()</td>
                                     @{
-                                        string ItemNameVal = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == data.IdItem)?.itemName ?? string.Empty;
-
-                                        @if (ItemNameVal == string.Empty || ItemNameVal != data.ItemName)
+                                        if (data.IdItem == "SAMPLE")
                                         {
-                                            <td class="bg-danger text-white ">
-                                                <a @onclick="() => OnTopClickItem(ItemNameVal, data.IdItem)">@data.ItemName</a>
-                                            </td>
+                                            <td>@data.ItemName</td>
                                         }
                                         else
                                         {
-                                            <td>@data.ItemName</td>
+                                            string ItemNameVal = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == data.IdItem)?.itemName ?? string.Empty;
+
+                                            @if (ItemNameVal == string.Empty || ItemNameVal != data.ItemName)
+                                            {
+                                                <td class="bg-danger text-white ">
+                                                    <a @onclick="() => OnTopClickItem(ItemNameVal, data.IdItem)">@data.ItemName</a>
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <td>@data.ItemName</td>
+                                            }
                                         }
                                     }
                                     <td>@data.Size.ToString()</td>
                                     @{
-                                        decimal priceNav = ImportRequestPriceResult?.Data?.FirstOrDefault(x => x.ItemNo == data.IdItem)?.DirectUnitCost ?? 0;
-
-                                        @if (data.UnitPrice != priceNav || priceNav == 0)
+                                        if (data.IdItem == "SAMPLE")
                                         {
-                                            <td class="bg-danger text-white ">
-                                                <a @onclick="() => OnTopClickPrice(priceNav, data.IdItem)">@data.UnitPrice.ToString("#,##0.00")</a>
-                                            </td>
+                                            <td>@data.UnitPrice.ToString("#,##0.00")</td>
                                         }
                                         else
                                         {
-                                            <td>@data.UnitPrice.ToString("#,##0.00")</td>
+                                            decimal priceNav = ImportRequestPriceResult?.Data?.FirstOrDefault(x => x.ItemNo == data.IdItem)?.DirectUnitCost ?? 0;
+
+                                            @if (data.UnitPrice != priceNav || priceNav == 0)
+                                            {
+                                                <td class="bg-danger text-white ">
+                                                    <a @onclick="() => OnTopClickPrice(priceNav, data.IdItem)">@data.UnitPrice.ToString("#,##0.00")</a>
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <td>@data.UnitPrice.ToString("#,##0.00")</td>
+                                            }                                        
                                         }
                                     }
                                     <td>@data.PcsBox.ToString("#,##0.00")</td>
@@ -242,24 +279,30 @@
                                     <td>@data.TotalSqm.ToString("#,##0.00")</td>
                                     <td>@data.Amount.ToString("#,##0.00")</td>
                                     @{
-                                        string ItemHsCode = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == data.IdItem)?.hSCode ?? string.Empty;
-
-                                        @if (ItemHsCode == string.Empty || ItemHsCode != data.HSCode)
+                                        if (data.IdItem == "SAMPLE")
                                         {
-                                            <td class="bg-danger text-white ">
-                                                <a @onclick="() => OnTopClickItem(ItemHsCode, data.IdItem)">@data.HSCode.ToString()</a>
-                                            </td>
+                                            <td>@data.HSCode.ToString()</td>
                                         }
                                         else
                                         {
-                                            <td>@data.HSCode.ToString()</td>
+                                            string ItemHsCode = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == data.IdItem)?.hSCode ?? string.Empty;
+
+                                            @if (ItemHsCode == string.Empty || ItemHsCode != data.HSCode)
+                                            {
+                                                <td class="bg-danger text-white ">
+                                                    <a @onclick="() => OnTopClickItem(ItemHsCode, data.IdItem)">@data.HSCode.ToString()</a>
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <td>@data.HSCode.ToString()</td>
+                                            }
                                         }
                                     }
                                 </tr>
                             }
                         }
                     }
-
                 </tbody>
                 <tbody>
                     <tr>
@@ -408,17 +451,24 @@
                                 <tr>
                                     <td>@data.IdItem.ToString()</td>
                                     @{
-                                        string ItemNameVal = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == data.IdItem)?.itemName ?? string.Empty;
-
-                                        @if (ItemNameVal == string.Empty || ItemNameVal != data.ItemName)
+                                        if (data.IdItem == "SAMPLE")
                                         {
-                                            <td class="bg-danger text-white ">
-                                                <a @onclick="() => OnTopClickItem(ItemNameVal, data.IdItem)">@data.ItemName</a>
-                                            </td>
+                                            <td>@data.ItemName</td>
                                         }
                                         else
                                         {
-                                            <td>@data.ItemName</td>
+                                            string ItemNameVal = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == data.IdItem)?.itemName ?? string.Empty;
+
+                                            @if (ItemNameVal == string.Empty || ItemNameVal != data.ItemName)
+                                            {
+                                                <td class="bg-danger text-white ">
+                                                    <a @onclick="() => OnTopClickItem(ItemNameVal, data.IdItem)">@data.ItemName</a>
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <td>@data.ItemName</td>
+                                            }                                          
                                         }
                                     }
                                     @if (Convert.ToInt32(boxes) != Convert.ToInt32(boxesSuggest))
@@ -432,31 +482,45 @@
                                         <td>@boxes.ToString("#,##0.00")</td>
                                     }
                                     @{
-                                        decimal priceNav = ImportRequestPriceResult?.Data?.FirstOrDefault(x => x.ItemNo == data.IdItem)?.DirectUnitCost ?? 0;
-
-                                        @if (data.UnitPrice != priceNav || priceNav == 0)
-                                        {
-                                            <td class="bg-danger text-white ">
-                                                <a @onclick="() => OnTopClickPrice(priceNav, data.IdItem)">@data.UnitPrice.ToString("#,##0.00")</a>
-                                            </td>
-                                        }
-                                        else
+                                        if (data.IdItem == "SAMPLE")
                                         {
                                             <td>@data.UnitPrice.ToString("#,##0.00")</td>
                                         }
+                                        else
+                                        {
+                                            decimal priceNav = ImportRequestPriceResult?.Data?.FirstOrDefault(x => x.ItemNo == data.IdItem)?.DirectUnitCost ?? 0;
+
+                                            @if (data.UnitPrice != priceNav || priceNav == 0)
+                                            {
+                                                <td class="bg-danger text-white ">
+                                                    <a @onclick="() => OnTopClickPrice(priceNav, data.IdItem)">@data.UnitPrice.ToString("#,##0.00")</a>
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <td>@data.UnitPrice.ToString("#,##0.00")</td>
+                                            }
+                                        }   
                                     }
                                     @{
-                                        string ItemUom = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == data.IdItem)?.purchaseUOM ?? string.Empty;
-
-                                        @if (ItemUom == string.Empty || ItemUom != data.UOM)
+                                        if (data.IdItem == "SAMPLE")
                                         {
-                                            <td class="bg-danger text-white ">
-                                                <a @onclick="() => OnTopClickItem(ItemUom, data.IdItem)">@data.UOM.ToString()</a>
-                                            </td>
+                                            <td>@data.UOM.ToString()</td>
                                         }
                                         else
                                         {
-                                            <td>@data.UOM.ToString()</td>
+                                            string ItemUom = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == data.IdItem)?.purchaseUOM ?? string.Empty;
+
+                                            @if (ItemUom == string.Empty || ItemUom != data.UOM)
+                                            {
+                                                <td class="bg-danger text-white ">
+                                                    <a @onclick="() => OnTopClickItem(ItemUom, data.IdItem)">@data.UOM.ToString()</a>
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <td>@data.UOM.ToString()</td>
+                                            }
                                         }
                                     }
                                     <td>@data.CartonBox.ToString("#,##0.00")</td>
@@ -466,17 +530,24 @@
                                     <td>@data.TotalGrossWeight.ToString("#,##0.00")</td>
                                     <td>@data.Amount.ToString("#,##0.00")</td>
                                     @{
-                                        string ItemHsCode = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == data.IdItem)?.hSCode ?? string.Empty;
-
-                                        @if (ItemHsCode == string.Empty || ItemHsCode != data.HSCode)
+                                        if (data.IdItem == "SAMPLE")
                                         {
-                                            <td class="bg-danger text-white ">
-                                                <a @onclick="() => OnTopClickItem(ItemHsCode, data.IdItem)">@data.HSCode.ToString()</a>
-                                            </td>
+                                            <td>@data.HSCode.ToString()</td>
                                         }
                                         else
                                         {
-                                            <td>@data.HSCode.ToString()</td>
+                                            string ItemHsCode = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == data.IdItem)?.hSCode ?? string.Empty;
+
+                                            @if (ItemHsCode == string.Empty || ItemHsCode != data.HSCode)
+                                            {
+                                                <td class="bg-danger text-white ">
+                                                    <a @onclick="() => OnTopClickItem(ItemHsCode, data.IdItem)">@data.HSCode.ToString()</a>
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <td>@data.HSCode.ToString()</td>
+                                            }
                                         }
                                     }
                                 </tr>
@@ -492,17 +563,24 @@
                                 <tr>
                                     <td>@data.IdItem.ToString()</td>
                                     @{
-                                        string ItemNameVal = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == data.IdItem)?.itemName ?? string.Empty;
-
-                                        @if (ItemNameVal == string.Empty || ItemNameVal != data.ItemName)
+                                        if(data.IdItem == "SAMPLE")
                                         {
-                                            <td class="bg-danger text-white ">
-                                                <a @onclick="() => OnTopClickItem(ItemNameVal, data.IdItem)">@data.ItemName</a>
-                                            </td>
+                                            <td>@data.ItemName</td>
                                         }
                                         else
                                         {
-                                            <td>@data.ItemName</td>
+                                            string ItemNameVal = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == data.IdItem)?.itemName ?? string.Empty;
+
+                                            @if (ItemNameVal == string.Empty || ItemNameVal != data.ItemName)
+                                            {
+                                                <td class="bg-danger text-white ">
+                                                    <a @onclick="() => OnTopClickItem(ItemNameVal, data.IdItem)">@data.ItemName</a>
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <td>@data.ItemName</td>
+                                            }
                                         }
                                     }
                                     @if (Convert.ToInt32(boxes) != Convert.ToInt32(boxesSuggest))
@@ -516,31 +594,46 @@
                                         <td>@boxes.ToString("#,##0.00")</td>
                                     }
                                     @{
-                                        decimal priceNav = ImportRequestPriceResult?.Data?.FirstOrDefault(x => x.ItemNo == data.IdItem)?.DirectUnitCost ?? 0;
-
-                                        @if (data.UnitPrice != priceNav || priceNav == 0)
-                                        {
-                                            <td class="bg-danger text-white ">
-                                                <a @onclick="() => OnTopClickPrice(priceNav, data.IdItem)">@data.UnitPrice.ToString("#,##0.00")</a>
-                                            </td>
-                                        }
-                                        else
+                                        if (data.IdItem == "SAMPLE")
                                         {
                                             <td>@data.UnitPrice.ToString("#,##0.00")</td>
                                         }
+                                        else
+                                        {
+                                            decimal priceNav = ImportRequestPriceResult?.Data?.FirstOrDefault(x => x.ItemNo == data.IdItem)?.DirectUnitCost ?? 0;
+
+                                            @if (data.UnitPrice != priceNav || priceNav == 0)
+                                            {
+                                                <td class="bg-danger text-white ">
+                                                    <a @onclick="() => OnTopClickPrice(priceNav, data.IdItem)">@data.UnitPrice.ToString("#,##0.00")</a>
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <td>@data.UnitPrice.ToString("#,##0.00")</td>
+                                            }
+                                            
+                                        }
                                     }
                                     @{
-                                        string ItemUom = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == data.IdItem)?.purchaseUOM ?? string.Empty;
-
-                                        @if (ItemUom == string.Empty || ItemUom != data.UOM)
+                                        if (data.IdItem == "SAMPLE")
                                         {
-                                            <td class="bg-danger text-white ">
-                                                <a @onclick="() => OnTopClickItem(ItemUom, data.IdItem)">@data.UOM.ToString()</a>
-                                            </td>
+                                            <td>@data.UOM.ToString()</td>
                                         }
                                         else
                                         {
-                                            <td>@data.UOM.ToString()</td>
+                                            string ItemUom = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == data.IdItem)?.purchaseUOM ?? string.Empty;
+
+                                            @if (ItemUom == string.Empty || ItemUom != data.UOM)
+                                            {
+                                                <td class="bg-danger text-white ">
+                                                    <a @onclick="() => OnTopClickItem(ItemUom, data.IdItem)">@data.UOM.ToString()</a>
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <td>@data.UOM.ToString()</td>
+                                            }
                                         }
                                     }
                                     <td>@data.CartonBox.ToString("#,##0.00")</td>
@@ -550,17 +643,24 @@
                                     <td>@data.TotalGrossWeight.ToString("#,##0.00")</td>
                                     <td>@data.Amount.ToString("#,##0.00")</td>
                                     @{
-                                        string ItemHsCode = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == data.IdItem)?.hSCode ?? string.Empty;
-
-                                        @if (ItemHsCode == string.Empty || ItemHsCode != data.HSCode)
+                                        if (data.IdItem == "SAMPLE")
                                         {
-                                            <td class="bg-danger text-white ">
-                                                <a @onclick="() => OnTopClickItem(ItemHsCode, data.IdItem)">@data.HSCode.ToString()</a>
-                                            </td>
+                                            <td>@data.HSCode.ToString()</td>
                                         }
                                         else
                                         {
-                                            <td>@data.HSCode.ToString()</td>
+                                            string ItemHsCode = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == data.IdItem)?.hSCode ?? string.Empty;
+
+                                            @if (ItemHsCode == string.Empty || ItemHsCode != data.HSCode)
+                                            {
+                                                <td class="bg-danger text-white ">
+                                                    <a @onclick="() => OnTopClickItem(ItemHsCode, data.IdItem)">@data.HSCode.ToString()</a>
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <td>@data.HSCode.ToString()</td>
+                                            }                                          
                                         }
                                     }
                                 </tr>
