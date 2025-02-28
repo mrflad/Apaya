@@ -1322,15 +1322,22 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
             {
                 foreach (var val in ResultDetail)
                 {
-                    var Qty = ImportData?.ImportDetail?.FirstOrDefault(x => x.IdItem == val.IdItem)?.Qty ?? 0;
-                    if (Qty != val.Qty)
+                    if (val.IdItem == "SAMPLE")
                     {
-                        result = false;
-                        break;
+                        result = true;
                     }
                     else
                     {
-                        result = true;
+                        var Qty = ImportData?.ImportDetail?.FirstOrDefault(x => x.IdItem == val.IdItem)?.Qty ?? 0;
+                        if (Qty != val.Qty)
+                        {
+                            result = false;
+                            break;
+                        }
+                        else
+                        {
+                            result = true;
+                        }
                     }
 
                 }
@@ -1349,15 +1356,22 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
             {
                 foreach (var val in ResultDetail)
                 {
-                    var Price = ImportRequestPriceResult?.Data?.FirstOrDefault(x => x.ItemNo == val.IdItem)?.DirectUnitCost ?? 0;
-                    if (Price != val.UnitPrice)
+                    if (val.IdItem == "SAMPLE")
                     {
-                        result = false;
-                        break;
+                        result = true;
                     }
                     else
                     {
-                        result = true;
+                        var Price = ImportRequestPriceResult?.Data?.FirstOrDefault(x => x.ItemNo == val.IdItem)?.DirectUnitCost ?? 0;
+                        if (Price != val.UnitPrice)
+                        {
+                            result = false;
+                            break;
+                        }
+                        else
+                        {
+                            result = true;
+                        }
                     }
 
                 }
@@ -1376,15 +1390,22 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
             {
                 foreach (var val in ResultDetail)
                 {
-                    var HsCode = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == val.IdItem)?.hSCode ?? string.Empty;
-                    if (val.HSCode == string.Empty || val.HSCode != HsCode)
+                    if (val.IdItem == "SAMPLE")
                     {
-                        result = false;
-                        break;
+                        result = true;
                     }
                     else
                     {
-                        result = true;
+                        var HsCode = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == val.IdItem)?.hSCode ?? string.Empty;
+                        if (val.HSCode == string.Empty || val.HSCode != HsCode)
+                        {
+                            result = false;
+                            break;
+                        }
+                        else
+                        {
+                            result = true;
+                        }
                     }
                 }
             }
@@ -1402,15 +1423,22 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
             {
                 foreach (var val in ResultDetail)
                 {
-                    var UOM = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == val.IdItem)?.purchaseUOM ?? string.Empty;
-                    if (val.UOM == string.Empty || val.UOM != UOM)
+                    if (val.IdItem == "SAMPLE")
                     {
-                        result = false;
-                        break;
+                        result = true;
                     }
                     else
                     {
-                        result = true;
+                        var UOM = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == val.IdItem)?.purchaseUOM ?? string.Empty;
+                        if (val.UOM == string.Empty || val.UOM != UOM)
+                        {
+                            result = false;
+                            break;
+                        }
+                        else
+                        {
+                            result = true;
+                        }
                     }
                 }
             }
@@ -1428,15 +1456,22 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
             {
                 foreach (var val in ResultDetail)
                 {
-                    var ItemName = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == val.IdItem)?.itemName ?? string.Empty;
-                    if (val.ItemName == string.Empty || val.ItemName != ItemName)
+                    if (val.IdItem == "SAMPLE")
                     {
-                        result = false;
-                        break;
+                        result = true;
                     }
                     else
                     {
-                        result = true;
+                        var ItemName = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == val.IdItem)?.itemName ?? string.Empty;
+                        if (val.ItemName == string.Empty || val.ItemName != ItemName)
+                        {
+                            result = false;
+                            break;
+                        }
+                        else
+                        {
+                            result = true;
+                        }
                     }
                 }
             }
