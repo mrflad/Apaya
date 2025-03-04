@@ -3,6 +3,7 @@ using System.Drawing.Imaging;
 using System.Drawing;
 using ClosedXML.Excel;
 using SCBR.Models.CrossDock;
+using DocumentFormat.OpenXml.Spreadsheet;
 
 namespace SCBR.Services
 {
@@ -143,5 +144,77 @@ namespace SCBR.Services
             return result;
         }
 
+        public byte[] DownloadYear(List<respCrossDockDownloadReportYear> data)
+        {
+            byte[]? result = null;
+            int row = 1;
+            try
+            {
+                using (XLWorkbook wb = new XLWorkbook())
+                {
+                    var worksheet = wb.Worksheets.Add("CrossDock Report Year");
+
+                    worksheet.Cell(row, 1).Value = "Id Code";
+                    worksheet.Cell(row, 2).Value = "VendorName";
+                    worksheet.Cell(row, 3).Value = "FromSiteName";
+                    worksheet.Cell(row, 4).Value = "ToSiteName";
+                    worksheet.Cell(row, 5).Value = "NoLMVendor";
+                    worksheet.Cell(row, 6).Value = "TotalKoli";
+                    worksheet.Cell(row, 7).Value = "TotalDocument";
+                    worksheet.Cell(row, 8).Value = "CreateDate";
+                    worksheet.Cell(row, 9).Value = "FromSiteNameTransit";
+                    worksheet.Cell(row, 10).Value = "ToSiteNameTransit";
+                    worksheet.Cell(row, 11).Value = "NoLM";
+                    worksheet.Cell(row, 12).Value = "Status";
+                    worksheet.Cell(row, 13).Value = "ProcessSent";
+                    worksheet.Cell(row, 14).Value = "EndStatus";
+                    worksheet.Cell(row, 15).Value = "NoTr";
+                    worksheet.Cell(row, 16).Value = "ItemNo";
+                    worksheet.Cell(row, 17).Value = "Description";
+                    worksheet.Cell(row, 18).Value = "Qty";
+                    worksheet.Cell(row, 19).Value = "CostAmount";
+                    worksheet.Cell(row, 20).Value = "EndStAmountSupplieratus";
+
+                    foreach (var item in data)
+                    {
+                        row++;
+                        worksheet.Cell(row, 1).Value = item.IdCode;
+                        worksheet.Cell(row, 2).Value = item.VendorName;
+                        worksheet.Cell(row, 3).Value = item.FromSiteName;
+                        worksheet.Cell(row, 4).Value = item.ToSiteName;
+                        worksheet.Cell(row, 5).Value = item.NoLmVendor;
+                        worksheet.Cell(row, 6).Value = item.TotalKoli;
+                        worksheet.Cell(row, 7).Value = item.TotalDocument;
+                        worksheet.Cell(row, 8).Value = item.CreateDate;
+                        worksheet.Cell(row, 9).Value = item.FromSiteNameTransit;
+                        worksheet.Cell(row, 10).Value = item.ToSiteNameTransit;
+                        worksheet.Cell(row, 11).Value = item.NoLm;
+                        worksheet.Cell(row, 12).Value = item.Status;
+                        worksheet.Cell(row, 13).Value = item.ProcessSent;
+                        worksheet.Cell(row, 14).Value = item.EndStatus;
+                        worksheet.Cell(row, 15).Value = item.NoTr;
+                        worksheet.Cell(row, 16).Value = item.ItemNo;
+                        worksheet.Cell(row, 17).Value = item.Description;
+                        worksheet.Cell(row, 18).Value = item.Qty;
+                        worksheet.Cell(row, 19).Value = item.CostAmount;
+                        worksheet.Cell(row, 20).Value = item.AmountSupplier;
+                    }
+
+                    worksheet.Columns().AdjustToContents();
+
+                    using (MemoryStream stream = new MemoryStream())
+                    {
+                        wb.SaveAs(stream);
+                        stream.Position = 0;
+                        result = stream.ToArray();
+                    }
+                }
+            }
+            catch(Exception ex)
+            {
+
+            }
+            return result;
+        }
     }
 }

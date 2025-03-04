@@ -24,15 +24,18 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
         public bool showModal = false;
 
         private List<int> selectedItems = new List<int>();
+        private List<string?> yearList = new List<string?>();  
         private bool isAdvancedFilterActive { get; set; } = false;
 
         private bool isConfirmButtonClicked = false;
         private bool isModalVisible = false;
         private bool userChoice;
         private bool isLoading = false;
+        private bool firstClick = false;
 
         private int fuelStockPageActive = 0;
         private int? fuelStockNumberofPages = 0;
+        
 
         private string advanceFilterOperandi = "AND";
         private int fundReturnPageActive = 0;
@@ -42,6 +45,7 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
         IJSObjectReference _jsModule;
 
         string Remark = string.Empty;
+        string yearChosed;
 
         private UserPrivileges privilegeDataParam = new();
         private List<string> userPriv = new();
@@ -88,7 +92,15 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
         private async Task LoadData(int PageNumber, string filter)
         {
             FileResult.Clear();
-
+            
+            int ayear = DateTime.Now.Year;
+            int startYear = 2024;
+            int Loopingan = ayear - startYear;
+            for (int i = 0; i<=Loopingan; i++)
+            {
+                yearList.Add((startYear + i).ToString());
+            }
+            yearList = yearList.OrderByDescending(y => y).ToList();
 
             QueryModel<CrossDockHeaderData> CrossDockHeaderData = new QueryModel<CrossDockHeaderData>();
             CrossDockHeaderData.Data = new CrossDockHeaderData();
@@ -96,6 +108,8 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
             CrossDockHeaderData.Data.CrossDockHeader.IdStatus = 0;
             CrossDockHeaderData.Data.PageNumber = PageNumber;
             CrossDockHeaderData.Data.Condition = filter;
+
+            
 
             var data = await CrossDockServices.GetCrossDockSummary(loginService.activeUser.token, CrossDockHeaderData);
             if (data.Data != null)
@@ -423,6 +437,13 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
             return true;
         }
 
+        private async Task klikDownload()
+        {
+            firstClick = !firstClick;
+            StateHasChanged() ;
+        }
+
+
         private async Task DownloadAsync()
         {
             isLoading = true;
@@ -453,6 +474,46 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
             }
             isLoading = false;
             StateHasChanged();
+        }
+
+        private async Task DownloadAsyncGW()
+        {
+            isLoading = true;
+            try
+            {
+                QueryModel<reqCrossDockDownloadReportYear> CrossDockHeaderData = new QueryModel<reqCrossDockDownloadReportYear>();
+                CrossDockHeaderData.Data = new reqCrossDockDownloadReportYear();
+                CrossDockHeaderData.Data.Year = yearChosed;
+                CrossDockHeaderData.Data.IdCode = loginService.activeUser.location.ToString();
+
+                var data = await CrossDockServices.CrossDockDownloadReportYear(loginService.activeUser.token, CrossDockHeaderData);
+                if (data.Data != null)
+                {
+                    var contentType = new MemoryStream(data.Data);
+                    using var streamRef = new DotNetStreamReference(stream: contentType);
+                    string filename = "CrossDockData" + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".xlsx";
+
+                    await _jsModule.InvokeVoidAsync("exportStream", filename, streamRef);
+                }
+                else
+                {
+                    alertMessage = data.ErrorMessage.ToString();
+
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.ToString();
+            }
+            isLoading = false;
+            StateHasChanged();
+        }
+
+        void OnYearChanged(ChangeEventArgs e)
+        {
+            var selectedItem = e.Value?.ToString()?.Trim();
+            yearChosed = e.Value.ToString();
+
         }
     }
 }

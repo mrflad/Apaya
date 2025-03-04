@@ -52,8 +52,11 @@
             <button class="btn btn-outline-primary fw-bold" type="button" @onclick="fundReturnAdvanceFilter"><i class="oi oi-magnifying-glass"></i> Filter</button>
             <button class="btn btn-outline-secondary fw-bold" type="button" @onclick="resetFundReturnFilter"><i class="oi oi-reload"></i> Reset</button>
         </div>
-        <div class="col-4 d-flex justify-content-end">
+        <div class="col-2 d-flex justify-content-end">
             <button class="btn btn-success" @onclick="@(() => DownloadAsync())">Download All</button>
+        </div>
+        <div class="col-2 d-flex justify-content-end">
+            <button class="btn btn-success" @onclick="@(() => klikDownload())">Download Detail</button>
         </div>
 </div>
 
@@ -241,6 +244,35 @@ else
     </div>
 }
 
+@if(firstClick)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog" role="document" style="max-width: 30%; width: auto;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <H5>Download Detail</H5>
+                    <button type="button" class="btn-close" @onclick="@(() => klikDownload())"></button>
+                </div>
+                <div class="modal-body">
+                    <label>Year</label>
+                    <input class="form-control" list="storecodelist" @onchange="@(e => OnYearChanged(e))" placeholder="" />
+                    <datalist id="storecodelist">
+                        <option disabled value="Select Year">Select Year</option>
+                        @foreach (var sds in yearList)
+                        {
+                            <option value="@sds">@sds</option>
+                        }
+                    </datalist>
+                </div>
+                <div class="modal-footer">
+                    <div class="col-6 d-flex justify-content-end">
+                        <button class="btn btn-success" @onclick="@(() => DownloadAsyncGW())">Download Detail</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
 
 @if (isLoading)
 {

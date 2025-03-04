@@ -1615,6 +1615,52 @@ namespace SCBR.Controllers
 
         #endregion
 
+        #region Download
+        [HttpPost("CrossDockDownloadReportYear")]
+        public async Task<IActionResult> CrossDockDownloadReportYear(QueryModel<reqCrossDockDownloadReportYear> data)
+        {
+            ResultModel<byte[]> res = new ResultModel<byte[]>();
+            byte[] bait = new byte[0];
+            IActionResult actionResult = null;
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<reqCrossDockDownloadReportYear>>($"api/CrossDockDA/CrossDockDownloadReportYear", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<respCrossDockDownloadReportYear>>>();
+                bait = CrossDockService.DownloadYear(respBody.Data) ;
 
+                if (respBody.isSuccess)
+                {
+                    res.Data = bait;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        #endregion
     }
 }
