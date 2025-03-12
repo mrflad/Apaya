@@ -1,0 +1,553 @@
+﻿@inject NavigationManager navigate
+@inject IFlowThruServices FlowThruServices
+@inject IImportTrackingServices ImportTrackingServices
+@inject ILoginServices loginService
+@inject IJSRuntime iJSRuntime;
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/DetailFlowThru/{Id}"
+
+
+<div class="row">
+    <div class="col-8">
+        <figure style="height: 40px;">
+            <blockquote class="blockquote">
+                <h3>Detail FlowThru <Icon Type="reload" Theme="outline" OnClick="OnInitializedAsync" /></h3>
+            </blockquote>
+            <figcaption class="blockquote-footer">
+                Supply Chain Application
+            </figcaption>
+        </figure>
+    </div>
+    <div class="col-4 d-flex justify-content-end">
+    </div>
+</div>
+
+
+<hr />
+<br />
+
+<div class="row">
+    <div class="col-md-12">
+        <table class="table">
+            <tbody>
+                <tr>
+                    <td><strong>Document No</strong></td>
+                    <td>:</td>
+                    <td>@FileResult.ModelFlowThruHeaderPO.DocumentNo</td>
+                </tr>
+                <tr>
+                    <td><strong>Repsys Date</strong></td>
+                    <td>:</td>
+                    <td>@FileResult.ModelFlowThruHeaderPO.RepsysDate?.ToString("dd-MM-yyyy")</td>
+                </tr>
+                <tr>
+                    <td><strong>Category</strong></td>
+                    <td>:</td>
+                    <td>@FileResult.ModelFlowThruHeaderPO.CategoryName</td>
+                </tr>
+                <tr>
+                    @{
+                        string SiteName = loginService.locationsList.Where(x => x.locationId == FileResult.ModelFlowThruHeaderPO.Store).FirstOrDefault()?.locationName ?? string.Empty ;
+                    }
+                    <td><strong>Site Name</strong></td>
+                    <td>:</td>
+                    <td>@SiteName</td>
+                </tr>
+                <tr>
+                    <td><strong>Vendor No</strong></td>
+                    <td>:</td>
+                    <td>@FileResult.ModelFlowThruHeaderPO.SourceofSupplied</td>
+                </tr>
+                <tr>
+                    <td><strong>Vendor Name</strong></td>
+                    <td>:</td>
+                    <td>@ImportRequestVendorResult?.Data?.FirstOrDefault()?.Name</td>
+                </tr>
+                <tr>
+                    <td><strong>Status</strong></td>
+                    <td>:</td>
+                    <td>
+                        @{
+                            if (FileResult.ModelFlowThruHeaderPO.IdStatus == 1)
+                            {
+                                <a style="color:magenta">New</a>
+                            }
+                            else if (FileResult.ModelFlowThruHeaderPO.IdStatus == 2)
+                            {
+                                <a style="color:blue">Released</a>
+                            }
+                            else if (FileResult.ModelFlowThruHeaderPO.IdStatus == 3)
+                            {
+                                <a style="color:green">Closed</a>
+                            }
+                        }
+                    </td>
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<br />
+
+<ul class="nav nav-tabs" id="myTab" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="home-tab" data-toggle="tab" data-target="#home" type="button" role="tab" aria-controls="home" aria-selected="true">Detail PO</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="profile-tab" data-toggle="tab" data-target="#profile" type="button" role="tab" aria-controls="profile" aria-selected="false" @onclick="() => GetStoreData()">Store</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="contact-tab" data-toggle="tab" data-target="#contact" type="button" role="tab" aria-controls="contact" aria-selected="false" @onclick="() => GetDCData()">Distribution Center</button>
+    </li>
+</ul>
+<div class="tab-content" id="myTabContent">
+    <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
+        <br />
+        <div class="table-responsive">
+            <Collapse DefaultActiveKey="@(new[]{"1"})">
+                <Panel Header="Detail Items" Key="1">
+                    <table class="table table-striped table-sm">
+                            <thead>
+                                <tr class="align-text-top">
+                                    <th>Item No</th>
+                                    <th>Item Name</th>
+                                    <th>UOM</th>
+                                    <th style="text-align:right">Multiple Qty</th>
+                                    <th style="text-align:right">Suggest Qty</th>
+                                    <th style="text-align:right">Quantity</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var data in FileResult.ModelFlowThruDetailPO.OrderBy(x => x.ItemNo))
+                                {
+                                    string ItemNameVal = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == data.ItemNo)?.itemName ?? string.Empty;
+                                    <tr>
+                                        <td>@data.ItemNo.ToString()</td>
+                                        <td>@ItemNameVal</td>
+                                        <td>@data.UnitofMeasureCode</td>
+                                        <td style="text-align:right">@data.MultiplePurchaseQty.ToString("#,##0.00")</td>
+                                        <td style="text-align:right">@data.SystemSuggestedQuantity.ToString("#,##0.00")</td>
+                                        <td style="text-align:right">@data.Quantity.ToString("#,##0.00")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>           
+                </Panel>
+                <Panel Header="Detail Items Receiving" Key="2">
+                    <table class="table table-striped table-sm">
+                        <thead>
+                            <tr class="align-text-top">
+                                <th>Receiving No</th>
+                                <th>Item No</th>
+                                <th>Item Name</th>
+                                <th>UOM</th>
+                                <th style="text-align:right">Quantity</th>
+                               
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var data in FileResult.ModelFlowThruDetailPOReceiving.OrderBy(x => x.ItemNo))
+                            {
+                                string ItemNameVal = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == data.ItemNo)?.itemName ?? string.Empty;
+                                <tr>
+                                    <td>@data.ReceivingNo.ToString()</td>
+                                    <td>@data.ItemNo.ToString()</td>
+                                    <td>@ItemNameVal</td>
+                                    <td>@data.UnitofMeasureCode</td>
+                                    <td style="text-align:right">@data.Quantity.ToString("#,##0.00")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </Panel>
+
+            </Collapse>
+        </div>
+    </div>
+    <div class="tab-pane fade" id="profile" role="tabpanel" aria-labelledby="profile-tab">
+        <br />
+        <div class="table-responsive">
+            <Collapse DefaultActiveKey="@(new[]{"1"})">
+                <Panel Header="Detail Store" Key="1">
+                    <table class="table table-striped table-sm">
+                        <thead>
+                            <tr class="align-text-top">
+                                <th></th>
+                                <th>From Site Name</th>
+                                <th>To Site Name</th>
+                                <th style="text-align:center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var data in FlowThruDataStore.OrderBy(x => x.ModelFlowThruStoreHeader.FromSiteId).ThenBy(x => x.ModelFlowThruStoreHeader.ToSiteId))
+                            {
+                                <tr>
+                                    <td>
+                                        <button class="btn btn-sm btn-primary" @onclick="() => ToggleRow(data)">+</button>
+                                    </td>
+                                    <td>@data.ModelFlowThruStoreHeader.FromSiteName.ToString()</td>
+                                    <td>@data.ModelFlowThruStoreHeader.ToSiteName.ToString()</td>
+                                    @{
+                                        if (data.ModelFlowThruStoreHeader.Status == 1)
+                                        {
+                                            <td style="color:blue; text-align:center">On Going Process</td>
+                                        }
+                                        else if (data.ModelFlowThruStoreHeader.Status == 2)
+                                        {
+                                            <td style="color:green; text-align:center">Closed</td>
+                                        }
+                                    }
+                                </tr>
+                                @if (expandedRows.Contains(data))
+                                {
+                                    <tr class="table-active">
+                                        <td></td>
+                                        <td colspan="3" style="padding-left: 5px;">
+                                            <Collapse>
+                                                <Panel Header="Detail Items" Key="1">
+                                                    <table class="table table-striped table-sm table-responsive">
+                                                        <thead>
+                                                            <tr class="align-text-top">
+                                                                <th>Item No</th>
+                                                                <th>Item Name</th>
+                                                                <th>UOM</th>
+                                                                <th style="text-align:right">Multiple Qty</th>
+                                                                <th style="text-align:right">Suggest Qty</th>
+                                                                <th style="text-align:right">OTS Qty</th>
+                                                                <th style="text-align:right">Total Qty</th>
+                                                                <th style="text-align:right">Quantity</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @foreach (var Valdata in data.ModelFlowThruStoreDetail.OrderBy(x => x.ItemNo))
+                                                            {
+                                                                string ItemNameVal = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == Valdata.ItemNo)?.itemName ?? string.Empty;
+                                                                <tr>
+                                                                    <td>@Valdata.ItemNo.ToString()</td>
+                                                                    <td>@ItemNameVal.ToString()</td>
+                                                                    <td>@Valdata.UnitofMeasureCode.ToString()</td>
+                                                                    <td style="text-align:right">@Valdata.MultipleTransferQty.ToString("#,##0.00")</td>
+                                                                    <td style="text-align:right">@Valdata.SystemSuggestedQuantity.ToString("#,##0.00")</td>
+                                                                    <td style="text-align:right">@Valdata.OutstandingQty.ToString("#,##0.00")</td>
+                                                                    <td style="text-align:right">@Valdata.TotalQty.ToString("#,##0.00")</td>
+                                                                    <td style="text-align:right">@Valdata.Quantity.ToString("#,##0.00")</td>
+                                                                </tr>
+                                                            }
+
+                                                        </tbody>
+                                                    </table>
+                                                </Panel>
+                                                <Panel Header="Transfer Request" Key="2">
+                                                    <table class="table table-striped table-sm table-responsive">
+                                                        <thead>
+                                                            <tr class="align-text-top">
+                                                                <th></th>
+                                                                <th>DocumentNo</th>
+                                                                <th>No. TR</th>
+                                                                <th>From Site Name</th>
+                                                                <th>To Site Name</th>
+                                                                <th>Transaction No</th>
+                                                                <th style="text-align:center">Status</th>
+            
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @foreach (var ValTR in data.ModelFlowThruStoreHeaderTR.OrderBy(x => x.Store))
+                                                            {
+                                                                <tr>
+                                                                    <td>
+                                                                        <button class="btn btn-sm btn-primary" @onclick="() => ToggleRowTR(ValTR)">+</button>
+                                                                    </td>
+                                                                    <td>@ValTR.DocumentNo.ToString()</td>
+                                                                    <td>@ValTR.TRNoNav.ToString()</td>
+                                                                    <td>@loginService.locationsList.Where(x => x.locationId == ValTR.Store).FirstOrDefault()?.locationName</td>
+                                                                    <td>@loginService.locationsList.Where(x => x.locationId == ValTR.SourceofSupplied).FirstOrDefault()?.locationName</td>
+                                                                    <td>@ValTR.TransactionNo</td>
+                                                                    @{
+                                                                        if (ValTR.IdStatus == 1)
+                                                                        {
+                                                                            <td style="color:blue; text-align:center">New</td>
+                                                                        }
+                                                                        else if (ValTR.IdStatus == 2)
+                                                                        {
+                                                                            <td style="color:blue; text-align:center">Released</td>
+                                                                        }
+                                                                        else if (ValTR.IdStatus == 3)
+                                                                        {
+                                                                            <td style="color:green; text-align:center">Closed</td>
+                                                                        }
+                                                                    }
+                                                                </tr>
+                                                                @if (expandedRowsTR.Contains(ValTR))
+                                                                {
+                                                                    <tr class="table-active">
+                                                                        <td></td>
+                                                                        <td colspan="6">
+                                                                              <Collapse >
+                                                                                <Panel Header="Detail Transfer Request" Key="1">
+                                                                                     <table class="table table-striped table-sm table-responsive">
+                                                                                        <thead>
+                                                                                            <tr class="align-text-top">
+                                                                                                <th>Item No</th>
+                                                                                                <th>Item Name</th>
+                                                                                                <th>UOM</th>
+                                                                                                <th style="text-align:right">Quantity</th>
+                                                                                            </tr>
+                                                                                        </thead>
+                                                                                        <tbody>
+                                                                                            @foreach (var ValTRDetail in ValTR.ModelFlowThruStoreDetailTR.OrderBy(x => x.ItemNo))
+                                                                                            {
+                                                                                                string ItemNameValDetail = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == ValTRDetail.ItemNo)?.itemName ?? string.Empty;
+                                                                                                <tr>
+                                                                                                    <td>@ValTRDetail.ItemNo.ToString()</td>
+                                                                                                    <td>@ItemNameValDetail.ToString()</td>
+                                                                                                    <td>@ValTRDetail.UnitofMeasureCode.ToString()</td>
+                                                                                                    <td style="text-align:right">@ValTRDetail.Quantity.ToString("#,##0.00")</td>
+                                                                                                </tr>
+                                                                                            }
+                                                                                        </tbody>
+                                                                                    </table>
+                                                                                </Panel>
+                                                                                <Panel Header="Detail Transfer Request Receiving" Key="2">
+                                                                                    <table class="table table-striped table-sm table-responsive">
+                                                                                        <thead>
+                                                                                            <tr class="align-text-top">
+                                                                                                <th>TI No</th>
+                                                                                                <th>Item No</th>
+                                                                                                <th>Item Name</th>
+                                                                                                <th>UOM</th>
+                                                                                                <th style="text-align:right">Quantity</th>
+                                                                                            </tr>
+                                                                                        </thead>
+                                                                                        <tbody>
+                                                                                            @foreach (var ValTRDetailRec in ValTR.ModelFlowThruStoreDetailTRReceiving.OrderBy(x => x.ItemNo))
+                                                                                            {
+                                                                                                string ItemNameValDetailRec = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == ValTRDetailRec.ItemNo)?.itemName ?? string.Empty;
+                                                                                                <tr>
+                                                                                                    <td>@ValTRDetailRec.ReceivingNo.ToString()</td>
+                                                                                                    <td>@ValTRDetailRec.ItemNo.ToString()</td>
+                                                                                                    <td>@ItemNameValDetailRec.ToString()</td>
+                                                                                                    <td>@ValTRDetailRec.UnitofMeasureCode.ToString()</td>
+                                                                                                    <td style="text-align:right">@ValTRDetailRec.Quantity.ToString("#,##0.00")</td>
+                                                                                                </tr>
+                                                                                            }
+                                                                                        </tbody>
+                                                                                    </table>
+                                                                                </Panel>
+                                                                            </Collapse>
+                                                                        </td>
+                                                                    </tr>
+                                                                }
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                </Panel>
+                                             </Collapse>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </Panel>
+            </Collapse>
+        </div>
+    </div>
+    <div class="tab-pane fade" id="contact" role="tabpanel" aria-labelledby="contact-tab">
+        <br />
+        <div class="table-responsive">
+            <Collapse DefaultActiveKey="@(new[]{"1"})">
+                <Panel Header="Detail Distribution Center" Key="1">
+                    <table class="table table-striped table-sm">
+                        <thead>
+                            <tr class="align-text-top">
+                                <th></th>
+                                <th>From Site Name</th>
+                                <th>To Site Name</th>
+                                <th style="text-align:center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var data in FlowThruDataDC.OrderBy(x => x.ModelFlowThruDCHeader.ToSiteId))
+                            {
+                                <tr>
+                                    <td>
+                                        <button class="btn btn-sm btn-primary" @onclick="() => ToggleRowDC(data)">+</button>
+                                    </td>
+                                    <td>@data.ModelFlowThruDCHeader.FromSiteName.ToString()</td>
+                                    <td>@data.ModelFlowThruDCHeader.ToSiteName.ToString()</td>
+                                    @{
+                                        if (data.ModelFlowThruDCHeader.Status == 1)
+                                        {
+                                            <td style="color:blue; text-align:center">On Going Process</td>
+                                        }
+                                        else if (data.ModelFlowThruDCHeader.Status == 2)
+                                        {
+                                            <td style="color:green; text-align:center">Closed</td>
+                                        }
+                                    }
+                                </tr>
+                                @if (expandedRowsDC.Contains(data))
+                                {
+                                    <tr class="table-active">
+                                        <td></td>
+                                        <td colspan="3" style="padding-left: 5px;">
+                                            <Collapse>
+                                                <Panel Header="Detail Items" Key="1">
+                                                    <table class="table table-striped table-sm table-responsive">
+                                                        <thead>
+                                                            <tr class="align-text-top">
+                                                                <th>Item No</th>
+                                                                <th>Item Name</th>
+                                                                <th>UOM</th>
+                                                                <th style="text-align:right">Quantity</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @foreach (var Valdata in data.ModelFlowThruDCDetail.OrderBy(x => x.ItemNo))
+                                                            {
+                                                                string ItemNameVal = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == Valdata.ItemNo)?.itemName ?? string.Empty;
+                                                                <tr>
+                                                                    <td>@Valdata.ItemNo.ToString()</td>
+                                                                    <td>@ItemNameVal.ToString()</td>
+                                                                    <td>@Valdata.UnitofMeasureCode.ToString()</td>      
+                                                                    <td style="text-align:right">@Valdata.Quantity.ToString("#,##0.00")</td>
+                                                                </tr>
+                                                            }
+
+                                                        </tbody>
+                                                    </table>
+                                                </Panel>
+                                                <Panel Header="Transfer Request" Key="2">
+                                                    <table class="table table-striped table-sm table-responsive">
+                                                        <thead>
+                                                            <tr class="align-text-top">
+                                                                <th></th>
+                                                                <th>DocumentNo</th>
+                                                                <th>No. TR</th>
+                                                                <th>From Site Name</th>
+                                                                <th>To Site Name</th>
+                                                                <th>Transaction No</th>
+                                                                <th style="text-align:center">Status</th>
+
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @foreach (var ValTR in data.ModelFlowThruDCHeaderTR.OrderBy(x => x.Store))
+                                                            {
+                                                                <tr>
+                                                                    <td>
+                                                                        <button class="btn btn-sm btn-primary" @onclick="() => ToggleRowTRDC(ValTR)">+</button>
+                                                                    </td>
+                                                                    <td>@ValTR.DocumentNo.ToString()</td>
+                                                                    <td>@ValTR.TRNoNav.ToString()</td>
+                                                                    <td>@loginService.locationsList.Where(x => x.locationId == ValTR.Store).FirstOrDefault()?.locationName</td>
+                                                                    <td>@loginService.locationsList.Where(x => x.locationId == ValTR.SourceofSupplied).FirstOrDefault()?.locationName</td>
+                                                                    <td>@ValTR.TransactionNo</td>
+                                                                    @{
+                                                                        if (ValTR.IdStatus == 1)
+                                                                        {
+                                                                            <td style="color:magenta; text-align:center">New</td>
+                                                                        }
+                                                                        else if (ValTR.IdStatus == 2)
+                                                                        {
+                                                                            <td style="color:blue; text-align:center">Released</td>
+                                                                        }
+                                                                        else if (ValTR.IdStatus == 3)
+                                                                        {
+                                                                            <td style="color:green; text-align:center">Closed</td>
+                                                                        }
+                                                                    }
+
+                                                                </tr>
+                                                                @if (expandedRowsTRDC.Contains(ValTR))
+                                                                {
+                                                                    <tr class="table-active">
+                                                                        <td></td>
+                                                                        <td colspan="6">
+                                                                            <Collapse>
+                                                                                <Panel Header="Detail Transfer Request" Key="1">
+                                                                                    <table class="table table-striped table-sm table-responsive">
+                                                                                        <thead>
+                                                                                            <tr class="align-text-top">
+                                                                                                <th>Item No</th>
+                                                                                                <th>Item Name</th>
+                                                                                                <th>UOM</th>
+                                                                                                <th style="text-align:right">Quantity</th>
+                                                                                            </tr>
+                                                                                        </thead>
+                                                                                        <tbody>
+                                                                                            @foreach (var ValTRDetail in ValTR.ModelFlowThruDCDetailTR.OrderBy(x => x.ItemNo))
+                                                                                            {
+                                                                                                string ItemNameValDetail = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == ValTRDetail.ItemNo)?.itemName ?? string.Empty;
+                                                                                                <tr>
+                                                                                                    <td>@ValTRDetail.ItemNo.ToString()</td>
+                                                                                                    <td>@ItemNameValDetail.ToString()</td>
+                                                                                                    <td>@ValTRDetail.UnitofMeasureCode.ToString()</td>
+                                                                                                    <td style="text-align:right">@ValTRDetail.Quantity.ToString("#,##0.00")</td>
+                                                                                                </tr>
+                                                                                            }
+                                                                                        </tbody>
+                                                                                    </table>
+                                                                                </Panel>
+                                                                                <Panel Header="Detail Transfer Request Receiving" Key="2">
+                                                                                    <table class="table table-striped table-sm table-responsive">
+                                                                                        <thead>
+                                                                                            <tr class="align-text-top">
+                                                                                                <th>TI No</th>
+                                                                                                <th>Item No</th>
+                                                                                                <th>Item Name</th>
+                                                                                                <th>UOM</th>
+                                                                                                <th style="text-align:right">Quantity</th>
+                                                                                            </tr>
+                                                                                        </thead>
+                                                                                        <tbody>
+                                                                                            @foreach (var ValTRDetailRec in ValTR.ModelFlowThruDCDetailTRReceiving.OrderBy(x => x.ItemNo))
+                                                                                            {
+                                                                                                string ItemNameValDetailRec = ImportRequestItemResult?.Data?.FirstOrDefault(x => x.no == ValTRDetailRec.ItemNo)?.itemName ?? string.Empty;
+                                                                                                <tr>
+                                                                                                    <td>@ValTRDetailRec.ReceivingNo.ToString()</td>
+                                                                                                    <td>@ValTRDetailRec.ItemNo.ToString()</td>
+                                                                                                    <td>@ItemNameValDetailRec.ToString()</td>
+                                                                                                    <td>@ValTRDetailRec.UnitofMeasureCode.ToString()</td>
+                                                                                                    <td style="text-align:right">@ValTRDetailRec.Quantity.ToString("#,##0.00")</td>
+                                                                                                </tr>
+                                                                                            }
+                                                                                        </tbody>
+                                                                                    </table>
+                                                                                </Panel>
+                                                                            </Collapse>
+                                                                        </td>
+                                                                    </tr>
+                                                                }
+
+                                                            }
+
+                                                        </tbody>
+                                                    </table>
+                                                </Panel>
+                                            </Collapse>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </Panel>
+            </Collapse>
+        </div>
+
+
+    </div>
+</div>
+
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}
