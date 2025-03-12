@@ -1486,7 +1486,42 @@ namespace SCDA.Services
 
         #endregion
 
+        #region Download
+        internal DataTable CrossDockDownloadReportYear(string _conString, reqCrossDockDownloadReportYear data)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
 
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[CrossDock].[CrossDockDownloadReportYear]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@IdCode", data.IdCode);
+                    command.Parameters.AddWithValue("@year", data.Year);
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+        #endregion
 
     }
 
