@@ -30,6 +30,7 @@ namespace SCFacade.Controllers
         string IssuerSigningKey;
         string UserReport;
         string PassReport;
+        string Days;
         private string ReportServiceDOWithValue = string.Empty;
 
         public CrossDockController(HttpClient http, IConfiguration config)
@@ -47,6 +48,7 @@ namespace SCFacade.Controllers
             ReportServiceDOWithValue = config.GetValue<string>("BaseUri:ReportServiceDOWithValue");
             UserReport = config.GetValue<string>("Auth:UserReportService");
             PassReport = config.GetValue<string>("Auth:PassReportService");
+            Days = config.GetValue<string>("InvoiceDO:days");
         }
 
         #region Utility
@@ -334,9 +336,9 @@ namespace SCFacade.Controllers
 
             try
             {
-                
+                int b = Convert.ToInt32(Days) * -1;
                 string endDate = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7)).ToString("yyyy-MM-dd");
-                string startDate = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7).AddDays(-3)).ToString("yyyy-MM-dd");
+                string startDate = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7).AddDays(b)).ToString("yyyy-MM-dd");
                 string Url = ReportServiceDOWithValue + data.Data.FromSiteId + "&SiteIdTo=" + data.Data.ToTransitId + "&StartDate=" + startDate + "&EndDate=" + endDate + "&LoadManifestNo=" + data.Data.NoLM + "&rs:Format=Pipe";
 
 
@@ -415,8 +417,9 @@ namespace SCFacade.Controllers
 
             try
             {
+                int b = Convert.ToInt32(Days) * -1;
                 string endDate = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7)).ToString("yyyy-MM-dd");
-                string startDate = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7).AddDays(-3)).ToString("yyyy-MM-dd");
+                string startDate = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7).AddDays(b)).ToString("yyyy-MM-dd");
                 string Url = ReportServiceDOWithValue + data.Data.FromSiteId + "&SiteIdTo=" + data.Data.ToTransitId + "&StartDate=" + startDate + "&EndDate=" + endDate + "&LoadManifestNo=" + data.Data.NoLM + "&rs:Format=Pipe";
 
                 bool SleepingWithSirens = await _CDservices.CheckLM(data.Data.NoLM, Url, UserReport, PassReport);
