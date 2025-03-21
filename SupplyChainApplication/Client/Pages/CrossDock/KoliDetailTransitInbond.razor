@@ -19,7 +19,8 @@
         </figure>
     </div>
     <div class="col-4 d-flex justify-content-end">
-        <button class="btn btn-danger m-1" @onclick="@(() => CancelAsync())">Cancel</button>
+        <button class="btn btn-danger m-1" @onclick="@(() => CancelBackAsync())">Cancel</button>
+        @* <button class="btn btn-danger m-1" @onclick="@(() => CancelAsync())">Cancel</button> *@
         @if (CrossDockHeader.ToSiteId == loginService.activeUser.location)
         {
             <button class="btn btn-warning m-1" @onclick="@(() => ConfirmAsync())">Finish</button>

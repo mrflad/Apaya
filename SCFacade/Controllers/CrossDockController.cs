@@ -13,6 +13,7 @@ using System;
 using ClosedXML.Excel;
 using ClosedXML.Graphics;
 using ClosedXML.Excel.Drawings;
+using DocumentFormat.OpenXml.Wordprocessing;
 
 namespace SCFacade.Controllers
 {
@@ -23,9 +24,12 @@ namespace SCFacade.Controllers
     {
         private readonly HttpClient _http;
         //FacadeService facadeService = new FacadeService();
+        CrossDockServices _CDservices = new CrossDockServices();
         string Audience;
         string Issuer;
         string IssuerSigningKey;
+        string UserReport;
+        string PassReport;
         private string ReportServiceDOWithValue = string.Empty;
 
         public CrossDockController(HttpClient http, IConfiguration config)
@@ -41,6 +45,8 @@ namespace SCFacade.Controllers
             Issuer = config.GetValue<string>("Auth:Issuer");
             IssuerSigningKey = config.GetValue<string>("Auth:IssuerSigningKey");
             ReportServiceDOWithValue = config.GetValue<string>("BaseUri:ReportServiceDOWithValue");
+            UserReport = config.GetValue<string>("Auth:UserReportService");
+            PassReport = config.GetValue<string>("Auth:PassReportService");
         }
 
         #region Utility
@@ -328,15 +334,34 @@ namespace SCFacade.Controllers
 
             try
             {
-                var result = await _http.PostAsJsonAsync<QueryModel<CrossDockHeaderDelivery>>($"api/CrossDockBR/UpdateCrossDockHeaderDelivery", data);
-                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<CrossDockHeaderDelivery>>>();
+                
+                string endDate = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7)).ToString("yyyy-MM-dd");
+                string startDate = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7).AddDays(-3)).ToString("yyyy-MM-dd");
+                string Url = ReportServiceDOWithValue + data.Data.FromSiteId + "&SiteIdTo=" + data.Data.ToTransitId + "&StartDate=" + startDate + "&EndDate=" + endDate + "&LoadManifestNo=" + data.Data.NoLM + "&rs:Format=Pipe";
 
-                res.Data = respBody.Data;
-                res.isSuccess = respBody.isSuccess;
-                res.ErrorCode = respBody.ErrorCode;
-                res.ErrorMessage = respBody.ErrorMessage;
 
-                actionResult = Ok(res);
+                bool SleepingWithSirens = await _CDservices.CheckLM(data.Data.NoLM, Url, UserReport, PassReport);
+                if (SleepingWithSirens)
+                {
+                    var result = await _http.PostAsJsonAsync<QueryModel<CrossDockHeaderDelivery>>($"api/CrossDockBR/UpdateCrossDockHeaderDelivery", data);
+                    var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<CrossDockHeaderDelivery>>>();
+
+                    res.Data = respBody.Data;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = false;
+                    res.ErrorCode = "99";
+                    res.ErrorMessage = "Please check LM number";
+
+                    actionResult = BadRequest(res);
+                }
             }
             catch (Exception ex)
             {
@@ -390,15 +415,32 @@ namespace SCFacade.Controllers
 
             try
             {
-                var result = await _http.PostAsJsonAsync<QueryModel<CrossDockHeaderDeliveryTransit>>($"api/CrossDockBR/UpdateCrossDockHeaderDeliveryTransit", data);
-                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<CrossDockHeaderDeliveryTransit>>>();
+                string endDate = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7)).ToString("yyyy-MM-dd");
+                string startDate = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7).AddDays(-3)).ToString("yyyy-MM-dd");
+                string Url = ReportServiceDOWithValue + data.Data.FromSiteId + "&SiteIdTo=" + data.Data.ToTransitId + "&StartDate=" + startDate + "&EndDate=" + endDate + "&LoadManifestNo=" + data.Data.NoLM + "&rs:Format=Pipe";
 
-                res.Data = respBody.Data;
-                res.isSuccess = respBody.isSuccess;
-                res.ErrorCode = respBody.ErrorCode;
-                res.ErrorMessage = respBody.ErrorMessage;
+                bool SleepingWithSirens = await _CDservices.CheckLM(data.Data.NoLM, Url, UserReport, PassReport);
+                if (SleepingWithSirens)
+                {
+                    var result = await _http.PostAsJsonAsync<QueryModel<CrossDockHeaderDeliveryTransit>>($"api/CrossDockBR/UpdateCrossDockHeaderDeliveryTransit", data);
+                    var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<CrossDockHeaderDeliveryTransit>>>();
 
-                actionResult = Ok(res);
+                    res.Data = respBody.Data;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = false;
+                    res.ErrorCode = "99";
+                    res.ErrorMessage = "Please check LM number";
+
+                    actionResult = BadRequest(res);
+                }
             }
             catch (Exception ex)
             {

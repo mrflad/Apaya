@@ -45,6 +45,7 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
         private string alertMessage;
         private bool userChoice;
         private bool isConfirmButtonClicked = false;
+        private bool isCancelBackButtonClicked = false;
         private bool isModalVisible = false;
         private bool isLoading = false;
 
@@ -359,12 +360,22 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
             StateHasChanged();
         }
 
+        private void CancelBackAsync()
+        {
+            isConfirmButtonClicked = false;
+            isModalVisible = true;
+            isCancelBackButtonClicked = true;
+
+            StateHasChanged();
+        }
+
         private async Task HandleUserChoiceAsync(bool choice)
         {
             remarkLD = false;
             userChoice = choice;
+            
 
-            if (choice == true && isConfirmButtonClicked == true)
+            if (choice == true && isConfirmButtonClicked == true && isCancelBackButtonClicked == false)
             {
                 var Transit = CrossDockVendor.Where(x => x.VendorName == TransitToTmp).FirstOrDefault();
 
@@ -381,15 +392,22 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
 
             }
 
-            if (choice == true && isConfirmButtonClicked == false)
+            if (choice == true && isConfirmButtonClicked == false && isCancelBackButtonClicked == false)
             {
                 await Cancel(); //Cancel
+                isModalVisible = false;
+            }
+
+            if (choice == true && isConfirmButtonClicked == false && isCancelBackButtonClicked == true)
+            {
+                await CancelBack(); //Cancel
                 isModalVisible = false;
             }
 
             if (choice == false)
             {
                 isModalVisible = false;
+                isCancelBackButtonClicked = false;
             }
 
             StateHasChanged();
@@ -444,6 +462,39 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
                 dataDetail.Data.CrossDockHeader.FromSiteName = loginService.locationName;
                 dataDetail.Data.CrossDockHeader.Id = CrossDockHeader.Id;
                 dataDetail.Data.CrossDockHeader.IdStatus = 10;
+
+                dataDetail.userEmail = loginService.activeUser.userName;
+
+                var result = await CrossDockServices.UpdateCrossDockHeader(loginService.activeUser.token, dataDetail);
+                if (result.isSuccess == true)
+                {
+                    navigate.NavigateTo($"/OutStandingCrossDockInbond");
+                }
+                else
+                {
+                    alertMessage = result.ErrorMessage;
+                }
+            }
+            catch (Exception ex)
+            {
+                alertMessage = ex.Message;
+            }
+            isLoading = false;
+            StateHasChanged();
+        }
+
+        private async Task CancelBack()
+        {
+            isLoading = true;
+            try
+            {
+                QueryModel<CrossDockHeaderData> dataDetail = new QueryModel<CrossDockHeaderData>();
+                dataDetail.Data = new CrossDockHeaderData();
+
+                dataDetail.Data.CrossDockHeader.FromSiteId = loginService.activeUser.location;
+                dataDetail.Data.CrossDockHeader.FromSiteName = loginService.locationName;
+                dataDetail.Data.CrossDockHeader.Id = CrossDockHeader.Id;
+                dataDetail.Data.CrossDockHeader.IdStatus = 2;
 
                 dataDetail.userEmail = loginService.activeUser.userName;
 
