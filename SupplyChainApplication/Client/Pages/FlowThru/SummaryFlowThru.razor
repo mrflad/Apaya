@@ -1,0 +1,215 @@
+﻿@using Microsoft.AspNetCore.Components.Web
+@inject IFlowThruServices FlowThruServices
+@inject IImportTrackingServices ImportTrackingServices
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/SummaryFlowThru"
+
+
+@if (userPriv.Contains("VW"))
+{
+    <figure>
+        <blockquote class="blockquote">
+            <h3>FlowThru Summary <Icon Type="reload" Theme="outline" OnClick="OnInitializedAsync" /></h3>
+        </blockquote>
+        <figcaption class="blockquote-footer">
+            Supply Chain Application
+        </figcaption>
+    </figure>
+    <hr />
+    <br />
+
+    <form class="mt-2">
+        @foreach (var advFilter in advanceFilter)
+        {
+            <div class="input-group my-1">
+                <div class="input-group-prepend">
+                    <select class="form-select" @bind="advFilter.type">
+                        <option hidden disabled value="">Filter By</option>
+                        <option value="DocumentNo">DocumentNo</option>
+                        <option value="Category Name">Category Name</option>
+                        <option value="RepsysDate">RepsysDate</option>
+                    </select>
+                </div>
+                <input type="text" class="form-control" aria-label="Text input with dropdown button" @bind-value="advFilter.value">
+                <div class="input-group-append">
+                    <button class="btn btn-outline-danger fw-bold" type="button" @onclick="@(() => advanceFilter.Remove(advFilter))"><i class="oi oi-x"></i></button>
+                </div>
+            </div>
+        }
+    </form>
+    <div class="row mt-1 mb-3">
+        <div class="col-8">
+            <button class="btn btn-outline-info fw-bold" type="button" @onclick="@(() => { if (advanceFilter.Count() < 3) {advanceFilter.Add(new());}})"><i class="oi oi-plus"></i> Add Filter</button>
+            <button class="btn btn-outline-primary fw-bold" type="button" @onclick="fundReturnAdvanceFilter"><i class="oi oi-magnifying-glass"></i> Filter</button>
+            <button class="btn btn-outline-secondary fw-bold" type="button" @onclick="resetFundReturnFilter"><i class="oi oi-reload"></i> Reset</button>
+        </div>
+        <div class="col-4 d-flex justify-content-end">
+            <button class="btn btn-success" data-toggle="modal" data-target="#incidentAccidentPreviewModalDownload">Download</button>
+        </div>
+    </div>
+
+    <hr />
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr class="align-text-top">
+                    <th>Action</th>
+                    <th>DocumentNo</th>
+                    <th>Category Name</th>
+                    <th>Site Name</th>
+                    <th>Vendor Name</th>
+                    <th>Repsys Date</th>
+                    <th style="text-align:center">Status PO</th>
+                    <th style="text-align:center">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var data in FileResult)
+                {
+                    <tr>
+
+                        <td>
+                        <button class="btn btn-warning" @onclick="@(() => GetDetail(data.DocumentNo.ToString()))">Detail</button>
+                        </td>
+                        <td>@data.DocumentNo.ToString()</td>
+                        <td>@data.CategoryName.ToString()</td>
+                        <td>@loginService.locationsList.Where(x => x.locationId == data.Store).FirstOrDefault()?.locationName</td>
+                        <td>
+                            @{
+                                var vendor = ImportRequestVendorResult
+                                .FirstOrDefault(x => x.Data.Any(y => y.No_ == data.SourceofSupplied));
+
+                                var name = vendor?.Data.FirstOrDefault(y => y.No_ == data.SourceofSupplied)?.Name;
+                            }
+                            @name
+                        </td>
+                        <td>@data.RepsysDate?.ToString("dd-MM-yyyy")</td>
+                        @{
+                            if (data.IdStatus == 1)
+                            {
+                                <td style="text-align:center; color:magenta">New</td>
+                            }
+                            else if (data.IdStatus == 2)
+                            {
+                                <td style="text-align:center; color:blue">Released</td>
+                            }
+                            else if (data.IdStatus == 3)
+                            {
+                                <td style="text-align:center; color:green">Closed</td>
+                            }
+                        }
+                        @{
+                            bool valStatus = StatusGeneral.Where(x => x.Key == data.DocumentNo).FirstOrDefault().Value;
+
+                            if (valStatus == true)
+                            {
+                                <td style="text-align:center; color:green">Finish</td>
+                            }
+                            else
+                            {
+                                <td style="text-align:center; color:red ">On Process</td>
+                            }
+                        }
+
+                    </tr>
+                }
+
+            </tbody>
+        </table>
+
+    </div>
+
+    <nav aria-label="Fuel Stock Pagination">
+        <ul class="pagination pagination-sm justify-content-center my-2">
+            @if ((fuelStockPageActive - 2) > 0)
+            {
+                <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 2)))"><span class="page-link">@(fuelStockPageActive - 2)</span></li>
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+            }
+            else if ((fuelStockPageActive - 1) > 0)
+            {
+                <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+            }
+            else
+            {
+                <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Previous</span></li>
+                <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+            }
+
+            <li class="page-item active dis-paging-style"><span class="page-link">@fuelStockPageActive</span></li>
+
+            @if ((fuelStockPageActive + 1) < fuelStockNumberofPages)
+            {
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 2)))"><span class="page-link">@(fuelStockPageActive + 2)</span></li>
+                <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+            }
+            else if (fuelStockPageActive < fuelStockNumberofPages)
+            {
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+            }
+            else
+            {
+                <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+                <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Next</span></li>
+            }
+        </ul>
+    </nav>
+
+    <div id="incidentAccidentPreviewModalDownload" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Download FlowThru</h5>
+                    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="container">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label for="fromDate">From Date</label>
+                                <input type="date" id="fromDate" class="form-control" @bind="FromDate" />
+                            </div>
+                            <div class="col-md-4">
+                                <label for="endDate">End Date</label>
+                                <input type="date" id="endDate" class="form-control" @bind="EndDate" />
+                            </div>
+                            <div class="col-md-4 d-flex align-items-end">
+                                <button class="btn btn-primary" @onclick="@(() => DownloadAsync())" disabled="@IsDownloadDisabled">Download</button>
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrEmpty(ErrorMessage))
+                        {
+                            <div class="alert alert-danger mt-3">@ErrorMessage</div>
+                        }
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <h3>User Verification Process...</h3>
+        </div>
+    </div>
+}
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}

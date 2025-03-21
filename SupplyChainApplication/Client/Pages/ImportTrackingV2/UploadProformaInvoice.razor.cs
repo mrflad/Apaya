@@ -597,7 +597,7 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
 
                                     Header.Id = CheckVal.Data.ImportHeader.Id;
                                     Header.InvoiceNumber = worksheet.Cell("N7").Value.ToString();
-                                    Header.InvoiceDate = worksheet.Cell("N8").Value.ToString();
+                                    Header.InvoiceDate = IsDate(worksheet.Cell("N8").Value.ToString());
                                     Header.SellerTelp = worksheet.Cell("N9").Value.ToString();
                                     Header.SellerSalesPerson = worksheet.Cell("N10").Value.ToString();
                                     Header.Type = 1;
@@ -959,7 +959,7 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
 
                                     Header.Id = CheckVal.Data.ImportHeader.Id;
                                     Header.InvoiceNumber = worksheet.Cell("M7").Value.ToString();
-                                    Header.InvoiceDate = worksheet.Cell("M8").Value.ToString();
+                                    Header.InvoiceDate = IsDate(worksheet.Cell("M8").Value.ToString());
                                     Header.SellerTelp = worksheet.Cell("M9").Value.ToString();
                                     Header.SellerSalesPerson = worksheet.Cell("M10").Value.ToString();
                                     Header.Type = 2;
@@ -1195,6 +1195,23 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
             }
             return Result;
 
+        }
+
+        private string IsDate(string val)
+        {
+            string Result = string.Empty;
+            DateTime dateValue;
+
+            if (DateTime.TryParse(val, out dateValue))
+            {
+                Result = dateValue.ToString("dd/MM/yyyy");
+            }
+            else
+            {
+                Result = val;
+            }
+
+            return Result;
         }
 
 
