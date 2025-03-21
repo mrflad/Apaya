@@ -1976,19 +1976,8 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                     await NoticeWithIcon(NotificationType.Error, "Maximum File Size 5Mb !");
                 }
                 else
-                {
-                    Regex regex = new Regex(".+\\.xlsx", RegexOptions.Compiled);
-                    if (!regex.IsMatch(e.File.Name))
-                    {
-                        isLoading = false;
-                        inputFileId = Guid.NewGuid();
-                        StateHasChanged();
-                        await NoticeWithIcon(NotificationType.Error, "Only Excel File !");
-                    }
-                    else
-                    {
-                        FileImportAnalisa = e.File;
-                    }
+                {                
+                    FileImportAnalisa = e.File;
                 }
             }
             catch (Exception ex)
