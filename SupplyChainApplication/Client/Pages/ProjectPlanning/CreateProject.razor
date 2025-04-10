@@ -30,7 +30,7 @@
 
     <div class="form-container mb-3">
         <label for="MasterProject" class="form-label">Master Project</label>
-        <select class="form-select" aria-label="Default select example" @bind="@idProject">
+        <select class="form-select" @onchange="OnProjectChanged">
             @foreach (var proc in MasterProject)
             {
                 <option value="@proc.IdProject">@proc.ProjectName</option>
@@ -70,14 +70,14 @@
     </div>
     <div class="form-container mb-3">
         <label for="procedureNoInput" class="form-label">Add Task</label>
-       @* <div class="form-group">
-            <select class="form-select" id="exampleFormControlSelect1" @bind="@selectedId">
-                @foreach (var proc in MasterTask)
-                {
-                    <option value="@proc.IdTask">@proc.TaskName</option>
-                }
-            </select>
-        </div>*@
+        @* <div class="form-group">
+    <select class="form-select" id="exampleFormControlSelect1" @bind="@selectedId">
+    @foreach (var proc in MasterTask)
+    {
+    <option value="@proc.IdTask">@proc.TaskName</option>
+    }
+    </select>
+    </div>*@
         <input class="form-control" @bind-value="selectedName" list="UserTask" placeholder="Type to search...">
         <datalist id="UserTask">
             @foreach (var proc in MasterTask)
@@ -118,7 +118,7 @@
             </div>
             <div class="form-container mb-3">
                 <label for="exampleDataList" class="form-label">Assign User</label>
-                <input class="form-control" @bind-value="line.TaskAssignUser" list="UserList"  placeholder="Type to search...">
+                <input class="form-control" @bind-value="line.TaskAssignUser" list="UserList" placeholder="Type to search...">
                 <datalist id="UserList">
                     @foreach (var proc in MasterUser)
                     {

@@ -132,6 +132,43 @@ namespace SupplyChainApplication.Client.Services.ProjectPlanningServices
             return res;
         }
 
+        public async Task<ResultModel<List<MasterTask>>> GetMasterTaskByProject(string ProjectId)
+        {
+            ResultModel<List<MasterTask>> res = new ResultModel<List<MasterTask>>();
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<MasterTask>>>($"api/ProjectPlanning/GetMasterTaskByProject/{ProjectId}");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+            }
+            return res;
+        }
+
         public async Task<ResultModel<List<MasterSite>>> GetMasterSite()
         {
             ResultModel<List<MasterSite>> res = new ResultModel<List<MasterSite>>();
@@ -249,6 +286,80 @@ namespace SupplyChainApplication.Client.Services.ProjectPlanningServices
             try
             {
                 var result = await _http.PostAsJsonAsync<QueryModel<ProjectPagingFilter>>($"api/ProjectPlanning/GetProjectHeader2TotalRow", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<int?>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+            return res;
+        }
+
+        public async Task<ResultModel<List<ProjectHeader>>> GetProjectHeader3(QueryModel<ProjectPagingFilter> data)
+        {
+            ResultModel<List<ProjectHeader>> res = new ResultModel<List<ProjectHeader>>();
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<ProjectPagingFilter>>($"api/ProjectPlanning/GetProjectHeader3", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ProjectHeader>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+            return res;
+        }
+
+        public async Task<ResultModel<int?>> GetProjectHeader3TotalRow(QueryModel<ProjectPagingFilter> data)
+        {
+            ResultModel<int?> res = new ResultModel<int?>();
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<ProjectPagingFilter>>($"api/ProjectPlanning/GetProjectHeader3TotalRow", data);
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<int?>>();
 
                 if (respBody.isSuccess)

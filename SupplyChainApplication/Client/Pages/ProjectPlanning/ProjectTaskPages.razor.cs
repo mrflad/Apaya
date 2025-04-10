@@ -132,7 +132,7 @@ namespace SupplyChainApplication.Client.Pages.ProjectPlanning
             string taskendData = string.Empty;
             string MaxDateUploadData = string.Empty;
             int EndWeekTaskData = 0;
-            int StartWeekTaskData= 0;
+            int StartWeekTaskData = 0;
             int ActualStartWeekData = 0;
             int ActualEndWeekWeekData = 0;
             int statusdata = 0;
@@ -413,8 +413,8 @@ namespace SupplyChainApplication.Client.Pages.ProjectPlanning
                 await caclData();
             }
             catch (Exception ex)
-            { 
-                alertMessage = ex.Message; 
+            {
+                alertMessage = ex.Message;
             }
             isLoading = false;
             StateHasChanged();
@@ -448,11 +448,17 @@ namespace SupplyChainApplication.Client.Pages.ProjectPlanning
             StateHasChanged();
         }
 
-        private void RejectDetailAsync(int id)
+        private async Task RejectDetailAsync(int id)
         {
-            isConfirmButtonClicked = true;
-            isModalVisible = true;
+            isLoading = true;
+            //isConfirmButtonClicked = true;
+            //isModalVisible = true;
             IdReject = id;
+
+            await RejectDataDetail(IdReject);
+            await GetDataDetail(IdHeader, IdTask);
+            await LoadData();
+            isLoading = false;
             StateHasChanged();
         }
 
@@ -480,7 +486,7 @@ namespace SupplyChainApplication.Client.Pages.ProjectPlanning
 
             }
             catch (Exception ex)
-            { 
+            {
                 alertMessageRemark = ex.Message;
             }
             isLoading = false;
@@ -598,7 +604,7 @@ namespace SupplyChainApplication.Client.Pages.ProjectPlanning
                 var result = await ProjectPlanningServices.InsertProjectDetail(dataDetail);
                 if (result.isSuccess == true)
                 {
-                    await _jsModule.InvokeVoidAsync("closePreviewModal");
+                    //await _jsModule.InvokeVoidAsync("closePreviewModal");
                     await LoadData();
                 }
                 else
@@ -692,10 +698,14 @@ namespace SupplyChainApplication.Client.Pages.ProjectPlanning
 
         }
 
-        private void UploadDataAsync()
+        private async Task UploadDataAsync()
         {
-            isConfirmButtonClicked3 = true;
-            isModalVisible3 = true;
+            isLoading = true;
+            await UploadDataDetail(IdDetailFlag);
+            //isConfirmButtonClicked3 = true;
+            //isModalVisible3 = true;
+            await Clear();
+            isLoading = false;
             StateHasChanged();
         }
 
@@ -732,7 +742,7 @@ namespace SupplyChainApplication.Client.Pages.ProjectPlanning
                     }
                 }
             }
-            catch(Exception ex) 
+            catch (Exception ex)
             {
                 ex.ToString();
             }
@@ -742,7 +752,7 @@ namespace SupplyChainApplication.Client.Pages.ProjectPlanning
 
         private static int GetIso8601WeeksInMonth(DateTime datedata)
         {
-       
+
             int daysInMonth = DateTime.DaysInMonth(datedata.Year, datedata.Month);
             int daysOffset = (int)CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek - (int)datedata.DayOfWeek;
             int totalDays = daysInMonth + (daysOffset < 0 ? daysOffset : 0);
