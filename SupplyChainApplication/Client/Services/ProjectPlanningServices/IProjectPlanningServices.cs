@@ -12,6 +12,7 @@ namespace SupplyChainApplication.Client.Services.ProjectPlanningServices
         Task<ResultModel<List<MasterUser>>> GetMasterUser();
 
         Task<ResultModel<List<MasterTask>>> GetMasterTask();
+        Task<ResultModel<List<MasterTask>>> GetMasterTaskByProject(string ProjectId);
 
         Task<ResultModel<List<MasterSite>>> GetMasterSite();
 
@@ -20,6 +21,10 @@ namespace SupplyChainApplication.Client.Services.ProjectPlanningServices
         Task<ResultModel<List<ProjectHeader>>> GetProjectHeader2(QueryModel<ProjectPagingFilter> data);
 
         Task<ResultModel<int?>> GetProjectHeader2TotalRow(QueryModel<ProjectPagingFilter> data);
+
+        Task<ResultModel<List<ProjectHeader>>> GetProjectHeader3(QueryModel<ProjectPagingFilter> data);
+
+        Task<ResultModel<int?>> GetProjectHeader3TotalRow(QueryModel<ProjectPagingFilter> data);
 
         Task<ResultModel<ProjectData>> GetProjectTask(string IdProjectHeader);
 

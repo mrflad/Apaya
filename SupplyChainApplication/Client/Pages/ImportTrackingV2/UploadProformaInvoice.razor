@@ -118,8 +118,19 @@
                         {
                             foreach (var data in dataDiff)
                             {
-                                var boxesSuggest = ImportData?.ImportDetail?.FirstOrDefault(x => x.IdItem == data.IdItem)?.Qty ?? 0;
-                                var boxes = data.Qty;
+                                decimal boxesSuggest = 0;
+                                decimal boxes = 0;
+
+                                if (data.IdItem == "SAMPLE")
+                                {
+                                    boxesSuggest = ImportData?.ImportDetail?.FirstOrDefault(x => x.ItemName == data.ItemName)?.Qty ?? 0;
+                                    boxes = data.Qty;
+                                }
+                                else
+                                {
+                                    boxesSuggest = ImportData?.ImportDetail?.FirstOrDefault(x => x.IdItem == data.IdItem)?.Qty ?? 0;
+                                    boxes = data.Qty;
+                                }
 
                                 <tr>
                                     <td>@data.IdItem.ToString()</td>
@@ -213,8 +224,19 @@
                         {
                             foreach (var data in ResultDetail)
                             {
-                                var boxesSuggest = ImportData?.ImportDetail?.FirstOrDefault(x => x.IdItem == data.IdItem)?.Qty ?? 0;
-                                var boxes = data.Qty;
+                                decimal boxesSuggest = 0;
+                                decimal boxes = 0;
+
+                                if (data.IdItem == "SAMPLE")
+                                {
+                                    boxesSuggest = ImportData?.ImportDetail?.FirstOrDefault(x => x.ItemName == data.ItemName)?.Qty ?? 0;
+                                    boxes = data.Qty;
+                                }
+                                else
+                                {
+                                    boxesSuggest = ImportData?.ImportDetail?.FirstOrDefault(x => x.IdItem == data.IdItem)?.Qty ?? 0;
+                                    boxes = data.Qty;
+                                }
 
                                 <tr>
                                     <td>@data.IdItem.ToString()</td>
@@ -445,8 +467,19 @@
                         {
                             foreach (var data in dataDiff)
                             {
-                                var boxesSuggest = ImportData?.ImportDetail?.FirstOrDefault(x => x.IdItem == data.IdItem)?.Qty ?? 0;
-                                var boxes = data.Qty;
+                                decimal boxesSuggest = 0;
+                                decimal boxes = 0;
+
+                                if (data.IdItem == "SAMPLE")
+                                {
+                                    boxesSuggest = ImportData?.ImportDetail?.FirstOrDefault(x => x.ItemName == data.ItemName)?.Qty ?? 0;
+                                    boxes = data.Qty;
+                                }
+                                else
+                                {
+                                    boxesSuggest = ImportData?.ImportDetail?.FirstOrDefault(x => x.IdItem == data.IdItem)?.Qty ?? 0;
+                                    boxes = data.Qty;
+                                }
 
                                 <tr>
                                     <td>@data.IdItem.ToString()</td>
@@ -557,8 +590,19 @@
                         {
                             @foreach (var data in ResultDetail)
                             {
-                                var boxesSuggest = ImportData?.ImportDetail?.FirstOrDefault(x => x.IdItem == data.IdItem)?.Qty ?? 0;
-                                var boxes = data.Qty;
+                                decimal boxesSuggest = 0;
+                                decimal boxes = 0;
+
+                                if (data.IdItem == "SAMPLE")
+                                {
+                                    boxesSuggest = ImportData?.ImportDetail?.FirstOrDefault(x => x.ItemName == data.ItemName)?.Qty ?? 0;
+                                    boxes = data.Qty;
+                                }
+                                else
+                                {
+                                    boxesSuggest = ImportData?.ImportDetail?.FirstOrDefault(x => x.IdItem == data.IdItem)?.Qty ?? 0;
+                                    boxes = data.Qty;
+                                }
 
                                 <tr>
                                     <td>@data.IdItem.ToString()</td>

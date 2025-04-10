@@ -1475,6 +1475,17 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                 {
                     if (val.IdItem == "SAMPLE")
                     {
+                        var ItemName = ImportData?.ImportDetail?.FirstOrDefault(x => x.ItemName == val.ItemName)?.ItemName ?? string.Empty;
+                        if (val.ItemName == string.Empty || val.ItemName != ItemName)
+                        {
+                            result = false;
+                            break;
+                        }
+                        else
+                        {
+                            result = true;
+                        }
+
                         result = true;
                     }
                     else

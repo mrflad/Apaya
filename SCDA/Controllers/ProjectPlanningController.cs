@@ -36,7 +36,7 @@ namespace SCDA.Controllers
             List<MasterProject> Data = new List<MasterProject>();
 
             try
-            {                
+            {
                 HeaderData = ProjectPlanningService.GetMasterProject(_conString);
                 if (HeaderData.Rows.Count > 0)
                 {
@@ -139,6 +139,57 @@ namespace SCDA.Controllers
             try
             {
                 HeaderData = ProjectPlanningService.GetMasterTask(_conString);
+                if (HeaderData.Rows.Count > 0)
+                {
+                    foreach (DataRow dt in HeaderData.Rows)
+                    {
+                        MasterTask tmp = new MasterTask();
+                        tmp.IdTask = Convert.ToInt32(dt["IdTask"]);
+                        tmp.TaskName = dt["TaskName"].ToString();
+                        tmp.IdMasterProject = Convert.ToInt32(dt["IdMasterProject"]);
+                        Data.Add(tmp);
+                    }
+
+                    res.Data = Data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = true;
+                    res.ErrorCode = "01";
+                    res.ErrorMessage = "Fetch Empty";
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpGet("GetMasterTaskByProject/{ProjectId}")]
+        public async Task<IActionResult> GetMasterTaskByProject(string ProjectId)
+        {
+            ResultModel<List<MasterTask>> res = new ResultModel<List<MasterTask>>();
+            DataTable HeaderData = new DataTable();
+            IActionResult actionResult = null;
+            List<MasterTask> Data = new List<MasterTask>();
+
+            try
+            {
+                HeaderData = ProjectPlanningService.GetMasterTaskByProject(_conString, ProjectId);
                 if (HeaderData.Rows.Count > 0)
                 {
                     foreach (DataRow dt in HeaderData.Rows)
@@ -400,6 +451,115 @@ namespace SCDA.Controllers
             return actionResult;
         }
 
+        [HttpPost("GetProjectHeader3")]
+        public async Task<IActionResult> GetProjectHeader3(QueryModel<ProjectPagingFilter> data)
+        {
+            ResultModel<List<ProjectHeader>> res = new ResultModel<List<ProjectHeader>>();
+            DataTable HeaderData = new DataTable();
+            IActionResult actionResult = null;
+            List<ProjectHeader> Data = new List<ProjectHeader>();
+
+            try
+            {
+                HeaderData = ProjectPlanningService.GetProjectHeader3(_conString, data.Data.Username, data.Data.PageNumber, _RowsOfPageProjectPlanning, data.Data.Filter);
+                if (HeaderData.Rows.Count > 0)
+                {
+                    foreach (DataRow dt in HeaderData.Rows)
+                    {
+                        ProjectHeader tmp = new ProjectHeader();
+                        tmp.Id = Convert.ToInt32(dt["Id"]);
+                        tmp.ProjectName = dt["ProjectName"].ToString();
+                        tmp.IdCode = dt["IdCode"].ToString();
+                        tmp.IdSite = Convert.ToInt32(dt["IdSite"]);
+                        tmp.SiteName = dt["SiteName"].ToString();
+                        tmp.City = dt["City"].ToString();
+                        tmp.IdStatus = Convert.ToInt32(dt["IdStatus"]);
+                        tmp.StatusName = dt["StatusName"].ToString();
+                        tmp.ProjectStart = Convert.ToDateTime(dt["ProjectStart"]);
+                        tmp.ProjectEnd = Convert.ToDateTime(dt["ProjectEnd"]);
+                        tmp.Percentage = Convert.ToInt32(dt["Percentage"]);
+                        tmp.Description = dt["Description"].ToString();
+                        tmp.RejectNote = dt["RejectNote"].ToString();
+                        tmp.CreatedBy = dt["CreatedBy"].ToString();
+                        Data.Add(tmp);
+                    }
+
+                    res.Data = Data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = true;
+                    res.ErrorCode = "01";
+                    res.ErrorMessage = "Fetch Empty";
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("GetProjectHeader3TotalRow")]
+        public async Task<IActionResult> GetProjectHeader3TotalRow(QueryModel<ProjectPagingFilter> data)
+        {
+            ResultModel<int?> res = new ResultModel<int?>();
+            int ListData = 0;
+            DataTable HeaderData = new DataTable();
+            IActionResult actionResult = null;
+
+            try
+            {
+                HeaderData = ProjectPlanningService.GetProjectHeader3TotalRow(_conString, data.Data.Username, _RowsOfPageProjectPlanning, data.Data.Filter);
+                if (HeaderData.Rows.Count > 0)
+                {
+                    foreach (DataRow dt in HeaderData.Rows)
+                    {
+                        ListData = Convert.ToInt32(dt["NumberRows"]);
+                    }
+
+                    res.Data = ListData;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = true;
+                    res.ErrorCode = "01";
+                    res.ErrorMessage = "Fetch Empty";
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
         [HttpGet("GetProjectTask/{IdProjectHeader}")]
         public async Task<IActionResult> GetProjectTask(string IdProjectHeader)
         {
@@ -526,7 +686,7 @@ namespace SCDA.Controllers
                             GetDataId.DetailFiles.Add(tmpFile);
 
                         }
-                                                 
+
                     }
 
                     res.Data = Data;
@@ -847,7 +1007,7 @@ namespace SCDA.Controllers
             List<int> listInt = new List<int>();
             DataTable IdHeader = new DataTable("Id");
             IActionResult actionResult = null;
-            List<ProjectDetailFile> NewData = new List<ProjectDetailFile>();  
+            List<ProjectDetailFile> NewData = new List<ProjectDetailFile>();
 
             try
             {
@@ -893,7 +1053,7 @@ namespace SCDA.Controllers
             try
             {
                 DataTable GetData = ProjectPlanningService.ListToDataTable<ProjectTask>(data.Data.ProjectTask, data.userEmail, data.userAction, data.userActionDate, "");
-                bool val = ProjectPlanningService.InsertProject(data, GetData,_conString);
+                bool val = ProjectPlanningService.InsertProject(data, GetData, _conString);
                 if (val == true)
                 {
                     res.Data = data;

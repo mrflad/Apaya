@@ -175,9 +175,10 @@ namespace SupplyChainApplication.Client.Pages.ProjectPlanning
             data.Data = new ProjectPagingFilter();
             data.Data.PageNumber = fuelStockPageActive;
             data.Data.Filter = FilterData;
+            data.Data.Username = "1";
 
 
-            var resultdata = await ProjectPlanningServices.GetProjectHeader2(data);
+            var resultdata = await ProjectPlanningServices.GetProjectHeader3(data);
             if (resultdata.Data != null)
             {
                 FileResult = resultdata.Data;
@@ -469,8 +470,9 @@ namespace SupplyChainApplication.Client.Pages.ProjectPlanning
                 QueryModel<ProjectPagingFilter> data = new QueryModel<ProjectPagingFilter>();
                 data.Data = new ProjectPagingFilter();
                 data.Data.Filter = FilterData;
+                data.Data.Username = "1";
 
-                var restRow = await ProjectPlanningServices.GetProjectHeader2TotalRow(data);
+                var restRow = await ProjectPlanningServices.GetProjectHeader3TotalRow(data);
                 if (restRow.isSuccess)
                 {
                     val = restRow.Data;
@@ -597,7 +599,7 @@ namespace SupplyChainApplication.Client.Pages.ProjectPlanning
                     fuelStockNumberofPages = await GetfuelStockNumberofPages(compileCond);
 
                     SavePaginationState();
-                     isLoading = false;
+                    isLoading = false;
                     StateHasChanged();
                 }
                 else
@@ -638,7 +640,7 @@ namespace SupplyChainApplication.Client.Pages.ProjectPlanning
                 StateHasChanged();
                 await _jsModule.InvokeVoidAsync("showAlert", $"Error : {ex.Message} from {ex.Source} {ex.InnerException} !");
             }
-        
+
         }
 
         private bool validateInputFilter(string paramValue)
@@ -661,7 +663,7 @@ namespace SupplyChainApplication.Client.Pages.ProjectPlanning
                 List<fundReturnFilterValue> advanceFilter = new();
                 advanceFilterOperandi = "AND";
                 fundReturnPageActive = 1;
-                isAdvancedFilterActive  = false;
+                isAdvancedFilterActive = false;
                 sessionStorage.RemoveItem("paginationState");
             }
             catch (Exception ex)

@@ -14,7 +14,7 @@ namespace SCBR.Controllers
     [ApiController]
     public class ProjectPlanningController : Controller
     {
-        private readonly HttpClient _http;      
+        private readonly HttpClient _http;
         private string PathFolder;
         private string SupplierSignature;
         private string UserSignature;
@@ -126,6 +126,51 @@ namespace SCBR.Controllers
             try
             {
                 var result = await _http.GetFromJsonAsync<ResultModel<List<MasterTask>>>($"api/ProjectPlanningDA/GetMasterTask");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+
+        [HttpGet("GetMasterTaskByProject/{ProjectId}")]
+        public async Task<IActionResult> GetMasterTaskByProject(string ProjectId)
+        {
+            ResultModel<List<MasterTask>> res = new ResultModel<List<MasterTask>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<MasterTask>>>($"api/ProjectPlanningDA/GetMasterTaskByProject/{ProjectId}");
 
                 if (result.isSuccess)
                 {
@@ -338,6 +383,97 @@ namespace SCBR.Controllers
             }
             return actionResult;
         }
+
+        [HttpPost("GetProjectHeader3")]
+        public async Task<IActionResult> GetProjectHeader3(QueryModel<ProjectPagingFilter> data)
+        {
+            ResultModel<List<ProjectHeader>> res = new ResultModel<List<ProjectHeader>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<ProjectPagingFilter>>($"api/ProjectPlanningDA/GetProjectHeader3", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ProjectHeader>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("GetProjectHeader3TotalRow")]
+        public async Task<IActionResult> GetProjectHeader3TotalRow(QueryModel<ProjectPagingFilter> data)
+        {
+            ResultModel<int?> res = new ResultModel<int?>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<ProjectPagingFilter>>($"api/ProjectPlanningDA/GetProjectHeader3TotalRow", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<int>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
 
         [HttpGet("GetProjectTask/{IdProjectHeader}")]
         public async Task<IActionResult> GetProjectTask(string IdProjectHeader)

@@ -7,10 +7,11 @@ using SupplyChainApplication.Shared.DbModel;
 using SupplyChainApplication.Shared.MainModel.ProjectPlanning;
 using SupplyChainApplication.Shared.MainModel.Login;
 using Microsoft.IdentityModel.Tokens;
+using AntDesign;
 
 namespace SupplyChainApplication.Client.Pages.ProjectPlanning
 {
-    public  partial class CreateProject : ComponentBase
+    public partial class CreateProject : ComponentBase
     {
         private List<ProjectTask> DetailTask = new List<ProjectTask>();
         List<MasterTask> MasterTask = new List<MasterTask>();
@@ -43,6 +44,24 @@ namespace SupplyChainApplication.Client.Pages.ProjectPlanning
             await GetPriv();
             await LoadMaster();
             isLoading = false;
+        }
+
+        private async Task OnProjectChanged(ChangeEventArgs e)
+        {
+            MasterTask.Clear();
+            idProject = Convert.ToInt32(e.Value);
+
+            var dataMaster = await ProjectPlanningServices.GetMasterTaskByProject(idProject.ToString());
+            if (dataMaster.Data != null)
+            {
+                foreach (var item in dataMaster.Data)
+                {
+                    if (item.IdMasterProject == idProject)
+                    {
+                        MasterTask.Add(item);
+                    }
+                }
+            }
         }
 
         private async Task GetPriv()
@@ -148,7 +167,7 @@ namespace SupplyChainApplication.Client.Pages.ProjectPlanning
                 }
             }
 
-            var dataMaster = await ProjectPlanningServices.GetMasterTask();
+            var dataMaster = await ProjectPlanningServices.GetMasterTaskByProject(idProject.ToString());
             if (dataMaster.Data != null)
             {
                 foreach (var item in dataMaster.Data)
@@ -204,7 +223,7 @@ namespace SupplyChainApplication.Client.Pages.ProjectPlanning
                 }
                 else
                 {
-                    newData.Id =  1;
+                    newData.Id = 1;
                     newData.IdMasterTask = selectedOption.IdTask;
                     newData.TaskName = selectedOption.TaskName;
                     newData.TaskStart = projectStart;
@@ -228,8 +247,8 @@ namespace SupplyChainApplication.Client.Pages.ProjectPlanning
 
         private void AddProjectAsync()
         {
-           
-            foreach (var task in DetailTask) 
+
+            foreach (var task in DetailTask)
             {
                 if (!MasterUser.Any(data => data.Username == task.TaskAssignUser))
                 {
@@ -282,7 +301,14 @@ namespace SupplyChainApplication.Client.Pages.ProjectPlanning
                 var result = await ProjectPlanningServices.InsertProject(dataDetail);
                 if (result.isSuccess == true)
                 {
-                    navigate.NavigateTo($"/ProjectDashboard");
+                    if (dataDetail.Data.ProjectHeader.IdMasterProject == 1)
+                    {
+                        navigate.NavigateTo($"/ProjectDashboard");
+                    }
+                    else
+                    {
+                        navigate.NavigateTo($"/ProjectDashboardV2");
+                    }
                 }
                 else
                 {

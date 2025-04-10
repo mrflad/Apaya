@@ -145,6 +145,40 @@ namespace SCDA.Services
             return Data;
         }
 
+        internal DataTable GetMasterTaskByProject(string _conString, string ProjectId)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[ProjectPlanning].[ProjectPlanningGetMasterTaskByProject]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@ProjectId", Convert.ToInt32(ProjectId));
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
         internal DataTable GetMasterSite(string _conString)
         {
             DataTable Data = new DataTable(); ;
@@ -284,6 +318,80 @@ namespace SCDA.Services
             }
             return Data;
         }
+
+        internal DataTable GetProjectHeader3(string _conString, string Username, int PageNumber, string RowsOfPage, string Filter)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[ProjectPlanning].[ProjectPlanningGetProjectHeader3]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@ProjectId", Convert.ToInt32(Username));
+                    command.Parameters.AddWithValue("@PageNumber", PageNumber);
+                    command.Parameters.AddWithValue("@RowsOfPage", Convert.ToInt32(RowsOfPage));
+                    command.Parameters.AddWithValue("@Condition", Filter);
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
+        internal DataTable GetProjectHeader3TotalRow(string _conString, string Username, string RowsOfPage, string Filter)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[ProjectPlanning].[ProjectPlanningGetProjectHeader3TotalRow]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@ProjectId", Convert.ToInt32(Username));
+                    command.Parameters.AddWithValue("@RowsOfPage", Convert.ToInt32(RowsOfPage));
+                    command.Parameters.AddWithValue("@Condition", Filter);
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
 
         internal DataTable GetProjectTask(string _conString, string IdProjectHeader)
         {
@@ -635,7 +743,7 @@ namespace SCDA.Services
         }
 
         internal bool InsertProjectDetail(QueryModel<ProjectDetail> data, DataTable ListData, string _conString)
-        {       
+        {
             lock (_lockObject)
             {
                 bool conBool = false;

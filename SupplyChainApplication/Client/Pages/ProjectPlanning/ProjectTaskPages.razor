@@ -130,7 +130,7 @@
                             <tr>
                                 <td>Task End (Actual)</td>
                                 <td>:</td>
-                                @if(@data.MaxDateUpload != DateTime.MinValue)
+                                @if (@data.MaxDateUpload != DateTime.MinValue)
                                 {
                                     <td>@data.MaxDateUpload.ToString("dd-MM-yyyy")</td>
                                 }
@@ -164,7 +164,7 @@
                                         {
                                             <button class="btn btn-outline-info btn-sm mx-1" data-toggle="modal" data-target="#incidentAccidentPreviewModalUploadData" @onclick="() => GetImportTaskData(data.Id)">
                                                 Upload
-                                            </button>                                            
+                                            </button>
                                         }
                                         <button class="btn btn-outline-dark btn-sm mx-1" data-toggle="modal" data-target="#incidentAccidentPreviewModal" @onclick="() => GetDataDetail(data.IdProjectHeader.ToString(), data.Id.ToString())">
                                             Detail
@@ -183,13 +183,13 @@
                                         </button>
                                     </td>
                                 </tr>
-                                
+
                             }
-                  @*          <tr>
-                                <td>Percentage</td>
-                                <td>:</td>
-                                <td>@data.Percentage.ToString() %</td>
-                            </tr>*@
+                            @*          <tr>
+                        <td>Percentage</td>
+                        <td>:</td>
+                        <td>@data.Percentage.ToString() %</td>
+                        </tr>*@
                             @if (data.IdStatus == 5)
                             {
                                 <tr>
@@ -203,20 +203,20 @@
                 </div>
                 @if (FileResult.ProjectHeader.IdStatus != 3 && FileResult.ProjectHeader.IdStatus != 5 && data.IdStatus != 3 && data.IdStatus != 5)
                 {
-                   
-                        <div class="card-footer bg-transparent">
-                            <div class="d-flex justify-content-end">
+
+                    <div class="card-footer bg-transparent">
+                        <div class="d-flex justify-content-end">
                             @if (userPriv.Contains("CM"))
                             {
-                                <button class="btn btn-success btn-sm mx-1" @onclick="@(() => CompletedRejectAsync(data.Id,1))">Completed</button>                                
+                                <button class="btn btn-success btn-sm mx-1" @onclick="@(() => CompletedRejectAsync(data.Id,1))">Completed</button>
                             }
                             @if (userPriv.Contains("CN"))
                             {
-                                <button class="btn btn-danger btn-sm mx-1" @onclick="@(() => CompletedRejectAsync(data.Id,2))">Reject</button>                                      
+                                <button class="btn btn-danger btn-sm mx-1" @onclick="@(() => CompletedRejectAsync(data.Id,2))">Reject</button>
                             }
-                            </div>
-                        </div>                        
-                  
+                        </div>
+                    </div>
+
                 }
             </div>
         </div>
@@ -273,8 +273,8 @@
                                                     <td><strong></strong></td>
                                                     <td></td>
                                                     <td><button type="button" class="btn btn-danger" @onclick="@(() => RejectDetailAsync(data.Id))">Reject</button></td>
-                                                </tr>                                            
-                                            }                                            
+                                                </tr>
+                                            }
                                         }
                                     </tbody>
                                 </table>
@@ -338,45 +338,45 @@
                 @if (monthsPerYear.Count != 0)
                 {
                     <Table DataSource="@dataTes" Bordered Size="TableSize.Small" ScrollX="1350" ScrollY="500" HidePagination>
-                        <ColumnDefinitions>
-                            <ColumnDefinition Width="200" Fixed="left" />
-                            <ColumnDefinition Width="100" Fixed="left" />
-                            <ColumnDefinition Width="100" Fixed="left" />
-                                 @if (monthsPerYear.Count != 0)
-                                 {
-                                    foreach (var entryYear in monthsPerYear)
+                    <ColumnDefinitions>
+                        <ColumnDefinition Width="200" Fixed="left" />
+                        <ColumnDefinition Width="100" Fixed="left" />
+                        <ColumnDefinition Width="100" Fixed="left" />
+                        @if (monthsPerYear.Count != 0)
+                            {
+                                foreach (var entryYear in monthsPerYear)
+                                {
+                                    foreach (var entryMonth in entryYear.Value)
                                     {
-                                        foreach (var entryMonth in entryYear.Value)
-                                        {
-                                            int numberOfWeeks = entryMonth.Value;
+                                        int numberOfWeeks = entryMonth.Value;
 
-                                            for (int data = 1; data <= numberOfWeeks; data++)
-                                            {
-                                                <ColumnDefinition Width="50" />
-                                            }
+                                        for (int data = 1; data <= numberOfWeeks; data++)
+                                        {
+                                            <ColumnDefinition Width="50" />
                                         }
                                     }
-                                 }
+                                }
+                            }
                         </ColumnDefinitions>
                         <HeaderTemplate>
                             <TableRow>
                                 <SimpleTableHeader RowSpan="2">Task Name</SimpleTableHeader>
                                 <SimpleTableHeader RowSpan="2">Task Start</SimpleTableHeader>
-                                <SimpleTableHeader RowSpan="2">Task End</SimpleTableHeader>                   
-                                    @foreach (var entryYear in monthsPerYear)
+                                <SimpleTableHeader RowSpan="2">Task End</SimpleTableHeader>
+                                @foreach (var entryYear in monthsPerYear)
+                                {
+                                    int year = entryYear.Key;
+
+                                    foreach (var entryMonth in entryYear.Value)
                                     {
-                                        int year = entryYear.Key;
+                                        int month = entryMonth.Key;
+                                        int numberOfWeeks = entryMonth.Value;
 
-                                        foreach (var entryMonth in entryYear.Value)
-                                        {
-                                            int month = entryMonth.Key;
-                                            int numberOfWeeks = entryMonth.Value;
-
-                                            <SimpleTableHeader ColSpan="numberOfWeeks">@DateTimeFormatInfo.CurrentInfo.GetMonthName(month) @year</SimpleTableHeader>
-                                        }
+                                        <SimpleTableHeader ColSpan="numberOfWeeks">@DateTimeFormatInfo.CurrentInfo.GetMonthName(month) @year</SimpleTableHeader>
                                     }
+                                }
                             </TableRow>
-                            <TableRow>                           
+                            <TableRow>
                                 @foreach (var entryYear in monthsPerYear)
                                 {
                                     int year = entryYear.Key;
@@ -418,7 +418,7 @@
                                     </TableCell>
 
                                     int tmpDatacnt1 = context.Data.taotalweekval - context.Data.EndWeekTask;
-                                    @for(int dataval = 1; dataval <= tmpDatacnt1; dataval++)
+                                    @for (int dataval = 1; dataval <= tmpDatacnt1; dataval++)
                                     {
                                         <TableCell></TableCell>
                                     }
@@ -512,7 +512,7 @@
                                         @for (int dataval = 1; dataval <= tmpdataCount2; dataval++)
                                         {
                                             <TableCell></TableCell>
-                                        } 
+                                        }
                                     }
                                 }
                                 else
@@ -521,11 +521,11 @@
                                     @for (int dataval = 1; dataval <= tmpdataCount3; dataval++)
                                     {
                                         <TableCell></TableCell>
-                                    }      
+                                    }
                                 }
-                            
+
                             </TableRow>
-                          
+
                         </RowTemplate>
                     </Table>
                 }
@@ -567,7 +567,7 @@
                     <div class="form-group row mb-3">
                         <label for="ItemNo" class="col-sm-2 col-form-label">Detail Date</label>
                         <div class="col-sm-10">
-                            <input type="date" class="form-control" id="datedata" @bind=detailDate disabled/>
+                            <input type="date" class="form-control" id="datedata" @bind=detailDate disabled />
                         </div>
                     </div>
                     <div class="form-group  row mb-3">
@@ -597,81 +597,8 @@
                     <div class="form-group row mb-2">
                         <label for="ItemData" class="col-sm-2 col-form-label"></label>
                         <div class="col-sm-10">
-                            <button type="button" class="btn btn-primary" @onclick="@(() => UploadDataAsync())">Ok</button>
-                            <button type="button" class="btn btn-danger m-1" @onclick="@(() => Clear())">Clear</button>
-                        </div>
-                    </div>
-                </form>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-primary" data-dismiss="modal" @ref="CloseModal">Close</button>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div id="incidentAccidentPreviewModalEditTask" class="modal fade" tabindex="-1" role="dialog">
-    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Edit Data Task</h5>
-                <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <form>
-                    <div class="form-group row mb-3" hidden>
-                        <label for="ItemNo" class="col-sm-2 col-form-label">Project ID</label>
-                        <div class="col-sm-10">
-                            <input type="text" class="form-control" id="ItemNo" @bind="IdProject" disabled />
-                        </div>
-                    </div>
-                    <div class="form-group row mb-3" hidden>
-                        <label for="ItemNo" class="col-sm-2 col-form-label">Task ID</label>
-                        <div class="col-sm-10">
-                            <input type="text" class="form-control" id="ItemNo" @bind="TaskId" disabled />
-                        </div>
-                    </div>
-                    <div class="form-group row mb-3">
-                        <label for="ItemNo" class="col-sm-2 col-form-label">Task Name</label>
-                        <div class="col-sm-10">
-                            <input type="text" class="form-control" id="TaskName" @bind=TaskName disabled />
-                        </div>
-                    </div>
-                    <div class="form-group row mb-3">
-                        <label for="ItemNo" class="col-sm-2 col-form-label">Detail Date</label>
-                        <div class="col-sm-10">
-                            <input type="date" class="form-control" id="datedata" @bind=detailDate disabled/>
-                        </div>
-                    </div>
-                    <div class="form-group  row mb-3">
-                        <label for="Description" class="col-sm-2 col-form-label">Description</label>
-                        <div class="col-sm-10">
-                            <textarea class="form-control" id="DescriptionArea" rows="3" @bind=Description></textarea>
-                        </div>
-
-                    </div>
-                    <div class="form-group row mb-3">
-                        <label for="procedureNoInput" class="col-sm-2 col-form-label"> File</label>
-                        <div class="col-sm-10">
-                            <InputFile class="form-control" @key=@(inputFileId) OnChange="@OnInputFileChange" maxFileSize="5242880" multiple />
-                            <p style="margin-top:10px;color: blue;">List File:</p>
-                            <ul>
-                                @foreach (var file in DataFile)
-                                {
-                                    <li style="color: blue;">@file.FileName</li>
-                                }
-                                @if (alertMessageUpload != string.Empty)
-                                {
-                                    <li style="color: blue;">@alertMessageUpload</li>
-                                }
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="form-group row mb-2">
-                        <label for="ItemData" class="col-sm-2 col-form-label"></label>
-                        <div class="col-sm-10">
-                            <button type="button" class="btn btn-primary" @onclick="@(() => UploadDataAsync())">Ok</button>
-                            <button type="button" class="btn btn-danger m-1" @onclick="@(() => Clear())">Clear</button>
+                            <button type="button" class="btn btn-primary" data-dismiss="modal" @onclick="@(() => UploadDataAsync())">Ok</button>
+                            <button type="button" class="btn btn-danger m-1" data-dismiss="modal" @onclick="@(() => Clear())">Clear</button>
                         </div>
                     </div>
                 </form>
@@ -685,6 +612,7 @@
 
 
 
+@*
 @if (isModalVisible)
 {
     <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
@@ -704,7 +632,7 @@
             </div>
         </div>
     </div>
-}
+}*@
 
 @if (isModalVisible2)
 {
@@ -717,7 +645,7 @@
                 </div>
                 <div class="modal-body">
                     <p>Are you sure you want to proceed?</p>
-                    @if(boolReject == true)
+                    @if (boolReject == true)
                     {
                         <textarea rows="4" class="form-control" @bind="Remark"></textarea>
                         <br />
@@ -738,7 +666,7 @@
     </div>
 }
 
-@if (isModalVisible3)
+@*@if (isModalVisible3)
 {
     <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
         <div class="modal-dialog" role="document">
@@ -757,7 +685,7 @@
             </div>
         </div>
     </div>
-}
+}*@
 
 @if (isLoading)
 {

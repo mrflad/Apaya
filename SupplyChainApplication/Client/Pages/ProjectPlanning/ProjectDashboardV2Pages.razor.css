@@ -1,0 +1,19 @@
+﻿.custom-header {
+    background-color: #0012ad; /* Blue */
+    color: #ffffff; /* Text color for better contrast */
+}
+
+.custom-header2 {
+    background-color: #008718; /* greed */
+    color: #ffffff; /* Text color for better contrast */
+}
+
+.custom-header3 {
+    background-color: #efcb00; /* yellow */
+    color: #ffffff; /* Text color for better contrast */
+}
+
+.custom-header4 {
+    background-color: #ff0000; /* Red */
+    color: #ffffff; /* Text color for better contrast */
+}
