@@ -17,7 +17,30 @@
 @page "/ProjectTask/{Id}/{DataPriv}"
 
 <div class="d-flex justify-content-between align-items-center">
-    <h3>Project Header</h3>
+    <h3>Project Header
+        @if (userPriv.Contains("CM") && isEdit is false && FileResult.ProjectHeader.IdStatus != 3)
+        {
+            <button style="font-size:10px; padding:1px 5px; height:20px;"
+                    class="btn btn-outline-primary fw-bold"
+                    type="button" @onclick="() => editHeader()">
+                ✏️
+            </button>
+
+        }
+        else if (userPriv.Contains("CM") && isEdit is true && FileResult.ProjectHeader.IdStatus != 3)
+        {
+            <button style="font-size:10px; padding:1px 5px; height:20px;"
+                    class="btn btn-outline-danger fw-bold"
+                    type="button" @onclick="()=> editHeader()">
+                ❌
+            </button>
+            <button style="font-size:10px; padding:1px 5px; height:20px;"
+                    class="btn btn-outline-success fw-bold"
+                    type="button" @onclick="()=> saveHeader()">
+                ✔️
+            </button>
+        }
+    </h3>
     <button class="btn btn-danger mx-1" @onclick="() => GoBack()">Back</button>
 </div>
 
@@ -43,31 +66,63 @@
                     <td>:</td>
                     <td>@FileResult.ProjectHeader.ProjectName</td>
                 </tr>
-                <tr>
-                    <td><strong>Project Detail</strong></td>
-                    <td>:</td>
-                    <td>@FileResult.ProjectHeader.Description</td>
-                </tr>
-                <tr>
-                    <td><strong>Project Start</strong></td>
-                    <td>:</td>
-                    <td>@FileResult.ProjectHeader.ProjectStart.ToString("dd-MM-yyyy")</td>
-                </tr>
-                <tr>
-                    <td><strong>Project End</strong></td>
-                    <td>:</td>
-                    <td>@FileResult.ProjectHeader.ProjectEnd.ToString("dd-MM-yyyy")</td>
-                </tr>
-                <tr>
-                    <td><strong>Site Name</strong></td>
-                    <td>:</td>
-                    <td>@FileResult.ProjectHeader.SiteName</td>
-                </tr>
-                <tr>
-                    <td><strong>City</strong></td>
-                    <td>:</td>
-                    <td>@FileResult.ProjectHeader.City</td>
-                </tr>
+                @if(isEdit){
+                    
+                    <tr>
+                        <td><strong>Project Detail</strong></td>
+                        <td>:</td>
+                        <td><input type="text" class="form-control" id="City" placeholder=@FileResult.ProjectHeader.Description @bind="modelEditHeader.Description" /></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Project Start</strong></td>
+                        <td>:</td>
+                        <td><input type="date" class="form-control" id="City" placeholder=@FileResult.ProjectHeader.ProjectStart @bind="modelEditHeader.ProjectStart" /></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Project End</strong></td>
+                        <td>:</td>
+                        <td><input type="date" class="form-control" id="City" placeholder=@FileResult.ProjectHeader.ProjectEnd @bind="modelEditHeader.ProjectEnd" /></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Site Name</strong></td>
+                        <td>:</td>
+                        <td><input type="text" class="form-control" id="City" placeholder=@FileResult.ProjectHeader.SiteName @bind="modelEditHeader.SiteName" /></td>
+                    </tr>
+                    <tr>
+                        <td><strong>City</strong></td>
+                        <td>:</td>
+                        <td><input type="text" class="form-control" id="City" placeholder=@FileResult.ProjectHeader.City @bind="modelEditHeader.City" /></td>
+                    </tr>
+                }
+                else
+                {
+                    
+                    <tr>
+                        <td><strong>Project Detail</strong></td>
+                        <td>:</td>
+                        <td>@FileResult.ProjectHeader.Description</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Project Start</strong></td>
+                        <td>:</td>
+                        <td>@FileResult.ProjectHeader.ProjectStart.ToString("dd-MM-yyyy")</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Project End</strong></td>
+                        <td>:</td>
+                        <td>@FileResult.ProjectHeader.ProjectEnd.ToString("dd-MM-yyyy")</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Site Name</strong></td>
+                        <td>:</td>
+                        <td>@FileResult.ProjectHeader.SiteName</td>
+                    </tr>
+                    <tr>
+                        <td><strong>City</strong></td>
+                        <td>:</td>
+                        <td>@FileResult.ProjectHeader.City</td>
+                    </tr>
+                }
                 <tr>
                     <td><strong>Created By</strong></td>
                     <td>:</td>
@@ -86,7 +141,16 @@
     </button>
 </div>
 
-<h3>Detail Task</h3>
+<h3>Detail Task
+    @if (userPriv.Contains("CM") && FileResult.ProjectHeader.IdStatus != 3)
+    {
+        <button style="font-size:10px; padding:1px 5px; height:20px;"
+                class="btn btn-outline-primary fw-bold"
+                type="button" @onclick="() => popupAddTask()">
+            ➕
+        </button>
+    }
+</h3>
 <hr />
 <div class="row row-cols-1 row-cols-md-2">
     @foreach (var data in FileResult.ProjectTask)
@@ -660,6 +724,78 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsync2(false,Remark))">No</button>
                     <button type="button" class="btn btn-primary" @onclick="@(() =>  HandleUserChoiceAsync2(true,Remark))">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (isAddTask)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog modal-lg" role="document" style="max-width: 1200px;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Task</h5>
+                    <button type="button" class="btn-close" @onclick="@(()=> popupAddTask())"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="card-body">
+                        <table class="table">
+                            <tbody>
+                                <tr>
+                                    <td>Master Task</td>
+                                    <td>:</td>
+                                    <td>
+                                        <input class="form-control" @bind-value="selectedName" list="UserTask" placeholder="Type to search...">
+                                        <datalist id="UserTask">
+                                            @foreach (var proc in MasterTask)
+                                            {
+                                                <option value="@proc.TaskName"></option>
+                                            }
+                                        </datalist>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Task Start</td>
+                                    <td>:</td>
+                                    <td><input type="date" class="form-control" id="City" @bind-value="SingleProjectTaskAdd.TaskStart" /></td>
+                                </tr>
+                                <tr>
+                                    <td>Task End</td>
+                                    <td>:</td>
+                                    <td><input type="date" class="form-control" id="City" @bind-value="SingleProjectTaskAdd.TaskEnd"/></td>
+                                </tr>
+                                <tr>
+                                    <td>Respective PIC</td>
+                                    <td>:</td>
+                                    <td><input type="text" class="form-control" id="City" @bind-value="SingleProjectTaskAdd.RespectivePIC" /></td>
+                                </tr>
+                                <tr>
+                                    <td>Assign User</td>
+                                    <td>:</td>
+                                    <td>
+                                        <input class="form-control" @bind-value="SingleProjectTaskAdd.TaskAssignUser" list="UserList" placeholder="Type to search...">
+                                        <datalist id="UserList">
+                                            @foreach (var proc in MasterUser)
+                                            {
+                                                <option value="@proc.Username">@proc.Position</option>
+                                            }
+                                        </datalist>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Description</td>
+                                    <td>:</td>
+                                    <td><input type="text" class="form-control" id="City" @bind-value="SingleProjectTaskAdd.Description" /></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="@(()=> popupAddTask())">Tidak</button>
+                    <button type="button" class="btn btn-primary" @onclick="@(()=> SaveTask())">Ya</button>
                 </div>
             </div>
         </div>
