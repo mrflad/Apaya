@@ -1892,6 +1892,7 @@ namespace SCDA.Controllers
                         tmp.IdCode = dt["IdCode"].ToString();
                         tmp.VendorName = dt["VendorName"].ToString();
                         tmp.FromSiteName = dt["FromSiteName"].ToString();
+                        tmp.ToSiteName = dt["ToSiteName"].ToString();
                         tmp.NoLmVendor = dt["NoLmVendor"].ToString();
                         tmp.TotalKoli = dt["TotalKoli"].ToString();
                         tmp.TotalDocument = dt["TotalDocument"].ToString();
