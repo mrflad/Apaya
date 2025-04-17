@@ -86,7 +86,17 @@
                     <tr>
                         <td><strong>Site Name</strong></td>
                         <td>:</td>
-                        <td><input type="text" class="form-control" id="City" placeholder=@FileResult.ProjectHeader.SiteName @bind="modelEditHeader.SiteName" /></td>
+                        @* <td><input type="text" class="form-control" id="Sitenya" placeholder=@FileResult.ProjectHeader.SiteName @bind="modelEditHeader.SiteName" /></td> *@
+                       
+                        <td>
+                            <input class="form-control" @bind-value="modelEditHeader.SiteName" list="Sitenya" placeholder=@FileResult.ProjectHeader.SiteName>
+                            <datalist id="Sitenya">
+                                    @foreach (var proc in MasterSite)
+                                    {
+                                    <option value="@proc.SiteName">@proc.SiteName</option>
+                                    }
+                            </datalist>
+                        </td>
                     </tr>
                     <tr>
                         <td><strong>City</strong></td>
