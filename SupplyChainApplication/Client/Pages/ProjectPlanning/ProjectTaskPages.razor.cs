@@ -1,10 +1,13 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using AntDesign;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.JSInterop;
 using Newtonsoft.Json;
+using SupplyChainApplication.Shared.DbModel;
 using SupplyChainApplication.Shared.MainModel.Login;
 using SupplyChainApplication.Shared.MainModel.ProjectPlanning;
+using System.ComponentModel;
 using System.Data;
 using System.Globalization;
 
@@ -23,6 +26,9 @@ namespace SupplyChainApplication.Client.Pages.ProjectPlanning
         public ProjectData FileResult = new ProjectData();
         public ProjectDataDetail StatusResult = new ProjectDataDetail();
         private bool isModalVisible = false;
+        private bool isEdit = false;
+        private bool isAddTask = false;
+        private ProjectHeader modelEditHeader = new ProjectHeader();
         private bool userChoice;
         private bool userChoice2;
         private bool userChoice3;
@@ -39,6 +45,13 @@ namespace SupplyChainApplication.Client.Pages.ProjectPlanning
         List<ProjectDetailFile> DataFile = new List<ProjectDetailFile>();
         private ElementReference CloseModal;
         int totalweek = 0;
+        private int idSite = 1;
+        List<MasterTask> MasterTask = new List<MasterTask>();
+        List<ProjectTask> ProjectTaskAdd = new List<ProjectTask>();
+        ProjectTask SingleProjectTaskAdd = new ProjectTask();
+        List<MasterUser> MasterUser = new List<MasterUser>();
+        private string selectedName = string.Empty;
+        private int idProject = 1;
 
         int IdProject = 0;
         int TaskId = 0;
@@ -52,12 +65,15 @@ namespace SupplyChainApplication.Client.Pages.ProjectPlanning
         public string TotalWeekData = string.Empty;
         public List<Dictionary<int, int>> MonthData = new List<Dictionary<int, int>>();
         public List<NewData> ValData = new List<NewData>();
+        List<MasterSite> MasterSite = new List<MasterSite>();
+        List<MasterProject> MasterProject = new List<MasterProject>();
         int LastValStart;
         int LastValEnd;
         int LastYear;
         int LastTotalMonth;
         private Guid inputFileId = Guid.NewGuid();
         public string alertMessageUpload = string.Empty;
+        
 
         Dictionary<int, Dictionary<int, int>> monthsPerYear = new Dictionary<int, Dictionary<int, int>>();
 
@@ -363,11 +379,125 @@ namespace SupplyChainApplication.Client.Pages.ProjectPlanning
         private async Task LoadData()
         {
             FileResult = new ProjectData();
+            SingleProjectTaskAdd = new ProjectTask();
+            ProjectTaskAdd.Clear();
+            modelEditHeader = new ProjectHeader();
+            MasterTask.Clear();
             var data = await ProjectPlanningServices.GetProjectTask(Id);
             if (data.Data != null)
             {
                 FileResult = data.Data;
+                modelEditHeader = FileResult.ProjectHeader;
             }
+
+            var dataMasterUser = await ProjectPlanningServices.GetMasterUser();
+            if (dataMasterUser.Data != null)
+            {
+                foreach (var item in dataMasterUser.Data)
+                {
+                    MasterUser.Add(item);
+                }
+
+            }
+
+            var idProject = data.Data.ProjectHeader.IdMasterProject;
+            IdProject = data.Data.ProjectHeader.Id;
+            var dataMaster = await ProjectPlanningServices.GetMasterTaskByProject(idProject.ToString());
+            if (dataMaster.Data != null)
+            {
+                foreach (var item in dataMaster.Data)
+                {
+                    if (item.IdMasterProject == idProject)
+                    {
+                        MasterTask.Add(item);
+                    }
+                }
+            }
+
+
+            var dataMasterSite = await ProjectPlanningServices.GetMasterSite();
+            if (dataMasterSite.Data != null)
+            {
+                foreach (var item in dataMasterSite.Data)
+                {
+                    MasterSite.Add(item);
+                }
+
+                idSite = MasterSite.FirstOrDefault().IdSite;
+            }
+
+            var dataMasterProject = await ProjectPlanningServices.GetMasterProject();
+            if (dataMasterProject.Data != null)
+            {
+                foreach (var item in dataMasterProject.Data)
+                {
+                    MasterProject.Add(item);
+                }
+            }
+            StateHasChanged();
+        }
+
+        
+
+        private async Task editHeader()
+        {
+            isEdit = !isEdit;
+            StateHasChanged();
+        }
+        private async Task saveHeader()
+        {
+            isLoading = true;
+            isEdit = !isEdit;
+            QueryModel<ProjectHeader> UpHeader = new QueryModel<ProjectHeader>();
+            UpHeader.Data = new ProjectHeader();
+            UpHeader.Data = modelEditHeader;
+            UpHeader.Data.Id = Convert.ToInt32(Id);
+            
+            var sd = await ProjectPlanningServices.UpdateHeader(UpHeader);
+            if (sd.isSuccess)
+            {
+                await OnInitializedAsync();
+            }
+            else
+            {
+                alertMessage = sd.ErrorMessage.ToString();
+            }
+
+            isLoading = false;
+            StateHasChanged();
+        }
+
+        private async Task popupAddTask()
+        {
+            isAddTask = !isAddTask;
+            ProjectTaskAdd.Clear();
+            SingleProjectTaskAdd = new ProjectTask();
+            SingleProjectTaskAdd.TaskStart = DateTime.Now;
+            SingleProjectTaskAdd.TaskEnd = DateTime.Now;
+            //ProjectTaskAdd.Add(new ProjectTask());
+            StateHasChanged();
+        }
+
+        private async Task SaveTask()
+        {
+            isLoading = true;
+            isAddTask = false;
+            ProjectTaskAdd.Clear();
+            SingleProjectTaskAdd.IdProjectHeader = Convert.ToInt32(Id);
+            SingleProjectTaskAdd.IdStatus = 1;
+            SingleProjectTaskAdd.TaskName = selectedName;
+            SingleProjectTaskAdd.IdMasterTask = MasterTask.FirstOrDefault(x => x.TaskName == selectedName).IdTask;
+            SingleProjectTaskAdd.MaxDateUpload = DateTime.Now;
+            ProjectTaskAdd.Add(SingleProjectTaskAdd);
+            QueryModel<List<ProjectTask>> dataTask = new QueryModel<List<ProjectTask>>();
+            dataTask.Data = new List<ProjectTask>();
+            dataTask.Data = ProjectTaskAdd.ToList();
+            dataTask.userEmail = loginService.activeUser.userName;
+            var result = await ProjectPlanningServices.AddTask(dataTask);
+            await OnInitializedAsync();
+            SingleProjectTaskAdd = null;
+            ProjectTaskAdd.Clear();
+            isLoading = false;
             StateHasChanged();
         }
 

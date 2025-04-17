@@ -833,6 +833,88 @@ namespace SCDA.Services
             }
         }
 
+        internal bool UpdateHeader(QueryModel<ProjectHeader> data, string _conString)
+        {
+            lock (_lockObject)
+            {
+                bool conBool = false;
+                using (SqlConnection con = new SqlConnection(_conString))
+                {
+                    con.Open();
+                    SqlCommand command = new SqlCommand();
 
+                    try
+                    {
+                        command.Connection = con;
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.CommandText = "[ProjectPlanning].[ProjectPlanningUpdateHeader]";
+                        command.CommandTimeout = 1000;
+
+                        command.Parameters.Clear();
+                        command.Parameters.AddWithValue("@Id", data.Data.Id);
+                        command.Parameters.AddWithValue("@ProjectStart", data.Data.ProjectStart );
+                        command.Parameters.AddWithValue("@ProjectEnd", data.Data.ProjectEnd );
+                        command.Parameters.AddWithValue("@Description", data.Data.Description );
+                        command.Parameters.AddWithValue("@IdSite", data.Data.IdSite );
+                        command.Parameters.AddWithValue("@SiteName", data.Data.SiteName );
+                        command.Parameters.AddWithValue("@City", data.Data.City );
+
+                        int ret = command.ExecuteNonQuery();
+
+                        if (ret >= 0)
+                            conBool = true;
+                    }
+                    catch(SqlException ex)
+                    {
+                        throw ex;
+                    }
+                    finally
+                    {
+                        con.Close();
+                    }
+                }
+                return conBool;
+            }
+        }
+
+        internal bool AddTask(DataTable ListTask, string Username, string _conString)
+        {
+            lock (_lockObject)
+            {
+                bool conBool = false;
+                using (SqlConnection con = new SqlConnection(_conString))
+                {
+                    con.Open();
+                    SqlCommand command = new SqlCommand();
+
+                    try
+                    {
+                        command.Connection = con;
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.CommandText = "[ProjectPlanning].[ProjectPlanningADDTask]";
+                        command.CommandTimeout = 1000;
+
+                        command.Parameters.Clear();
+                        command.Parameters.AddWithValue("@Data", ListTask);
+                        command.Parameters.AddWithValue("@CreatedBy", Username);
+                        command.Parameters.AddWithValue("@AuditUsername", Username);
+
+                        int ret = command.ExecuteNonQuery();
+
+                        if (ret >= 0)
+                            conBool = true;
+                    }
+                    catch (SqlException ex)
+                    {
+                        throw ex;
+                    }
+                    finally
+                    {
+                        con.Close();
+                    }
+                }
+                return conBool;
+            }
+        }
     }
 }

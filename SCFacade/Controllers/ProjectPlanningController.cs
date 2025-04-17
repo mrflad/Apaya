@@ -838,6 +838,64 @@ namespace SCFacade.Controllers
             return actionResult;
         }
 
+        [HttpPost("UpdateHeader")]
+        public async Task<IActionResult> UpdateHeader(QueryModel<ProjectHeader> data)
+        {
+            ResultModel<QueryModel<ProjectHeader>> res = new ResultModel<QueryModel<ProjectHeader>>();
+            IActionResult actionResult = null;
 
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<ProjectHeader>>($"api/ProjectPlanningBR/UpdateHeader", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<ProjectHeader>>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("AddTask")]
+        public async Task<IActionResult> AddTask(QueryModel<List<ProjectTask>> data)
+        {
+            ResultModel<QueryModel<List<ProjectTask>>> res = new ResultModel<QueryModel<List<ProjectTask>>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<List<ProjectTask>>>($"api/ProjectPlanningBR/AddTask", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<List<ProjectTask>>>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
     }
 }

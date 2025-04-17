@@ -43,5 +43,9 @@ namespace SupplyChainApplication.Client.Services.ProjectPlanningServices
         Task<ResultModel<QueryModel<ProjectData>>> InsertProject(QueryModel<ProjectData> data);
 
         Task<ResultModel<QueryModel<ProjectDetail>>> InsertProjectDetail(QueryModel<ProjectDetail> data);
+
+        Task<ResultModel<QueryModel<ProjectHeader>>> UpdateHeader(QueryModel<ProjectHeader> data);
+
+        Task<ResultModel<QueryModel<List<ProjectTask>>>> AddTask(QueryModel<List<ProjectTask>> data);
     }
 }

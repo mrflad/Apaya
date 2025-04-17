@@ -587,6 +587,7 @@ namespace SCDA.Controllers
                         tmp.IdSite = Convert.ToInt32(dt["IdSite"]);
                         tmp.SiteName = dt["SiteName"].ToString();
                         tmp.City = dt["City"].ToString();
+                        tmp.IdMasterProject = Convert.ToInt32(dt["IdMasterProject"]);
 
                         ProjectTask tmp2 = new ProjectTask();
                         tmp2.Id = Convert.ToInt32(dt["Id"]);
@@ -1083,5 +1084,80 @@ namespace SCDA.Controllers
             return actionResult;
         }
 
+        [HttpPost("UpdateHeader")]
+        public async Task<IActionResult> UpdateHeader(QueryModel<ProjectHeader> data)
+        {
+            ResultModel<QueryModel<ProjectHeader>> res = new ResultModel<QueryModel<ProjectHeader>>();
+            ActionResult actionResult = null;
+            try
+            {
+                bool val = ProjectPlanningService.UpdateHeader(data, _conString);
+                if (val == true)
+                {
+                    res.Data = data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = data;
+                    res.isSuccess = false;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "Failed Update Data";
+                }
+            }
+            catch(Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("AddTask")]
+        public async Task<IActionResult> AddTask(QueryModel<List<ProjectTask>> data)
+        {
+            ResultModel<QueryModel<List<ProjectTask>>> res = new ResultModel<QueryModel<List<ProjectTask>>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                DataTable GetData = ProjectPlanningService.ListToDataTable<ProjectTask>(data.Data, data.userEmail, data.userAction, data.userActionDate, "");
+                bool val = ProjectPlanningService.AddTask( GetData, data.userEmail, _conString);
+                if (val == true)
+                {
+                    res.Data = data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = data;
+                    res.isSuccess = false;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "Failed Insert Data";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
     }
 }

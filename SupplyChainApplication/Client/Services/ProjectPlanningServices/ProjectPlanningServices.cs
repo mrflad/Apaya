@@ -654,6 +654,57 @@ namespace SupplyChainApplication.Client.Services.ProjectPlanningServices
             return res;
         }
 
+        public async Task<ResultModel<QueryModel<ProjectHeader>>> UpdateHeader(QueryModel<ProjectHeader> data)
+        {
+            ResultModel<QueryModel<ProjectHeader>> res = new ResultModel<QueryModel<ProjectHeader>>();
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<ProjectHeader>>("api/ProjectPlanning/UpdateHeader", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<ProjectHeader>>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+
+            return res;
+        }
+
+        public async Task<ResultModel<QueryModel<List<ProjectTask>>>> AddTask(QueryModel<List<ProjectTask>> data)
+        {
+            ResultModel<QueryModel<List<ProjectTask>>> res = new ResultModel<QueryModel<List<ProjectTask>>>();
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<List<ProjectTask>>>("api/ProjectPlanning/AddTask", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<List<ProjectTask>>>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+
+            return res;
+        }
 
     }
 }
