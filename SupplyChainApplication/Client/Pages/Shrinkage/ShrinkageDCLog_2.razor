@@ -1,0 +1,486 @@
+﻿@using Microsoft.AspNetCore.Components.Web
+@using System.Globalization;
+@inject IShrinkageServices ShrinkageServices
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/ShrinkageDCLog"
+
+@if (userPriv.Contains("VW"))
+{
+
+<figure>
+    <blockquote class="blockquote">
+        <h3>Shrinkage DC SOS <Icon Type="reload" Theme="outline" OnClick="OnInitializedAsync" /></h3>
+    </blockquote>
+    <figcaption class="blockquote-footer">
+        Loss Prevention
+    </figcaption>
+</figure>
+<hr />
+<br />
+
+<form class="mt-2">
+    @foreach (var advFilter in advanceFilter)
+    {
+        <div class="input-group my-1">
+            <div class="input-group-prepend">
+                <select class="form-select" @bind="advFilter.type">
+                    <option hidden disabled value="">Filter By</option>
+                    <option value="DCCode">DC Code</option>
+                    <option value="DCName">DC Name</option>
+                    <option value="Month">Month</option>
+                    <option value="Year">Year</option>
+                </select>
+            </div>
+            <input type="text" class="form-control" aria-label="Text input with dropdown button" @bind-value="advFilter.value">
+            <div class="input-group-append">
+                <button class="btn btn-outline-danger fw-bold" type="button" @onclick="@(() => advanceFilter.Remove(advFilter))"><i class="oi oi-x"></i></button>
+            </div>
+        </div>
+    }
+</form>
+<div class="row mt-1 mb-3">
+    <div class="col">
+        <button class="btn btn-outline-info fw-bold" type="button" @onclick="@(() => { if (advanceFilter.Count() < 3) {advanceFilter.Add(new());}})"><i class="oi oi-plus"></i> Add Filter</button>
+        <button class="btn btn-outline-primary fw-bold" type="button" @onclick="fundReturnAdvanceFilter"><i class="oi oi-magnifying-glass"></i> Filter</button>
+        <button class="btn btn-outline-secondary fw-bold" type="button" @onclick="resetFundReturnFilter"><i class="oi oi-reload"></i> Reset</button>
+    </div>
+</div>
+
+<hr />
+<div class="mt-auto d-flex justify-content-end">
+        <button class="btn btn-warning m-1" @onclick="@(() => DownloadDCLog())">Download</button>
+        <button class="btn btn-success m-1" data-toggle="modal" data-target="#AddDCLog" @onclick="@(() => ClearData())">Add DCLog</button>
+</div>
+<br />
+<div class="container">
+    <div class="row">
+        @foreach (var data in FileResult)
+        {
+            string monthName = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(data.Month);
+            <div class="col-md-4 d-flex align-items-stretch">
+                <div class="card mb-3 w-100">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex">
+                            <span style="min-width: 120px; font-weight: bold;">🧑‍💼 DCLog Name</span>
+                            <span style="min-width: 10px;">:</span>
+                            <span>@data.DCLogName</span>
+                        </div>
+                        <div class="d-flex">
+                            <span style="min-width: 120px; font-weight: bold;">📍 DC Code</span>
+                            <span style="min-width: 10px;">:</span>
+                            <span>@data.DCCode</span>
+                        </div>
+                        <div class="d-flex">
+                            <span style="min-width: 120px; font-weight: bold;">🏢 DC Name</span>
+                            <span style="min-width: 10px;">:</span>
+                            <span>@data.DCName</span>
+                        </div>
+                        <div class="d-flex">
+                            <span style="min-width: 120px; font-weight: bold;">🌙 Month Year</span>
+                            <span style="min-width: 10px;">:</span>
+                            <span>@monthName/@data.Year</span>
+                        </div>
+                        <div class="mt-auto d-flex justify-content-end">
+                            <button class="btn btn-primary btn-sm m-1" style="min-width: 60px;" data-toggle="modal" data-target="#DetailSite" @onclick="@(() => CheckSite(data.Month, data.Year, data.DCCode, data.DCName))">
+                                Detail
+                            </button>
+                            <button class="btn btn-danger btn-sm m-1" style="min-width: 60px;" @onclick="@(() => ShowConfirmationAll(data.DCCode, data.Month, data.Year))">
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<div id="DetailSite" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                @{
+                    string mnth = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(@ResultMonthYear.FirstOrDefault()?.Month ?? 1 );
+                }
+                <h5 class="modal-title">@tmpDcName - @mnth / @ResultMonthYear.FirstOrDefault()?.Year </h5>
+                <button type="button" class="close" data-dismiss="modal" @onclick="@(() => CloseModal())">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="container">     
+                    <div class="container mt-4">
+                        <ul class="nav nav-tabs">
+                            <li class="nav-item">
+                                <button type="button" class="nav-link @(activeTab == "list" ? "active" : "")"
+                                        @onclick="@(() => activeTab = "list")">
+                                    List
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button type="button" class="nav-link @(activeTab == "addSite" ? "active" : "")"
+                                        @onclick="@(() => activeTab = "addSite")">
+                                    Add Site
+                                </button>
+                            </li>
+                        </ul>
+
+
+                        <div class="tab-content mt-3" id="myTabContent">
+                            <div class="tab-pane fade @(activeTab == "list" ? "show active" : "")" id="list" role="tabpanel">
+                                <input type="text" class="form-control mb-3" placeholder="Search Site..." @bind="searchText" @bind:event="oninput" />
+                                <div class="row">
+                                    @foreach (var data in FilteredSites.Where(x => x.DCCode == tmpDc).GroupBy(x => new { x.SiteCode, x.SiteName, x.Month, x.Year }))
+                                    {
+                                        string monthName = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(data.Key.Month);
+                                        <div class="col-md-4 d-flex align-items-stretch">
+                                            <div class="card mb-3 w-100">
+                                                <div class="card-body d-flex flex-column">
+                                                    <h6 class="card-title">🌙 @monthName / @data.Key.Year</h6>
+                                                    <h6 class="card-title">📍 @data.Key.SiteName</h6>
+                                                    <div class="mt-auto d-flex justify-content-end">
+                                                        <button class="btn btn-danger btn-sm m-1" style="min-width: 60px;" @onclick="@(() => ShowConfirmation(data.Key.SiteCode))">
+                                                            Cancel
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                            <div class="tab-pane fade @(activeTab == "addSite" ? "show active" : "")" id="addSite" role="tabpanel">
+                                <div class="form-group row mb-2">
+                                    <label for="ItemData" class="col-sm-2 col-form-label">Site</label>
+                                    <div class="col-sm-10">
+                                        <select class="form-select" id="exampleFormControlSelect1" @bind="SelectSite">
+                                            <option value="">--Select--</option>
+                                            @foreach (var data in MasterSite)
+                                            {
+                                                <option value="@data.SiteCode">@data.SiteCode - @data.SiteName</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group row mb-2">
+                                    <label for="ItemData" class="col-sm-2 col-form-label"></label>
+                                    <div class="col-sm-10">
+                                        <button class="btn btn-success m-1" @onclick="@(() => SaveNewSite())">
+                                            Save
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                @* <button type="button" class="btn btn-primary m-1" data-dismiss="modal" @onclick="@(() => AddNewTarget())">Save</button>*@
+                <button type="button" class="btn btn-primary m-1" data-dismiss="modal" @onclick="@(() => CloseModal())">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="AddDCLog" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add DCLog</h5>
+                <button type="button" class="close" data-dismiss="modal" @onclick="@(() => ClearData())">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="form-group row mb-2">
+                        <label for="ItemData" class="col-sm-2 col-form-label">Type</label>
+                        <div class="col-sm-10">
+                            <select class="form-select" id="exampleFormControlSelect1" @bind="Type">
+                                @foreach (var data in MasterType)
+                                {
+                                    <option value="@data">
+                                        @if (data == 1)
+                                        {
+                                            <a>Manual</a>
+                                        }
+                                        else
+                                        {
+                                            <a>Upload</a>
+                                        }
+
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    @if (Type == 1)
+                    {
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">DCLog Name</label>
+                            <div class="col-sm-10">
+                                <select class="form-select" id="exampleFormControlSelect1" @bind="SelectDCLogManual">
+                                    <option value="">--Select--</option>
+                                    @foreach (var data in MasterDCLogName)
+                                    {
+                                        <option value="@data.DCLogName">@data.DCLogName</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">DC</label>
+                            <div class="col-sm-10">
+                                <select class="form-select" id="exampleFormControlSelect1" @bind="SelectDCSiteManual">
+                                    <option value="">--Select--</option>
+                                    @foreach (var data in MasterSite.Where(x => x.SiteName.Contains("DC")))
+                                    {
+                                        <option value="@data.SiteCode">@data.SiteCode - @data.SiteName</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Month</label>
+                            <div class="col-sm-10">
+                                <select class="form-select" id="exampleFormControlSelect1" @bind="SelectMonthManual">
+                                    <option value="">--Select--</option>
+                                    @foreach (var data in MasterMonth)
+                                    {
+                                        string monthName = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(data.Month);
+
+                                        <option value="@data.Month">@monthName</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Year</label>
+                            <div class="col-sm-10">
+                                <select class="form-select" id="exampleFormControlSelect1" @bind="SelectYearManual">
+                                    <option value="">--Select--</option>
+                                    @foreach (var data in MasterYear)
+                                    {
+                                        <option value="@data.Year">@data.Year</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Site</label>
+                            <div class="col-sm-10">
+                                <select class="form-select" id="exampleFormControlSelect1" @bind="SelectSiteManual">
+                                    <option value="">--Select--</option>
+                                    @foreach (var data in MasterSite.Where(x => !x.SiteName.Contains("DC")))
+                                    {
+                                        <option value="@data.SiteCode">@data.SiteCode - @data.SiteName</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label"></label>
+                            <div class="col-sm-10">
+                                <button type="button" class="btn btn-primary m-1" @onclick="@(() => DownloadTemplate())">Template</button>
+                            </div>
+                        </div>
+                        <hr />
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Upload File</label>
+                            <div class="col-sm-10">
+                                <InputFile class="form-control" @key=@(inputFileId) OnChange="@OnInputFileChange" accept=".xlsx" maxFileSize="5242880" />
+                            </div>
+                        </div>
+
+                        <br />
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr class="align-text-top">
+                                        <th>DCLogName</th>
+                                        <th>DC Code</th>
+                                        <th>DC Name</th>
+                                        <th>Site Code</th>
+                                        <th>Site Name</th>
+                                        <th>Month</th>
+                                        <th>Year</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var data in UploadFile)
+                                    {
+                                        <tr>
+                                            <td>@data.DCLogName</td>
+                                            <td>@data.DCCode</td>
+                                            <td>@data.DCName</td>
+                                            <td>@data.SiteCode</td>
+                                            <td>@data.SiteName</td>
+                                            <td>@data.Month</td>
+                                            <td>@data.Year</td>
+                                         
+                                        </tr>
+
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary m-1" data-dismiss="modal" @onclick="@(() => AddNewDCLog())">Save</button>
+                <button type="button" class="btn btn-danger m-1" data-dismiss="modal" @onclick="@(() => ClearData())">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (ShowModal)
+{
+    <div class="modal fade show d-block" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmation</h5>
+                    <button type="button" class="close" @onclick="CloseConfirm">&times;</button>
+                </div>
+                <div class="modal-body">
+                    Are you sure you want to delete this data?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="CloseConfirm">Batal</button>
+                    <button type="button" class="btn btn-danger" @onclick="DeleteItemSite">Hapus</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+}
+
+@if (ShowModalAll)
+{
+    <div class="modal fade show d-block" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmation</h5>
+                    <button type="button" class="close" @onclick="CloseConfirmAll">&times;</button>
+                </div>
+                <div class="modal-body">
+                    Are you sure you want to delete this data?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="CloseConfirmAll">No</button>
+                    <button type="button" class="btn btn-danger" @onclick="DeleteItemSiteAll">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+}
+
+
+<nav aria-label="Fuel Stock Pagination">
+    <ul class="pagination pagination-sm justify-content-center my-2">
+        @if ((fuelStockPageActive - 2) > 0)
+        {
+            <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+            <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 2)))"><span class="page-link">@(fuelStockPageActive - 2)</span></li>
+            <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+        }
+        else if ((fuelStockPageActive - 1) > 0)
+        {
+            <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+            <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+        }
+        else
+        {
+            <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Previous</span></li>
+            <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+        }
+
+        <li class="page-item active dis-paging-style"><span class="page-link">@fuelStockPageActive</span></li>
+
+        @if ((fuelStockPageActive + 1) < fuelStockNumberofPages)
+        {
+            <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+            <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 2)))"><span class="page-link">@(fuelStockPageActive + 2)</span></li>
+            <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+        }
+        else if (fuelStockPageActive < fuelStockNumberofPages)
+        {
+            <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+            <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+        }
+        else
+        {
+            <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+            <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Next</span></li>
+        }
+    </ul>
+</nav>
+
+
+@if (isAddSiteDetail == true)
+{
+    <div id="DetailSite" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Site</h5>
+                </div>
+                <div class="modal-body">
+                    <input type="text" class="form-control mb-2" placeholder="New RM Name" />
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary">Cancel</button>
+                    <button class="btn btn-primary">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@*@if (isDelete == true)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmation</h5>
+                    <button type="button" class="btn-close" @onclick="@(() => CancelTarget())"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to delete this data?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="@(() => CancelTarget())">No</button>
+                    <button type="button" class="btn btn-primary" @onclick="@(() => DeleteTarget())">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+*@
+}
+else
+{
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <h3>User Verification Process...</h3>
+        </div>
+    </div>
+}
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}
