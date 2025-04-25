@@ -13,8 +13,7 @@ using SupplyChainApplication.Shared.MainModel.Stream;
 using SupplyChainApplication.Shared.MainModel;
 using ClosedXML.Excel;
 using static SupplyChainApplication.Client.Pages.PurchaseImportPages.Merchandise.UploadPI;
-
-
+using System.Globalization;
 
 namespace SupplyChainApplication.Client.Pages.Shrinkage
 {
@@ -75,6 +74,32 @@ namespace SupplyChainApplication.Client.Pages.Shrinkage
         decimal TargetUnKnown = 0;
 
         List<int> MasterType = new List<int> { 1, 2 };
+
+        private string FormatNumber(decimal value)
+        {
+            return value.ToString("#,0", CultureInfo.InvariantCulture); // Format number with thousands separator
+        }
+
+        private decimal ParseNumber(string value)
+        {
+            // Remove thousands separator (if any) before parsing
+            value = value.Replace(",", "");
+            decimal.TryParse(value, out var result);
+            return result;
+        }
+
+        private string TargetKnownInput
+        {
+            get => FormatNumber(TargetKnown);
+            set => TargetKnown = ParseNumber(value);
+        }
+
+        private string TargetUnKnownInput
+        {
+            get => FormatNumber(TargetUnKnown);
+            set => TargetUnKnown = ParseNumber(value);
+        }
+
 
         private class fundReturnFilterValue
         {
@@ -595,15 +620,17 @@ namespace SupplyChainApplication.Client.Pages.Shrinkage
 
                     if (UploadFile.Count() != 0)
                     {
-                        var groupedData = UploadFile.GroupBy(f => new { f.Year, f.Month });
+                        var groupedData = UploadFile.GroupBy(f => new { f.Year});
 
                         if (groupedData.Count() == 1)
                         {
-                            var check = await CheckTargetExist(groupedData.FirstOrDefault().Key.Month, groupedData.FirstOrDefault().Key.Year);
-                            if (check != null)
+
+                            foreach (var tmpData in UploadFile)
                             {
-                                foreach (var tmpData in UploadFile)
+                                var check = await CheckTargetExist(tmpData.Month, groupedData.FirstOrDefault().Key.Year);
+                                if (check != null)
                                 {
+
                                     if (check.Any(x => x.SiteCode.ToLower() == tmpData.SiteCode.ToLower() && x.Month == tmpData.Month && x.Year == tmpData.Year) == false)
                                     {
                                         SupplyChainApplication.Shared.MainModel.Shrinkage.ShrinkageTarget data = new SupplyChainApplication.Shared.MainModel.Shrinkage.ShrinkageTarget();
@@ -629,35 +656,34 @@ namespace SupplyChainApplication.Client.Pages.Shrinkage
                                         break;
                                     }
                                 }
+                            }
 
-                                if (Target.Data.Count() != 0)
+                            if (Target.Data.Count() != 0)
+                            {
+                                var result = await ShrinkageServices.ShrinkageInsertTarget(loginService.activeUser.token, Target);
+                                if (result.isSuccess == true)
                                 {
-                                    var result = await ShrinkageServices.ShrinkageInsertTarget(loginService.activeUser.token, Target);
-                                    if (result.isSuccess == true)
-                                    {
-                                        await OnInitializedAsync();
-                                        ClearData();
-                                        StateHasChanged();
-                                    }
-                                    else
-                                    {
-                                        await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", result.ErrorMessage);
-                                        ClearData();
-                                        StateHasChanged();
-                                    }
+                                    await OnInitializedAsync();
+                                    ClearData();
+                                    StateHasChanged();
                                 }
                                 else
                                 {
-                                    await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Data Target Nul..!");
-                                    Target.Data.Clear();
+                                    await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", result.ErrorMessage);
                                     ClearData();
+                                    StateHasChanged();
                                 }
-
+                            }
+                            else
+                            {
+                                await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Data Target Nul..!");
+                                Target.Data.Clear();
+                                ClearData();
                             }
                         }
                         else
                         {
-                            await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Month and Year must be equal..");
+                            await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Year must be equal..");
                             ClearData();
                         }
                     }

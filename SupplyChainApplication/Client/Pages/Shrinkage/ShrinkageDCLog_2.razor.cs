@@ -723,37 +723,39 @@ namespace SupplyChainApplication.Client.Pages.Shrinkage
 
                     if (UploadFile.Count() != 0)
                     {
-                        var groupedData = UploadFile.GroupBy(f => new { f.Year, f.Month });
+                        var groupedData = UploadFile.GroupBy(f => new { f.Year});
 
                         if (groupedData.Count() == 1)
                         {
-                            var check = await CheckSiteAll(groupedData.FirstOrDefault().Key.Month, groupedData.FirstOrDefault().Key.Year);
-                            if (check != null)
-                            {
+                           
                                 foreach (var tmpData in UploadFile)
                                 {
-                                    if (check.Any(x => x.SiteCode.ToLower() == tmpData.SiteCode.ToLower() && x.DCCode.ToLower() == tmpData.DCCode.ToLower() 
-                                        && x.DCLogName.ToLower() == tmpData.DCLogName.ToLower() && x.Month == tmpData.Month && x.Year == tmpData.Year) == false)
+                                    var check = await CheckSiteAll(tmpData.Month, groupedData.FirstOrDefault().Key.Year);
+                                    if (check != null)
                                     {
-                                       ShrinkageDCLog data = new ();
+                                        if (check.Any(x => x.SiteCode.ToLower() == tmpData.SiteCode.ToLower() && x.DCCode.ToLower() == tmpData.DCCode.ToLower()
+                                            && x.DCLogName.ToLower() == tmpData.DCLogName.ToLower() && x.Month == tmpData.Month && x.Year == tmpData.Year) == false)
+                                        {
+                                            ShrinkageDCLog data = new();
 
 
-                                        data.DCLogName = tmpData.DCLogName;
-                                        data.DCCode = tmpData.DCCode;
-                                        data.DCName = tmpData.DCName;
-                                        data.SiteCode = tmpData.SiteCode;
-                                        data.SiteName = tmpData.SiteName;
-                                        data.Month = tmpData.Month;
-                                        data.Year = tmpData.Year;
-                                       
-                                        Target.Data.Add(data);
-                                    }
-                                    else
-                                    {
-                                        await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Data Already Exist..! " + tmpData.SiteName);
-                                        Target.Data.Clear();
-                                        ClearData();
-                                        break;
+                                            data.DCLogName = tmpData.DCLogName;
+                                            data.DCCode = tmpData.DCCode;
+                                            data.DCName = tmpData.DCName;
+                                            data.SiteCode = tmpData.SiteCode;
+                                            data.SiteName = tmpData.SiteName;
+                                            data.Month = tmpData.Month;
+                                            data.Year = tmpData.Year;
+
+                                            Target.Data.Add(data);
+                                        }
+                                        else
+                                        {
+                                            await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Data Already Exist..! " + tmpData.SiteName);
+                                            Target.Data.Clear();
+                                            ClearData();
+                                            break;
+                                        }
                                     }
                                 }
 
@@ -780,11 +782,11 @@ namespace SupplyChainApplication.Client.Pages.Shrinkage
                                     ClearData();
                                 }
 
-                            }
+                          
                         }
                         else
                         {
-                            await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Month and Year must be equal..");
+                            await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Year must be equal..");
                             ClearData();
                         }
                     }
