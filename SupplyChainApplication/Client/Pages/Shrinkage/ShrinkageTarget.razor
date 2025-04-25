@@ -7,6 +7,7 @@
 @inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
 
 
+
 @page "/ShrinkageTarget"
 
 @if (userPriv.Contains("VW"))
@@ -73,7 +74,7 @@
                             <table class="table">
                                 <tbody>
                                     <tr>
-                                        <td>Dalkot Name</td>
+                                        <td>Category Name</td>
                                         <td>:</td>
                                         <td>@data.DalkotName</td>
                                     </tr>
@@ -241,7 +242,7 @@
                                 </div>
                             </div>
                             <div class="form-group row mb-2">
-                                <label for="ItemData" class="col-sm-2 col-form-label">Dalkot</label>
+                                <label for="ItemData" class="col-sm-2 col-form-label">Category Site</label>
                                 <div class="col-sm-10">
                                 <select class="form-select" id="exampleFormControlSelect1" @bind="SelectDalkot">
                                     <option value="">--Select--</option>
@@ -277,7 +278,7 @@
                                 </div>
                             </div>
                             <div class="form-group row mb-2">
-                                <label for="ItemData" class="col-sm-2 col-form-label">DCLog</label>
+                                <label for="ItemData" class="col-sm-2 col-form-label">DCLogName</label>
                                 <div class="col-sm-10">
                                     <select class="form-select" id="exampleFormControlSelect1" @bind="SelectDCLog">
                                         <option value="">--Select--</option>
@@ -288,7 +289,7 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="form-group row mb-2">
+                          @*  <div class="form-group row mb-2">
                                 <label for="ItemData" class="col-sm-2 col-form-label">Target Known</label>
                                 <div class="col-sm-10">
                                     <input type="text" class="form-control" id="known" @bind="@TargetKnown" />
@@ -298,6 +299,21 @@
                                 <label for="ItemData" class="col-sm-2 col-form-label">Target UnKnown</label>
                                 <div class="col-sm-10">
                                     <input type="text" class="form-control" id="UnKnown" @bind="@TargetUnKnown" />
+                                </div>
+                            </div>*@
+                            <div class="form-group row mb-2">
+                                <label for="ItemData" class="col-sm-2 col-form-label">Target Known</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" id="known"
+                                   @bind="TargetKnownInput" />
+                                </div>
+                            </div>
+
+                            <div class="form-group row mb-2">
+                                <label for="ItemData" class="col-sm-2 col-form-label">Target UnKnown</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" id="UnKnown"
+                                   @bind="TargetUnKnownInput" />
                                 </div>
                             </div>
                         }
@@ -326,11 +342,11 @@
                                             <th>Site Name</th>
                                             <th>Month</th>
                                             <th>Year</th>
-                                            <th>Dalkot Code</th>
-                                            <th>Dalkot Name</th>
+                                            <th>Category Site Code</th>
+                                            <th>Category Site Name</th>
                                             <th>RM</th>
                                             <th>Korwil</th>
-                                            <th>DCSOS</th>
+                                            <th>DCLogName</th>
                                             <th>Known</th>
                                             <th>UnKnown</th>
                                         </tr>
@@ -416,7 +432,7 @@
                         </div>
                     </div>
                     <div class="form-group row mb-2">
-                        <label for="ItemData" class="col-sm-2 col-form-label">Dalkot</label>
+                        <label for="ItemData" class="col-sm-2 col-form-label">Category Site</label>
                         <div class="col-sm-10">
                             <select class="form-select" id="exampleFormControlSelect1" @bind="SelectDalkot">
                                 <option value="">--Select--</option>
@@ -452,7 +468,7 @@
                         </div>
                     </div>
                     <div class="form-group row mb-2">
-                        <label for="ItemData" class="col-sm-2 col-form-label">DCLog</label>
+                        <label for="ItemData" class="col-sm-2 col-form-label">DCLogName</label>
                         <div class="col-sm-10">
                             <select class="form-select" id="exampleFormControlSelect1" @bind="SelectDCLog">
                                 <option value="">--Select--</option>
@@ -463,7 +479,7 @@
                             </select>
                         </div>
                     </div>
-                    <div class="form-group row mb-2">
+                   @* <div class="form-group row mb-2">
                         <label for="ItemData" class="col-sm-2 col-form-label">Target Known</label>
                         <div class="col-sm-10">
                             <input type="text" class="form-control" id="known" @bind="@TargetKnown" />
@@ -474,7 +490,24 @@
                         <div class="col-sm-10">
                             <input type="text" class="form-control" id="UnKnown" @bind="@TargetUnKnown" />
                         </div>
-                    </div>
+                    </div>*@
+                    
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Target Known</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control" id="known"
+                                   @bind="TargetKnownInput" />
+                            </div>
+                        </div>
+
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Target UnKnown</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control" id="UnKnown"
+                                   @bind="TargetUnKnownInput" />
+                            </div>
+                        </div>
+
 
                 </div>
             </div>

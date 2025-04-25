@@ -23,10 +23,10 @@ namespace SCBR.Services
                     worksheet.Cell(1, 1).Value = "SiteCode";
                     worksheet.Cell(1, 2).Value = "Month";
                     worksheet.Cell(1, 3).Value = "Year";
-                    worksheet.Cell(1, 4).Value = "Dalkot";
+                    worksheet.Cell(1, 4).Value = "CategorySite";
                     worksheet.Cell(1, 5).Value = "RM";
                     worksheet.Cell(1, 6).Value = "Korwil";
-                    worksheet.Cell(1, 7).Value = "DCSOS";
+                    worksheet.Cell(1, 7).Value = "DCLogName";
                     worksheet.Cell(1, 8).Value = "TargetKnownLossValue";
                     worksheet.Cell(1, 9).Value = "TargetUnknownLossValue";
 
@@ -103,7 +103,7 @@ namespace SCBR.Services
             {
                 using (var workbook = new XLWorkbook())
                 {
-                    var worksheet = workbook.Worksheets.Add("TargetShrinkage");
+                    var worksheet = workbook.Worksheets.Add("SOS DCLOG");
 
                     worksheet.Cell(1, 1).Value = "DCLogName";
                     worksheet.Cell(1, 2).Value = "DCCode";
