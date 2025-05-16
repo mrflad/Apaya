@@ -344,7 +344,7 @@ namespace SCFacade.Services
                     worksheet.Cell(2, 2).Value = Data.ImportPIHeader.VendorName;
                     worksheet.Cell(2, 2).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
                     worksheet.Cell(2, 2).Style.Font.FontSize = 16;
-                    var rangeVendor = worksheet.Range(2, 2, 2, 14);
+                    var rangeVendor = worksheet.Range(2, 2, 2, 12);
                     rangeVendor.Merge();
                     var headerRow2 = worksheet.Row(2);
                     headerRow2.Style.Font.Bold = true;
@@ -354,18 +354,18 @@ namespace SCFacade.Services
 
                     worksheet.Cell(3, 2).Value = "Address : " + Address;
                     worksheet.Cell(3, 2).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                    var rangeAddress = worksheet.Range(3, 2, 3, 14);
+                    var rangeAddress = worksheet.Range(3, 2, 3, 12);
                     rangeAddress.Merge();
 
                     worksheet.Cell(4, 2).Value = "Telp : " + Telp;
                     worksheet.Cell(4, 2).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                    var rangeTel = worksheet.Range(4, 2, 4, 14);
+                    var rangeTel = worksheet.Range(4, 2, 4, 12);
                     rangeTel.Merge();
 
                     worksheet.Cell(5, 2).Value = "Proforma Invoice";
                     worksheet.Cell(5, 2).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
                     worksheet.Cell(5, 2).Style.Font.FontSize = 14;
-                    var rangeProforma = worksheet.Range(5, 2, 5, 14);
+                    var rangeProforma = worksheet.Range(5, 2, 5, 12);
                     rangeProforma.Merge();
 
 
@@ -398,26 +398,26 @@ namespace SCFacade.Services
                     rangeIdCode.Merge();
 
 
-                    worksheet.Cell(7, 12).Value = "PI No:";
-                    var rangePINo = worksheet.Range(7, 13, 7, 14);
+                    worksheet.Cell(7, 10).Value = "PI No:";
+                    var rangePINo = worksheet.Range(7, 11, 7, 12);
                     rangePINo.Merge();
 
-                    worksheet.Cell(8, 12).Value = "PI Date:";
-                    var rangePIDate = worksheet.Range(8, 13, 8, 14);
+                    worksheet.Cell(8, 10).Value = "PI Date:";
+                    var rangePIDate = worksheet.Range(8, 11, 8, 12);
                     rangePIDate.Merge();
 
-                    worksheet.Cell(9, 12).Value = "Telp:";
-                    var rangeSellerTelp = worksheet.Range(9, 13, 9, 14);
+                    worksheet.Cell(9, 10).Value = "Telp:";
+                    var rangeSellerTelp = worksheet.Range(9, 11, 9, 12);
                     rangeSellerTelp.Merge();
 
-                    worksheet.Cell(10, 12).Value = "Sales Person:";
-                    var rangeSales = worksheet.Range(10, 13, 10, 14);
+                    worksheet.Cell(10, 10).Value = "Sales Person:";
+                    var rangeSales = worksheet.Range(10, 11, 10, 12);
                     rangeSales.Merge();
 
-                    worksheet.Cell(11, 12).Value = "Currency:";
+                    worksheet.Cell(11, 10).Value = "Currency:";
                     IXLRange data = await getMasterCurr(_http, workbook);
-                    worksheet.Cell(11, 13).SetDataValidation().List(data);
-                    var rangeCurr = worksheet.Range(11, 13, 11, 14);
+                    worksheet.Cell(11, 11).SetDataValidation().List(data);
+                    var rangeCurr = worksheet.Range(11, 11, 11, 12);
                     rangeCurr.Merge();
 
 
@@ -428,18 +428,18 @@ namespace SCFacade.Services
                     worksheet.Cell(14, 6).Value = "Unit Price";
                     worksheet.Cell(14, 7).Value = "UOM";
                     worksheet.Cell(14, 8).Value = "Box";
-                    worksheet.Cell(14, 9).Value = "Net Weight";
-                    worksheet.Cell(14, 10).Value = "Gross Weight";
-                    worksheet.Cell(14, 11).Value = "Total Net Weight";
-                    worksheet.Cell(14, 12).Value = "Total Gross Weight";
-                    worksheet.Cell(14, 13).Value = "Total Amount";
-                    worksheet.Cell(14, 14).Value = "HS Code";
+                    //worksheet.Cell(14, 9).Value = "Net Weight";
+                    //worksheet.Cell(14, 10).Value = "Gross Weight";
+                    worksheet.Cell(14, 9).Value = "Total Net Weight";
+                    worksheet.Cell(14, 10).Value = "Total Gross Weight";
+                    worksheet.Cell(14, 11).Value = "Total Amount";
+                    worksheet.Cell(14, 12).Value = "HS Code";
                     var rangeCenter = worksheet.Range(14, 2, 14, 14);
                     rangeCenter.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
                     var headerRow = worksheet.Row(14);
                     headerRow.Style.Font.Bold = true;
 
-                    foreach (ImportPIDetailV2 dataRow in Data.ImportPIDetail)
+                    foreach (ImportPIDetailV2 dataRow in Data.ImportPIDetail.OrderBy(x => x.IdItem))
                     {
                         worksheet.Cell(row, 2).Value = inttmp;
                         worksheet.Cell(row, 2).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
@@ -450,7 +450,7 @@ namespace SCFacade.Services
                         //worksheet.Cell(row, 6).Value = Price.Data.Where(x => x.ItemNo == dataRow.IdItem).Select(p => p.DirectUnitCost).DefaultIfEmpty(0).First();
                         worksheet.Cell(row, 6).Value = string.Empty;
                         worksheet.Cell(row, 7).Value = dataRow.UOM;
-                        worksheet.Cell(row, 14).Value = dataRow.HSCode;
+                        worksheet.Cell(row, 12).Value = dataRow.HSCode;
 
                         row++;
                         inttmp++;
@@ -470,7 +470,7 @@ namespace SCFacade.Services
                     rangeRow1.Merge();
                     rangeRow1.Style.Font.Bold = true;
                     rangeRow1.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                    var rangeRow1Merge = worksheet.Range(row, 5, row, 12);
+                    var rangeRow1Merge = worksheet.Range(row, 5, row, 10);
                     rangeRow1Merge.Merge();
 
                     row++;
@@ -479,7 +479,7 @@ namespace SCFacade.Services
                     rangeRow2.Merge();
                     rangeRow2.Style.Font.Bold = true;
                     rangeRow2.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                    var rangeRow2Merge = worksheet.Range(row, 5, row, 12);
+                    var rangeRow2Merge = worksheet.Range(row, 5, row, 10);
                     rangeRow2Merge.Merge();
 
                     row++;
@@ -488,7 +488,7 @@ namespace SCFacade.Services
                     rangeRow3.Merge();
                     rangeRow3.Style.Font.Bold = true;
                     rangeRow3.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                    var rangeRow3Merge = worksheet.Range(row, 5, row, 12);
+                    var rangeRow3Merge = worksheet.Range(row, 5, row, 10);
                     rangeRow3Merge.Merge();
 
                     row++;
@@ -497,18 +497,19 @@ namespace SCFacade.Services
                     rangeGrand.Merge();
                     rangeGrand.Style.Font.Bold = true;
                     rangeGrand.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                    var rangeGrand2 = worksheet.Range(row, 5, row, 12);
+                    var rangeGrand2 = worksheet.Range(row, 5, row, 10);
                     rangeGrand2.Merge();
 
-                    var MergeHScode = worksheet.Range(rowTotal, 14, row, 14);
+                    var MergeHScode = worksheet.Range(rowTotal, 12, row, 12);
                     MergeHScode.Merge();
 
 
-                    var range = worksheet.Range(14, 2, row, 14);
+                    var range = worksheet.Range(14, 2, row, 12);
                     range.Style.Border.SetOutsideBorder(XLBorderStyleValues.Thin);
                     range.Style.Border.SetInsideBorder(XLBorderStyleValues.Thin);
 
                     row++;
+                    worksheet.Cell(row, 2).Value = "Notes :";
                     row++;
                     worksheet.Cell(row, 2).Value = "Remarks :";
                     worksheet.Cell(row, 6).Value = "Container :";
@@ -595,6 +596,13 @@ namespace SCFacade.Services
                     worksheet.Cell(row, 4).SetDataValidation().List(dataEBSCIC);
                     var rangeEBS = worksheet.Range(row, 4, row, 5);
                     rangeEBS.Merge();
+
+                    //row++;
+                    //worksheet.Cell(row, 2).Value = 10;
+                    //worksheet.Cell(row, 2).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                    //worksheet.Cell(row, 3).Value = "Notes:";
+                    //var rangeNotes = worksheet.Range(row, 4, row, 5);
+                    //rangeNotes.Merge();
 
                     row++;
                     worksheet.Cell(row, 2).Value = 10;
@@ -791,7 +799,7 @@ namespace SCFacade.Services
                     worksheet.Cell(14, 8).Value = "Sqm/Box";
                     worksheet.Cell(14, 9).Value = "Boxes";
                     worksheet.Cell(14, 10).Value = "Kg/Box";
-                    worksheet.Cell(14, 11).Value = "Net Weight";
+                    worksheet.Cell(14, 11).Value = "Total Net Weight";
                     worksheet.Cell(14, 12).Value = "Total Pcs";
                     worksheet.Cell(14, 13).Value = "Total Sqm";
                     worksheet.Cell(14, 14).Value = "Total Amount";
@@ -801,7 +809,7 @@ namespace SCFacade.Services
                     var headerRow = worksheet.Row(14);
                     headerRow.Style.Font.Bold = true;
 
-                    foreach (ImportPIDetailV2 dataRow in Data.ImportPIDetail)
+                    foreach (ImportPIDetailV2 dataRow in Data.ImportPIDetail.OrderBy(x => x.IdItem))
                     {
                         worksheet.Cell(row, 2).Value = inttmp;
                         worksheet.Cell(row, 2).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
@@ -870,6 +878,7 @@ namespace SCFacade.Services
                     range.Style.Border.SetInsideBorder(XLBorderStyleValues.Thin);
 
                     row++;
+                    worksheet.Cell(row, 2).Value = "Notes :";
                     row++;
                     worksheet.Cell(row, 2).Value = "Remarks :";
                     worksheet.Cell(row, 6).Value = "Container :";
@@ -959,6 +968,13 @@ namespace SCFacade.Services
 
                     row++;
                     worksheet.Cell(row, 2).Value = 10;
+                    worksheet.Cell(row, 2).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                    worksheet.Cell(row, 3).Value = "Notes:";
+                    var rangeNotes = worksheet.Range(row, 4, row, 5);
+                    rangeNotes.Merge();
+
+                    row++;
+                    worksheet.Cell(row, 2).Value = 11;
                     worksheet.Cell(row, 2).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
                     worksheet.Cell(row, 3).Value = "Consignee:";
                     worksheet.Cell(row, 4).Value = "PT. CATUR MITRA SEJATI SENTOSA";

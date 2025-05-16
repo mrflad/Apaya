@@ -337,6 +337,7 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
         string Transhipment = string.Empty;
         string BrandMarks = string.Empty;
         string EBSCIC = string.Empty;
+        string NotesPI = string.Empty;
 
         #endregion
 
@@ -1777,8 +1778,8 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
         {
             try
             {
-                TotalNetWeight = NetWeight * Qty;
-                TotalGrossWeight = GrossWeight * Qty;
+                //TotalNetWeight = NetWeight * Qty;
+                //TotalGrossWeight = GrossWeight * Qty;
                 TotalAmount = Qty * UnitPrice;
             }
             catch(Exception ex) 
@@ -2056,6 +2057,7 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
             Transhipment = Result.ImportPIRemarks.Transhipment;
             BrandMarks = Result.ImportPIRemarks.BrandMarks;
             EBSCIC = Result.ImportPIRemarks.EBSCIC;
+            NotesPI = Result.ImportPIRemarks.Notes;
 
         }
 
@@ -2075,6 +2077,7 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
             Transhipment = string.Empty;
             BrandMarks = string.Empty;
             EBSCIC = string.Empty;
+            NotesPI = string.Empty;
 
             loading = false;
 
@@ -2092,6 +2095,7 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
             Transhipment = string.Empty;
             BrandMarks = string.Empty;
             EBSCIC = string.Empty;
+            NotesPI = string.Empty;
         }
 
         private async Task EditRemarks()
@@ -2108,6 +2112,7 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
             HeaderData.Data.Transhipment = Transhipment;
             HeaderData.Data.BrandMarks = BrandMarks;
             HeaderData.Data.EBSCIC = EBSCIC;
+            HeaderData.Data.Notes = NotesPI;
 
             HeaderData.userEmail = loginService.activeUser.userName;
             await ImportTrackingServices.UpdateImportPIRemarks(loginService.activeUser.token, HeaderData);
@@ -2692,6 +2697,29 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                     await _jsModule.InvokeVoidAsync("exportStream", "AnalisaFile_" + IdCode + "_" + fileName, streamRef);
                 }
 
+            }
+            catch (Exception ex)
+            {
+                await NoticeWithIcon(NotificationType.Error, ex.Message);
+            }
+            isLoading = false;
+
+            StateHasChanged();
+        }
+
+        private async void DeleteFileAnalisa(int Id)
+        {
+            isLoading = true;
+
+            try
+            {
+                QueryModel<ImportPIHeaderFileV2> File = new QueryModel<ImportPIHeaderFileV2>();
+                File.Data = new ImportPIHeaderFileV2();
+                File.Data.Id = Id;
+
+                var tmpVal = await ImportTrackingServices.DeleteImportAnalisaFile(loginService.activeUser.token, File);
+                await LoadData();
+                StateHasChanged();
             }
             catch (Exception ex)
             {

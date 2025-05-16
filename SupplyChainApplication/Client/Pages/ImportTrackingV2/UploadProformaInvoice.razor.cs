@@ -329,6 +329,15 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                             return;
                         }
 
+                        if (Remarks.DeliveryTime.Length >= 45)
+                        {
+                            isLoading = false;
+                            Clear();
+                            StateHasChanged();
+                            await NoticeWithIcon(NotificationType.Error, "Maximum Delivery Time: 45 Characters");
+                            return;
+                        }
+
                         //if (ImportRequestPriceResult.Data.Count == 0)
                         //{
                         //    isLoading = false;
@@ -722,6 +731,7 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                                     }
 
                                     tmpVal++;
+                                    Remarks.Notes = worksheet.Cell("C" + tmpVal).Value.ToString();
                                     tmpVal++;
                                     tmpVal++;
 
@@ -760,6 +770,8 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                                     Remarks.BrandMarks = worksheet.Cell("D" + tmpVal).Value.ToString();
                                     tmpVal++;
                                     Remarks.EBSCIC = worksheet.Cell("D" + tmpVal).Value.ToString();
+                                    //tmpVal++;
+                                    //Remarks.Notes = worksheet.Cell("D" + tmpVal).Value.ToString();
 
                                     tmpVal++;
                                     tmpVal++;
@@ -782,8 +794,6 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                                     SellerBank.AccountNo = worksheet.Cell("D" + tmpVal).Value.ToString();
                                     tmpVal++;
                                     SellerBank.SwiftCode = worksheet.Cell("D" + tmpVal).Value.ToString();
-
-
 
                                 }
                                 else
@@ -958,13 +968,13 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                                     ImportData = CheckVal.Data;
 
                                     Header.Id = CheckVal.Data.ImportHeader.Id;
-                                    Header.InvoiceNumber = worksheet.Cell("M7").Value.ToString();
-                                    Header.InvoiceDate = IsDate(worksheet.Cell("M8").Value.ToString());
-                                    Header.SellerTelp = worksheet.Cell("M9").Value.ToString();
-                                    Header.SellerSalesPerson = worksheet.Cell("M10").Value.ToString();
+                                    Header.InvoiceNumber = worksheet.Cell("K7").Value.ToString();
+                                    Header.InvoiceDate = IsDate(worksheet.Cell("K8").Value.ToString());
+                                    Header.SellerTelp = worksheet.Cell("K9").Value.ToString();
+                                    Header.SellerSalesPerson = worksheet.Cell("K10").Value.ToString();
                                     Header.Type = 2;
 
-                                    var curr = MasterCurrency.Where(x => x.CurrencyName == worksheet.Cell("M11").Value.ToString()).FirstOrDefault().IdCurrency;
+                                    var curr = MasterCurrency.Where(x => x.CurrencyName == worksheet.Cell("K11").Value.ToString()).FirstOrDefault().IdCurrency;
                                     Header.IdCurrency = curr;
 
                                     while (true)
@@ -982,15 +992,19 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                                                 Detail.UnitPrice = IsDecimal(worksheet.Cell("F" + tmpVal).Value.ToString());
                                                 Detail.CartonBox = IsDecimal(worksheet.Cell("H" + tmpVal).Value.ToString());
                                                 Detail.Qty = IsIntegerVal(worksheet.Cell("E" + tmpVal).Value.ToString());
-                                                Detail.NetWeight = IsDecimal(worksheet.Cell("I" + tmpVal).Value.ToString());
-                                                Detail.GrossWeight = IsDecimal(worksheet.Cell("J" + tmpVal).Value.ToString());
+                                                //Detail.NetWeight = IsDecimal(worksheet.Cell("I" + tmpVal).Value.ToString());
+                                                //Detail.GrossWeight = IsDecimal(worksheet.Cell("J" + tmpVal).Value.ToString());
                                                 //Detail.TotalNetWeight = IsDecimal(worksheet.Cell("K" + tmpVal).Value.ToString());
                                                 //Detail.TotalGrossWeight = IsDecimal(worksheet.Cell("L" + tmpVal).Value.ToString());
                                                 //Detail.Amount = IsDecimal(worksheet.Cell("M" + tmpVal).Value.ToString());
-                                                Detail.TotalNetWeight = Math.Round(Detail.NetWeight * Detail.Qty,2);
-                                                Detail.TotalGrossWeight = Math.Round(Detail.GrossWeight * Detail.Qty, 2);
+                                                //Detail.TotalNetWeight = Math.Round(Detail.NetWeight * Detail.Qty,2);
+                                                //Detail.TotalGrossWeight = Math.Round(Detail.GrossWeight * Detail.Qty, 2);
+                                                //Detail.Amount = Math.Round(Detail.Qty * Detail.UnitPrice, 2);
+                                                //Detail.HSCode = worksheet.Cell("N" + tmpVal).Value.ToString();
+                                                Detail.TotalNetWeight = IsDecimal(worksheet.Cell("I" + tmpVal).Value.ToString());
+                                                Detail.TotalGrossWeight = IsDecimal(worksheet.Cell("J" + tmpVal).Value.ToString());
                                                 Detail.Amount = Math.Round(Detail.Qty * Detail.UnitPrice, 2);
-                                                Detail.HSCode = worksheet.Cell("N" + tmpVal).Value.ToString();
+                                                Detail.HSCode = worksheet.Cell("L" + tmpVal).Value.ToString();
 
                                                 ResultDetail.Add(Detail);
                                             }
@@ -1043,7 +1057,7 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                                                 {
                                                     OtherCost.IdImportPIHeader = CheckVal.Data.ImportHeader.Id;
                                                     OtherCost.ValueName = worksheet.Cell("B" + tmpVal).Value.ToString();
-                                                    OtherCost.ValueCost = IsDecimal(worksheet.Cell("M" + tmpVal).Value.ToString());
+                                                    OtherCost.ValueCost = IsDecimal(worksheet.Cell("K" + tmpVal).Value.ToString());
                                                     OtherCostData.Add(OtherCost);
                                                 }
                                             }
@@ -1065,6 +1079,7 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                                     }
 
                                     tmpVal++;
+                                    Remarks.Notes = worksheet.Cell("C" + tmpVal).Value.ToString();
                                     tmpVal++;
                                     tmpVal++;
 
@@ -1105,6 +1120,8 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                                     Remarks.BrandMarks = worksheet.Cell("D" + tmpVal).Value.ToString();
                                     tmpVal++;
                                     Remarks.EBSCIC = worksheet.Cell("D" + tmpVal).Value.ToString();
+                                    //tmpVal++;
+                                    //Remarks.Notes = worksheet.Cell("D" + tmpVal).Value.ToString();
 
                                     tmpVal++;
                                     tmpVal++;
@@ -1127,6 +1144,7 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
                                     SellerBank.AccountNo = worksheet.Cell("D" + tmpVal).Value.ToString();
                                     tmpVal++;
                                     SellerBank.SwiftCode = worksheet.Cell("D" + tmpVal).Value.ToString();
+
                                 }
                                 else
                                 {

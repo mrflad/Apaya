@@ -96,5 +96,11 @@ namespace SupplyChainApplication.Client.Services.ImportTrackingV2
 
         #endregion
 
+        #region Delete
+
+        Task<ResultModel<QueryModel<ImportPIHeaderFileV2>>> DeleteImportAnalisaFile(string token, QueryModel<ImportPIHeaderFileV2> data);
+
+        #endregion
+
     }
 }
