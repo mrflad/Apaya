@@ -2525,13 +2525,17 @@ namespace SupplyChainApplication.Client.Pages.ImportTrackingV2
 
         private async Task EditPONotes()
         {
-            QueryModel<ImportPOHeaderV2> HeaderData = new QueryModel<ImportPOHeaderV2>();
-            HeaderData.Data = new ImportPOHeaderV2();
-            HeaderData.Data.Id = IdPO;
-            HeaderData.Data.Notes = Notes;
+            if (Notes.Length < 160)
+            {
+                QueryModel<ImportPOHeaderV2> HeaderData = new QueryModel<ImportPOHeaderV2>();
+                HeaderData.Data = new ImportPOHeaderV2();
+                HeaderData.Data.Id = IdPO;
+                HeaderData.Data.Notes = Notes;
 
-            HeaderData.userEmail = loginService.activeUser.userName;
-            await ImportTrackingServices.UpdateImportPONotes(loginService.activeUser.token, HeaderData);
+                HeaderData.userEmail = loginService.activeUser.userName;
+                await ImportTrackingServices.UpdateImportPONotes(loginService.activeUser.token, HeaderData);
+            }
+
 
             StateHasChanged();
         }
