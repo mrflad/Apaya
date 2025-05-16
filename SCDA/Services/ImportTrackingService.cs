@@ -2292,6 +2292,7 @@ namespace SCDA.Services
                         command.Parameters.AddWithValue("@Transhipment", data.Data.ImportPIRemarks.Transhipment);
                         command.Parameters.AddWithValue("@BrandMarks", data.Data.ImportPIRemarks.BrandMarks);
                         command.Parameters.AddWithValue("@EBSCIC", data.Data.ImportPIRemarks.EBSCIC);
+                        command.Parameters.AddWithValue("@Notes", data.Data.ImportPIRemarks.Notes);
 
                         command.Parameters.AddWithValue("@Beneficiary", data.Data.ImportPISellerBank.Beneficiary);
                         command.Parameters.AddWithValue("@Address", data.Data.ImportPISellerBank.Address);
@@ -2401,6 +2402,7 @@ namespace SCDA.Services
                         command.Parameters.Clear();
                         command.Parameters.AddWithValue("@IdImportPIHeader", data.Data.IdImportPIHeader);
                         command.Parameters.AddWithValue("@IdItem", data.Data.IdItem);
+                        command.Parameters.AddWithValue("@ItemName", data.Data.ItemName);
                         command.Parameters.AddWithValue("@IdCategory", data.Data.IdCategory);
                         command.Parameters.AddWithValue("@Size", data.Data.Size);
                         command.Parameters.AddWithValue("@UnitPrice", data.Data.UnitPrice);
@@ -2592,6 +2594,7 @@ namespace SCDA.Services
                         command.Parameters.AddWithValue("@Transhipment", data.Data.Transhipment);
                         command.Parameters.AddWithValue("@BrandMarks", data.Data.BrandMarks);
                         command.Parameters.AddWithValue("@EBSCIC", data.Data.EBSCIC);
+                        command.Parameters.AddWithValue("@Notes", data.Data.Notes);
                         command.Parameters.AddWithValue("@AuditUsername", data.userEmail);
 
                         command.ExecuteNonQuery();

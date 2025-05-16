@@ -318,7 +318,7 @@
                                         <th>Sqm</th>
                                         <th>Boxes</th>
                                         <th>Kg/Box</th>
-                                        <th>Net Weight</th>
+                                        <th>Total Net Weight</th>
                                         <th>Total Pcs</th>
                                         <th>Total Sqm</th>
                                         <th>Total Amount</th>
@@ -553,8 +553,8 @@
                                         <th>Unit Price</th>
                                         <th>UOM</th>
                                         <th>Box</th>
-                                        <th>Net Weight</th>
-                                        <th>Gross Weight</th>
+                                       @* <th>Net Weight</th>
+                                        <th>Gross Weight</th>*@
                                         <th>Total Net Weight</th>
                                         <th>Total Gross Weight</th>
                                         <th>Total Amount</th>
@@ -576,8 +576,8 @@
                                             <td>@data.UnitPrice.ToString("#,##0.00")</td>
                                             <td>@data.UOM.ToString()</td>
                                             <td>@data.CartonBox.ToString("#,##0.00")</td>
-                                            <td>@data.NetWeight.ToString("#,##0.00")</td>
-                                            <td>@data.GrossWeight.ToString("#,##0.00")</td>
+                                          @*  <td>@data.NetWeight.ToString("#,##0.00")</td>
+                                            <td>@data.GrossWeight.ToString("#,##0.00")</td>*@
                                             <td>@data.TotalNetWeight.ToString("#,##0.00")</td>
                                             <td>@data.TotalGrossWeight.ToString("#,##0.00")</td>
                                             <td>@data.Amount.ToString("#,##0.00")</td>
@@ -628,7 +628,7 @@
                                                 @Result.ImportPIHeaderTotal.SumBox.ToString("#,##0.00")
                                             }
                                         </td>
-                                        <td>
+                                       @* <td>
                                             @if (Result.ImportPIHeaderTotal.SumNetWeight != 0)
                                             {
                                                 @Result.ImportPIHeaderTotal.SumNetWeight.ToString("#,##0.00")
@@ -639,7 +639,7 @@
                                             {
                                                 @Result.ImportPIHeaderTotal.SumGrossWeight.ToString("#,##0.00")
                                             }
-                                        </td>
+                                        </td>*@
                                         <td>
                                             @if (Result.ImportPIHeaderTotal.SumTotalNetWeight != 0)
                                             {
@@ -676,8 +676,8 @@
                                                 <td></td>
                                                 <td></td>
                                                 <td></td>
-                                                <td></td>
-                                                <td></td>
+                                               @* <td></td>
+                                                <td></td>*@
                                                 <td></td>
                                                 <td></td>
                                                 <td></td>
@@ -701,8 +701,8 @@
                                             <td></td>
                                             <td></td>
                                             <td></td>
-                                            <td></td>
-                                            <td></td>
+                                            @*<td></td>
+                                            <td></td>*@
                                             <td></td>
                                             <td></td>
                                             <td></td>
@@ -742,8 +742,8 @@
                                         <td></td>
                                         <td></td>
                                         <td></td>
-                                        <td></td>
-                                        <td></td>
+                                        @*<td></td>
+                                        <td></td>*@
                                         <td></td>
                                         <td></td>
                                         <td></td>
@@ -818,6 +818,11 @@
                                 <div class="col-2"><strong>EBS & CIC Cost</strong></div>
                                 <div class="col-1">:</div>
                                 <div class="col-7">@Result.ImportPIRemarks.EBSCIC</div>
+                            </div>
+                             <div class="row mb-2">
+                                <div class="col-2"><strong>Notes</strong></div>
+                                <div class="col-1">:</div>
+                                <div class="col-7">@Result.ImportPIRemarks.Notes</div>
                             </div>
                         </ChildContent>
                     </Panel>
@@ -1588,7 +1593,7 @@
                                 <input type="text" class="form-control" @bind="FormattedNetWeight" @onblur="OnchangeDataCeramic" id="exampleFormControlInput1" />
                             </div>
                             <div class="mb-3">
-                                <label for="exampleFormControlInput1" class="form-label">Net Weight</label>
+                                <label for="exampleFormControlInput1" class="form-label">Total Net Weight</label>
                                 <input type="text" class="form-control" @bind="@FormattedGrossWeight" disabled="disabled" id="exampleFormControlInput1" />
                             </div>
                             <div class="mb-3">
@@ -1618,21 +1623,21 @@
                                 <label for="exampleFormControlInput1" class="form-label">Box</label>
                                 <input type="text" class="form-control" @bind="FormattedBox" @onblur="OnchangeDataNonCeramic" id="exampleFormControlInput1" />
                             </div>
-                            <div class="mb-3">
+@*                            <div class="mb-3">
                                 <label for="exampleFormControlInput1" class="form-label">Net Weight</label>
                                 <input type="text" class="form-control" @bind="FormattedNetWeight" @onblur="OnchangeDataNonCeramic"  id="exampleFormControlInput1" />
                             </div>
                             <div class="mb-3">
                                 <label for="exampleFormControlInput1" class="form-label">Gross Weight</label>
                                 <input type="text" class="form-control" @bind="FormattedGrossWeight" @onblur="OnchangeDataNonCeramic" id="exampleFormControlInput1" />
-                            </div>
+                            </div>*@
                             <div class="mb-3">
                                 <label for="exampleFormControlInput1" class="form-label">Total Net Weight</label>
-                                <input type="text" class="form-control" @bind="@FormattedTotalNetWeight" disabled="disabled" id="exampleFormControlInput1" />
+                                <input type="text" class="form-control" @bind="@FormattedTotalNetWeight" @onblur="OnchangeDataNonCeramic" id="exampleFormControlInput1" />
                             </div>
                             <div class="mb-3">
                                 <label for="exampleFormControlInput1" class="form-label">Total Gross Weight</label>
-                                <input type="text" class="form-control" @bind="@FormattedTotalGrossWeight" disabled="disabled" id="exampleFormControlInput1" />
+                                <input type="text" class="form-control" @bind="@FormattedTotalGrossWeight" @onblur="OnchangeDataNonCeramic" id="exampleFormControlInput1" />
                             </div>
                             <div class="mb-3">
                                 <label for="exampleFormControlInput1" class="form-label">Total Amount</label>
@@ -1797,6 +1802,10 @@
                                 <option value="@proc.Value">@proc.Value</option>
                             }
                         </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Notes</label>
+                        <input type="text" class="form-control" @bind="@NotesPI" id="exampleFormControlInput1" />
                     </div>
                 </div>
             </div>
@@ -2093,7 +2102,10 @@
                     {
                         <tr>
                             <td>@data.FileName</td>
-                            <td><button class="btn-primary btn-sm" @onclick="(() => DownloadFileAnalisa(data.FilePath, data.FileName, Result.ImportPIHeader.IdCode))">Download</button></td>
+                            <td>
+                                <button class="btn-primary btn-sm m-1" @onclick="(() => DownloadFileAnalisa(data.FilePath, data.FileName, Result.ImportPIHeader.IdCode))">Download</button>
+                                @*<button class="btn-danger btn-sm m-1" @onclick="(() => DeleteFileAnalisa(data.Id))">Delete</button>*@
+                            </td>
                         </tr>
                     }
                 </tbody>

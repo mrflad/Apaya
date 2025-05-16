@@ -13,5 +13,6 @@
         public string Transhipment { get; set; } = string.Empty;
         public string BrandMarks { get; set; } = string.Empty;
         public string EBSCIC { get; set; } = string.Empty;
+        public string Notes { get; set; } = string.Empty;
     }
 }

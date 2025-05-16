@@ -3052,6 +3052,40 @@ namespace SCFacade.Controllers
 
         #endregion
 
+        #region Delete
+
+        [HttpPost("DeleteImportAnalisaFile")]
+        public async Task<IActionResult> DeleteImportAnalisaFile(QueryModel<ImportPIHeaderFileV2> data)
+        {
+            ResultModel<QueryModel<ImportPIHeaderFileV2>> res = new ResultModel<QueryModel<ImportPIHeaderFileV2>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<ImportPIHeaderFileV2>>($"api/ImportTrackingBR/DeleteImportAnalisaFile", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<ImportPIHeaderFileV2>>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        #endregion
+
 
     }
 }

@@ -1370,6 +1370,7 @@ namespace SCDA.Controllers
                             DataDetail.Transhipment = dt["Transhipment"] != DBNull.Value ? dt["Transhipment"]?.ToString() ?? string.Empty : string.Empty;
                             DataDetail.BrandMarks = dt["BrandMarks"] != DBNull.Value ? dt["BrandMarks"]?.ToString() ?? string.Empty : string.Empty;
                             DataDetail.EBSCIC = dt["EBSCIC"] != DBNull.Value ? dt["EBSCIC"]?.ToString() ?? string.Empty : string.Empty;
+                            DataDetail.Notes = dt["Notes"] != DBNull.Value ? dt["Notes"]?.ToString() ?? string.Empty : string.Empty;
                             Data.ImportPIRemarks = DataDetail;
                         }
                     }));
@@ -3634,6 +3635,51 @@ namespace SCDA.Controllers
             try
             {
                 bool val = ImportTrackingService.UpdateImportPONotes(data, _conString);
+
+                if (val == true)
+                {
+                    res.Data = data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = data;
+                    res.isSuccess = false;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "Failed Update Data";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        #endregion
+
+        #region Delete
+
+        [HttpPost("DeleteImportAnalisaFile")]
+        public async Task<IActionResult> DeleteImportAnalisaFile(QueryModel<ImportPIHeaderFileV2> data)
+        {
+            ResultModel<QueryModel<ImportPIHeaderFileV2>> res = new ResultModel<QueryModel<ImportPIHeaderFileV2>>();
+            List<int> listInt = new List<int>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                bool val = true; 
+                    //ImportTrackingService.DeleteImportAnalisaFile(data, _conString);
 
                 if (val == true)
                 {

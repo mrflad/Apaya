@@ -2522,6 +2522,38 @@ namespace SupplyChainApplication.Client.Services.ImportTrackingV2
 
         #endregion
 
+        #region Delete
+
+        public async Task<ResultModel<QueryModel<ImportPIHeaderFileV2>>> DeleteImportAnalisaFile(string token, QueryModel<ImportPIHeaderFileV2> data)
+        {
+            ResultModel<QueryModel<ImportPIHeaderFileV2>> res = new ResultModel<QueryModel<ImportPIHeaderFileV2>>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ImportPIHeaderFileV2>>($"api/ImportTracking/DeleteImportAnalisaFile", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<ImportPIHeaderFileV2>>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+            }
+            return res;
+        }
+
+        #endregion
+
     }
 
 }

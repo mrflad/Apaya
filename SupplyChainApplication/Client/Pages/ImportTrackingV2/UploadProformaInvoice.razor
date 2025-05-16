@@ -99,7 +99,7 @@
                         <th>Sqm</th>
                         <th>Boxes</th>
                         <th>Kg/Box</th>
-                        <th>Net Weight</th>
+                        <th>Total Net Weight</th>
                         <th>Total Pcs</th>
                         <th>Total Sqm</th>
                         <th>Total Amount</th>
@@ -451,8 +451,8 @@
                         <th>Unit Price</th>
                         <th>UOM</th>
                         <th>Box</th>
-                        <th>Net Weight</th>
-                        <th>Gross Weight</th>
+                       @* <th>Net Weight</th>
+                        <th>Gross Weight</th>*@
                         <th>Total Net Weight</th>
                         <th>Total Gross Weight</th>
                         <th>Total Amount</th>
@@ -557,8 +557,8 @@
                                         }
                                     }
                                     <td>@data.CartonBox.ToString("#,##0.00")</td>
-                                    <td>@data.NetWeight.ToString("#,##0.00")</td>
-                                    <td>@data.GrossWeight.ToString("#,##0.00")</td>
+                                    @*<td>@data.NetWeight.ToString("#,##0.00")</td>
+                                    <td>@data.GrossWeight.ToString("#,##0.00")</td>*@
                                     <td>@data.TotalNetWeight.ToString("#,##0.00")</td>
                                     <td>@data.TotalGrossWeight.ToString("#,##0.00")</td>
                                     <td>@data.Amount.ToString("#,##0.00")</td>
@@ -681,8 +681,8 @@
                                         }
                                     }
                                     <td>@data.CartonBox.ToString("#,##0.00")</td>
-                                    <td>@data.NetWeight.ToString("#,##0.00")</td>
-                                    <td>@data.GrossWeight.ToString("#,##0.00")</td>
+                                   @* <td>@data.NetWeight.ToString("#,##0.00")</td>
+                                    <td>@data.GrossWeight.ToString("#,##0.00")</td>*@
                                     <td>@data.TotalNetWeight.ToString("#,##0.00")</td>
                                     <td>@data.TotalGrossWeight.ToString("#,##0.00")</td>
                                     <td>@data.Amount.ToString("#,##0.00")</td>
@@ -741,7 +741,7 @@
                                 @HeaderTotal.SumBox.ToString("#,##0.00")
                             }
                         </td>
-                        <td>
+@*                        <td>
                             @if (HeaderTotal.SumNetWeight != 0)
                             {
                                 @HeaderTotal.SumNetWeight.ToString("#,##0.00")
@@ -752,7 +752,7 @@
                             {
                                 @HeaderTotal.SumGrossWeight.ToString("#,##0.00")
                             }
-                        </td>
+                        </td>*@
                         <td>
                             @if (HeaderTotal.SumTotalNetWeight != 0)
                             {
@@ -785,8 +785,8 @@
                             <td></td>
                             <td></td>
                             <td></td>
-                            <td></td>
-                            <td></td>
+                            @*<td></td>
+                            <td></td>*@
                             <td></td>
                             <td></td>
                             <td></td>
@@ -802,8 +802,8 @@
                         <td></td>
                         <td></td>
                         <td></td>
-                        <td></td>
-                        <td></td>
+                       @* <td></td>
+                        <td></td>*@
                         <td></td>
                         <td></td>
                         <td></td>
@@ -818,6 +818,10 @@
                 </tbody>
             </table>
         }
+
+        <div style="margin-top:-10px;margin-bottom:10px;">
+            <div class="col-8"><strong>Notes : @(Remarks.Notes ?? string.Empty)</strong></div>
+        </div>
 
         <hr />
 
@@ -874,6 +878,11 @@
                         <div class="col-1">:</div>
                         <div class="col-6">@Remarks.EBSCIC</div>
                     </div>
+         @*           <div class="row mb-2">
+                        <div class="col-5"><strong>Notes</strong></div>
+                        <div class="col-1">:</div>
+                        <div class="col-6">@Remarks.Notes</div>
+                    </div>*@
                 </div>
 
                 <div class="col-md-4">
@@ -945,6 +954,8 @@
                 <div class="col-1">:</div>
                 <div class="col-7">@SellerBank.SwiftCode</div>
             </div>
+
+            <br>
         </div>
 
     </div>
