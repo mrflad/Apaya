@@ -15,6 +15,7 @@ using SupplyChainApplication.Client.Services.ReportDC;
 using SupplyChainApplication.Client.Services.TransportTrackingServices;
 using SupplyChainApplication.Client.Services.FlowThru;
 using SupplyChainApplication.Client.Services.Shrinkage;
+using SupplyChainApplication.Client.Services.StockBalancing;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
@@ -31,6 +32,7 @@ builder.Services.AddScoped<IReportDCServices, ReportDCServices>();
 builder.Services.AddScoped<ITransportTrackingService, TransportTrackingService>();
 builder.Services.AddScoped<IFlowThruServices, FlowThruServices>();
 builder.Services.AddScoped<IShrinkageServices, ShrinkageServices>();
+builder.Services.AddScoped<IStockBalancingServices, StockBalancingServices>();
 
 
 builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
