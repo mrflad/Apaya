@@ -7,9 +7,9 @@
 
 @page "/StockBalancingSummary"
 
-@*
+
 @if (userPriv.Contains("VW"))
-{*@
+{
     <figure>
         <blockquote class="blockquote">
             <h3>Stock Balancing Summary<Icon Type="reload" Theme="outline" OnClick="OnInitializedAsync" /></h3>
@@ -181,7 +181,7 @@
             </div>
         </div>
     </div>
-@*}
+}
 else
 {
     <div class="container-fluid">
@@ -189,7 +189,7 @@ else
             <h3>User Verification Process...</h3>
         </div>
     </div>
-}*@
+}
 
 @if (isLoading)
 {

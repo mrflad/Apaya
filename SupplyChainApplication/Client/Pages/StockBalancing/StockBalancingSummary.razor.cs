@@ -30,6 +30,9 @@ namespace SupplyChainApplication.Client.Pages.StockBalancing
 
         IJSObjectReference _jsModule;
 
+        private UserPrivileges privilegeDataParam = new();
+        private List<string> userPriv = new();
+
         private class fundReturnFilterValue
         {
             public string type { get; set; } = string.Empty;
@@ -53,73 +56,73 @@ namespace SupplyChainApplication.Client.Pages.StockBalancing
         {
             try
             {
-                //if (!loginService.activeUser.userPrivileges.IsNullOrEmpty())
-                //{
-                //    loginService.activeUser.userPrivileges.Clear();
-                //}
+                if (!loginService.activeUser.userPrivileges.IsNullOrEmpty())
+                {
+                    loginService.activeUser.userPrivileges.Clear();
+                }
 
 
-                //if (sessionStorage.ContainKey("PagePrivileges"))
-                //    sessionStorage.RemoveItem("PagePrivileges");
+                if (sessionStorage.ContainKey("PagePrivileges"))
+                    sessionStorage.RemoveItem("PagePrivileges");
 
-                //string tkn = sessionStorage.GetItem<string>("token");
+                string tkn = sessionStorage.GetItem<string>("token");
 
-                //if (sessionStorage.ContainKey("userName"))
-                //{
-                //    int moduleid = 0;
-                //    if (loginService.moduleList.Count != 0)
-                //    {
-                //        moduleid = Convert.ToInt32(loginService.moduleList.SingleOrDefault(x => x.url.Equals("/SummaryFlowThru")).moduleId);
-                //    }
-                //    else
-                //    {
-                //        var json = sessionStorage.GetItem<string>("module");
-                //        if (json != null)
-                //        {
-                //            List<FacadeUserModuleResp>? tmpData = JsonConvert.DeserializeObject<List<FacadeUserModuleResp>>(json);
-                //            if (tmpData.Count != 0)
-                //            {
-                //                moduleid = Convert.ToInt32(tmpData.SingleOrDefault(x => x.url.Equals("/SummaryFlowThru")).moduleId);
-                //            }
+                if (sessionStorage.ContainKey("userName"))
+                {
+                    int moduleid = 0;
+                    if (loginService.moduleList.Count != 0)
+                    {
+                        moduleid = Convert.ToInt32(loginService.moduleList.SingleOrDefault(x => x.url.Equals("/SummaryFlowThru")).moduleId);
+                    }
+                    else
+                    {
+                        var json = sessionStorage.GetItem<string>("module");
+                        if (json != null)
+                        {
+                            List<FacadeUserModuleResp>? tmpData = JsonConvert.DeserializeObject<List<FacadeUserModuleResp>>(json);
+                            if (tmpData.Count != 0)
+                            {
+                                moduleid = Convert.ToInt32(tmpData.SingleOrDefault(x => x.url.Equals("/SummaryFlowThru")).moduleId);
+                            }
 
-                //        }
-                //    }
+                        }
+                    }
 
-                //    privilegeDataParam.moduleId = moduleid;
-                //    privilegeDataParam.UserName = sessionStorage.GetItem<string>("userName");
-                //    privilegeDataParam.userLocationParam = new();
-                //    privilegeDataParam.userLocationParam.SessionId = sessionStorage.GetItem<string>("SessionId");
-                //    privilegeDataParam.userLocationParam.MacAddress = "";
-                //    privilegeDataParam.userLocationParam.IpClient = "";
-                //    privilegeDataParam.userLocationParam.ApplicationId = Convert.ToInt32(sessionStorage.GetItem<string>("AppV"));
-                //    privilegeDataParam.userLocationParam.LocationId = sessionStorage.GetItem<string>("CompLoc").Split("_")[1];
-                //    privilegeDataParam.userLocationParam.Name = sessionStorage.GetItem<string>("userName");
-                //    privilegeDataParam.userLocationParam.CompanyId = Convert.ToInt32(sessionStorage.GetItem<string>("CompLoc").Split("_")[0]);
-                //    privilegeDataParam.userLocationParam.PageIndex = 1;
-                //    privilegeDataParam.userLocationParam.PageSize = 100;
-                //    privilegeDataParam.privileges = new();
-                //}
+                    privilegeDataParam.moduleId = moduleid;
+                    privilegeDataParam.UserName = sessionStorage.GetItem<string>("userName");
+                    privilegeDataParam.userLocationParam = new();
+                    privilegeDataParam.userLocationParam.SessionId = sessionStorage.GetItem<string>("SessionId");
+                    privilegeDataParam.userLocationParam.MacAddress = "";
+                    privilegeDataParam.userLocationParam.IpClient = "";
+                    privilegeDataParam.userLocationParam.ApplicationId = Convert.ToInt32(sessionStorage.GetItem<string>("AppV"));
+                    privilegeDataParam.userLocationParam.LocationId = sessionStorage.GetItem<string>("CompLoc").Split("_")[1];
+                    privilegeDataParam.userLocationParam.Name = sessionStorage.GetItem<string>("userName");
+                    privilegeDataParam.userLocationParam.CompanyId = Convert.ToInt32(sessionStorage.GetItem<string>("CompLoc").Split("_")[0]);
+                    privilegeDataParam.userLocationParam.PageIndex = 1;
+                    privilegeDataParam.userLocationParam.PageSize = 100;
+                    privilegeDataParam.privileges = new();
+                }
 
-                //var res = await loginService.frameworkApiFacadePrivilege(privilegeDataParam, tkn);
+                var res = await loginService.frameworkApiFacadePrivilege(privilegeDataParam, tkn);
 
-                //userPriv.Clear();
+                userPriv.Clear();
 
-                //if (res.isSuccess)
-                //{
-                //    if (res.Data.privileges.Any())
-                //    {
-                //        foreach (var priv in res.Data.privileges)
-                //        {
-                //            userPriv.Add(priv.privilegeId);
-                //        }
-                //    }
+                if (res.isSuccess)
+                {
+                    if (res.Data.privileges.Any())
+                    {
+                        foreach (var priv in res.Data.privileges)
+                        {
+                            userPriv.Add(priv.privilegeId);
+                        }
+                    }
 
-                //    sessionStorage.SetItem("PagePrivileges", userPriv);
+                    sessionStorage.SetItem("PagePrivileges", userPriv);
 
-                //    loginService.activeUser.userPrivileges = userPriv;
-                //    sessionStorage.RemoveItem("ModuleId");
+                    loginService.activeUser.userPrivileges = userPriv;
+                    sessionStorage.RemoveItem("ModuleId");
 
-                //}
+                }
             }
             catch (Exception ex)
             {
