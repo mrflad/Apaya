@@ -1099,6 +1099,111 @@ namespace SCDA.Controllers
             return actionResult;
         }
 
+        [HttpPost("FlowThruGetMasterSupplier_UI_2")]
+        public async Task<IActionResult> FlowThruGetMasterSupplier_UI_2(QueryModel<ModelFlowThruMasterSupplier> ModelFlowThruMasterSupplier)
+        {
+            ResultModel<List<ModelFlowThruMasterSupplier>> res = new ResultModel<List<ModelFlowThruMasterSupplier>>();
+            List<ModelFlowThruMasterSupplier> Data = new List<ModelFlowThruMasterSupplier>();
+            DataTable ModelFlowThruHeaderPO = new DataTable();
+            IActionResult actionResult = null;
+
+            try
+            {
+                ModelFlowThruHeaderPO = FlowThruService.FlowThruGetMasterSupplier_UI_2(ModelFlowThruMasterSupplier.Data, _conString, Convert.ToInt32 (_RowsOfPage));
+                if (ModelFlowThruHeaderPO.Rows.Count > 0)
+                {
+
+                    foreach (DataRow dt in ModelFlowThruHeaderPO.Rows)
+                    {
+                        ModelFlowThruMasterSupplier tmp = new ModelFlowThruMasterSupplier();
+
+                        tmp.Id = Convert.ToInt32(dt["Id"].ToString());
+                        tmp.SiteMaster = dt["SiteMaster"].ToString() ?? string.Empty;
+                        tmp.VendorNo = dt["VendorNo"].ToString() ?? string.Empty;
+                        tmp.IdCategory = dt["IdCategory"].ToString() ?? string.Empty;
+                        tmp.ItemNo = dt["ItemNo"].ToString() ?? string.Empty;
+                        tmp.UnitofMeasureCode = dt["UnitofMeasureCode"].ToString() ?? string.Empty;
+                        tmp.AuditUsername = dt["AuditUsername"].ToString() ?? string.Empty;
+                        tmp.AuditDateTime = Convert.ToDateTime(dt["AuditDateTime"].ToString());
+
+                        Data.Add(tmp);
+                    }
+                    res.Data = Data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = true;
+                    res.ErrorCode = "01";
+                    res.ErrorMessage = "Fetch Empty";
+                    actionResult = Ok(res);
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("FlowThruGetMasterSupplier_UI_2TotalRow")]
+        public async Task<IActionResult> FlowThruGetMasterSupplier_UI_2TotalRow(QueryModel<ModelFlowThruMasterSupplier> data)
+        {
+            ResultModel<int?> res = new ResultModel<int?>();
+            int ListData = 0;
+            DataTable ModelFlowThruHeaderPO = new DataTable();
+            IActionResult actionResult = null;
+
+            try
+            {
+                ModelFlowThruHeaderPO = FlowThruService.FlowThruGetMasterSupplier_UI_2TotalRow(data.Data, _conString, Convert.ToInt32(_RowsOfPage));
+                if (ModelFlowThruHeaderPO.Rows.Count > 0)
+                {
+
+                    foreach (DataRow dt in ModelFlowThruHeaderPO.Rows)
+                    {
+                        ListData = Convert.ToInt32(dt["NumberRows"]);
+                    }
+                    res.Data = ListData;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = true;
+                    res.ErrorCode = "01";
+                    res.ErrorMessage = "Fetch Empty";
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
         [HttpPost("FlowThruGetCheckStatusAll")]
         public async Task<IActionResult> FlowThruGetCheckStatusAll(QueryModel<ModelFlowThruHeaderPO> data)
         {
@@ -1141,6 +1246,84 @@ namespace SCDA.Controllers
             catch (Exception ex)
             {
                 res.Data = false;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("FlowThruDeleteMasterItem")]
+        public async Task<IActionResult> FlowThruDeleteMasterItem(QueryModel<ModelFlowThruMasterSupplier> data)
+        {
+            ResultModel<bool> res = new ResultModel<bool>();
+            int ListData = 0;
+            IActionResult actionResult = null;
+
+            try
+            {
+                bool val  = FlowThruService.FlowThruDeleteMasterItem(data.Data, _conString);
+                if (val == true)
+                {
+                    res.Data = val;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = val;
+                    res.isSuccess = false;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "Failed Delete Data";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = false;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("FlowThruInsertMasterItem")]
+        public async Task<IActionResult> FlowThruInsertMasterItem(QueryModel<List<ModelFlowThruMasterSupplier>> data)
+        {
+            ResultModel<List<ModelFlowThruMasterSupplier>> res = new ();
+            IActionResult actionResult = null;
+
+            try
+            {
+                DataTable GetData = FlowThruService.ListToDataTable<ModelFlowThruMasterSupplier>(data.Data, data.userEmail, data.userAction, data.userActionDate, "");
+                bool val = FlowThruService.FlowThruInsertMasterItem(GetData, _conString);
+                if (val == true)
+                {
+                    res.Data = data.Data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = data.Data;
+                    res.isSuccess = false;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "Failed Insert Data";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
                 res.isSuccess = false;
                 res.ErrorCode = "99";
                 res.ErrorMessage = ex.Message;

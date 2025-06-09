@@ -11,6 +11,30 @@ namespace SCDA.Services
     {
         private static object _lockObject = new object();
 
+        public DataTable ListToDataTable<T>(List<T> list, string auditUser, string auditAction, DateTime auditDate, string _tableName)
+        {
+            DataTable dt = new DataTable(_tableName);
+
+            foreach (PropertyInfo info in typeof(T).GetProperties())
+            {
+                dt.Columns.Add(new DataColumn(info.Name, Nullable.GetUnderlyingType(info.PropertyType) ?? info.PropertyType));
+            }
+
+            foreach (T t in list)
+            {
+                DataRow row = dt.NewRow();
+
+                foreach (PropertyInfo info in typeof(T).GetProperties())
+                {
+                    row[info.Name] = info.GetValue(t, null) ?? DBNull.Value;
+                }
+
+                dt.Rows.Add(row);
+            }
+            return dt;
+
+        }
+
         internal DataTable FlowThruGetHeaderPO_UI(ModelFlowThruHeaderPO ModelFlowThruHeaderPO, string _conString, int RowsOfPage)
         {
             DataTable Data = new DataTable(); ;
@@ -846,6 +870,145 @@ namespace SCDA.Services
             }
             return Data;
         }
+        internal DataTable FlowThruGetMasterSupplier_UI_2(ModelFlowThruMasterSupplier ModelFlowThruMasterSupplier, string _conString, int RowsOfPage)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[FlowThruGetMasterSupplier_UI_2]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@PageNumber", ModelFlowThruMasterSupplier.PageNumber);
+                    command.Parameters.AddWithValue("@RowsOfPage", RowsOfPage);
+                    command.Parameters.AddWithValue("@Condition", ModelFlowThruMasterSupplier.Condition);
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+        internal DataTable FlowThruGetMasterSupplier_UI_2TotalRow(ModelFlowThruMasterSupplier ModelFlowThruMasterSupplier, string _conString, int RowsOfPage)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[FlowThruGetMasterSupplier_UI_2TotalRow]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@RowsOfPage", RowsOfPage);
+                    command.Parameters.AddWithValue("@Condition", ModelFlowThruMasterSupplier.Condition);
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
+        internal bool FlowThruDeleteMasterItem(ModelFlowThruMasterSupplier ModelFlowThruMasterSupplier, string _conString)
+        {
+            bool Data = false;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[FlowThruDeleteMasterItem]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@Id", ModelFlowThruMasterSupplier.Id);
+                    int ret = command.ExecuteNonQuery();
+
+                    if (ret >= 0)
+                        Data = true;
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
+        internal bool FlowThruInsertMasterItem(DataTable ModelFlowThruMasterSupplier, string _conString)
+        {
+            bool Data = false;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;   
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[FlowThruInsertMasterItem]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@FlowThruData", ModelFlowThruMasterSupplier);
+
+                    int ret = command.ExecuteNonQuery();
+
+                    if (ret >= 0)
+                        Data = true;
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
         internal DataTable FlowThruGetCheckStatusAll(ModelFlowThruHeaderPO ModelFlowThruHeaderPO, string _conString)
         {
             DataTable Data = new DataTable(); ;
@@ -879,6 +1042,8 @@ namespace SCDA.Services
             }
             return Data;
         }
+
+
 
     }
 }

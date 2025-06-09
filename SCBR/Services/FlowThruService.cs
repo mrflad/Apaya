@@ -1,5 +1,6 @@
 ﻿using ClosedXML.Excel;
 using SCBR.Models.FlowThru;
+using SCBR.Models.StockBalancing;
 
 namespace SCBR.Services
 {
@@ -155,6 +156,85 @@ namespace SCBR.Services
             return result;
         }
 
+        public byte[] ExportFlowThruMasterItem(List<ModelFlowThruMasterSupplier> data)
+        {
+            byte[]? result = null;
+            int row = 1;
+            try
+            {
+                using (XLWorkbook wb = new XLWorkbook())
+                {
+                    var worksheet = wb.Worksheets.Add("CrossDock Data");
+
+                    worksheet.Cell(row, 1).Value = "Site Master";
+                    worksheet.Cell(row, 2).Value = "Vendor No";
+                    worksheet.Cell(row, 3).Value = "Id Category";
+                    worksheet.Cell(row, 4).Value = "Item No";
+                    worksheet.Cell(row, 5).Value = "Unit of Measure Code";
+                  
+
+                    foreach (var item in data)
+                    {
+                        row++;
+                        worksheet.Cell(row, 1).Value = item.SiteMaster;
+                        worksheet.Cell(row, 2).Value = item.VendorNo;
+                        worksheet.Cell(row, 3).Value = item.IdCategory;
+                        worksheet.Cell(row, 4).Value = item.ItemNo;
+                        worksheet.Cell(row, 5).Value = item.UnitofMeasureCode;                   
+                    }
+
+                    worksheet.Columns().AdjustToContents();
+
+                    using (MemoryStream stream = new MemoryStream())
+                    {
+                        wb.SaveAs(stream);
+                        stream.Position = 0;
+                        result = stream.ToArray();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+                throw;
+            }
+            return result;
+        }
+
+        public byte[] ExportFlowThruTemplateUpload()
+        {
+            byte[]? result = null;
+            int row = 1;
+            try
+            {
+                using (XLWorkbook wb = new XLWorkbook())
+                {
+                    var worksheet = wb.Worksheets.Add("CrossDock Data");
+
+                    worksheet.Cell(row, 1).Value = "Site Master";
+                    worksheet.Cell(row, 2).Value = "Vendor No";
+                    worksheet.Cell(row, 3).Value = "Id Category";
+                    worksheet.Cell(row, 4).Value = "Item No";
+                    worksheet.Cell(row, 5).Value = "Unit of Measure Code";
+
+
+                    worksheet.Columns().AdjustToContents();
+
+                    using (MemoryStream stream = new MemoryStream())
+                    {
+                        wb.SaveAs(stream);
+                        stream.Position = 0;
+                        result = stream.ToArray();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+                throw;
+            }
+            return result;
+        }
 
     }
 }
