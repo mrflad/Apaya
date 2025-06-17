@@ -52,7 +52,7 @@
             <button class="btn btn-outline-primary fw-bold" type="button" @onclick="fundReturnAdvanceFilter"><i class="oi oi-magnifying-glass"></i> Filter</button>
             <button class="btn btn-outline-secondary fw-bold" type="button" @onclick="resetFundReturnFilter"><i class="oi oi-reload"></i> Reset</button>
         </div>
-        
+      @*  
         <div class="dropdown col-4 d-flex justify-content-end">
             <button class="btn btn-success dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                 Download Options
@@ -65,7 +65,21 @@
                     <button class="dropdown-item" @onclick="@(() => klikDownload())">Download Detail</button>
                 </li>
             </ul>
+        </div>*@
+
+        <div class="dropdown col-4 d-flex justify-content-end">
+            <div class="dropdown m-3">
+                <button class="btn btn-success dropdown-toggle" type="button" id="downloadDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    Download Options
+                </button>
+                <div class="dropdown-menu" aria-labelledby="downloadDropdown">
+                    <button class="dropdown-item" @onclick="@(() => DownloadAsync())">Download All</button>
+                    <button class="dropdown-item" @onclick="@(() => klikDownload())">Download Detail</button>
+                </div>
+            </div>
         </div>
+
+
 </div>
 
 <hr />

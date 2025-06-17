@@ -65,8 +65,7 @@ namespace SupplyChainApplication.Client.Pages.FlowThru
             fuelStockPageActive = 1;
             await FlowThruGetHeaderPOTotalRow("");
             await LoadData(fuelStockPageActive, "");
-            await CheckVendor();
-            await CheckStatusGeneral();
+
             isLoading = false;
         }
 
@@ -166,6 +165,12 @@ namespace SupplyChainApplication.Client.Pages.FlowThru
             {
                 FileResult = data.Data;
             }
+
+
+
+            await CheckVendor();
+            await CheckStatusGeneral();
+
             StateHasChanged();
         }
 
@@ -217,11 +222,11 @@ namespace SupplyChainApplication.Client.Pages.FlowThru
         {
             try
             {
-                foreach (var data in FileResult)
+                foreach (var data in FileResult.GroupBy(x => x.SourceofSupplied))
                 {
                     QueryModel<ImportDataV2> Vendor = new QueryModel<ImportDataV2>();
                     Vendor.Data = new ImportDataV2();
-                    Vendor.Data.ImportHeader.IdVendor = data.SourceofSupplied;
+                    Vendor.Data.ImportHeader.IdVendor = data.Key;
 
 
                     var getVendor = await ImportTrackingServices.GetVendor(loginService.activeUser.token, Vendor);

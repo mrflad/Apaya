@@ -30,8 +30,7 @@ namespace SupplyChainApplication.Client.Pages.FlowThru
             isLoading = true;
             //_jsModule = await iJSRuntime.InvokeAsync<IJSObjectReference>("import", "./Pages/CrossDock/KoliDetailOutbond.razor.js");
             await LoadData();
-            await CheckItem();
-            await CheckVendor();
+
             isLoading = false;
             StateHasChanged();
         }
@@ -110,6 +109,10 @@ namespace SupplyChainApplication.Client.Pages.FlowThru
                     FileResult = data.Data;
                 }
 
+
+                await CheckItem();
+                await CheckVendor();
+
                 StateHasChanged();
             }
             catch (Exception ex)
@@ -124,12 +127,12 @@ namespace SupplyChainApplication.Client.Pages.FlowThru
                 QueryModel<ImportDataV2> item = new QueryModel<ImportDataV2>();
                 item.Data = new ImportDataV2();
 
-                foreach (var data in FileResult.ModelFlowThruDetailPO)
+                foreach (var data in FileResult.ModelFlowThruDetailPO.GroupBy(x => x.ItemNo))
                 {
-                    if (data.ItemNo != "SAMPLE")
+                    if (data.Key != "SAMPLE")
                     {
                         ImportDetailV2 valData = new ImportDetailV2();
-                        valData.IdItem = data.ItemNo;
+                        valData.IdItem = data.Key;
                         item.Data.ImportDetail.Add(valData);
                     }
                 }

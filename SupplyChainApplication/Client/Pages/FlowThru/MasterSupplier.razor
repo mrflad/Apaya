@@ -11,27 +11,36 @@
 
 @if (userPriv.Contains("VW"))
 {
-    <figure>
-        <blockquote class="blockquote">
-            <h3>FlowThru Master Supplier <Icon Type="reload" Theme="outline" OnClick="OnInitializedAsync" /></h3>
-        </blockquote>
-        <figcaption class="blockquote-footer">
-            Supply Chain Application
-        </figcaption>
-    </figure>
+    <div class="row">
+        <div class="col-8">
+            <figure style="height: 40px;">
+                <blockquote class="blockquote">
+                    <h3>FlowThru Master Supplier <Icon Type="reload" Theme="outline" OnClick="OnInitializedAsync" /></h3>
+                </blockquote>
+                <figcaption class="blockquote-footer">
+                    Supply Chain Application
+                </figcaption>
+            </figure>
+        </div>
+        <div class="col-4 d-flex justify-content-end">
+            @*<button class="btn btn-primary m-1" @onclick="@(() => DownloadAsync())">Add Item</button>*@
+      
+        </div>
+    </div>
+
     <hr />
     <br />
 
-@*    <form class="mt-2">
+    <form class="mt-2">
         @foreach (var advFilter in advanceFilter)
         {
             <div class="input-group my-1">
                 <div class="input-group-prepend">
                     <select class="form-select" @bind="advFilter.type">
                         <option hidden disabled value="">Filter By</option>
-                        <option value="DocumentNo">DocumentNo</option>
-                        <option value="Category Name">Category Name</option>
-                        <option value="RepsysDate">RepsysDate</option>
+                        <option value="SupplierId">SupplierId</option>
+                        <option value="ItemNo">ItemNo</option>
+                        <option value="Site Id">Site Id</option>
                     </select>
                 </div>
                 <input type="text" class="form-control" aria-label="Text input with dropdown button" @bind-value="advFilter.value">
@@ -42,16 +51,21 @@
         }
     </form>
     <div class="row mt-1 mb-3">
-        <div class="col-8">
+        <div class="col-10">
             <button class="btn btn-outline-info fw-bold" type="button" @onclick="@(() => { if (advanceFilter.Count() < 3) {advanceFilter.Add(new());}})"><i class="oi oi-plus"></i> Add Filter</button>
             <button class="btn btn-outline-primary fw-bold" type="button" @onclick="fundReturnAdvanceFilter"><i class="oi oi-magnifying-glass"></i> Filter</button>
             <button class="btn btn-outline-secondary fw-bold" type="button" @onclick="resetFundReturnFilter"><i class="oi oi-reload"></i> Reset</button>
         </div>
-        <div class="col-4 d-flex justify-content-end">
-            <button class="btn btn-success" data-toggle="modal" data-target="#incidentAccidentPreviewModalDownload">Download</button>
-        </div>
-    </div>*@
-
+      @*  <div class="col-4 d-flex justify-content-end">
+            <button class="btn btn-success" @onclick="@(() => DownloadAsync())">Download</button>
+        </div>*@
+    </div>
+    <hr />
+    <div class="mt-auto d-flex justify-content-end">
+        <button class="btn btn-warning m-1" @onclick="@(() => DownloadAsync())">Download</button>
+        <button class="btn btn-success m-1" data-toggle="modal" data-target="#AddItem" @onclick="@(() => ClearData())">Add Item</button>
+    </div>
+    <br />
     <hr />
     <div class="table-responsive">
         <table class="table table-striped">
@@ -63,6 +77,7 @@
                     <th>Item No</th>
                     <th>Item Name</th>
                     <th>UOM</th>
+                    <th></th>
                 </tr>
             </thead>
             <tbody>
@@ -86,6 +101,9 @@
                             @Item
                         </td>
                         <td>@data.UnitofMeasureCode</td>
+                        <td>
+                            <a href="javascript:void(0);"  @onclick="@(() => CancelAsync(data.Id))">❌</a>
+                        </td>
                     </tr>
                 }
 
@@ -94,7 +112,7 @@
 
     </div>
 
-@*    <nav aria-label="Fuel Stock Pagination">
+   <nav aria-label="Fuel Stock Pagination">
         <ul class="pagination pagination-sm justify-content-center my-2">
             @if ((fuelStockPageActive - 2) > 0)
             {
@@ -134,40 +152,176 @@
         </ul>
     </nav>
 
-    <div id="incidentAccidentPreviewModalDownload" class="modal fade" tabindex="-1" role="dialog">
-        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+    <div id="AddItem" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Download FlowThru</h5>
-                    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title">Add Item</h5>
+                    <button type="button" class="close" data-dismiss="modal" @onclick="@(() => ClearData())">&times;</button>
                 </div>
                 <div class="modal-body">
-                    <div class="container">
-                        <div class="row">
-                            <div class="col-md-4">
-                                <label for="fromDate">From Date</label>
-                                <input type="date" id="fromDate" class="form-control" @bind="FromDate" />
-                            </div>
-                            <div class="col-md-4">
-                                <label for="endDate">End Date</label>
-                                <input type="date" id="endDate" class="form-control" @bind="EndDate" />
-                            </div>
-                            <div class="col-md-4 d-flex align-items-end">
-                                <button class="btn btn-primary" @onclick="@(() => DownloadAsync())" disabled="@IsDownloadDisabled">Download</button>
+                    <div class="row">
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Type</label>
+                            <div class="col-sm-10">
+                                <select class="form-select" id="exampleFormControlSelect1" @bind="Type">
+                                    @foreach (var data in MasterType)
+                                    {
+                                        <option value="@data">
+                                            @if (data == 1)
+                                            {
+                                                <a>Manual</a>
+                                            }
+                                            else
+                                            {
+                                                <a>Upload</a>
+                                            }
+
+                                        </option>
+                                    }
+                                </select>
                             </div>
                         </div>
-                        @if (!string.IsNullOrEmpty(ErrorMessage))
+                        @if (Type == 1)
                         {
-                            <div class="alert alert-danger mt-3">@ErrorMessage</div>
+                            <div class="form-group row mb-2">
+                                <label for="ItemData" class="col-sm-2 col-form-label">Site DC</label>
+                                <div class="col-sm-10">
+                                    <select class="form-select" id="exampleFormControlSelect1" @bind="Site">
+                                        <option value="">--Select--</option>
+                                        @foreach (var data in loginService.locationsList.Where(x => x.locationName.Contains("DC")))
+                                        {
+                                            <option value="@data.locationId">@data.locationName</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group row mb-2">
+                                <label for="ItemData" class="col-sm-2 col-form-label">SupplierId</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" id="percent" @onblur="CheckVendorData" @bind-value="SupplierId" />
+                                </div>
+                            </div>
+                            <div class="form-group row mb-2">
+                                <label for="ItemData" class="col-sm-2 col-form-label">SupplierName</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" id="percent" @bind-value="SupplierName" disabled/>
+                                </div>
+                            </div>
+                            <div class="form-group row mb-2">
+                                <label for="ItemData" class="col-sm-2 col-form-label">ItemNo</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" id="percent" @onblur="CheckItemData" @bind-value="ItemNo" />
+                                </div>
+                            </div>
+                            <div class="form-group row mb-2">
+                                <label for="ItemData" class="col-sm-2 col-form-label">ItemName</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" id="percent" @bind-value="ItemName" disabled />
+                                </div>
+                            </div>
+                            <div class="form-group row mb-2">
+                                <label for="ItemData" class="col-sm-2 col-form-label">UOM</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" id="" @bind-value="UOM" />
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="form-group row mb-2">
+                                <label for="ItemData" class="col-sm-2 col-form-label"></label>
+                                <div class="col-sm-10">
+                                    <button type="button" class="btn btn-primary m-1" @onclick="@(() => DownloadTemplateAsync())">Template</button>
+                                </div>
+                            </div>
+                            <hr />
+                            <div class="form-group row mb-2">
+                                <label for="ItemData" class="col-sm-2 col-form-label">Upload File</label>
+                                <div class="col-sm-10">
+                                    <InputFile class="form-control" @key=@(inputFileId) OnChange="@OnInputFileChange" accept=".xlsx" maxFileSize="5242880" />
+                                </div>
+                            </div>
+
+                            <br />
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr class="align-text-top">
+                                            <th>SiteMaster</th>
+                                            <th>SiteMaster Name</th>
+                                            <th>VendorNo</th>
+                                            <th>VendorName</th>
+                                            <th>IdCategory</th>
+                                            <th>ItemNo</th>
+                                            <th>ItemName</th>
+                                            <th>UnitofMeasureCode</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var data in UploadFile)
+                                        {
+                                            <tr>
+                                                <td>@data.SiteMaster</td>
+                                                <td>@loginService.locationsList.Where(x => x.locationId == data.SiteMaster).FirstOrDefault()?.locationName</td>
+                                                <td>@data.VendorNo</td>
+                                                <td>
+                                                    @{
+                                                        var vendor = UploadImportRequestVendorResult.FirstOrDefault(x => x.Data.Any(y => y.No_ == data.VendorNo));
+                                                        var name = vendor?.Data.FirstOrDefault(y => y.No_ == data.VendorNo)?.Name;
+                                                    }
+                                                    @name
+
+                                                </td>
+                                                <td>@data.IdCategory</td>
+                                                <td>@data.ItemNo</td>
+                                                <td>
+                                                    @{
+                                                        var Item = UploadImportRequestItemResult.Data?.Where(x => x.no == data.ItemNo).FirstOrDefault()?.itemName ?? string.Empty;
+                                                    }
+                                                    @Item
+                                                </td>
+                                                <td>@data.UnitofMeasureCode</td>
+                                            </tr>
+
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
                         }
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary m-1" data-dismiss="modal" @onclick="@(() => AddNewItem())">Save</button>
+                    <button type="button" class="btn btn-danger m-1" data-dismiss="modal" @onclick="@(() => ClearData())">Close</button>
                 </div>
             </div>
         </div>
-    </div>*@
+    </div>
+
+
+    @if (isModalVisible)
+    {
+        <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Konfirmasi</h5>
+                        <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsync(false))"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Apakah anda yakin untuk delete data ini ?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsync(false))">No</button>
+                        <button type="button" class="btn btn-primary" @onclick="@(() =>  HandleUserChoiceAsync(true))">Yes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+
 }
 else
 {
