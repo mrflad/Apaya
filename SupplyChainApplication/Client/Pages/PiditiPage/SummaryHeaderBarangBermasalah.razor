@@ -117,7 +117,7 @@
     {
         <h3 class="text-center mb-4 text-dark">Summary Barang Bermasalah</h3>
 
-        <div class="row mt-1 mb-3">
+        <div class="row mt-1 mb-3 align-items-center">
             <div class="col button-group d-flex">
                 <button class="btn btn-outline-info fw-bold m-0 me-2" type="button" @onclick="() => { if (advanceFilter.Count() < 3) { advanceFilter.Add(new()); } }">
                     <i class="oi oi-plus"></i> Add Filter
@@ -141,7 +141,7 @@
         Generate Report
         </button>
         </div> *@
-            <div class="year-dropdown d-flex justify-content-end">
+            @*<div class="year-dropdown d-flex justify-content-end">
                 <button class="btn btn-outline-primary dropdown-toggle" type="button" id="downloadDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                     Download Report
                 </button>
@@ -149,6 +149,17 @@
                     <button class="dropdown-item" type="button" @onclick="OpenPopUpReport">
                         Report Barang Bermasalah
                     </button>
+                </div>
+            </div>*@
+
+            <div class="dropdown col-4 d-flex justify-content-end align-items-center">
+                <div class="dropdown m-3">
+                    <button class="btn btn-outline-primary dropdown-toggle" type="button" id="downloadDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        Download Report
+                    </button>
+                    <div class="dropdown-menu" aria-labelledby="downloadDropdown">
+                        <button class="dropdown-item" @onclick="@(() => OpenPopUpReport())"> Report Barang Bermasalah</button>
+                    </div>
                 </div>
             </div>
 
