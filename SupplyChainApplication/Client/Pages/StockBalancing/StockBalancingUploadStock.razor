@@ -1,0 +1,659 @@
+﻿@using Microsoft.AspNetCore.Components.Web
+@inject IStockBalancingServices StockBalancing
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/StockBalancingUploadStock"
+
+
+@if (userPriv.Contains("VW"))
+{
+    <figure>
+        <blockquote class="blockquote">
+            <h3>Stock Balancing Data<Icon Type="reload" Theme="outline" OnClick="OnInitializedAsync" /></h3>
+        </blockquote>
+        <figcaption class="blockquote-footer">
+            Supply Chain Application
+        </figcaption>
+    </figure>
+    <hr />
+
+    <div class="form-container mb-3">
+        <div class="accordion" id="accordionExample">
+            <div class="card">
+                <div class="card-header py-0 px-2" id="headingOne" style="font-size: 0.85rem;">
+                    <h2 class="mb-0">
+                        <button class="btn btn-block text-left" type="button" data-toggle="collapse" data-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                            Percentage (%)
+                        </button>
+                    </h2>
+                </div>
+
+                <div id="collapseOne" class="collapse show" aria-labelledby="headingOne">
+                    <div class="card-body">
+                        <input type="email" class="form-control" id="exampleFormControlInput1" @bind="@txtPercentage" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header py-0 px-2" id="headingTwo" style="font-size: 0.85rem;">
+                    <h2 class="mb-0">
+                        <button class="btn btn-block text-left" type="button" data-toggle="collapse" data-target="#collapseTwo" aria-expanded="true" aria-controls="collapseTwo">
+                            List Item
+                        </button>
+                    </h2>
+                </div>
+                <div id="collapseTwo" class="collapse show" aria-labelledby="headingTwo">
+                    <div class="card-body">
+                        @if (ListItem.Count() == 0)
+                        {
+                            <div class="col-sm-3">
+                                <button type="button" class="btn btn-warning" data-toggle="modal" data-target="#Item" @onclick="@(() => ClearDataItem())">+</button>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="table-responsive-sm" style="max-height: 300px; overflow-y: auto;">
+                                <table class="table table-sm table-bordered">
+                                    <thead>
+                                        <tr class="align-text-top">
+                                            <th style="width: 5%;">Action</th>
+                                            <th>Item No</th>
+                                            <th>Item Name</th>
+                                            <th>UOM</th>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var data in ListItem)
+                                        {
+                                            <tr>
+                                                <td><button type="button" class="btn btn-sm btn-danger h-100 w-100" @onclick="(() => deleteItem(data))"><i class="oi oi-delete"></i></button></td>
+                                                <td>@data.ItemNo</td>
+                                                <td>@data.ItemName</td>
+                                                <td>@data.UOM</td>
+                                            </tr>
+
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="d-flex justify-content-end mt-2">
+                                <button type="button" class="btn btn-warning" @onclick="@(() => ClearDataItem())">Clear</button>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header py-0 px-2" id="headingThree" style="font-size: 0.85rem;">
+                    <h2 class="mb-0">
+                        <button class="btn btn-block text-left" type="button" data-toggle="collapse" data-target="#collapseThree" aria-expanded="true" aria-controls="collapseThree">
+                            Site Exclude (Over)
+                        </button>
+                    </h2>
+                </div>
+                <div id="collapseThree" class="collapse show" aria-labelledby="headingThree">
+                    <div class="card-body">
+                        @if (ListSiteExcludeOver.Count() == 0)
+                        {
+                            <div class="col-sm-3">
+                                <button type="button" class="btn btn-warning" data-toggle="modal" data-target="#SiteExcludeOver" @onclick="@(() => ClearDataExcludeOver())">+</button>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="table-responsive-sm" style="max-height: 300px; overflow-y: auto;">
+                                <table class="table table-sm table-bordered">
+                                    <thead>
+                                        <tr class="align-text-top">
+                                            <th style="width: 5%;">Action</th>
+                                            <th>Site Name</th>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var data in ListSiteExcludeOver)
+                                        {
+                                            <tr>
+                                                <td><button type="button" class="btn btn-sm btn-danger h-100 w-100" @onclick="(() => deleteSiteExludeOver(data))"><i class="oi oi-delete"></i></button></td>
+                                                <td>@data.FromSiteName</td>
+                                            </tr>
+
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="d-flex justify-content-end mt-2">
+                                <button type="button" class="btn btn-warning" @onclick="@(() => ClearDataExcludeOver())">Clear</button>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header py-0 px-2" id="heading4" style="font-size: 0.85rem;">
+                    <h2 class="mb-0">
+                        <button class="btn btn-block text-left" type="button" data-toggle="collapse" data-target="#collapse4" aria-expanded="true" aria-controls="collapse4">
+                            Site Exclude (Minus)
+                        </button>
+                    </h2>
+                </div>
+                <div id="collapse4" class="collapse show" aria-labelledby="heading4">
+                    <div class="card-body">
+                        @if (ListSiteExcludeMinus.Count() == 0)
+                        {
+                            <div class="col-sm-3">
+                                <button type="button" class="btn btn-warning" data-toggle="modal" data-target="#SiteExcludeMinus" @onclick="@(() => ClearDataExcludeMinus())">+</button>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="table-responsive-sm" style="max-height: 300px; overflow-y: auto;">
+                                <table class="table table-sm table-bordered">
+                                    <thead>
+                                        <tr class="align-text-top">
+                                            <th style="width: 5%;">Action</th>
+                                            <th>Site Name</th>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var data in ListSiteExcludeMinus)
+                                        {
+                                            <tr>
+                                                <td><button type="button" class="btn btn-sm btn-danger h-100 w-100" @onclick="(() => deleteSiteExludeMinus(data))"><i class="oi oi-delete"></i></button></td>
+                                                <td>@data.FromSiteName</td>
+                                            </tr>
+
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="d-flex justify-content-end mt-2">
+                                <button type="button" class="btn btn-warning" @onclick="@(() => ClearDataExcludeMinus())">Clear</button>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header py-0 px-2" id="heading5" style="font-size: 0.85rem;">
+                    <h2 class="mb-0">
+                        <button class="btn btn-block text-left" type="button" data-toggle="collapse" data-target="#collapse5" aria-expanded="true" aria-controls="collapse5">
+                            Order Day (Minus)
+                        </button>
+                    </h2>
+                </div>
+                <div id="collapse5" class="collapse show" aria-labelledby="heading5">
+                    <div class="card-body">
+                        @if (ListOrderDay.Count() == 0)
+                        {
+                            <div class="col-sm-3">
+                                <button type="button" class="btn btn-warning" data-toggle="modal" data-target="#OrderDay" @onclick="@(() => ClearDataOrderDay())">+</button>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="table-responsive-sm" style="max-height: 300px; overflow-y: auto;">
+                                <table class="table table-sm table-bordered">
+                                    <thead>
+                                        <tr class="align-text-top">
+                                            <th style="width: 5%;">Action</th>
+                                            <th>Order Day</th>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var data in ListOrderDay)
+                                        {
+                                            <tr>
+                                                <td><button type="button" class="btn btn-sm btn-danger h-100 w-100" @onclick="(() => deleteOrderDay(data))"><i class="oi oi-delete"></i></button></td>
+                                                <td>@data.OrderDay</td>
+                                            </tr>
+
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="d-flex justify-content-end mt-2">
+                                <button type="button" class="btn btn-warning" @onclick="@(() => ClearDataOrderDay())">Clear</button>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div>
+            <button type="button" class="btn btn-primary mt-3" @onclick="@(() => GetData())">Process</button>
+            <button type="button" class="btn btn-danger mt-3" @onclick="@(() => ClearAll())">Clear All</button>
+        </div>
+    </div>
+
+
+    <div id="SiteExcludeOver" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Exclude Site Over</h5>
+                    <button type="button" class="close" data-dismiss="modal" @onclick="@(() => ClearDataExcludeOver())">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Type</label>
+                            <div class="col-sm-10">
+                                <select class="form-select" id="exampleFormControlSelect1" @bind="Type">
+                                    @foreach (var data in MasterType)
+                                    {
+                                        <option value="@data">
+                                            @if (data == 1)
+                                            {
+                                                <a>Manual</a>
+                                            }
+                                            else
+                                            {
+                                                <a>Upload</a>
+                                            }
+
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        @if (Type == 1)
+                        {
+                            @if (Site != null)
+                            {
+                                <div class="form-group row mb-2">
+                                    <label for="ItemData" class="col-sm-2 col-form-label">Site</label>
+                                    <div class="col-sm-10">
+                                        <select class="form-select" id="exampleFormControlSelect1" @bind="selectedSiteExcludeOver">
+                                            <option value="">--Select--</option>
+                                            @foreach (var data in Site.Where(x => !x.FromSiteName.Contains("DC")).OrderBy(y => y.FromSiteName))
+                                            {
+                                                <option value="@data.FromSiteId">@data.FromSiteName</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group row mb-2">
+                                    <label for="ItemData" class="col-sm-2 col-form-label"></label>
+                                    <div class="col-sm-10">
+                                        <button type="button" class="btn btn-warning" @onclick="addSiteExludeOver">+</button>
+                                    </div>
+                                </div>
+                                <div class="form-group row mb-2">
+                                    <label for="procedureNoInput" class="col-sm-2 col-form-label"></label>
+                                    <div class="col-sm-10">
+                                        @if (ListSiteExcludeOver.Any())
+                                        {
+                                            <div class="table-responsive">
+                                                <table class="table table-sm table-bordered">
+                                                    <thead>
+                                                        <tr class="align-text-top">
+                                                            <th style="width: 5%;">Action</th>
+                                                            <th>Site Name</th>
+
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var data in ListSiteExcludeOver)
+                                                        {
+                                                            <tr>
+                                                                <td><button type="button" class="btn btn-sm btn-danger h-100 w-100" @onclick="(() => deleteSiteExludeOver(data))"><i class="oi oi-delete"></i></button></td>
+                                                                <td>@data.FromSiteName</td>
+                                                            </tr>
+
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="alert alert-warning fade show" role="alert">
+                                                <strong>Add New Site !</strong>
+                                            </div>
+                                        }
+                                    </div>
+
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="form-group row mb-2">
+                                <label for="ItemData" class="col-sm-2 col-form-label"></label>
+                                <div class="col-sm-10">
+                                    <button type="button" class="btn btn-primary m-1" @onclick="@(() => DownloadTemplateSiteAsync())">Template</button>
+                                </div>
+                            </div>
+                            <hr />
+                            <div class="form-group row mb-2">
+                                <label for="ItemData" class="col-sm-2 col-form-label">Upload File</label>
+                                <div class="col-sm-10">
+                                    <InputFile class="form-control" @key=@(inputFileId) OnChange="@OnInputFileChangeExludeOver" accept=".xlsx" maxFileSize="5242880" />
+                                </div>
+                            </div>
+
+                            <br />
+                            <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr class="align-text-top">
+                                            <th>Site Code</th>
+                                            <th>Site Name</th>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var data in ListSiteExcludeOver)
+                                        {
+                                            <tr>
+                                                <td>@data.FromSiteId</td>
+                                                <td>@data.FromSiteName</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary m-1" data-dismiss="modal">Save</button>
+                    <button type="button" class="btn btn-danger m-1" data-dismiss="modal" @onclick="@(() => ClearDataExcludeOver())">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="SiteExcludeMinus" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Exclude Site Minus</h5>
+                    <button type="button" class="close" data-dismiss="modal" @onclick="@(() => ClearDataExcludeMinus())">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Type</label>
+                            <div class="col-sm-10">
+                                <select class="form-select" id="exampleFormControlSelect1" @bind="Type">
+                                    @foreach (var data in MasterType)
+                                    {
+                                        <option value="@data">
+                                            @if (data == 1)
+                                            {
+                                                <a>Manual</a>
+                                            }
+                                            else
+                                            {
+                                                <a>Upload</a>
+                                            }
+
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        @if (Type == 1)
+                        {
+                            @if (Site != null)
+                            {
+                                <div class="form-group row mb-2">
+                                    <label for="ItemData" class="col-sm-2 col-form-label">Site</label>
+                                    <div class="col-sm-10">
+                                        <select class="form-select" id="exampleFormControlSelect1" @bind="selectedSiteExcludeMinus">
+                                            <option value="">--Select--</option>
+                                            @foreach (var data in Site.Where(x => !x.FromSiteName.Contains("DC")))
+                                            {
+                                                <option value="@data.FromSiteId">@data.FromSiteName</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group row mb-2">
+                                    <label for="ItemData" class="col-sm-2 col-form-label"></label>
+                                    <div class="col-sm-10">
+                                        <button type="button" class="btn btn-warning" @onclick="addSiteExludeMinus">+</button>
+                                    </div>
+                                </div>
+                                <div class="form-group row mb-2">
+                                    <label for="procedureNoInput" class="col-sm-2 col-form-label"></label>
+                                    <div class="col-sm-10">
+                                        @if (ListSiteExcludeMinus.Any())
+                                        {
+                                            <div class="table-responsive">
+                                                <table class="table table-sm table-bordered">
+                                                    <thead>
+                                                        <tr class="align-text-top">
+                                                            <th style="width: 5%;">Action</th>
+                                                            <th>Site Name</th>
+
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var data in ListSiteExcludeMinus)
+                                                        {
+                                                            <tr>
+                                                                <td><button type="button" class="btn btn-sm btn-danger h-100 w-100" @onclick="(() => deleteSiteExludeMinus(data))"><i class="oi oi-delete"></i></button></td>
+                                                                <td>@data.FromSiteName</td>
+                                                            </tr>
+
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="alert alert-warning fade show" role="alert">
+                                                <strong>Add New Site !</strong>
+                                            </div>
+                                        }
+                                    </div>
+
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="form-group row mb-2">
+                                <label for="ItemData" class="col-sm-2 col-form-label"></label>
+                                <div class="col-sm-10">
+                                    <button type="button" class="btn btn-primary m-1" @onclick="@(() => DownloadTemplateSiteAsync())">Template</button>
+                                </div>
+                            </div>
+                            <hr />
+                            <div class="form-group row mb-2">
+                                <label for="ItemData" class="col-sm-2 col-form-label">Upload File</label>
+                                <div class="col-sm-10">
+                                    <InputFile class="form-control" @key=@(inputFileId) OnChange="@OnInputFileChangeExludeMinus" accept=".xlsx" maxFileSize="5242880" />
+                                </div>
+                            </div>
+
+                            <br />
+                            <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr class="align-text-top">
+                                            <th>Site Code</th>
+                                            <th>Site Name</th>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var data in ListSiteExcludeMinus)
+                                        {
+                                            <tr>
+                                                <td>@data.FromSiteId</td>
+                                                <td>@data.FromSiteName</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary m-1" data-dismiss="modal">Save</button>
+                    <button type="button" class="btn btn-danger m-1" data-dismiss="modal" @onclick="@(() => ClearDataExcludeMinus())">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="OrderDay" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Order Day</h5>
+                    <button type="button" class="close" data-dismiss="modal" @onclick="@(() => ClearDataOrderDay())">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Site</label>
+                            <div class="col-sm-10">
+                                <select class="form-select" id="exampleFormControlSelect1" @bind="selectedOrderDay">
+                                    <option value="">--Select--</option>
+                                    @foreach (var data in OrderDay)
+                                    {
+                                        <option value="@data.OrderDay">@data.OrderDay</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label"></label>
+                            <div class="col-sm-10">
+                                <button type="button" class="btn btn-warning" @onclick="addOrderDay">+</button>
+                            </div>
+                        </div>
+                        <div class="form-group row mb-2">
+                            <label for="procedureNoInput" class="col-sm-2 col-form-label"></label>
+                            <div class="col-sm-10">
+                                @if (ListOrderDay.Any())
+                                {
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-bordered">
+                                            <thead>
+                                                <tr class="align-text-top">
+                                                    <th style="width: 5%;">Action</th>
+                                                    <th>Order Day</th>
+
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var data in ListOrderDay)
+                                                {
+                                                    <tr>
+                                                        <td><button type="button" class="btn btn-sm btn-danger h-100 w-100" @onclick="(() => deleteOrderDay(data))"><i class="oi oi-delete"></i></button></td>
+                                                        <td>@data.OrderDay</td>
+                                                    </tr>
+
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="alert alert-warning fade show" role="alert">
+                                        <strong>Add Order Day</strong>
+                                    </div>
+                                }
+                            </div>
+
+
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary m-1" data-dismiss="modal">Save</button>
+                    <button type="button" class="btn btn-danger m-1" data-dismiss="modal" @onclick="@(() => ClearDataOrderDay())">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="Item" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">List Item</h5>
+                    <button type="button" class="close" data-dismiss="modal" @onclick="@(() => ClearDataItem())">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Upload File</label>
+                            <div class="col-sm-10">
+                                <InputFile class="form-control" @key=@(inputFileId) OnChange="@OnInputFileChangeItem" accept=".xlsx" maxFileSize="5242880" />
+                            </div>
+                            <div class="d-flex justify-content-end mt-2">
+                                <button type="button" class="btn btn-primary" @onclick="@(() => DownloadTemplateItemAsync())">Template</button>
+                            </div>
+                        </div>
+
+                        <br />
+                        <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr class="align-text-top">
+                                        <th>Item No</th>
+                                        <th>Item Name</th>
+                                        <th>UOM</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var data in ListItem)
+                                    {
+                                        <tr>
+                                            <td>@data.ItemNo</td>
+                                            <td>@data.ItemName</td>
+                                            <td>@data.UOM</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary m-1" data-dismiss="modal">Save</button>
+                    <button type="button" class="btn btn-danger m-1" data-dismiss="modal" @onclick="@(() => ClearDataItem())">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <h3>User Verification Process...</h3>
+        </div>
+    </div>
+    
+}
+
+
+@if (isLoading)
+{
+        <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+            <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+        </div>
+}
