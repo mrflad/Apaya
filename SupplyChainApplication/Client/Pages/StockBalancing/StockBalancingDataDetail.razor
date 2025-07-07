@@ -1,0 +1,312 @@
+﻿@using Microsoft.AspNetCore.Components.Web
+@inject IStockBalancingServices StockBalancing
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/StockBalancingDataDetail/{Id}"
+
+
+<div class="row">
+    <div class="col-8">
+        <figure style="height: 40px;">
+            <blockquote class="blockquote">
+                <h3>Stock Balancing Detail <Icon Type="reload" Theme="outline" OnClick="OnInitializedAsync" /></h3>
+            </blockquote>
+            <figcaption class="blockquote-footer">
+                Supply Chain Application
+            </figcaption>
+        </figure>
+    </div>
+    <div class="col-4 d-flex justify-content-end">
+        @if (FileResult.StockBalancingV2HeaderStore.Any(x => x.Status == 1))
+        {
+            <button class="btn btn-success m-1" @onclick="@(() => SentAsync())" style="width: 100px; height: 40px;">Sent</button>
+            <button class="btn btn-danger m-1" @onclick="@(() => CancelAsync())" style="width: 100px; height: 40px;">Cancel All</button>
+        }
+    </div>
+</div>
+
+
+<hr />
+<br />
+
+<div class="row">
+    <div class="col-md-12">
+        <table class="table">
+            <tbody>
+                <tr>
+                    <td><strong>ID System</strong></td>
+                    <td>:</td>
+                    <td>@Header.IdCode</td>
+                </tr>
+                <tr>
+                    <td><strong>Repsys Date</strong></td>
+                    <td>:</td>
+                    <td>@(Header.RepsysDate?.ToString("dd-MM-yyyy") ?? "")</td>
+                </tr>
+                <tr>
+                    <td><strong>Category</strong></td>
+                    <td>:</td>
+                    <td>@Header.CategoryName</td>
+                </tr>
+                <tr>
+                    <td><strong>User</strong></td>
+                    <td>:</td>
+                    <td>@Header.AuditUsername</td>
+                </tr>
+                <tr>
+                    <td><strong>Status</strong></td>
+                    <td>:</td>                  
+                    @if (FileResult.StockBalancingV2HeaderStore.Any(x => x.Status == 1))
+                    {
+                        <td style="color:red;"><p class="fw-bold">Not Finish</p></td>
+                    }
+                    else
+                    {
+                        <td style="color:green;"><p class="fw-bold">Finish</p></td>
+                    }
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<br />
+<div class="d-flex justify-content-end mt-2">
+    <div class="col-3">
+        <input class="form-control" type="text" placeholder="Filter.." @bind="Filter" @bind:event="oninput" />
+    </div>
+</div>
+<br>
+<hr />
+<div class="table-responsive-sm" style="max-height: 500px; overflow-y: auto;">
+    <table class="table table-striped ">
+        <thead>
+            <tr class="align-text-top">
+                <th>Action</th>
+                <th>External No</th>
+                <th>From Site Name</th>
+                <th>To Site Name</th>
+                <th style="text-align:center">Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in FileResult.StockBalancingV2HeaderStore)
+            {
+                if (!IsVisible(item))
+                {
+                    continue;
+                }
+                else
+                {
+                    <tr>
+                        <td>
+                            <button class="btn btn-primary m-1" data-toggle="modal" data-target="#incidentAccidentPreviewModalDetail" @onclick="@(() => Item(item.HeaderStoreId))">Detail</button>
+
+                            @if (item.Status == 1)
+                            {
+                                <button class="btn btn-warning m-1" data-toggle="modal" data-target="#incidentAccidentPreviewModalStatus"
+                            @onclick="@(() => EditStatus(item.Status,item.HeaderStoreId, item.ExternalDocumentNo, item.FromSiteName, item.ToSiteName))">
+                                    Edit
+                                </button>
+                            }
+                        </td>
+                        <td>@item.ExternalDocumentNo</td>
+                        <td>@item.FromSiteName</td>
+                        <td>@item.ToSiteName</td>
+                        @{
+                            string statusText = item.Status switch
+                            {
+                                1 => "New",
+                                2 => "Release",
+                                3 => "Cancel",
+                                _ => "Unknown"
+                            };
+
+                            string colorClass = item.Status switch
+                            {
+                                1 => "text-primary",
+                                2 => "text-success",
+                                3 => "text-danger",
+                                _ => "text-dark"
+                            };
+                        }
+
+                        <td style="text-align:center">
+                            <button type="button"
+                                    class="btn btn-link p-0 @colorClass"
+                                    data-toggle="modal"
+                                    data-target="#incidentAccidentPreviewModalTrackDetail"
+                            @onclick="@(() => CheckTracking(item.ExternalDocumentNo))">
+                                @statusText
+                            </button>
+                        </td>
+                    </tr>
+                }
+            }
+
+
+        </tbody>
+    </table>
+
+</div>
+
+<div id="incidentAccidentPreviewModalDetail" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Detail Stock</h5>
+                <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-striped ">
+                        <thead>
+                            <tr class="align-text-top">
+                                <th>ItemNo</th>
+                                <th>ItemName</th>
+                                <th>Qty</th>
+                                <th style="text-align:center">UOM</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var data in Detail)
+                            {
+                                <tr>
+                                    <td>@data.ItemNo</td>
+                                    <td>@data.ItemName</td>
+                                    <td>@data.Qty.ToString("N2")</td>
+                                    <td style="text-align:center">@data.UOM</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="incidentAccidentPreviewModalStatus" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Update Status</h5>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="form-group row mb-2">
+                        <label for="ItemNo" class="col-sm-4 col-form-label">External No</label>
+                        <div class="col-sm-6">
+                            <input type="text" class="form-control" id="ItemNo" disabled="disabled" placeholder="@ExternalNo" @bind="@ExternalNo" />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-2">
+                        <label for="ItemNo" class="col-sm-4 col-form-label">From Site Name</label>
+                        <div class="col-sm-8">
+                            <input type="text" class="form-control" id="ItemNo" disabled="disabled" placeholder="@FromSiteName" @bind="@FromSiteName" />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-2">
+                        <label for="ItemNo" class="col-sm-4 col-form-label">To Site Name</label>
+                        <div class="col-sm-8">
+                            <input type="text" class="form-control" id="ItemNo" disabled="disabled" placeholder="@ToSiteName" @bind="@ToSiteName" />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-2">
+                        <label for="ItemData" class="col-sm-4 col-form-label">Status</label>
+                        <div class="col-sm-8">
+                            <select class="form-select" id="exampleFormControlSelect1" @bind="IdStatusHeader">
+                                <option value="1">New</option>
+                                <option value="2">Release</option>
+                                <option value="3">Cancel</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-dismiss="modal" @onclick="@(() => SaveSatatus())">Ok</button>
+                <button type="button" class="btn btn-danger" data-dismiss="modal" @onclick="@(() => ModalStatusClose())">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="incidentAccidentPreviewModalTrackDetail" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Detail Tracking</h5>
+                <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-striped ">
+                        <thead>
+                            <tr class="align-text-top">
+                                <th>External No</th>
+                                <th>Sent Request</th>
+                                <th>Respond Request</th>
+                                <th>DateTime</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var data in Tracking)
+                            {
+                                <tr>
+                                    <td>@data.DocumentNo</td>
+                                    <td>@data.SentRequest</td>
+                                    <td>@data.RespondRequest</td>
+                                    <td>@data.AuditDateTime.ToString("dd-MM-yyyy HH:mm:ss")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (isModalVisible)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Konfirmasi</h5>
+                    <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsync(false))"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Apakah anda yakin untuk memproses data ini ?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsync(false))">No</button>
+                    <button type="button" class="btn btn-primary" @onclick="@(() =>  HandleUserChoiceAsync(true))">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}
