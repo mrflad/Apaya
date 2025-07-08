@@ -504,6 +504,7 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
                 dataDetail.userEmail = loginService.activeUser.userName;
 
                 var result = await CrossDockServices.UpdateCrossDockHeaderTransit(loginService.activeUser.token, dataDetail);
+                //UpdateStatusAsync(CrossDockHeader.Id, 12);
                 if (result.isSuccess == true)
                 {
                     navigate.NavigateTo($"/SummaryCrossDockTransit");

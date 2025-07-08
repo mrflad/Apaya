@@ -19,7 +19,7 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
         List<CrossDockHeaderTR> TR = new List<CrossDockHeaderTR>();
         private CrossDockHeader CrossDockHeader = new CrossDockHeader();
         List<CrossDockVendor> CrossDockVendor = new List<CrossDockVendor>();
-        List<CrossDockVendor> CrossDockTokoSelect= new List<CrossDockVendor>();
+        List<CrossDockVendor> CrossDockTokoSelect = new List<CrossDockVendor>();
         List<CrossDockVendor> CrossDockVendorSelect = new List<CrossDockVendor>();
         private Guid inputFileId = Guid.NewGuid();
         private bool isModalVisible = false;
@@ -34,7 +34,7 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
         bool CheckSiteSelected = true;
 
         private string SupplierTokoSelected = string.Empty;
-        private string ToSiteSelected= string.Empty;
+        private string ToSiteSelected = string.Empty;
 
         private string FromSupplierTokoId = string.Empty;
         private string FromSupplierTokoName = string.Empty;
@@ -157,11 +157,11 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
         private void addLine()
         {
             CrossDockHeaderTR newData = new CrossDockHeaderTR();
-          
+
             TR.Add(
                 newData
             );
-          
+
         }
 
         private async Task CheckDtaLD()
@@ -192,7 +192,7 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
                 }
                 else
                 {
-                   
+
                 }
 
 

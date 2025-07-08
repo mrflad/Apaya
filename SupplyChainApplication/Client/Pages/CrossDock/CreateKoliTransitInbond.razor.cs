@@ -43,6 +43,7 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
         decimal Total = 0;
 
         string NoKoli = "";
+        string awawa = "";
         private IJSObjectReference _jsModule;
 
         public string nokoli
@@ -209,7 +210,7 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
                 }
 
             }
-            catch (Exception ex) 
+            catch (Exception ex)
             {
                 ex.Message.ToString();
             }
@@ -257,7 +258,7 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
                 ex.Message.ToString();
             }
 
-     
+
             isModalVisible = false;
             StateHasChanged();
 
@@ -322,6 +323,7 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
                 CrossDockInbondDetail.Data.NoKoli = NoKoli;
                 CrossDockInbondDetail.Data.FromSiteId = NoKoli.Substring(2, 5);
                 CrossDockInbondDetail.Data.IdStatus = 5;
+                CrossDockInbondDetail.Data.SourceSiteId = loginService.activeUser.location;
 
                 var data = await CrossDockServices.GetCrossDockInbondDetailNoKoli(loginService.activeUser.token, CrossDockInbondDetail);
                 if (data.Data != null)

@@ -166,7 +166,7 @@ namespace SCDA.Services
                         command.Parameters.AddWithValue("@Data", ListData);
                         command.Parameters.AddWithValue("@FromSiteId", data.Data.CrossDockOutbondDetail.FromSiteId);
                         command.Parameters.AddWithValue("@FromSiteName", data.Data.CrossDockOutbondDetail.FromSiteName);
-                        command.Parameters.AddWithValue("@CrossDockInbondDetailId", data.Data.CrossDockOutbondDetail.CrossDockInbondDetailId);    
+                        command.Parameters.AddWithValue("@CrossDockInbondDetailId", data.Data.CrossDockOutbondDetail.CrossDockInbondDetailId);
                         command.Parameters.AddWithValue("@AuditUsername", data.userEmail);
 
                         int ret = command.ExecuteNonQuery();
@@ -473,6 +473,8 @@ namespace SCDA.Services
                         command.Parameters.AddWithValue("@CrossDockHeaderId", data.Data.CrossDockHeader.Id);
                         command.Parameters.AddWithValue("@IdStatus", data.Data.CrossDockHeader.IdStatus);
                         command.Parameters.AddWithValue("@AuditUsername", data.userEmail);
+                        command.Parameters.AddWithValue("@ToSiteId", data.Data.CrossDockHeader.ToSiteId);
+
 
                         int ret = command.ExecuteNonQuery();
 
@@ -973,6 +975,7 @@ namespace SCDA.Services
                     command.Parameters.AddWithValue("@NoKoli", CrossDockInbondDetail.NoKoli);
                     command.Parameters.AddWithValue("@IdSite", CrossDockInbondDetail.FromSiteId);
                     command.Parameters.AddWithValue("@IdStatus", CrossDockInbondDetail.IdStatus);
+                    command.Parameters.AddWithValue("@Lokasi", CrossDockInbondDetail.SourceSiteId);
 
                     SqlDataAdapter da = new SqlDataAdapter();
                     da.SelectCommand = command;

@@ -955,7 +955,7 @@ namespace SCDA.Controllers
                         tmp.ToTransitName = (dt["ToTransiteName"] != DBNull.Value) ? dt["ToTransiteName"].ToString() : string.Empty;
                         tmp.NoLM = (dt["NoLM"] != DBNull.Value) ? dt["NoLM"].ToString() : string.Empty;
                         tmp.IdStatus = Convert.ToInt32(dt["IdStatus"]);
-                        tmp.StatusName = dt["StatusName"].ToString() ;
+                        tmp.StatusName = dt["StatusName"].ToString();
                         tmp.AuditUsername = dt["AuditUsername"].ToString();
                         tmp.AuditDateTime = Convert.ToDateTime(dt["AuditDateTime"]);
 
@@ -1020,7 +1020,7 @@ namespace SCDA.Controllers
                         tmp.Tinggi = Convert.ToDecimal(dt["Tinggi"]);
                         tmp.Kubikasi = Convert.ToDecimal(dt["Kubikasi"]);
                         tmp.Total = Convert.ToInt32(dt["Total"]);
-                       
+
                         Data.Add(tmp);
 
                     }
@@ -1082,6 +1082,7 @@ namespace SCDA.Controllers
                         tmp.Tinggi = Convert.ToDecimal(dt["Tinggi"]);
                         tmp.Kubikasi = Convert.ToDecimal(dt["Kubikasi"]);
                         tmp.Total = Convert.ToInt32(dt["Total"]);
+                        tmp.SourceSiteId = dt["ToSiteId"].ToString(); //ToSideId
 
                         Data.Add(tmp);
 
@@ -1663,7 +1664,7 @@ namespace SCDA.Controllers
                         tmp.ToSiteId = dt["ToSiteId"].ToString();
                         tmp.ToSiteName = dt["ToSiteName"].ToString();
                         tmp.PriceKg = Convert.ToDecimal(dt["PriceKg"]);
-                        tmp.PriceM3 = Convert.ToDecimal(dt["PriceM3"]);     
+                        tmp.PriceM3 = Convert.ToDecimal(dt["PriceM3"]);
                     }
 
                     res.Data = tmp;

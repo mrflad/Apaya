@@ -24,7 +24,7 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
         public bool showModal = false;
 
         private List<int> selectedItems = new List<int>();
-        private List<string?> yearList = new List<string?>();  
+        private List<string?> yearList = new List<string?>();
         private bool isAdvancedFilterActive { get; set; } = false;
 
         private bool isConfirmButtonClicked = false;
@@ -35,7 +35,7 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
 
         private int fuelStockPageActive = 0;
         private int? fuelStockNumberofPages = 0;
-        
+
 
         private string advanceFilterOperandi = "AND";
         private int fundReturnPageActive = 0;
@@ -92,11 +92,11 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
         private async Task LoadData(int PageNumber, string filter)
         {
             FileResult.Clear();
-            
+
             int ayear = DateTime.Now.Year;
             int startYear = 2024;
             int Loopingan = ayear - startYear;
-            for (int i = 0; i<=Loopingan; i++)
+            for (int i = 0; i <= Loopingan; i++)
             {
                 yearList.Add((startYear + i).ToString());
             }
@@ -109,7 +109,7 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
             CrossDockHeaderData.Data.PageNumber = PageNumber;
             CrossDockHeaderData.Data.Condition = filter;
 
-            
+
 
             var data = await CrossDockServices.GetCrossDockSummary(loginService.activeUser.token, CrossDockHeaderData);
             if (data.Data != null)
@@ -440,7 +440,7 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
         private async Task klikDownload()
         {
             firstClick = !firstClick;
-            StateHasChanged() ;
+            StateHasChanged();
         }
 
 

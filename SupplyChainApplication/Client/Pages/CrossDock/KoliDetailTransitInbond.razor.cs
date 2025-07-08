@@ -11,6 +11,7 @@ using System.Xml.Linq;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 using SupplyChainApplication.Client.Services.PurchaseImportServices;
 using DocumentFormat.OpenXml.Wordprocessing;
+using DocumentFormat.OpenXml.Drawing.Diagrams;
 
 namespace SupplyChainApplication.Client.Pages.CrossDock
 {
@@ -194,7 +195,7 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
             QueryModel<CrossDockHeader> CrossDockTrackingFileData = new QueryModel<CrossDockHeader>();
             CrossDockTrackingFileData.Data = new CrossDockHeader();
             CrossDockTrackingFileData.Data.Id = Convert.ToInt32(Id);
-            CrossDockTrackingFileData.Data.FromSiteId =FromSiteId;
+            CrossDockTrackingFileData.Data.FromSiteId = FromSiteId;
 
             var data = await CrossDockServices.GetCrossDockAllFiles(loginService.activeUser.token, CrossDockTrackingFileData);
             if (data.Data != null)
@@ -424,7 +425,7 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
                 {
                     dataDetail.Data.CrossDockHeader.IdStatus = 7;
                 }
-              
+
 
                 dataDetail.userEmail = loginService.activeUser.userName;
 
@@ -484,43 +485,84 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
         private async Task CancelBack()
         {
             isLoading = true;
+
+            if (CrossDockHeader == null ||
+                CrossDockHeaderTracking == null ||
+                loginService?.activeUser == null ||
+                string.IsNullOrEmpty(loginService.locationName))
+            {
+                alertMessage = "Required data is missing. Please refresh or contact support.";
+                isLoading = false;
+                StateHasChanged();
+                return;
+            }
+
             try
             {
                 QueryModel<CrossDockHeaderData> dataDetail = new QueryModel<CrossDockHeaderData>();
                 dataDetail.Data = new CrossDockHeaderData();
+                dataDetail.Data.CrossDockHeader = new CrossDockHeader();
 
-                dataDetail.Data.CrossDockHeader.FromSiteId = CrossDockHeader.FromSiteId;
-                dataDetail.Data.CrossDockHeader.FromSiteName = CrossDockHeader.FromSiteName;
-                dataDetail.Data.CrossDockHeader.ToSiteId = loginService.activeUser.location;
-                dataDetail.Data.CrossDockHeader.ToSiteName = loginService.locationName;
-                dataDetail.Data.CrossDockHeader.Id = CrossDockHeader.Id;
+                // Get last relevant tracking from current location with status 5
+                var CheckTrackLast = CrossDockHeaderTracking
+                    .Where(x =>
+                        x.CrossDockHeaderId == CrossDockHeader.Id &&
+                        x.IdStatus == 5 &&
+                        x.ToTransitId == loginService.activeUser.location)
+                    .OrderByDescending(x => x.Id)
+                    .FirstOrDefault();
 
-                if(CrossDockHeader.ToSiteId == loginService.activeUser.location)
+                string previousFromSiteId = CheckTrackLast?.FromSiteId;
+                string originalFromSiteId = CrossDockHeader.FromSiteId;
+
+                if (CheckTrackLast.ToTransitId == loginService.activeUser.location)
                 {
-                    dataDetail.Data.CrossDockHeader.IdStatus = 8;
+                    if (previousFromSiteId == originalFromSiteId)
+                    {
+                        // Outbound Process
+                        dataDetail.Data.CrossDockHeader.IdStatus = 4;
+                        dataDetail.Data.CrossDockHeader.Id = CrossDockHeader.Id;
+                        dataDetail.Data.CrossDockHeader.IdCode = CrossDockHeader.IdCode;
+                        dataDetail.Data.CrossDockHeader.FromSiteId = CrossDockHeader.FromSiteId;
+                        dataDetail.Data.CrossDockHeader.FromSiteName = CrossDockHeader.FromSiteName;
+                        dataDetail.Data.CrossDockHeader.ToSiteId = loginService.activeUser.location;
+                        dataDetail.Data.CrossDockHeader.ToSiteName = loginService.locationName;
+                    }
+                    else
+                    {
+                        // Transit Outbound Process
+                        dataDetail.Data.CrossDockHeader.IdStatus = 8;
+                        dataDetail.Data.CrossDockHeader.Id = CrossDockHeader.Id;
+                        dataDetail.Data.CrossDockHeader.IdCode = CrossDockHeader.IdCode;
+                        dataDetail.Data.CrossDockHeader.FromSiteId = CrossDockHeader.FromSiteId;
+                        dataDetail.Data.CrossDockHeader.FromSiteName = CrossDockHeader.FromSiteName;
+                        dataDetail.Data.CrossDockHeader.ToSiteId = CheckTrackLast.FromSiteId; //ini ganti ke 10036
+                        dataDetail.Data.CrossDockHeader.ToSiteName = CheckTrackLast.FromSiteName; //ini ganti  ke DC CIPEUCANG
+                    }
                 }
                 else
                 {
-                    dataDetail.Data.CrossDockHeader.IdStatus = 4;
+                    alertMessage = "Lokasi Inbound Berbeda.";
                 }
-                
 
                 dataDetail.userEmail = loginService.activeUser.userName;
 
                 var result = await CrossDockServices.UpdateCrossDockHeaderTransit(loginService.activeUser.token, dataDetail);
-                if (result.isSuccess == true)
+
+                if (result.isSuccess)
                 {
-                    navigate.NavigateTo($"/SummaryCrossDockTransit");
+                    navigate.NavigateTo("/SummaryCrossDockTransit");
                 }
                 else
                 {
-                    alertMessage = result.ErrorMessage;
+                    alertMessage = result.ErrorMessage ?? "An error occurred during the update.";
                 }
             }
             catch (Exception ex)
             {
-                alertMessage = ex.Message;
+                alertMessage = $"Unexpected error: {ex.Message}";
             }
+
             isLoading = false;
             StateHasChanged();
         }

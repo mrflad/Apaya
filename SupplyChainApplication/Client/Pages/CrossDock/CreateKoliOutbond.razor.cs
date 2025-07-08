@@ -334,7 +334,7 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
                     CrossDockHeader = result.Data;
                 }
 
-                
+
 
             }
             catch (Exception ex)

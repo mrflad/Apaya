@@ -27,7 +27,7 @@
 
         public string FromSiteId { get; set; } = string.Empty;
         public string FromSiteName { get; set; } = string.Empty;
-        public string SourceSiteId { get; set; } = string.Empty;
+        public string SourceSiteId { get; set; } = string.Empty; //masukin toSiteID disini
         public string QrCode { get; set; } = string.Empty;
     }
 }
