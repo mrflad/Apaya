@@ -323,6 +323,7 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
                 CrossDockInbondDetail.Data.NoKoli = NoKoli;
                 CrossDockInbondDetail.Data.FromSiteId = NoKoli.Substring(2, 5);
                 CrossDockInbondDetail.Data.IdStatus = 7;
+                CrossDockInbondDetail.Data.SourceSiteId = loginService.activeUser.location;
 
                 var data = await CrossDockServices.GetCrossDockInbondDetailNoKoli(loginService.activeUser.token, CrossDockInbondDetail);
                 if (data.Data != null)
