@@ -1,0 +1,264 @@
+﻿@page "/vendoredit"
+@using System.Globalization;
+@using Microsoft.AspNetCore.Components.Web
+@inject ICrossDockServices CrossDockServices
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+
+@if (userPriv.Contains("VW"))
+{
+    @* Tampilkan pesan alert jika ada *@
+    @if (!string.IsNullOrEmpty(alertMessage))
+    {
+        <div class="alert alert-info">@alertMessage</div>
+    }
+
+    <figure>
+        <blockquote class="blockquote">
+            <h3>Vendor Edit</h3>
+        </blockquote>
+        <figcaption class="blockquote-footer">
+            Distribution Center
+        </figcaption>
+    </figure>
+    <hr />
+    <br />
+    <form class="mt-2">
+        @foreach (var advFilter in advanceFilter)
+        {
+            <div class="input-group my-1">
+                <div class="input-group-prepend">
+                    <select class="form-select" @bind="advFilter.type">
+                        <option hidden disabled value="">Filter By</option>
+                        <option value="IdVendor">Id Vendor</option>
+                        <option value="VendorName">Nama Vendor</option>
+                    </select>
+                </div>
+                <input type="text" class="form-control" aria-label="Text input with dropdown button" @bind-value="advFilter.value">
+                <div class="input-group-append">
+                    <button class="btn btn-outline-danger fw-bold" type="button" @onclick="@(() => advanceFilter.Remove(advFilter))"><i class="oi oi-x"></i></button>
+                </div>
+            </div>
+        }
+    </form>
+    <div class="row mt-1 mb-3">
+        <div class="col-8">
+            <button class="btn btn-outline-info fw-bold" type="button" @onclick="@(() => { if (advanceFilter.Count() < 3) { advanceFilter.Add(new()); } })"><i class="oi oi-plus"></i> Add Filter</button>
+            <button class="btn btn-outline-primary fw-bold" type="button" @onclick="fundReturnAdvanceFilter"><i class="oi oi-magnifying-glass"></i> Filter</button>
+            <button class="btn btn-outline-secondary fw-bold" type="button" @onclick="resetFundReturnFilter"><i class="oi oi-reload"></i> Reset</button>
+        </div>
+         
+        <div class="dropdown col-4 d-flex justify-content-end">
+            <button class="btn btn-success" type="button" @onclick="OpenCreateVendor" aria-expanded="false">
+                Create New Vendor
+            </button>
+        </div>
+    </div>
+    <br/>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>ID Vendor</th>
+                <th>Vendor Name</th>
+                <th>Discount</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in FileResult)
+            {
+                <tr>
+                    <td>@item.IdVendor</td>
+                    <td>@item.VendorName</td>
+                    <td>@(item.Discount.HasValue ? $"{item.Discount}%" : "-")</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" @onclick="() => OpenEditModal(item)">Edit</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <nav aria-label="Fuel Stock Pagination">
+        <ul class="pagination pagination-sm justify-content-center my-2">
+            @if ((fuelStockPageActive - 2) > 0)
+            {
+                <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 2)))"><span class="page-link">@(fuelStockPageActive - 2)</span></li>
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+            }
+            else if ((fuelStockPageActive - 1) > 0)
+            {
+                <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+            }
+            else
+            {
+                <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Previous</span></li>
+                <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+            }
+
+            <li class="page-item active dis-paging-style"><span class="page-link">@fuelStockPageActive</span></li>
+
+            @if ((fuelStockPageActive + 1) < fuelStockNumberofPages)
+            {
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 2)))"><span class="page-link">@(fuelStockPageActive + 2)</span></li>
+                <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+            }
+            else if (fuelStockPageActive < fuelStockNumberofPages)
+            {
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+            }
+            else
+            {
+                <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+                <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Next</span></li>
+            }
+        </ul>
+    </nav>
+    @if (isCreateModalVisible)
+    {
+        <div class="modal show" style="display:block; background-color: rgba(0, 0, 0, 0.5);">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Create New Vendor Data</h5>
+                        <button type="button" class="btn-close" @onclick="CloseEditModal"></button>
+                    </div>
+                    <div class="modal-body">
+                        @* <div class="mb-3">
+                            <label for="exampleDataList" class="form-label">ID Vendor</label>
+                            <input class="form-control"
+                                    @bind-value="IdSelected"
+                                    @bind-value:event="oninput"
+                                    @onchange="async () => await SetVendorName()"
+                                    list="IdList"
+                                    placeholder="Type to search..." />
+                            <datalist id="IdList">
+                                @foreach (var proc in CrossDockTokoSelectIdVendor)
+                                {
+                                    <option value="@proc.IdVendor">@proc.IdVendor</option>
+                                }
+                            </datalist>
+                        </div> *@
+                        <div class="mb-3">
+                            <label>ID Vendor</label>
+                            <input class="form-control" @bind="selectedVendor.IdVendor"/>
+                        </div>
+                        <div class="mb-3">
+                            <label>Vendor Name</label>
+                            <input class="form-control" @bind="selectedVendor.VendorName"/>
+                        </div>
+                        <div class="mb-3">
+                            <label>Discount</label>
+                            <input class="form-control"
+                                   type="number"
+                                   step="0.01"
+                                   @bind="selectedVendor.Discount"
+                                   min="0"
+                                   max="100" />
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" @onclick="CloseEditModal">Cancel</button>
+                        <button class="btn btn-primary" @onclick="ConfirmCreate">Save</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    @if (isEditModalVisible)
+    {
+        <div class="modal show" style="display:block; background-color: rgba(0, 0, 0, 0.5);">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Edit Vendor</h5>
+                        <button type="button" class="btn-close" @onclick="CloseEditModal"></button>
+                    </div>
+                    <div class="modal-body">
+                        @* <div class="mb-3">
+                            <label for="exampleDataList" class="form-label">ID Vendor</label>
+                            <input class="form-control"
+                                    @bind-value="IdSelected"
+                                    @bind-value:event="oninput"
+                                    @onchange="async () => await SetVendorName()"
+                                    list="IdList"
+                                    placeholder="Type to search..." />
+                            <datalist id="IdList">
+                                @foreach (var proc in CrossDockTokoSelectIdVendor)
+                                {
+                                    <option value="@proc.IdVendor">@proc.IdVendor</option>
+                                }
+                            </datalist>
+                        </div> *@
+                        <div class="mb-3">
+                            <label>ID Vendor</label>
+                            <input class="form-control" @bind="selectedVendor.IdVendor" disabled />
+                        </div>
+                        <div class="mb-3">
+                            <label>Vendor Name</label>
+                            <input class="form-control" @bind="selectedVendor.VendorName" disabled/>
+                        </div>
+                        <div class="mb-3">
+                            <label>Discount</label>
+                            <input class="form-control"
+                                   type="number"
+                                   step="0.01"
+                                   @bind="selectedVendor.Discount"
+                                   min="0"
+                                   max="100" />
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" @onclick="CloseEditModal">Cancel</button>
+                        <button class="btn btn-danger" @onclick="ConfirmDelete">Delete</button>
+                        <button class="btn btn-primary" @onclick="ConfirmData">Save</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (isConfirmModalVisible)
+    {
+        <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Konfirmasi</h5>
+                        <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsync(false))"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Apakah anda yakin untuk memproses data ini ?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsync(false))">No</button>
+                        <button type="button" class="btn btn-primary" @onclick="@(() => HandleUserChoiceAsync(true))">Yes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <h3>User Verification Process...</h3>
+        </div>
+    </div>
+}
+
+@if (isLoading)
+{
+    <div class="modal show" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen />
+    </div>
+}
+
+

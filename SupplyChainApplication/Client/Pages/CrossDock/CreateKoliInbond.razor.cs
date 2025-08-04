@@ -34,6 +34,7 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
         bool CheckSiteSelected = true;
 
         int Type = 1;
+        decimal? Discount = 0;
         decimal Berat = 0;
         decimal Panjang = 0;
         decimal Lebar = 0;
@@ -41,7 +42,7 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
         decimal Kubikasi = 0;
         decimal Total = 0;
 
-        bool typeSiteVendor = true;
+        bool typeSiteVendor = true; //kalau true, gabisa input berat panjang lebar tinggi
         private IJSObjectReference _jsModule;
 
         private ElementReference fileInput;
@@ -284,6 +285,9 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
                 if (VendorData.Data != null)
                 {
                     CrossDockVendor = VendorData.Data;
+                    Discount = CrossDockVendor
+                        .Where(x => x.IdVendor == CrossDockHeader.VendorCode)
+                        .FirstOrDefault()?.Discount;
                 }
 
                 if (CrossDockHeader.VendorCode != string.Empty)
@@ -340,11 +344,11 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
                 decimal checkKoliBeratRingan = Berat / Kubikasi;
                 if (checkKoliBeratRingan >= 800)
                 {
-                    Total = Berat * CrossDockPrice.PriceKg;
+                    Total = (Berat * CrossDockPrice.PriceKg) * (1 - ((Discount ?? 0) / 100));
                 }
                 else
                 {
-                    Total = Kubikasi * CrossDockPrice.PriceM3;
+                    Total = (Kubikasi * CrossDockPrice.PriceM3) * (1 - ((Discount ?? 0) / 100));
                 }
             }
             catch (Exception ex)
@@ -425,28 +429,33 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
             StateHasChanged();
 
         }
-
+        //penyakitnya ada disini
         private async Task SaveAsync()
         {
             try
             {
                 var data = CrossDockTypeFile.Where(type => type.FileName == string.Empty).ToList();
-                if (data.Count() == 0 && CrossDockTypeFile.Count != 0)
+
+                if (
+                    (typeSiteVendor == false && data.Count == 0 && CrossDockTypeFile.Count != 0 && Total != 0) ||
+                    (typeSiteVendor == true && data.Count == 0 && CrossDockTypeFile.Count != 0 && Total == 0)
+                )
                 {
                     isConfirmButtonClicked = true;
                     isModalVisible = true;
                 }
                 else
                 {
-                    await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "File kosong..!");
+                    await _jsModule.InvokeVoidAsync("showAlert", "File kosong..!");
                 }
-
             }
             catch (Exception ex)
             {
-                ex.Message.ToString();
+                Console.WriteLine(ex.Message); // optional log
             }
+
             StateHasChanged();
+
 
         }
 

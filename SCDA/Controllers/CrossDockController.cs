@@ -537,6 +537,123 @@ namespace SCDA.Controllers
             return actionResult;
         }
 
+        [HttpPost("UpdateCrossDockKoliInbond")]
+        public async Task<IActionResult>UpdateCrossDockKoliInbond (QueryModel<CrossDockInbondDetailData> data)
+        {
+            ResultModel<QueryModel<CrossDockInbondDetailData>> res = new ResultModel<QueryModel<CrossDockInbondDetailData>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                DataTable GetData = CrossDockService.ListToDataTable<CrossDockTypeFile>(data.Data.CrossDockTypeFile, data.userEmail, data.userAction, data.userActionDate, "");
+                bool val = CrossDockService.UpdateCrossDockKoliInbond(data, GetData, _conString);
+                if (val == true)
+                {
+                    res.Data = data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = data;
+                    res.isSuccess = false;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "Failed Insert Data";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+        
+        [HttpPost("UpdateCrossDockVendor")]
+        public async Task<IActionResult> UpdateCrossDockVendor(QueryModel<CrossDockVendor> data)
+        {
+            ResultModel<QueryModel<CrossDockVendor>> res = new ResultModel<QueryModel<CrossDockVendor>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                //DataTable GetData = CrossDockService.ListToDataTable<CrossDockTypeFile>(data.Data.CrossDockTypeFile, data.userEmail, data.userAction, data.userActionDate, "");
+                bool val = CrossDockService.UpdateCrossDockVendor(data, _conString);
+                if (val == true)
+                {
+                    res.Data = data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = data;
+                    res.isSuccess = false;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "Failed Insert Data";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("UpdateVendorCrossDockHeader")]
+        public async Task<IActionResult> UpdateVendorCrossDockHeader(QueryModel<CrossDockHeaderData> data)
+        {
+            ResultModel<QueryModel<CrossDockHeaderData>> res = new ResultModel<QueryModel<CrossDockHeaderData>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                bool val = CrossDockService.UpdateVendorCrossDockHeader(data, _conString);
+                if (val == true)
+                {
+                    res.Data = data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = data;
+                    res.isSuccess = false;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "Failed Update Data";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+
         #endregion
 
         #region Get
@@ -1611,6 +1728,7 @@ namespace SCDA.Controllers
                         tmp.IdVendor = dt["IdVendor"].ToString();
                         tmp.VendorName = dt["VendorName"].ToString();
                         tmp.Type = Convert.ToInt32(dt["Type"]);
+                        tmp.Discount = Convert.ToDecimal(dt["Discount"]);
                         Data.Add(tmp);
                     }
 
@@ -1869,6 +1987,107 @@ namespace SCDA.Controllers
             return actionResult;
         }
 
+        [HttpPost("GetCrossDockVendorData")]
+        public async Task<IActionResult> GetCrossDockVendorData(QueryModel<CrossDockVendorData> data)
+        {
+            ResultModel<List<CrossDockVendor>> res = new ResultModel<List<CrossDockVendor>>();
+            DataTable HeaderData = new DataTable();
+            IActionResult actionResult = null;
+            List<CrossDockVendor> Data = new List<CrossDockVendor>();
+
+            try
+            {
+                HeaderData = CrossDockService.GetCrossDockVendorData(_conString, data.Data, Convert.ToInt32(_RowsOfPageCrossDock));
+                if (HeaderData.Rows.Count > 0)
+                {
+                    foreach (DataRow dt in HeaderData.Rows)
+                    {
+                        CrossDockVendor tmp = new CrossDockVendor();
+                        tmp.IdVendor = dt["IdVendor"].ToString();
+                        tmp.VendorName = dt["VendorName"].ToString();
+                        tmp.Type = Convert.ToInt32(dt["Type"]);
+                        tmp.Discount = Convert.ToDecimal(dt["Discount"]);
+                        
+
+                        Data.Add(tmp);
+
+                    }
+
+                    res.Data = Data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = true;
+                    res.ErrorCode = "01";
+                    res.ErrorMessage = "Fetch Empty";
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("GetCrossDockVendorTotalRow")]
+        public async Task<IActionResult> GetCrossDockVendorTotalRow(QueryModel<CrossDockVendorData> data)
+        {
+            ResultModel<int?> res = new ResultModel<int?>();
+            int ListData = 0;
+            DataTable HeaderData = new DataTable();
+            IActionResult actionResult = null;
+
+            try
+            {
+                HeaderData = CrossDockService.GetCrossDockVendorTotalRow(_conString, data.Data, Convert.ToInt32(_RowsOfPageCrossDock));
+                if (HeaderData.Rows.Count > 0)
+                {
+                    foreach (DataRow dt in HeaderData.Rows)
+                    {
+                        ListData = Convert.ToInt32(dt["NumberRows"]);
+                    }
+
+                    res.Data = ListData;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = true;
+                    res.ErrorCode = "01";
+                    res.ErrorMessage = "Fetch Empty";
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
 
         #endregion
 

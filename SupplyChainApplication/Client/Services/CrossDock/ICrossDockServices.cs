@@ -33,7 +33,9 @@ namespace SupplyChainApplication.Client.Services.CrossDock
 
         Task<ResultModel<QueryModel<CrossDockHeaderDeliveryTransit>>> UpdateCrossDockOutbondDetailTransit(string token, QueryModel<CrossDockHeaderDeliveryTransit> data);
 
-
+        Task<ResultModel<QueryModel<CrossDockInbondDetailData>>> UpdateCrossDockKoliInbond(string token, QueryModel<CrossDockInbondDetailData> dataDetail);
+        Task<ResultModel<QueryModel<CrossDockVendor>>> UpdateCrossDockVendor(string token, QueryModel<CrossDockVendor> dataDetail);
+        Task<ResultModel<QueryModel<CrossDockHeaderData>>> UpdateVendorCrossDockHeader(string token, QueryModel<CrossDockHeaderData> data);
         #endregion
 
         #region Get
@@ -67,6 +69,12 @@ namespace SupplyChainApplication.Client.Services.CrossDock
 
         #region Download
         Task<ResultModel<byte[]>> CrossDockDownloadReportYear(string token, QueryModel<reqCrossDockDownloadReportYear> data);
+
+     
+
+        Task<ResultModel<List<CrossDockVendor>>> GetCrossDockVendorData(string token, QueryModel<CrossDockVendorData> data); //[CrossDock].[GetCrossDockVendorDetail]
+        Task<ResultModel<int?>> GetCrossDockVendorTotalRow(string token, QueryModel<CrossDockVendorData> data); // [GetCrossDockVendorDetailTotalRow]
+
         #endregion
     }
 }

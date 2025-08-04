@@ -99,7 +99,9 @@
             <input type="text" class="form-control" @bind="@Kubikasi" id="exampleFormControlInput1" readonly />
         </div>
         <div class="col mb-3">
-            <label for="exampleFormControlInput1" class="form-label">Total (Rp)</label>
+                <label for="exampleFormControlInput1" class="form-label">
+                    Total (Rp) <span class="text-muted">(Disc: @(Discount?.ToString("N2") ?? "0.00")%)</span>
+                </label>
             <input type="text" class="form-control" value="@Total.ToString("N2")" id="exampleFormControlInput1" readonly />
         </div>
     </div>
