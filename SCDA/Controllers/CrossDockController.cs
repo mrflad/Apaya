@@ -1728,7 +1728,7 @@ namespace SCDA.Controllers
                         tmp.IdVendor = dt["IdVendor"].ToString();
                         tmp.VendorName = dt["VendorName"].ToString();
                         tmp.Type = Convert.ToInt32(dt["Type"]);
-                        tmp.Discount = Convert.ToDecimal(dt["Discount"]);
+                        tmp.Discount = (dt["Discount"] != DBNull.Value) ? Convert.ToDecimal(dt["Discount"].ToString()) : 0;
                         Data.Add(tmp);
                     }
 
@@ -2006,8 +2006,9 @@ namespace SCDA.Controllers
                         tmp.IdVendor = dt["IdVendor"].ToString();
                         tmp.VendorName = dt["VendorName"].ToString();
                         tmp.Type = Convert.ToInt32(dt["Type"]);
-                        tmp.Discount = Convert.ToDecimal(dt["Discount"]);
-                        
+                        //tmp.Discount = Convert.ToDecimal(dt["Discount"]);
+                        tmp.Discount = (dt["Discount"] != DBNull.Value) ? Convert.ToDecimal(dt["Discount"].ToString()) :0;
+
 
                         Data.Add(tmp);
 

@@ -206,9 +206,10 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
 
         private async Task HandleInputIdSystem(ChangeEventArgs e)
         {
+            isLoading = true;
             idsystem = e.Value.ToString();
             await GetCrossDockHeader(idsystem);
-
+            isLoading = false;
             StateHasChanged();
         }
         private async Task HandleSelectNomorKoli(ChangeEventArgs e)

@@ -223,14 +223,14 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
         {
             try
             {
+                idsystem = e.Value.ToString();
+                _idSite = idsystem.Substring(4, 5); 
                 if (idsystem.Length <= 5)
                 {
                     await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "ID System Tak Terbaca");
                 }
                 else
                 {
-                    idsystem = e.Value.ToString();
-                    _idSite = idsystem.Substring(4, 5);
                     await GetCrossDockHeader(idsystem, _idSite);
                 }
             }
@@ -646,6 +646,8 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
                             noKoliList.Clear();
                             CrossDockTypeFile.Clear();
                             idsystem = string.Empty;
+                            SupplierTokoSelected = string.Empty;
+                            SupplierCodeSelected = string.Empty;
                             await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Berhasil..!");
                         }
                         else
