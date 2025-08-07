@@ -10,6 +10,7 @@ using SCBR.Models.Stream;
 //using Microsoft.Data.SqlClient;
 using System.Data;
 using SCBR.Models.DbModel;
+using SupplyChainApplication.Shared.MainModel.Piditi;
 
 
 namespace SCBR.Controllers
@@ -4787,7 +4788,156 @@ namespace SCBR.Controllers
             }
             return actionResult;
         }
+        //////////////////////////////////////// NEW ///////////////////////////////////// 
+        
+        [HttpPost("GetItemDetailsByInitialAddItem")]
+        public async Task<IActionResult> GetItemDetailsByInitialAddItem(QueryModel<ItemDetailsModel> data)
+        {
+            ResultModel<List<AItemDetailsAddNoKoli>> res = new ResultModel<List<AItemDetailsAddNoKoli>>();
+            IActionResult actionResult = null;
 
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<ItemDetailsModel>>($"api/PiditiDA/GetItemDetailsByInitialAddItem", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<AItemDetailsAddNoKoli>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("GetDataScaleDC")]
+        public async Task<IActionResult> GetDataScaleDC(QueryModel<GetDataCheckerDC> data)
+        {
+            ResultModel<byte[]> res = new ResultModel<byte[]>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<GetDataCheckerDC>>($"api/PiditiDA/GetDataScaleDC", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<DataScaleDC>>>();
+
+                if (respBody.isSuccess)
+                {
+                    // Optimized data conversion and writing process
+                    byte[] DataStream = await PiditiBRService.GetDataScaleDC(ConvertToDataTableDatScaleDC(respBody.Data));
+                    res.Data = DataStream;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        // Convert List to DataTable
+        private DataTable ConvertToDataTableDatScaleDC(List<DataScaleDC> data)
+        {
+            DataTable dataTable = new DataTable();
+            dataTable.Columns.Add("IdHeaderPiclist", typeof(string));
+            dataTable.Columns.Add("IdDetailPicklist", typeof(string));
+            dataTable.Columns.Add("Initial", typeof(string));
+            dataTable.Columns.Add("WaveNumber", typeof(string));
+            dataTable.Columns.Add("LineNumber", typeof(string));
+            dataTable.Columns.Add("ToSiteName", typeof(string));
+            dataTable.Columns.Add("ItemNo", typeof(string));
+            dataTable.Columns.Add("InternalShipmentLineNumber", typeof(string));
+            dataTable.Columns.Add("InternalShipmentNumber", typeof(string));
+            dataTable.Columns.Add("ShipmentId", typeof(string));
+            dataTable.Columns.Add("NoKoli", typeof(string));
+            dataTable.Columns.Add("OriginalTotalQtyPicklist", typeof(string));
+            dataTable.Columns.Add("AdjustedQtyPicklist", typeof(string));
+            dataTable.Columns.Add("Diferent", typeof(string));
+            dataTable.Columns.Add("Lottable2", typeof(string));
+            dataTable.Columns.Add("Description", typeof(string));
+            dataTable.Columns.Add("UOM", typeof(string));
+            dataTable.Columns.Add("IdStatus", typeof(string));
+            dataTable.Columns.Add("StatusName", typeof(string));
+            dataTable.Columns.Add("Remark", typeof(string));
+            dataTable.Columns.Add("AuditUsername", typeof(string));
+            dataTable.Columns.Add("AuditDateTime", typeof(string));
+            dataTable.Columns.Add("AuditActivity", typeof(string));
+
+            foreach (var item in data)
+            {
+                dataTable.Rows.Add(item.IdHeaderPiclist,
+                        item.IdDetailPicklist,
+                        item.Initial,
+                        item.WaveNumber,
+                        item.LineNumber,
+                        item.ToSiteName,
+                        item.ItemNo,
+                        item.InternalShipmentLineNumber,
+                        item.InternalShipmentNumber,
+                        item.ShipmentId,
+                        item.NoKoli,
+                        item.OriginalTotalQtyPicklist,
+                        item.AdjustedQtyPicklist,
+                        item.Diferent,
+                        item.Lottable2,
+                        item.Description,
+                        item.UOM,
+                        item.IdStatus,
+                        item.StatusName,
+                        item.Remark,
+                        item.AuditUsername,
+                        item.AuditDateTime,
+                        item.AuditActivity);
+            }
+
+            return dataTable;
+        }
     }
 }
 

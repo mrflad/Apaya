@@ -12,6 +12,7 @@ using SCDA.Models.DbModel;
 using System.Xml.Linq;
 using Microsoft.Data.SqlClient;
 using static Azure.Core.HttpHeader;
+using SupplyChainApplication.Shared.MainModel.Piditi;
 
 [Route("api/PiditiDA")]
 [ApiController]
@@ -5239,5 +5240,133 @@ public class PiditiDAController : Controller
             return BadRequest(new { success = false, message = ex.Message });
         }
     }
+    //////////////////////////////////////// NEW ///////////////////////////////////////////// 
+
+    [HttpPost("GetItemDetailsByInitialAddItem")]
+    public async Task<IActionResult> GetItemDetailsByInitialAddItem(QueryModel<ItemDetailsModel> data)
+    {
+        ResultModel<List<AItemDetailsAddNoKoli>> res = new ResultModel<List<AItemDetailsAddNoKoli>>();
+        DataTable HeaderData = new DataTable();
+        IActionResult actionResult = null;
+        List<AItemDetailsAddNoKoli> Data = new List<AItemDetailsAddNoKoli>();
+
+        try
+        {
+            HeaderData = PiditiDAService.GetItemDetailsByInitialAddItem(_conString, data.Data.Initial, data.locationid);
+            if (HeaderData.Rows.Count > 0)
+            {
+                foreach (DataRow dt in HeaderData.Rows)
+                {
+                    AItemDetailsAddNoKoli tmp = new AItemDetailsAddNoKoli();
+                    tmp.ItemNo = dt["ItemNo"].ToString();
+                    tmp.ItemName = dt["Description"].ToString();
+                    tmp.Lottable2 = dt["Lottable2"].ToString();
+                    tmp.NoKoli = dt["NoKoli"].ToString();
+                    tmp.ToSiteId = dt["ToSiteId"].ToString();
+                    Data.Add(tmp);
+
+                }
+
+                res.Data = Data;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
+            }
+            else
+            {
+                res.Data = null;
+                res.isSuccess = true;
+                res.ErrorCode = "01";
+                res.ErrorMessage = "Fetch Empty";
+
+                actionResult = Ok(res);
+            }
+        }
+        catch (Exception ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+
+            actionResult = BadRequest(res);
+        }
+        return actionResult;
+    }
+
+    [HttpPost("GetDataScaleDC")]
+    public async Task<IActionResult> GetDataScaleDC(QueryModel<GetDataCheckerDC> data)
+    {
+        ResultModel<List<DataScaleDC>> res = new ResultModel<List<DataScaleDC>>();
+        DataTable HeaderData = new DataTable();
+        IActionResult actionResult = null;
+        List<DataScaleDC> Data = new List<DataScaleDC>();
+
+        try
+        {
+            HeaderData = PiditiDAService.GetDataScaleDC(_conString, data.Data.TanggalAwal, data.Data.TanggalAkhir, data.locationid);
+            if (HeaderData.Rows.Count > 0)
+            {
+                foreach (DataRow dt in HeaderData.Rows)
+                {
+                    DataScaleDC tmp = new DataScaleDC();
+                    tmp.IdHeaderPiclist = dt["IdHeaderPiclist"].ToString();
+                    tmp.IdDetailPicklist = dt["IdDetailPicklist"].ToString();
+                    tmp.Initial = dt["Initial"].ToString();
+                    tmp.WaveNumber = dt["WaveNumber"].ToString();
+                    tmp.LineNumber = dt["LineNumber"].ToString();
+                    tmp.ToSiteName = dt["ToSiteName"].ToString();
+                    tmp.ItemNo = dt["ItemNo"].ToString();
+                    tmp.InternalShipmentLineNumber = dt["InternalShipmentLineNumber"].ToString();
+                    tmp.InternalShipmentNumber = dt["InternalShipmentNumber"].ToString();
+                    tmp.ShipmentId = dt["ShipmentId"].ToString();
+                    tmp.NoKoli = dt["NoKoli"].ToString();
+                    tmp.OriginalTotalQtyPicklist = dt["OriginalTotalQtyPicklist"].ToString();
+                    tmp.AdjustedQtyPicklist = dt["AdjustedQtyPicklist"].ToString();
+                    tmp.Diferent = dt["Diferent"].ToString();
+                    tmp.Lottable2 = dt["Lottable2"].ToString();
+                    tmp.Description = dt["Description"].ToString();
+                    tmp.UOM = dt["UOM"].ToString();
+                    tmp.IdStatus = dt["IdStatus"].ToString();
+                    tmp.StatusName = dt["StatusName"].ToString();
+                    tmp.Remark = dt["Remark"].ToString();
+                    tmp.AuditUsername = dt["AuditUsername"].ToString();
+                    tmp.AuditDateTime = dt["AuditDateTime"].ToString();
+                    tmp.AuditActivity = dt["AuditActivity"].ToString();
+                    Data.Add(tmp);
+
+                }
+
+                res.Data = Data;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
+            }
+            else
+            {
+                res.Data = null;
+                res.isSuccess = true;
+                res.ErrorCode = "01";
+                res.ErrorMessage = "Fetch Empty";
+
+                actionResult = Ok(res);
+            }
+        }
+        catch (Exception ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+
+            actionResult = BadRequest(res);
+        }
+        return actionResult;
+    }
+
 
 }

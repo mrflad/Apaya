@@ -63,6 +63,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         int IdSiteData = 0; //harus diganti
         private IJSObjectReference _jsModule;
         public bool ShowPopup { get; set; }
+        public bool ShowPopupScale { get; set; }
 
         //[Parameter]
         //public int days { get; set; }
@@ -619,5 +620,59 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             isLoading = false;
         }
 
+        public async Task OpenPopUpReportScale()
+        {
+            ShowPopupScale = true;
+        }
+
+
+        private async Task GetReportScale()
+        {
+            if (!tanggalAwal.HasValue || !tanggalAkhir.HasValue)
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "Tanggal awal dan akhir harus dipilih.");
+                return;
+            }
+
+            isLoading = true;
+            var updateModelNoKoli = new GetDataCheckerDC
+            {
+                TanggalAwal = tanggalAwal.Value.ToString("yyyy-MM-dd"),
+                TanggalAkhir = tanggalAkhir.Value.ToString("yyyy-MM-dd")
+            };
+
+            var queryModel = new QueryModel<GetDataCheckerDC> { Data = updateModelNoKoli };
+            queryModel.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+            var result = await PiditiService.GetDataScaleDC(queryModel, token);
+            if (result.isSuccess && result.Data != null)
+            {
+                using (var stream = new MemoryStream(result.Data))
+                {
+
+
+                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "Report Data Scale" + " (" + tanggalAwal.Value.ToString("dd-MM-yyyy") + " - " + tanggalAkhir.Value.ToString("dd-MM-yyyy") + ")" + ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", stream.ToArray());
+
+
+
+
+                    ShowPopupScale = false;
+                    tanggalAwal = null;
+                    tanggalAkhir = null;
+                }
+            }
+            else
+            {
+                Console.WriteLine("Error: " + result.ErrorMessage);
+            }
+            isLoading = false;
+        }
+
+        public async Task ClosePopUPScale()
+        {
+            ShowPopupScale = false;
+            tanggalAwal = null;
+            tanggalAkhir = null;
+        }
     }
 }

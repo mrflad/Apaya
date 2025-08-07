@@ -8,6 +8,7 @@ using SCFacade.Models;
 using SCFacade.Models.DbModel;
 using SCFacade.Models.Piditi;
 using SCFacade.Services;
+using SupplyChainApplication.Shared.MainModel.Piditi;
 using System.Collections.Concurrent;
 using System.Data;
 using System.Linq;
@@ -5238,6 +5239,97 @@ namespace SCFacade.Controllers
                 res.ErrorCode = respBody.ErrorCode;
                 res.ErrorMessage = respBody.ErrorMessage;
                 actionResult = Ok(res);
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+        //////////////////////////////////////////////// NEW //////////////////////////////////////////////
+
+        [HttpPost("GetItemDetailsByInitialAddItem")]
+        public async Task<IActionResult> GetItemDetailsByInitialAddItem([FromHeader(Name = "Authorization")] string token, QueryModel<ItemDetailsModel> data)
+        {
+            ResultModel<List<AItemDetailsAddNoKoli>> res = new ResultModel<List<AItemDetailsAddNoKoli>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<ItemDetailsModel>>($"api/PiditiBR/GetItemDetailsByInitialAddItem", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<AItemDetailsAddNoKoli>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+        [HttpPost("GetDataScaleDC")]
+        public async Task<IActionResult> GetDataScaleDC([FromHeader(Name = "Authorization")] string token, QueryModel<GetDataCheckerDC> data)
+        {
+            ResultModel<byte[]> res = new ResultModel<byte[]>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<GetDataCheckerDC>>($"api/PiditiBR/GetDataScaleDC", data);
+
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<byte[]>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
 
             }
             catch (Exception ex)

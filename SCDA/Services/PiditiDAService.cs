@@ -4028,6 +4028,85 @@ namespace SCDA.Services
             }
         }
 
+        /////////////////////////// NEW /////////////////////////////////////////  
+
+        internal DataTable GetItemDetailsByInitialAddItem(string _conString, string initials, Int32 DepartureSite)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetItemDetailsByInitial]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+
+                    command.Parameters.AddWithValue("@Initial", initials);
+                    command.Parameters.AddWithValue("@DepartureSite", Convert.ToInt32(DepartureSite));
+
+
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
+
+        internal DataTable GetDataScaleDC(string _conString, string tanggalAwal, string tanggalAkhir, Int32 toSideId)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[Piditi].[GetReportScaleDCData]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+
+                    command.Parameters.AddWithValue("@DepartureSite", toSideId);
+
+                    command.Parameters.AddWithValue("@TanggalAwal", tanggalAwal);
+                    command.Parameters.AddWithValue("@TanggalAkhir", tanggalAkhir);
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
     }
 
 
