@@ -323,11 +323,17 @@
                                                 <td>@detail.AuditUsername</td>
                                                 <td>@detail.StatusName</td>
                                                 <td>
-                                                    @if (detail.StatusName != "Reject" && detail.StatusName != "Approved Toko" && detail.StatusName != "Approved Dc" && detail.StatusName != "Cancel DC" && detail.StatusName != "Cancel Toko")
+                                                    @if (pagePrivileges.Contains("ED") &&
+                                                         detail.StatusName != "Reject" &&
+                                                         detail.StatusName != "Approved Toko" &&
+                                                         detail.StatusName != "Approved Dc" &&
+                                                         detail.StatusName != "Cancel DC" &&
+                                                         detail.StatusName != "Cancel Toko")
                                                     {
                                                         <button class="btn btn-danger btn-sm" @onclick="(() => UpdateSingleDetailData(detail))">Reject</button>
                                                     }
                                                 </td>
+
                                             </tr>
                                         }
                                     </tbody>

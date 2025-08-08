@@ -1,55 +1,9 @@
 ﻿@page "/UploadPicklist"
 @using SupplyChainApplication.Shared.MainModel.Piditi
-@inject NavigationManager NavigationManager
 @using System.Globalization
+@inject NavigationManager NavigationManager
 @inject ILoginServices loginService
 @inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
-
-
-<EditForm Model="@this" class="mb-3">
-    <div class="row mb-3">
-        <div class="col">
-            <label for="waveNumberInput" class="form-label">Wave Number</label>
-            @*<InputNumber id="waveNumberInput" class="form-control" @bind-Value="waveNumber" />*@
-            <input type="number" class="form-control" id="exampleFormControlInput1" @bind="waveNumber" />
-        </div>
-    </div>
-
-    <div class="row mb-3">
-        <div class="col">
-            <label for="toSiteIdDropdown" class="form-label">To Site</label>
-            <select id="toSiteIdDropdown" class="form-control" @bind="selectedToSiteId">
-                
-                @if (loadedData != null)
-                {
-                    <option value="">Pilih site</option>
-                    foreach (var item in loadedData.Select(x => new { x.ToSiteId, x.ToSiteName }).Distinct())
-                    {
-                        
-                        <option value="@item.ToSiteId">@item.ToSiteName</option>
-                    }
-                }
-            </select>
-        </div>
-    </div>
-
-
-
-    @* <div class="row mb-3">
-        <div class="col">
-            <label class="form-label">Initial Data</label>
-            <input type="text" class="form-control" @bind-value="initialDataText" disabled />
-
-        </div>
-    </div> *@
-
-    <div class="row">
-        <div class="col">
-            <button @onclick="LoadAndDisplayData" class="btn btn-primary">Load Data</button>
-            <button @onclick="InsertData" class="btn btn-success">Insert Data</button>
-        </div>
-    </div>
-</EditForm>
 
 @if (!string.IsNullOrEmpty(message))
 {
@@ -57,6 +11,42 @@
         @message
     </div>
 }
+
+<EditForm Model="@this" class="mb-3">
+    <div class="row mb-3">
+        <div class="col">
+            <label for="waveNumberInput" class="form-label">Wave Number</label>
+            <input type="number" class="form-control" id="waveNumberInput" @bind="waveNumber" />
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col">
+            <label for="toSiteIdDropdown" class="form-label">To Site</label>
+            <select id="toSiteIdDropdown" class="form-control" @bind="selectedToSiteId">
+                <option value="">Pilih site</option>
+                @if (loadedData is not null && loadedData.Count > 0)
+                {
+                    @foreach (var item in loadedData
+                        .Where(x => !string.IsNullOrWhiteSpace(x.ToSiteId))
+                        .GroupBy(x => new { x.ToSiteId, x.ToSiteName })
+                        .Select(g => g.Key)
+                        .OrderBy(k => k.ToSiteName))
+                    {
+                        <option value="@item.ToSiteId">@item.ToSiteName</option>
+                    }
+                }
+            </select>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col d-flex gap-2">
+            <button type="button" @onclick="LoadAndDisplayData" class="btn btn-primary">Load Data</button>
+            <button type="button" @onclick="InsertData" class="btn btn-success">Insert Data</button>
+        </div>
+    </div>
+</EditForm>
 
 
 
@@ -68,7 +58,9 @@
 }
 else
 {
-    @if (loadedData != null && loadedData.Any(x => x.ToSiteId == selectedToSiteId))
+    @if (loadedData != null 
+        && !string.IsNullOrWhiteSpace(selectedToSiteId) 
+        && loadedData.Any(x => x.ToSiteId == selectedToSiteId))
     {
         <table class="table">
             <thead>
@@ -113,4 +105,3 @@ else
         </table>
     }
 }
-

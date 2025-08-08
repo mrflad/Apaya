@@ -18,5 +18,6 @@
         public string UOM { get; set; }
         public string WEIGHT { get; set; }
         public string COMMENT { get; set; }
+        public string TRAILING_STS { get; set; }
     }
 }

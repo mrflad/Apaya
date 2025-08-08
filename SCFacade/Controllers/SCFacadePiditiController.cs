@@ -1034,6 +1034,7 @@ namespace SCFacade.Controllers
                                 dd.INTERNAL_SHIPMENT_NUMBER = ct[3];
                                 dd.SHIPMENTID = ct[4];
                                 dd.TYPETR = ct[5];
+                                dd.TRAILING_STS = ct[7];
                                 dd.TO_SITE_ID = ct[9];
                                 dd.TO_SITE_NAME = ct[10];
                                 dd.ITEM = ct[11];
@@ -1043,7 +1044,7 @@ namespace SCFacade.Controllers
                                 dd.UOM = ct[15];
                                 dd.WEIGHT = ct[16];
                                 dd.COMMENT = ct[17];
-                                
+                               
                                 ddList.Add(dd);
                             }
                         }
