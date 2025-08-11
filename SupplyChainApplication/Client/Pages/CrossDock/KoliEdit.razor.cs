@@ -331,13 +331,13 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
                     }
                     else
                     {
-                        typeSiteVendor = false;
-                        Berat = 0;
-                        Panjang = 0;
-                        Lebar = 0;
-                        Tinggi = 0;
-                        Kubikasi = 0;
-                        Total = 0;
+                        //typeSiteVendor = false;
+                        //Berat = 0;
+                        //Panjang = 0;
+                        //Lebar = 0;
+                        //Tinggi = 0;
+                        //Kubikasi = 0;
+                        //Total = 0;
                     }
                 }
                 else
@@ -561,6 +561,8 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
                 {
                     Cdid = data.Data;
                     noKoliList = Cdid.Select(x => x.NoKoli).ToList();
+                    var noKoliFirst = noKoliList[0];
+                    await GetKoli(noKoliFirst);
                 }
             }
             catch (Exception ex)
