@@ -10,6 +10,7 @@ using SupplyChainApplication.Shared.DbModel;
 using DocumentFormat.OpenXml.EMMA;
 using Microsoft.IdentityModel.Tokens;
 using SupplyChainApplication.Shared.MainModel.Login;
+using Newtonsoft.Json;
 
 
 namespace SupplyChainApplication.Client.Pages.PiditiPage
@@ -71,7 +72,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         int IdSiteData = 0; //harus diganti
         private IJSObjectReference _jsModule;
+        private UserPrivileges privilegeDataParam = new();
+        private List<string> userPriv = new();
 
+        public string? alertMessage = "";
         private class fundReturnFilterValue
         {
             public string type { get; set; } = string.Empty;
@@ -93,7 +97,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             fuelStockNumberofPages = await GetfuelStockNumberofPages("", Convert.ToInt32(loginService.activeUser.location));
             await LoadData("");
             isLoading = false;
-
+            await GetPriv();
         }
 
         private async Task LoadData(string FilterData)
@@ -220,10 +224,25 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         public void NavigateToReconsileDC(string initial)
         {
-            string tempurl = Base64Encode(loginService.activeUser.location.ToString() + ";"+ initial);
+            string userPrivileges = string.Join(",", userPriv ?? new List<string>()); // ex: "VW,ED"
+            string tempurl = Base64Encode($"{loginService.activeUser.location};{initial};{userPrivileges}");
             NavigationManager.NavigateTo($"/ReconsileDC/{tempurl}");
-
         }
+
+
+        //public void NavigateToReconsileDC(string initial)
+        //{
+
+        //    var onlyVW = (userPriv ?? new List<string>())
+        //        .Where(p => string.Equals(p?.Trim(), "ED", StringComparison.OrdinalIgnoreCase))
+        //        .Distinct(StringComparer.OrdinalIgnoreCase);
+
+        //    string userPrivileges = string.Join(",", onlyVW); // hasil: "VW" atau "" kalau tidak punya VW
+        //    string tempurl = Base64Encode($"{loginService.activeUser.location};{initial};{userPrivileges}");
+        //    NavigationManager.NavigateTo($"/ReconsileDC/{tempurl}");
+        //}
+
+
         private static string Base64Encode(string plainText)
         {
             var plainTextBytes = System.Text.Encoding.UTF8.GetBytes(plainText);
@@ -635,6 +654,83 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 return false;
 
             return true;
+        }
+        private async Task GetPriv()
+        {
+            try
+            {
+                if (!loginService.activeUser.userPrivileges.IsNullOrEmpty())
+                {
+                    loginService.activeUser.userPrivileges.Clear();
+                }
+
+
+                if (sessionStorage.ContainKey("PagePrivileges"))
+                    sessionStorage.RemoveItem("PagePrivileges");
+
+                string tkn = sessionStorage.GetItem<string>("token");
+
+                if (sessionStorage.ContainKey("userName"))
+                {
+                    int moduleid = 0;
+                    if (loginService.moduleList.Count != 0)
+                    {
+                        moduleid = Convert.ToInt32(loginService.moduleList.SingleOrDefault(x => x.url.Equals("/HeaderPicklist")).moduleId);
+                    }
+                    else
+                    {
+                        var json = sessionStorage.GetItem<string>("module");
+                        if (json != null)
+                        {
+                            List<FacadeUserModuleResp>? tmpData = JsonConvert.DeserializeObject<List<FacadeUserModuleResp>>(json);
+                            if (tmpData.Count != 0)
+                            {
+                                moduleid = Convert.ToInt32(tmpData.SingleOrDefault(x => x.url.Equals("/HeaderPicklist")).moduleId);
+                            }
+                        }
+                    }
+
+                    privilegeDataParam.moduleId = moduleid;
+                    privilegeDataParam.UserName = sessionStorage.GetItem<string>("userName");
+                    privilegeDataParam.userLocationParam = new();
+                    privilegeDataParam.userLocationParam.SessionId = sessionStorage.GetItem<string>("SessionId");
+                    privilegeDataParam.userLocationParam.MacAddress = "";
+                    privilegeDataParam.userLocationParam.IpClient = "";
+                    privilegeDataParam.userLocationParam.ApplicationId = Convert.ToInt32(sessionStorage.GetItem<string>("AppV"));
+                    privilegeDataParam.userLocationParam.LocationId = sessionStorage.GetItem<string>("CompLoc").Split("_")[1];
+                    privilegeDataParam.userLocationParam.Name = sessionStorage.GetItem<string>("userName");
+                    privilegeDataParam.userLocationParam.CompanyId = Convert.ToInt32(sessionStorage.GetItem<string>("CompLoc").Split("_")[0]);
+                    privilegeDataParam.userLocationParam.PageIndex = 1;
+                    privilegeDataParam.userLocationParam.PageSize = 100;
+                    privilegeDataParam.privileges = new();
+                }
+
+                var res = await loginService.frameworkApiFacadePrivilege(privilegeDataParam, tkn);
+
+                userPriv.Clear();
+
+                if (res.isSuccess)
+                {
+                    if (res.Data.privileges.Any())
+                    {
+                        foreach (var priv in res.Data.privileges)
+                        {
+                            userPriv.Add(priv.privilegeId);
+                        }
+                    }
+
+                    sessionStorage.SetItem("PagePrivileges", userPriv);
+
+                    loginService.activeUser.userPrivileges = userPriv;
+                    sessionStorage.RemoveItem("ModuleId");
+
+                }
+            }
+            catch (Exception ex)
+            {
+                alertMessage = ex.Message.ToString();
+            }
+            StateHasChanged();
         }
 
     }

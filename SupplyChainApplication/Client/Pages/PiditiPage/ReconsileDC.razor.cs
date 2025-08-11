@@ -73,6 +73,11 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         public List<GetWavenumberDC> GetWavenumberDCs { get; set; }
         private string ReasonRejectWave;
 
+
+        private List<string> pagePrivileges = new();
+        private bool CanDo(string code) =>
+        pagePrivileges?.Any(p => string.Equals(p?.Trim(), code, StringComparison.OrdinalIgnoreCase)) == true;
+
         protected override async Task OnInitializedAsync()
         {
             isLoading = true;
@@ -328,19 +333,28 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         {
             try
             {
-                string[] tmpVal = dataURL.Split(";");
+                var tmpVal = dataURL.Split(";");
+                DepartureSite = tmpVal[0];
+                Initial = tmpVal[1];
 
-                DepartureSite = tmpVal[0].ToString();
-                Initial = tmpVal[1].ToString();
-
+                // Ambil privileges bila dikirim, trimming & buang empty
+                if (tmpVal.Length > 2 && !string.IsNullOrWhiteSpace(tmpVal[2]))
+                {
+                    pagePrivileges = tmpVal[2]
+                        .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                        .Select(s => s.Trim())
+                        .ToList();
+                }
+                else
+                {
+                    pagePrivileges = new(); // default: kosong -> semua tombol tersembunyi
+                }
             }
-            catch (Exception ex)
-            {
-                ex.Message.ToString();
-            }
+            catch { /* abaikan */ }
         }
 
-       
+
+
 
         private void NextPage() => currentPage = currentPage < totalPages ? currentPage + 1 : currentPage;
         private void PrevPage() => currentPage = currentPage > 1 ? currentPage - 1 : currentPage;

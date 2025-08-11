@@ -239,5 +239,8 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
 
         Task<ResultModel<QueryModel<CancelBeritaAcara>>> CancelAllBA(string token, QueryModel<CancelBeritaAcara> data);
 
+        //////////////////////////NEW///////////////////////////////////////////////
+        Task<ResultModel<List<AItemDetailsAddNoKoli>>> GetItemDetailsByInitialAddItem(QueryModel<ItemDetailsModel> data, string Token);
+        Task<ResultModel<byte[]>> GetDataScaleDC(QueryModel<GetDataCheckerDC> data, string Token);
     }
 }

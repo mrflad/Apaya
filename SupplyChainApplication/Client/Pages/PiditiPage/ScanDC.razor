@@ -27,93 +27,375 @@
         min-width: 120px; /* Lebar minimum untuk judul */
     }
 
+    /* === BARU === */
+    .header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem; /* Jarak dengan kontainer berikutnya */
+    }
+
+    .custom-modal-dialog {
+        max-width: 500px; /* ≈ modal‑lg, silakan ubah angka kalau masih terasa besar */
+        margin: 1.75rem auto; /* jarak atas‑bawah default Bootstrap */
+    }
+
+    .header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .custom-modal-dialog {
+        max-width: 500px;
+        margin: 1.75rem auto;
+    }
 </style>
 
 <div class="reconsile-page">
-    <h3>Scan Checker DC</h3>
 
-<div class="container mt-3">
-        <div class="row mb-3">
-            <div class="col">
-                <label class="form-label">No Koli</label>
-                <input type="text" class="form-control" value="@noKolis" disabled />
-            </div>
-        </div>
-    <div class="mb-3">
-        <label for="waveNumber" class="form-label">Initial:</label>
-        <input type="text" class="form-control" id="waveNumber" @bind="Initial" />
-    </div>
+    <!-- HEADER + CHECKBOX -->
+    <div class="header-row">
+        <h3 class="mb-0">Scan Checker DC</h3>
 
-    <div class="mb-3">
-        <label for="barcode" class="form-label">Barcode:</label>
-        <div class="input-group">
-            <input type="text" class="form-control" id="barcode" @bind="Barcode" @oninput="HandleInput" />
-            <button class="btn btn-danger" @onclick="ClearBarcode">Delete</button>
+        <div class="form-check m-0">
+            <input class="form-check-input" type="checkbox"
+                   id="checkboxKoli" @onclick="HandleCheckboxChanged" />
+            <label class="form-check-label" for="checkboxKoli">
+                Add Koli Existing
+            </label>
         </div>
     </div>
 
-
-
-        @foreach (var item in itemDetails)
+    <!-- ISI HALAMAN -->
+    <div class="container mt-3">
+        @if (!IsCheckboxChecked)
         {
-            <li class="list-group-item" @key="item">
-                <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center">
-                    <div class="flex-grow-1 mb-2 mb-lg-0">
-                        @{
-                            bool showError = DataItemErr.Contains(item.ItemNo); 
-                            bool showalert = HasLottable(item.ItemNo) && (item.Lottable2 == "lottablesss");
-
-                            if(showError == true)
-                            {
-                                <div style="color :red"><strong>Item No:</strong> @item.ItemNo</div>
-                                <div style="color :red"><strong>Item Name:</strong> @item.ItemName</div>
-                            }
-                            else if (showalert == true)
-                            {
-                                <div style="color: blue"><strong>Item No:</strong> @item.ItemNo</div>
-                                <div style="color: blue"><strong>Item Name:</strong> @item.ItemName</div>
-                            }
-                            else
-                            {
-                                <div><strong>Item No:</strong> @item.ItemNo</div>
-                                <div><strong>Item Name:</strong> @item.ItemName</div>
-                            }
-                           
-                        }
-                        <div class="d-flex flex-column flex-lg-row">
-                            <input type="number" class="form-control mb-2 mb-lg-0 me-lg-2" @bind="item.Qty" placeholder="Qty" style="width: 100px;" />
-
-                            @if (HasLottable(item.ItemNo))
-                            {
-                                <select class="form-control mb-2 mb-lg-0" style="width: 150px;" @onchange="@(e => SelectData(e, item))" @key="item">
-                                    <option value="lottablesss" selected>Pilih Lottable</option>
-                                    @foreach (var lottableValue in GetdataLotable(item.ItemNo))
-                                    {
-                                        <option value="@lottableValue">@lottableValue</option>
-                                    }
-                                </select>
-                            }
-                            else
-                            {
-                                <select class="form-control mb-2 mb-lg-0" style="width: 150px; display:none;" @onchange="@(e => SelectData(e, item))">
-                                    <option value=""></option>
-                                </select>
-                            }
-
-                        </div>
-                    </div>
-                    <button class="btn btn-danger btn-sm" @onclick="() => DeleteItem(item)">Delete</button>
+            <div class="row mb-3">
+                <div class="col">
+                    <label class="form-label">No Koli</label>
+                    <input type="text" class="form-control" value="@noKolis" disabled />
                 </div>
-            </li>
-        }
-        <button class="btn btn-primary mt-3" @onclick="PrepareAndSubmitData">Submit</button>
+            </div>
 
-    @if (!string.IsNullOrEmpty(errorMessage))
+            <div class="mb-3">
+                <label for="waveNumber" class="form-label">Initial:</label>
+                <input type="text" class="form-control" id="waveNumber" @bind="Initial" />
+            </div>
+
+            <div class="mb-3">
+                <label for="barcode" class="form-label">Barcode:</label>
+                <div class="input-group">
+                    <input type="text" class="form-control" id="barcode"
+                           @bind="Barcode" @oninput="HandleInput" />
+                    <button class="btn btn-danger" @onclick="ClearBarcode">Delete</button>
+                </div>
+            </div>
+        }
+
+        @if (IsCheckboxChecked)
+        {
+
+
+
+            <div class="mb-3">
+                <label for="Initial" class="form-label">Initial:</label>
+                <div class="input-group">
+                    <input type="text"
+                           class="form-control"
+                           id="Initial"
+                           @bind="InitialTambahKoli"
+                           @oninput="HandleInputInitialAddKoli" />
+                    <button class="btn btn-danger"
+                            @onclick="ClearInitialTambahKoli"
+                            aria-label="Clear Initial">
+                        Delete
+                    </button>
+                </div>
+            </div>
+
+
+            @if (!string.IsNullOrWhiteSpace(noKoliAddKoli))
+            {
+                <div class="mb-3">
+                    <label for="NoKoliAddKoli" class="form-label">No Koli:</label>
+
+                    <!-- input + tombol sejajar -->
+                    <div class="input-group">
+                        <input type="text"
+                               class="form-control"
+                               id="NoKoliAddKoli"
+                               @bind="noKoliAddKoli"
+                               readonly />
+
+                        <!-- tombol GANTI NOKOLI → buka modal lagi -->
+                        <button class="btn btn-outline-primary ms-2" @onclick="ShowChangeKoliModal">
+                            GANTI NOKOLI
+                        </button>
+                    </div>
+                </div>
+            }
+
+            <div class="mb-3">
+                <label for="barcode" class="form-label">Barcode:</label>
+                <div class="input-group">
+                    <input type="text"
+                           class="form-control"
+                           id="barcodeAddKoli"
+                           disabled="@(!IsInitialTambahKoliFilled)"
+                           @bind="BarcodeAddKoli"
+                           @oninput="HandleInputAddTambahKoli" />
+                    <button class="btn btn-danger"
+                            @onclick="ClearBarcodeAddKoli"
+                            disabled="@(!IsInitialTambahKoliFilled)">
+                        Delete
+                    </button>
+                </div>
+            </div>
+        }
+
+        @if (!IsCheckboxChecked)
+        {
+
+            @foreach (var item in itemDetails)
+            {
+                <li class="list-group-item" @key="item">
+                    <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center">
+                        <div class="flex-grow-1 mb-2 mb-lg-0">
+                            @{
+                                bool showError = DataItemErr.Contains(item.ItemNo);
+                                bool showalert = HasLottable(item.ItemNo) && (item.Lottable2 == "lottablesss");
+
+                                if (showError)
+                                {
+                                    <div style="color:red"><strong>Item No:</strong> @item.ItemNo</div>
+                                    <div style="color:red"><strong>Item Name:</strong> @item.ItemName</div>
+                                }
+                                else if (showalert)
+                                {
+                                    <div style="color:blue"><strong>Item No:</strong> @item.ItemNo</div>
+                                    <div style="color:blue"><strong>Item Name:</strong> @item.ItemName</div>
+                                }
+                                else
+                                {
+                                    <div><strong>Item No:</strong> @item.ItemNo</div>
+                                    <div><strong>Item Name:</strong> @item.ItemName</div>
+                                }
+                            }
+
+                            <div class="d-flex flex-column flex-lg-row">
+                                <input type="number" class="form-control mb-2 mb-lg-0 me-lg-2"
+                                       @bind="item.Qty" placeholder="Qty" style="width: 100px;" />
+
+                                @if (HasLottable(item.ItemNo))
+                                {
+                                    <select class="form-control mb-2 mb-lg-0" style="width: 150px;"
+                                            @onchange="@(e => SelectData(e, item))" @key="item">
+                                        <option value="lottablesss" selected>Pilih Lottable</option>
+                                        @foreach (var lottableValue in GetdataLotable(item.ItemNo))
+                                        {
+                                            <option value="@lottableValue">@lottableValue</option>
+                                        }
+                                    </select>
+                                }
+                                else
+                                {
+                                    <select class="form-control mb-2 mb-lg-0" style="width: 150px; display:none;"
+                                            @onchange="@(e => SelectData(e, item))">
+                                        <option value=""></option>
+                                    </select>
+                                }
+                            </div>
+                        </div>
+                        <button class="btn btn-danger btn-sm"
+                                @onclick="() => DeleteItem(item)">
+                            Delete
+                        </button>
+                    </div>
+                </li>
+            }
+
+            <button class="btn btn-primary mt-3" @onclick="PrepareAndSubmitData">Submit</button>
+        }
+        else
+        {
+            @foreach (var item in itemDetails)
+            {
+                <li class="list-group-item" @key="item">
+                    <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center">
+                        <div class="flex-grow-1 mb-2 mb-lg-0">
+                            @{
+                                bool showError = DataItemErr.Contains(item.ItemNo);
+                                bool showalert = HasLottable(item.ItemNo) && (item.Lottable2 == "lottablesss");
+
+                                if (showError)
+                                {
+                                    <div style="color:red"><strong>Item No:</strong> @item.ItemNo</div>
+                                    <div style="color:red"><strong>Item Name:</strong> @item.ItemName</div>
+                                }
+                                else if (showalert)
+                                {
+                                    <div style="color:blue"><strong>Item No:</strong> @item.ItemNo</div>
+                                    <div style="color:blue"><strong>Item Name:</strong> @item.ItemName</div>
+                                }
+                                else
+                                {
+                                    <div><strong>Item No:</strong> @item.ItemNo</div>
+                                    <div><strong>Item Name:</strong> @item.ItemName</div>
+                                }
+                            }
+
+                            <div class="d-flex flex-column flex-lg-row">
+                                <input type="number" class="form-control mb-2 mb-lg-0 me-lg-2"
+                                       @bind="item.Qty" placeholder="Qty" style="width: 100px;" />
+
+                                @if (HasLottable(item.ItemNo))
+                                {
+                                    <select class="form-control mb-2 mb-lg-0" style="width: 150px;"
+                                            @onchange="@(e => SelectData(e, item))" @key="item">
+                                        <option value="lottablesss" selected>Pilih Lottable</option>
+                                        @foreach (var lottableValue in GetdataLotable(item.ItemNo))
+                                        {
+                                            <option value="@lottableValue">@lottableValue</option>
+                                        }
+                                    </select>
+                                }
+                                else
+                                {
+                                    <select class="form-control mb-2 mb-lg-0" style="width: 150px; display:none;"
+                                            @onchange="@(e => SelectData(e, item))">
+                                        <option value=""></option>
+                                    </select>
+                                }
+                            </div>
+                        </div>
+                        <button class="btn btn-danger btn-sm"
+                                @onclick="() => DeleteItem(item)">
+                            Delete
+                        </button>
+                    </div>
+                </li>
+            }
+
+            <button class="btn btn-primary mt-3" @onclick="PrepareAndSubmitDataAddNokoli">Submit Datanya</button>
+        }
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="alert alert-warning">
+                @errorMessage
+            </div>
+        }
+    </div>
+
+
+    @if (isNoKoliInitial)
     {
-        <div class="alert alert-warning">
-            @errorMessage
+        <div class="modal fade show" style="display:block;" tabindex="-1">
+            <!-- ↓ ganti modal‑xl → modal‑lg dan pertahankan class custom -->
+            <div class="modal-dialog modal-lg custom-modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Pilih Koli</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"
+                                @onclick="() => isNoKoliInitial = false">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+
+                    <div class="modal-body" style="max-height: 400px; overflow-y: auto;">
+                        @if (originalFileResult != null && originalFileResult.Any())
+                        {
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox"
+                                       checked="@selectAll"
+                                       @onchange="OnSelectAllChanged"
+                                       id="chkSelectAll" />
+                                <label class="form-check-label ms-1" for="chkSelectAll">
+                                    Select All
+                                </label>
+                            </div>
+
+                            var groupedData = originalFileResult.GroupBy(x => x.NoKoli).ToList();
+
+                            <div class="accordion" id="accordionExample">
+                                @foreach (var group in groupedData)
+                                {
+                                    <div class="accordion-item"
+                                         style="@(group.Key == selectedNoKoliForModal ? "background-color: #d1e7dd;" : "")">
+                                        <h2 class="accordion-header" id="heading-@group.Key">
+                                            <div class="d-flex align-items-center">
+                                                <div class="form-check me-2">
+                                                    <input class="form-check-input" type="checkbox"
+                                                           checked="@IsNoKoliChecked(group.Key)"
+                                                           @onchange="@((ChangeEventArgs e) => OnSelectItemChanged(e, group.Key))"
+                                                           id="chk_@group.Key" />
+                                                    <label class="form-check-label" for="chk_@group.Key"></label>
+                                                </div>
+
+                                                <button class="accordion-button collapsed"
+                                                        type="button"
+                                                        data-bs-toggle="collapse"
+                                                        data-bs-target="#collapse-@group.Key"
+                                                        aria-expanded="false"
+                                                        aria-controls="collapse-@group.Key">
+
+                                                    <span class="fw-bold me-2">@group.Key</span>
+
+                                                </button>
+                                            </div>
+                                        </h2>
+
+                                        <div id="collapse-@group.Key"
+                                             class="accordion-collapse collapse"
+                                             aria-labelledby="heading-@group.Key"
+                                             data-bs-parent="#accordionExample">
+                                            <div class="accordion-body">
+                                                <div class="table-responsive-sm">
+                                                    <table class="table table-sm">
+                                                        <thead>
+                                                            <tr>
+                                                                <th scope="col">ItemNo</th>
+                                                                <th>Description</th>
+                                                                <th scope="col">Lottable2</th>
+                                                                <th scope="col">TotalQty</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @foreach (var item in group)
+                                                            {
+                                                                <tr>
+                                                                    <td>@item.ItemNo</td>
+                                                                    <td>@item.ItemName</td>
+                                                                    <td>@item.Lottable2</td>
+
+                                                                </tr>
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <p>No data available.</p>
+                        }
+                    </div>
+                    <br />
+                    <!-- Button Calculate -->
+                    <button class="btn btn-primary"
+                            @onclick="ProcessSelectedKoli">
+                        Proses
+                    </button>
+                </div>
+            </div>
         </div>
     }
 
-</div>
+
 </div>

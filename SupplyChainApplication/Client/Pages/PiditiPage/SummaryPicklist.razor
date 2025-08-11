@@ -161,11 +161,18 @@
 
             <div class="year-dropdown d-flex justify-content-end align-items-center">
                 <div class="dropdown m-3">
-                    <button class="btn btn-outline-primary dropdown-toggle" type="button" id="downloadDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <!-- Bootstrap 5 -->
+                    <button class="btn btn-outline-primary dropdown-toggle"
+                            type="button"
+                            id="downloadDropdown"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false">
                         Download Report
                     </button>
+
                     <div class="dropdown-menu" aria-labelledby="downloadDropdown">
-                        <button class="dropdown-item" @onclick="@(() => OpenPopUpReport())">Report Checker</button>
+                        <button type="button" class="dropdown-item" @onclick="OpenPopUpReport">Report Checker</button>
+                        <button type="button" class="dropdown-item" @onclick="OpenPopUpReportScale">Report Scale</button>
                     </div>
                 </div>
             </div>
@@ -381,6 +388,39 @@
                                 </div>
                                 <div class="col-md-4 col-12">
                                     <button class="btn btn-primary w-100 fw-bold" type="button" @onclick="GetReportChecker">Generate Report</button>
+                                </div>
+                            </div>
+
+
+                            <div class="content-section">
+                                <!-- Additional content or tables here if needed -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+
+        @if (ShowPopupScale)
+        {
+            <div class="modal-overlay" role="dialog">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 style="color:black">Generate Report Checker DC</h5>
+                            <button type="button" class="btn-close" @onclick="() => ClosePopUPScale()" aria-label="Close">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row mb-3">
+                                <div class="col-md-4 col-12">
+                                    <input type="date" class="form-control" value="@tanggalAwal?.ToString("yyyy-MM-dd")" @oninput="HandleTanggalAwalChange" />
+                                </div>
+                                <div class="col-md-4 col-12">
+                                    <input type="date" class="form-control" @bind="tanggalAkhir" min="@tanggalAwal?.ToString("yyyy-MM-dd")" max="@tanggalAkhirLimit?.ToString("yyyy-MM-dd")" />
+                                </div>
+                                <div class="col-md-4 col-12">
+                                    <button class="btn btn-primary w-100 fw-bold" type="button" @onclick="GetReportScale">Generate Report</button>
                                 </div>
                             </div>
 

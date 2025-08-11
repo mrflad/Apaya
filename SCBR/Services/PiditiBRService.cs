@@ -1305,6 +1305,92 @@ namespace SCBR.Services
             }
             return result;
         }
+
+
+
+        public async Task<byte[]> GetDataScaleDC(DataTable data)
+        {
+            byte[]? result = null;
+            int row = 1;
+            try
+            {
+                using (XLWorkbook wb = new XLWorkbook())
+                {
+                    var worksheet = wb.Worksheets.Add("Piditi Checker DC");
+
+
+
+
+                    worksheet.Cell(row, 1).Value = "Initial";
+                    worksheet.Cell(row, 2).Value = "Wave Number";
+                    worksheet.Cell(row, 3).Value = "Line Number";
+                    worksheet.Cell(row, 4).Value = "To Site Name";
+                    worksheet.Cell(row, 5).Value = "Item No";
+                    worksheet.Cell(row, 6).Value = "Internal Shipment Line Number";
+                    worksheet.Cell(row, 7).Value = "Internal Shipment Number";
+                    worksheet.Cell(row, 8).Value = "Shipment Id";
+                    worksheet.Cell(row, 9).Value = "No Container";
+                    worksheet.Cell(row, 10).Value = "Total Qty Picklist";
+                    
+                    worksheet.Cell(row, 11).Value = "Diferent";
+                    worksheet.Cell(row, 12).Value = "Lottable2";
+                    worksheet.Cell(row, 13).Value = "Description";
+                    worksheet.Cell(row, 14).Value = "UOM";
+              
+                    worksheet.Cell(row, 15).Value = "StatusName";
+                    worksheet.Cell(row, 16).Value = "Remark";
+                   
+                    worksheet.Cell(row, 17).Value = "AuditDateTime";
+                  
+
+
+
+
+
+                    foreach (DataRow item in data.Rows)
+                    {
+                        row++;
+
+                        worksheet.Cell(row, 1).Value = item["Initial"].ToString();
+                        worksheet.Cell(row, 2).Value = item["WaveNumber"].ToString();
+                        worksheet.Cell(row, 3).Value = item["LineNumber"].ToString();
+                        worksheet.Cell(row, 4).Value = item["ToSiteName"].ToString();
+                        worksheet.Cell(row, 5).Value = item["ItemNo"].ToString();
+                        worksheet.Cell(row, 6).Value = item["InternalShipmentLineNumber"].ToString();
+                        worksheet.Cell(row, 7).Value = item["InternalShipmentNumber"].ToString();
+                        worksheet.Cell(row, 8).Value = item["ShipmentId"].ToString();
+                        worksheet.Cell(row, 9).Value = item["NoKoli"].ToString();
+                        worksheet.Cell(row, 10).Value = item["OriginalTotalQtyPicklist"].ToString();
+                   
+                        worksheet.Cell(row, 11).Value = item["Diferent"].ToString();
+                        worksheet.Cell(row, 12).Value = item["Lottable2"].ToString();
+                        worksheet.Cell(row, 13).Value = item["Description"].ToString();
+                        worksheet.Cell(row, 14).Value = item["UOM"].ToString();
+                        
+                        worksheet.Cell(row, 15).Value = item["StatusName"].ToString();
+                        worksheet.Cell(row, 16).Value = item["Remark"].ToString();
+                        worksheet.Cell(row, 17).Value = item["AuditDateTime"].ToString();
+                       
+                        
+                    }
+
+                    worksheet.Columns().AdjustToContents();
+
+                    using (MemoryStream stream = new MemoryStream())
+                    {
+                        wb.SaveAs(stream);
+                        stream.Position = 0;
+                        result = stream.ToArray();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+                throw;
+            }
+            return result;
+        }
     }
 
 }

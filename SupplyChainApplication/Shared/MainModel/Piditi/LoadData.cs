@@ -47,5 +47,7 @@ namespace SupplyChainApplication.Shared.MainModel.Piditi
 
         [JsonPropertyName("Comment")]
         public string Comment { get; set; }
+        [JsonPropertyName("Trailing_STS")]
+        public string TRAILING_STS { get; set; }
     }
 }
