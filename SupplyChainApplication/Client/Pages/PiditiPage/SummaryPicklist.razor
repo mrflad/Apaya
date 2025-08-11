@@ -159,25 +159,21 @@
                 </div>
             </div>*@
 
-            <div class="year-dropdown d-flex justify-content-end align-items-center">
-                <div class="dropdown m-3">
-                    <!-- Bootstrap 5 -->
-                    <button class="btn btn-outline-primary dropdown-toggle"
-                            type="button"
-                            id="downloadDropdown"
-                            data-bs-toggle="dropdown"
-                            aria-expanded="false">
-                        Download Report
-                    </button>
-
-                    <div class="dropdown-menu" aria-labelledby="downloadDropdown">
-                        <button type="button" class="dropdown-item" @onclick="OpenPopUpReport">Report Checker</button>
-                        <button type="button" class="dropdown-item" @onclick="OpenPopUpReportScale">Report Scale</button>
+            <div class="row">
+                <div class="col-md-12 text-right d-flex justify-content-end">
+                  
+                    <div class="dropdown m-3">
+                        <button class="btn btn-secondary dropdown-toggle" type="button" id="downloadDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            Download Report
+                        </button>
+                        <div class="dropdown-menu" aria-labelledby="downloadDropdown">
+                            <button type="button" class="dropdown-item" @onclick="OpenPopUpReport">Report Checker</button>
+                            <button type="button" class="dropdown-item" @onclick="OpenPopUpReportScale">Report Scale</button>
+                        </div>
                     </div>
                 </div>
             </div>
 
-          
 
         </div>
         <br>

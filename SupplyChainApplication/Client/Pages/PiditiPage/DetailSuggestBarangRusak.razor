@@ -284,14 +284,23 @@
             </button>
         </div>
         <!-- END: Year Dropdown -->
-        <div class="year-dropdown" hidden="@(IsAnyItemValidApprovedSuggest() == false)">
-            <button class="btn btn-outline-primary dropdown-toggle" type="button" id="downloadDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                Action
-            </button>
-            <div class="dropdown-menu" aria-labelledby="downloadDropdown">
-                <button class="dropdown-item" type="button" @onclick="@(() => openPopUpEdit())">New Item</button>
+        
+
+         <div class="row">
+                <div class="col-md-12 text-right d-flex justify-content-end">
+
+                <div class="dropdown m-3" hidden="@(IsAnyItemValidApprovedSuggest() == false)">
+                        <button class="btn btn-secondary dropdown-toggle" type="button" id="downloadDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            Download Report
+                        </button>
+                        <div class="dropdown-menu" aria-labelledby="downloadDropdown">
+                        <button class="dropdown-item" type="button" @onclick="@(() => openPopUpEdit())">New Item</button>
+                          
+                        </div>
+                    </div>
+                </div>
             </div>
-        </div>
+
     </div>
 
     <br />
