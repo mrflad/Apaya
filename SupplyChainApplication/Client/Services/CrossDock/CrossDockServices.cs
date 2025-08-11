@@ -394,6 +394,86 @@ namespace SupplyChainApplication.Client.Services.CrossDock
                 res.ErrorMessage = ex.Message;
             }
             return res;
+        }
+
+        public async Task<ResultModel<QueryModel<CrossDockInbondDetailData>>> UpdateCrossDockKoliInbond(string token, QueryModel<CrossDockInbondDetailData> data)
+        {
+            ResultModel<QueryModel<CrossDockInbondDetailData>> res = new ResultModel<QueryModel<CrossDockInbondDetailData>>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<CrossDockInbondDetailData>>($"api/CrossDock/UpdateCrossDockKoliInbond", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<CrossDockInbondDetailData>>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+            return res;
+
+        }
+        public async Task<ResultModel<QueryModel<CrossDockVendor>>> UpdateCrossDockVendor(string token, QueryModel<CrossDockVendor> data)
+        {
+            ResultModel<QueryModel<CrossDockVendor>> res = new ResultModel<QueryModel<CrossDockVendor>>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<CrossDockVendor>>($"api/CrossDock/UpdateCrossDockVendor", data);
+                //
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<CrossDockVendor>>>();
+                //
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+            return res;
+
+        }
+
+        public async Task<ResultModel<QueryModel<CrossDockHeaderData>>> UpdateVendorCrossDockHeader(string token, QueryModel<CrossDockHeaderData> data)
+        {
+            ResultModel<QueryModel<CrossDockHeaderData>> res = new ResultModel<QueryModel<CrossDockHeaderData>>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<CrossDockHeaderData>>($"api/CrossDock/UpdateVendorCrossDockHeader", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<CrossDockHeaderData>>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+            return res;
 
         }
 
@@ -1370,7 +1450,85 @@ namespace SupplyChainApplication.Client.Services.CrossDock
             return res;
         }
 
+        public async Task<ResultModel<List<CrossDockVendor>>> GetCrossDockVendorData(string token, QueryModel<CrossDockVendorData> data)
+        {
+            ResultModel<List<CrossDockVendor>> res = new ResultModel<List<CrossDockVendor>>();
 
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<CrossDockVendorData>>($"api/CrossDock/GetCrossDockVendorData", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<CrossDockVendor>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+            return res;
+        }
+
+        public async Task<ResultModel<int?>> GetCrossDockVendorTotalRow(string token, QueryModel<CrossDockVendorData> data)
+        {
+            ResultModel<int?> res = new ResultModel<int?>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<CrossDockVendorData>>($"api/CrossDock/GetCrossDockVendorTotalRow", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<int?>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+            return res;
+        }
         #endregion
 
         #region Download
@@ -1413,6 +1571,8 @@ namespace SupplyChainApplication.Client.Services.CrossDock
             }
             return res;
         }
+
+        
         #endregion
 
     }

@@ -625,6 +625,140 @@ namespace SCDA.Services
             }
         }
 
+        internal bool UpdateCrossDockKoliInbond(QueryModel<CrossDockInbondDetailData> data, DataTable ListData, string _conString)
+        {
+            lock (_lockObject)
+            {
+                bool conBool = false;
+                using (SqlConnection con = new SqlConnection(_conString))
+                {
+                    con.Open();
+                    SqlCommand command = new SqlCommand();
+
+                    try
+                    {
+                        command.Connection = con;
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.CommandText = "[CrossDock].[UpdateCrossDockKoliInbond]";
+                        command.CommandTimeout = 1000;
+
+                        command.Parameters.Clear();
+                        
+                        command.Parameters.AddWithValue("@FromSiteId", data.Data.CrossDockInbondDetail.FromSiteId); 
+                        command.Parameters.AddWithValue("@FromSiteName", data.Data.CrossDockInbondDetail.FromSiteName); 
+                        command.Parameters.AddWithValue("@CrossDockInbondDetailId", data.Data.CrossDockInbondDetail.Id); 
+                        command.Parameters.AddWithValue("@Berat", data.Data.CrossDockInbondDetail.Berat);
+                        command.Parameters.AddWithValue("@Panjang", data.Data.CrossDockInbondDetail.Panjang);
+                        command.Parameters.AddWithValue("@Lebar", data.Data.CrossDockInbondDetail.Lebar);
+                        command.Parameters.AddWithValue("@Tinggi", data.Data.CrossDockInbondDetail.Tinggi);
+                        command.Parameters.AddWithValue("@Kubikasi", data.Data.CrossDockInbondDetail.Kubikasi);
+                        command.Parameters.AddWithValue("@Total", data.Data.CrossDockInbondDetail.Total);
+                        command.Parameters.AddWithValue("@AuditUsername", data.userEmail);
+
+                        int ret = command.ExecuteNonQuery();
+
+                        if (ret >= 0)
+                            conBool = true;
+                    }
+                    catch (SqlException ex)
+                    {
+                        throw ex;
+                    }
+                    finally
+                    {
+                        con.Close();
+                    }
+                }
+                return conBool;
+            }
+        }
+        
+        internal bool UpdateCrossDockVendor(QueryModel<CrossDockVendor> data, string _conString)
+        {
+            lock (_lockObject)
+            {
+                bool conBool = false;
+                using (SqlConnection con = new SqlConnection(_conString))
+                {
+                    con.Open();
+                    SqlCommand command = new SqlCommand();
+
+                    try
+                    {
+                        command.Connection = con;
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.CommandText = "[CrossDock].[UpdateCrossDockVendor]";
+                        command.CommandTimeout = 1000;
+
+                        command.Parameters.Clear();
+
+                        command.Parameters.AddWithValue("@IdVendor", data.Data.IdVendor);
+                        command.Parameters.AddWithValue("@VendorName", data.Data.VendorName);
+                        command.Parameters.AddWithValue("@Type", data.Data.Type);
+                        command.Parameters.AddWithValue("@AuditUsername", data.userEmail);
+                        command.Parameters.AddWithValue("@Discount", data.Data.Discount);
+                        command.Parameters.AddWithValue("@Action", data.Data.OriginalIdVendor);
+
+                        int ret = command.ExecuteNonQuery();
+
+                        if (ret >= 0)
+                            conBool = true;
+                    }
+                    catch (SqlException ex)
+                    {
+                        throw ex;
+                    }
+                    finally
+                    {
+                        con.Close();
+                    }
+                }
+                return conBool;
+            }
+        }
+
+        internal bool UpdateVendorCrossDockHeader(QueryModel<CrossDockHeaderData> data, string _conString)
+        {
+            lock (_lockObject)
+            {
+                bool conBool = false;
+                using (SqlConnection con = new SqlConnection(_conString))
+                {
+                    con.Open();
+                    SqlCommand command = new SqlCommand();
+
+                    try
+                    {
+                        command.Connection = con;
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.CommandText = "[CrossDock].[UpdateVendorCrossDockHeader]";
+                        command.CommandTimeout = 1000;
+
+                        command.Parameters.Clear();
+                        command.Parameters.AddWithValue("@IdCode", data.Data.CrossDockHeader.IdCode);
+                        command.Parameters.AddWithValue("@FromSiteId", data.Data.CrossDockHeader.FromSiteId);
+                        command.Parameters.AddWithValue("@VendorCode", data.Data.CrossDockHeader.VendorCode);
+                        command.Parameters.AddWithValue("@VendorName", data.Data.CrossDockHeader.VendorName);
+                        command.Parameters.AddWithValue("@AuditUsername", data.userEmail);
+
+                        int ret = command.ExecuteNonQuery();
+
+                        if (ret >= 0)
+                            conBool = true;
+                    }
+                    catch (SqlException ex)
+                    {
+                        throw ex;
+                    }
+                    finally
+                    {
+                        con.Close();
+                    }
+                }
+                return conBool;
+            }
+        }
+
         #endregion
 
         #region Get
@@ -1470,6 +1604,79 @@ namespace SCDA.Services
 
                     command.Parameters.Clear();
                     command.Parameters.AddWithValue("@IdSite", CrossDockHeader.CrossDockHeader.FromSiteId);
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
+        internal DataTable GetCrossDockVendorData(string _conString, CrossDockVendorData CrossDockVendorData, int RowsOfPage)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[CrossDock].[GetCrossDockVendorDetail]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                   
+                    command.Parameters.AddWithValue("@PageNumber", CrossDockVendorData.PageNumber);
+                    command.Parameters.AddWithValue("@RowsOfPage", RowsOfPage);
+                    command.Parameters.AddWithValue("@Condition", CrossDockVendorData.Condition);
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
+        internal DataTable GetCrossDockVendorTotalRow(string _conString, CrossDockVendorData CrossDockHeaderData, int RowsOfPage)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[CrossDock].[GetCrossDockVendorDetailTotalRow]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                  
+                    command.Parameters.AddWithValue("@RowsOfPage", RowsOfPage);
+                    command.Parameters.AddWithValue("@Condition", CrossDockHeaderData.Condition);
 
                     SqlDataAdapter da = new SqlDataAdapter();
                     da.SelectCommand = command;

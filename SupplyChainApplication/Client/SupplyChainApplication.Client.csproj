@@ -8,6 +8,24 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Pages\CrossDock\Index.cshtml.cs" />
+    <Compile Remove="Pages\CrossDock\KoliEdit.cshtml.cs" />
+    <Compile Remove="Pages\CrossDock\q.cshtml.cs" />
+    <Compile Remove="Pages\CrossDock\SummaryCrossDock - Copy.razor.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="Pages\CrossDock\Index.cshtml" />
+    <Content Remove="Pages\CrossDock\KoliEdit.cshtml" />
+    <Content Remove="Pages\CrossDock\q.cshtml" />
+    <Content Remove="Pages\CrossDock\SummaryCrossDock - Copy.razor" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Pages\CrossDock\SummaryCrossDock - Copy.razor.js" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Content Include="Pages\PurchaseImportPages\Merchandise\OTSTaskMerchandise.razor.js" />
   </ItemGroup>
 
