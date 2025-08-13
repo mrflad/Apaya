@@ -17,7 +17,7 @@ namespace SCBR.Controllers
     {
         private readonly HttpClient _http;
         private string PathFolder;
-
+        private int _Days = 0;
 
         ImportTrackingService ImportTrackingService = new ImportTrackingService();
 
@@ -26,6 +26,7 @@ namespace SCBR.Controllers
             _http = http;
             _http.BaseAddress = new Uri(config.GetValue<string>("BaseUri:ImportPurchaseDA"));
             PathFolder = config.GetValue<string>("File:ImportTracking:UploadFilePath");
+            _Days = config.GetValue<int>("tahunreport:daysreportingtahun");
         }
 
         #region Insert
@@ -2106,6 +2107,277 @@ namespace SCBR.Controllers
             }
             return actionResult;
         }
+
+        ////////////////////////// NEW /////////////////////////////////////
+        
+        [HttpPost("GetImportPIHeaderIdStatusTotalRow")]
+        public async Task<IActionResult> GetImportPIHeaderIdStatusTotalRow(QueryModel<ImportPIDataV2> data)
+        {
+            ResultModel<int?> res = new ResultModel<int?>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<ImportPIDataV2>>($"api/ImportTrackingDA/GetImportPIHeaderIdStatusTotalRow", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<int?>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+
+        [HttpPost("GetImportPIHeaderIdStatus")]
+        public async Task<IActionResult> GetImportPIHeaderIdStatus(QueryModel<ImportPIDataV2> data)
+        {
+            ResultModel<List<ImportPIDataV2>> res = new ResultModel<List<ImportPIDataV2>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<ImportPIDataV2>>($"api/ImportTrackingDA/GetImportPIHeaderIdStatus", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ImportPIDataV2>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    foreach (var item in respBody.Data)
+                    {
+                        item.ImportHeader.days = _Days;
+                    }
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+
+        [HttpGet("GetYear")]
+        public async Task<IActionResult> GetYear()
+        {
+            ResultModel<List<Year>> res = new ResultModel<List<Year>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.GetFromJsonAsync<ResultModel<List<Year>>>($"api/ImportTrackingDA/GetYear");
+
+                if (result.isSuccess)
+                {
+                    res.Data = result.Data;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = result.isSuccess;
+                    res.ErrorCode = result.ErrorCode;
+                    res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+
+        [HttpPost("GetImportPIExportDownload")]
+        public async Task<IActionResult> GetImportPIExportDownload(QueryModel<ImportPIDataDownloadV2> data)
+        {
+            ResultModel<byte[]> res = new ResultModel<byte[]>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync($"api/ImportTrackingDA/GetImportPIExportDownload", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ImportPIDataDownloadV2>>>();
+
+                if (respBody.isSuccess && respBody.Data != null && respBody.Data.Any())
+                {
+                    byte[] DataStream = await ImportTrackingService.GetDataImportProgress(
+                        ConvertToDataTableDataImportProgress(respBody.Data)
+                    );
+
+                    res.Data = DataStream;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = false; // ⬅ sesuai permintaan
+                    res.ErrorCode = respBody?.ErrorCode;
+                    res.ErrorMessage = respBody?.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+
+        private DataTable ConvertToDataTableDataImportProgress(List<ImportPIDataDownloadV2> data)
+        {
+            DataTable dataTable = new DataTable();
+            dataTable.Columns.Add("Id", typeof(string));
+            dataTable.Columns.Add("IdCode", typeof(string));
+            dataTable.Columns.Add("SiteName", typeof(string));
+            dataTable.Columns.Add("VendorName", typeof(string));
+            dataTable.Columns.Add("PlanETA", typeof(string));
+            dataTable.Columns.Add("IdStatus", typeof(string));
+            dataTable.Columns.Add("StatusName", typeof(string));
+            dataTable.Columns.Add("InvoiceNumber", typeof(string));
+            dataTable.Columns.Add("InvoiceDate", typeof(string));
+            dataTable.Columns.Add("Incoterm", typeof(string));
+            dataTable.Columns.Add("SizeContainer", typeof(string));
+            dataTable.Columns.Add("TotalContainer", typeof(string));
+            dataTable.Columns.Add("ContainerType", typeof(string));
+            dataTable.Columns.Add("EBSCIC", typeof(string));
+            dataTable.Columns.Add("DeliveryTime", typeof(string));
+            dataTable.Columns.Add("TermOfPayment", typeof(string));
+            dataTable.Columns.Add("PortOfLoading", typeof(string));
+            dataTable.Columns.Add("Destination", typeof(string));
+            dataTable.Columns.Add("IdItem", typeof(string));
+            dataTable.Columns.Add("ItemName", typeof(string));
+            dataTable.Columns.Add("UnitPrice", typeof(string));
+            dataTable.Columns.Add("ETD", typeof(string));
+            dataTable.Columns.Add("ETA", typeof(string));
+            dataTable.Columns.Add("DP", typeof(string));
+            dataTable.Columns.Add("Payment", typeof(string));
+            dataTable.Columns.Add("StartDate", typeof(string));
+            dataTable.Columns.Add("LastDate", typeof(string));
+            dataTable.Columns.Add("TotalDays", typeof(string));
+            dataTable.Columns.Add("CategoryName", typeof(string));
+
+            foreach (var item in data)
+            {
+                // Pastikan ImportPIHeaderDownloadDetail tidak null dan ada isinya
+                if (item?.ImportPIHeaderDownloadDetail == null || !item.ImportPIHeaderDownloadDetail.Any())
+                    continue;
+
+                foreach (var d in item.ImportPIHeaderDownloadDetail)
+                {
+                    if (d == null) continue; // skip jika objek detail null
+
+                    dataTable.Rows.Add(
+                        d.Id,
+                        d.IdCode,
+                        d.SiteName,
+                        d.VendorName,
+                        d.PlanETA,
+                        d.IdStatus,
+                        d.StatusName,
+                        d.InvoiceNumber,
+                        d.InvoiceDate,
+                        d.Incoterm,
+                        d.SizeContainer,
+                        d.TotalContainer,
+                        d.ContainerType,
+                        d.EBSCIC,
+                        d.DeliveryTime,
+                        d.TermOfPayment,
+                        d.PortOfLoading,
+                        d.Destination,
+                        d.IdItem,
+                        d.ItemName,
+                        d.UnitPrice,
+                        d.ETD,
+                        d.ETA,
+                        d.DP,
+                        d.Payment,
+                        d.StartDate,
+                        d.LastDate,
+                        d.TotalDays,
+                        d.CategoryName
+                    );
+                }
+            }
+
+            return dataTable;
+        }
+
 
         #endregion
 

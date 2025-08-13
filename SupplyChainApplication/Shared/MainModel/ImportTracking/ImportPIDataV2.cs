@@ -5,6 +5,7 @@
         public ImportHeaderV2 ImportHeader { get; set; } = new ImportHeaderV2();
         public ImportPIHeaderV2 ImportPIHeader { get; set; } = new ImportPIHeaderV2();
         public ImportPIHeaderTotalV2 ImportPIHeaderTotal { get; set; } = new ImportPIHeaderTotalV2();
+        
         public List<ImportPIDetailV2> ImportPIDetail { get; set; } = new List<ImportPIDetailV2>();
         public List<ImportPIOtherCostV2> ImportPIOtherCost { get; set; } = new List<ImportPIOtherCostV2>();
         public ImportPIHeaderFileV2 ImportPIHeaderFile { get; set; } = new ImportPIHeaderFileV2();

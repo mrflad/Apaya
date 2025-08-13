@@ -73,6 +73,13 @@ namespace SupplyChainApplication.Client.Services.ImportTrackingV2
         Task<ResultModel<List<ImportPIExportV2>>> GetImportProgress(string token, QueryModel<ImportPIDataV2> data);
         Task<ResultModel<int?>> GetImportProgressTotalRow(string token, QueryModel<ImportPIDataV2> data);
 
+        //////////////////////////////////// NEW ////////////////////////////
+        Task<ResultModel<int?>> GetImportPIHeaderIdStatusTotalRow(string token, QueryModel<ImportPIDataV2> data);
+        Task<ResultModel<List<ImportPIDataV2>>> GetImportPIHeaderIdStatus(string token, QueryModel<ImportPIDataV2> data);
+
+        Task<ResultModel<byte[]>> GetImportPIExportDownload(QueryModel<ImportPIDataDownloadV2> data, string Token);
+        Task<ResultModel<List<Year>>> GetYear(string token);
+
         #endregion
 
         #region Update

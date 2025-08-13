@@ -27,6 +27,7 @@
         public DateTime DP { get; set; }
         public DateTime Payment { get; set; }
         public string PlanETA { get; set; } = string.Empty;
+        public int days { get; set; }
 
     }
 }

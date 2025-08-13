@@ -2036,6 +2036,155 @@ namespace SCDA.Services
             return Data;
         }
 
+        ////////////////////////// NEW ////////////////////////////////////////////////////
+
+
+        internal DataTable GetImportPIHeaderIdStatusTotalRow(string _conString, ImportPIDataV2 data, string RowsOfPage)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[ImportTracking].[GetImportPIHeaderIdStatusTotalRow]";
+                    command.CommandTimeout = 1000;
+
+                  
+                    command.Parameters.AddWithValue("@IdCategory", string.Join(",", data.ImportPIDetail.Select(x => x.IdCategory)));
+                    command.Parameters.AddWithValue("@RowsOfPage", Convert.ToInt32(RowsOfPage));
+                    command.Parameters.AddWithValue("@Condition", data.Condition);
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
+
+        internal DataTable GetImportPIHeaderIdStatus(string _conString, ImportPIDataV2 data, string RowsOfPage)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[ImportTracking].[GetImportPIHeaderIdStatus]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                  
+                    command.Parameters.AddWithValue("@IdCategory", string.Join(",", data.ImportPIDetail.Select(x => x.IdCategory)));
+                    command.Parameters.AddWithValue("@PageNumber", data.PageNumber);
+                    command.Parameters.AddWithValue("@RowsOfPage", Convert.ToInt32(RowsOfPage));
+                    command.Parameters.AddWithValue("@Condition", data.Condition);
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
+
+        internal DataTable GetYear(string _conString)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[ImportTracking].[GetYear]";
+                    command.CommandTimeout = 1000;
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
+
+
+        internal DataTable GetImportPIExportDownload(string _conString, ImportPIDataDownloadV2 data)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[ImportTracking].[GetImportPIExportDownload]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@StartYear", data.ImportPIHeaderDownload.StartYear);
+                    command.Parameters.AddWithValue("@IdCategory", data.ImportPIHeaderDownload.ItemCategory);
+                    
+                  
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
         #endregion
 
         #region Update

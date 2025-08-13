@@ -2946,6 +2946,298 @@ namespace SCDA.Controllers
             return actionResult;
         }
 
+        ///////////// NEW //////////////////////////
+
+
+        [HttpPost("GetImportPIHeaderIdStatusTotalRow")]
+        public async Task<IActionResult> GetImportPIHeaderIdStatusTotalRow(QueryModel<ImportPIDataV2> data)
+        {
+            ResultModel<int?> res = new ResultModel<int?>();
+            int ListData = 0;
+            DataTable HeaderData = new DataTable();
+            IActionResult actionResult = null;
+
+            try
+            {
+                HeaderData = ImportTrackingService.GetImportPIHeaderIdStatusTotalRow(_conString, data.Data, _RowsOfPage);
+                if (HeaderData.Rows.Count > 0)
+                {
+                    foreach (DataRow dt in HeaderData.Rows)
+                    {
+                        ListData = Convert.ToInt32(dt["NumberRows"]);
+                    }
+
+                    res.Data = ListData;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = true;
+                    res.ErrorCode = "01";
+                    res.ErrorMessage = "Fetch Empty";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+
+        [HttpPost("GetImportPIHeaderIdStatus")]
+        public async Task<IActionResult> GetImportPIHeaderIdStatus(QueryModel<ImportPIDataV2> data)
+        {
+            ResultModel<List<ImportPIDataV2>> res = new ResultModel<List<ImportPIDataV2>>();
+            List<ImportPIDataV2> Data = new List<ImportPIDataV2>();
+            DataTable HeaderData = new DataTable();
+            DataTable HeaderDataHeader = new DataTable();
+            DataTable ETD = new DataTable();
+            DataTable ETA = new DataTable();
+            IActionResult actionResult = null;
+
+            try
+            {
+                HeaderData = ImportTrackingService.GetImportPIHeaderIdStatus(_conString, data.Data, _RowsOfPage);
+                if (HeaderData.Rows.Count > 0)
+                {
+                    foreach (DataRow dt in HeaderData.Rows)
+                    {
+                        ImportPIDataV2 tmp = new ImportPIDataV2();
+                        tmp = new ImportPIDataV2();
+                        tmp.ImportPIHeader.Id = Convert.ToInt32(dt["Id"].ToString());
+                        tmp.ImportPIHeader.IdStatus = Convert.ToInt32(dt["IdStatus"].ToString());
+                        tmp.ImportPIHeader.Type = dt["Type"] != DBNull.Value ? Convert.ToInt32(dt["Type"].ToString()) : 0;
+                        tmp.ImportPIHeader.IdCurrency = dt["IdCurrency"] != DBNull.Value ? Convert.ToInt32(dt["IdCurrency"].ToString()) : 0;
+                        tmp.ImportPIHeader.InvoiceNumber = dt["InvoiceNumber"] != DBNull.Value ? dt["InvoiceNumber"]?.ToString() ?? string.Empty : string.Empty;
+                        tmp.ImportPIHeader.InvoiceDate = dt["InvoiceDate"] != DBNull.Value ? dt["InvoiceDate"]?.ToString() ?? string.Empty : string.Empty;
+                        tmp.ImportPIHeader.IdCode = dt["IdCode"].ToString();
+                        tmp.ImportPIHeader.IdVendor = dt["IdVendor"].ToString();
+                        tmp.ImportPIHeader.VendorName = dt["VendorName"].ToString();
+                        tmp.ImportPIHeader.IdSite = dt["IdSite"].ToString();
+                        tmp.ImportPIHeader.SiteName = dt["SiteName"].ToString();
+                        tmp.ImportPIHeader.IdStatus = Convert.ToInt32(dt["IdStatus"].ToString());
+                        tmp.ImportPIHeader.PlanETA = dt["PlanETA"] != DBNull.Value ? dt["PlanETA"]?.ToString() ?? string.Empty : string.Empty;
+
+                        ImportPIDetailV2 tmp7 = new ImportPIDetailV2();
+                        tmp7.CategoryName = dt["CategoryName"].ToString();
+                        tmp.ImportPIDetail.Add(tmp7);
+
+                        ImportPIHeaderETDV2 tmp8 = new ImportPIHeaderETDV2();
+                        tmp8.IdImportPIHeader = tmp.ImportPIHeader.Id;
+                        ETD = ImportTrackingService.GetImportPIHeaderETD(_conString, tmp8);
+                        foreach (DataRow etdRow in ETD.Rows)
+                        {
+                            ImportPIHeaderETDV2 DataDetail = new ImportPIHeaderETDV2();
+
+                            DataDetail.Id = etdRow["Id"] != DBNull.Value ? Convert.ToInt32(etdRow["Id"].ToString()) : 0;
+                            DataDetail.IdImportPIHeader = etdRow["IdImportPIHeader"] != DBNull.Value ? Convert.ToInt32(etdRow["IdImportPIHeader"].ToString()) : 0;
+                            DataDetail.ValueDate = etdRow["ValueDate"] != DBNull.Value ? Convert.ToDateTime(etdRow["ValueDate"].ToString()) : DateTime.MinValue;
+                            DataDetail.AuditUsername = etdRow["AuditUsername"] != DBNull.Value ? etdRow["AuditUsername"]?.ToString() ?? string.Empty : string.Empty;
+                            DataDetail.AuditDateTime = etdRow["AuditDateTime"] != DBNull.Value ? Convert.ToDateTime(etdRow["AuditDateTime"].ToString()) : DateTime.MinValue;
+                            tmp.ImportPIHeaderETD.Add(DataDetail);
+                        }
+
+                        ImportPIHeaderETDV2 tmp9 = new ImportPIHeaderETDV2();
+                        tmp9.IdImportPIHeader = tmp.ImportPIHeader.Id;
+                        ETA = ImportTrackingService.GetImportPIHeaderETA(_conString, tmp9);
+                        foreach (DataRow etaRow in ETA.Rows)
+                        {
+                            ImportPIHeaderETDV2 DataDetail = new ImportPIHeaderETDV2();
+
+                            DataDetail.Id = etaRow["Id"] != DBNull.Value ? Convert.ToInt32(etaRow["Id"].ToString()) : 0;
+                            DataDetail.IdImportPIHeader = etaRow["IdImportPIHeader"] != DBNull.Value ? Convert.ToInt32(etaRow["IdImportPIHeader"].ToString()) : 0;
+                            DataDetail.ValueDate = etaRow["ValueDate"] != DBNull.Value ? Convert.ToDateTime(etaRow["ValueDate"].ToString()) : DateTime.MinValue;
+                            DataDetail.AuditUsername = etaRow["AuditUsername"] != DBNull.Value ? etaRow["AuditUsername"]?.ToString() ?? string.Empty : string.Empty;
+                            DataDetail.AuditDateTime = etaRow["AuditDateTime"] != DBNull.Value ? Convert.ToDateTime(etaRow["AuditDateTime"].ToString()) : DateTime.MinValue;
+
+                            tmp.ImportPIHeaderETA.Add(DataDetail);
+                        }
+
+                        Data.Add(tmp);
+
+                    }
+
+                    res.Data = Data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = true;
+                    res.ErrorCode = "01";
+                    res.ErrorMessage = "Fetch Empty";
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+
+        [HttpGet("GetYear")]
+        public async Task<IActionResult> GetYear()
+        {
+            ResultModel<List<Year>> res = new ResultModel<List<Year>>();
+            List<Year> Data = new List<Year>();
+            DataTable HeaderData = new DataTable();
+            IActionResult actionResult = null;
+
+            try
+            {
+                HeaderData = ImportTrackingService.GetYear(_conString);
+                if (HeaderData.Rows.Count > 0)
+                {
+                    foreach (DataRow dt in HeaderData.Rows)
+                    {
+                        Year tmp = new Year();
+
+                       
+                        tmp.Years = dt["Year"].ToString();
+
+                        Data.Add(tmp);
+                    }
+
+                    res.Data = Data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = true;
+                    res.ErrorCode = "01";
+                    res.ErrorMessage = "Fetch Empty";
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+
+
+        [HttpPost("GetImportPIExportDownload")]
+        public async Task<IActionResult> GetImportPIExportDownload(QueryModel<ImportPIDataDownloadV2> data)
+        {
+            var res = new ResultModel<List<ImportPIDataDownloadV2>>();
+            IActionResult actionResult;
+            var Data = new List<ImportPIDataDownloadV2>();
+
+            try
+            {
+                // Ambil data.Data karena service butuh model langsung, bukan QueryModel
+                DataTable HeaderData = ImportTrackingService.GetImportPIExportDownload(_conString, data.Data);
+
+                if (HeaderData.Rows.Count > 0)
+                {
+                    // Buat satu paket header+detail
+                    var pack = new ImportPIDataDownloadV2
+                    {
+                        ImportPIHeaderDownloadDetail = new List<DataFull>()
+                    };
+
+                    foreach (DataRow dt in HeaderData.Rows)
+                    {
+                        var tmp = new DataFull
+                        {
+                            Id = dt["Id"]?.ToString(),
+                            IdCode = dt["IdCode"]?.ToString(),
+                            SiteName = dt["SiteName"]?.ToString(),
+                            VendorName = dt["VendorName"]?.ToString(),
+                            PlanETA = dt["PlanETA"]?.ToString(),
+                            IdStatus = dt["IdStatus"]?.ToString(),
+                            StatusName = dt["StatusName"]?.ToString(),
+                            InvoiceNumber = dt["InvoiceNumber"]?.ToString(),
+                            InvoiceDate = dt["InvoiceDate"]?.ToString(),
+                            Incoterm = dt["Incoterm"]?.ToString(),
+                            SizeContainer = dt["SizeContainer"]?.ToString(),
+                            TotalContainer = dt["TotalContainer"]?.ToString(),
+                            ContainerType = dt["ContainerType"]?.ToString(),
+                            EBSCIC = dt["EBSCIC"]?.ToString(),
+                            DeliveryTime = dt["DeliveryTime"]?.ToString(),
+                            TermOfPayment = dt["TermOfPayment"]?.ToString(),
+                            PortOfLoading = dt["PortOfLoading"]?.ToString(),
+                            Destination = dt["Destination"]?.ToString(),
+                            IdItem = dt["IdItem"]?.ToString(),
+                            ItemName = dt["ItemName"]?.ToString(),
+                            UnitPrice = dt["UnitPrice"]?.ToString(),
+                            ETD = dt["ETD"]?.ToString(),
+                            ETA = dt["ETA"]?.ToString(),
+                            DP = dt["DP"]?.ToString(),
+                            Payment = dt["Payment"]?.ToString(),
+                            StartDate = dt["StartDate"]?.ToString(),
+                            LastDate = dt["LastDate"]?.ToString(),
+                            TotalDays = dt["TotalDays"]?.ToString(),
+                            CategoryName = dt["CategoryName"]?.ToString()
+                        };
+
+                        pack.ImportPIHeaderDownloadDetail.Add(tmp);
+                    }
+
+                    Data.Add(pack);
+                    res.Data = Data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = string.Empty;
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = true;
+                    res.ErrorCode = "01";
+                    res.ErrorMessage = "Fetch Empty";
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+
+
+
         #endregion
 
         #region Update

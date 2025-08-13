@@ -3,6 +3,7 @@ using System.Drawing;
 using ClosedXML.Excel;
 using SCBR.Models.ImportTracking;
 using SCBR.Models;
+using System.Data;
 
 namespace SCBR.Services
 {
@@ -795,7 +796,108 @@ namespace SCBR.Services
             return result;
         }
 
+        public async Task<byte[]> GetDataImportProgress(DataTable data)
+        {
+            byte[]? result = null;
+            int row = 1;
+            try
+            {
+                using (XLWorkbook wb = new XLWorkbook())
+                {
+                    var worksheet = wb.Worksheets.Add("Import Progress");
 
+
+
+
+                    worksheet.Cell(row, 1).Value = "Category";
+                    worksheet.Cell(row, 2).Value = "IdCode";
+                    worksheet.Cell(row, 3).Value = "SiteName";
+                    worksheet.Cell(row, 4).Value = "VendorName";
+                    worksheet.Cell(row, 5).Value = "PlanETA";
+                    worksheet.Cell(row, 6).Value = "IdStatus";
+                    worksheet.Cell(row, 7).Value = "StatusName";
+                    worksheet.Cell(row, 8).Value = "InvoiceNumber";
+                    worksheet.Cell(row, 9).Value = "InvoiceDate";
+                    worksheet.Cell(row, 10).Value = "Incoterm";
+                    worksheet.Cell(row, 11).Value = "SizeContainer";
+                    worksheet.Cell(row, 12).Value = "TotalContainer";
+                    worksheet.Cell(row, 13).Value = "ContainerType";
+                    worksheet.Cell(row, 14).Value = "EBSCIC";
+                    worksheet.Cell(row, 15).Value = "DeliveryTime";
+                    worksheet.Cell(row, 16).Value = "TermOfPayment";
+                    worksheet.Cell(row, 17).Value = "PortOfLoading";
+                    worksheet.Cell(row, 18).Value = "Destination";
+                    worksheet.Cell(row, 19).Value = "IdItem";
+                    worksheet.Cell(row, 20).Value = "ItemName";
+                    worksheet.Cell(row, 21).Value = "UnitPrice";
+                    worksheet.Cell(row, 22).Value = "ETD";
+                    worksheet.Cell(row, 23).Value = "ETA";
+
+                    worksheet.Cell(row, 24).Value = "DP";
+                    worksheet.Cell(row, 25).Value = "Payment";
+                    worksheet.Cell(row, 26).Value = "StartDate";
+                    worksheet.Cell(row, 27).Value = "LastDate";
+                    worksheet.Cell(row, 28).Value = "TotalDays";
+
+
+
+
+
+
+                    foreach (DataRow item in data.Rows)
+                    {
+                        row++;
+                        worksheet.Cell(row, 1).Value = item["CategoryName"].ToString();
+                        worksheet.Cell(row, 2).Value = item["IdCode"].ToString();
+                        worksheet.Cell(row, 3).Value = item["SiteName"].ToString();
+                        worksheet.Cell(row, 4).Value = item["VendorName"].ToString();
+                        worksheet.Cell(row, 5).Value = item["PlanETA"].ToString();
+                        worksheet.Cell(row, 6).Value = item["IdStatus"].ToString();
+                        worksheet.Cell(row, 7).Value = item["StatusName"].ToString();
+                        worksheet.Cell(row, 8).Value = item["InvoiceNumber"].ToString();
+                        worksheet.Cell(row, 9).Value = item["InvoiceDate"].ToString();
+                        worksheet.Cell(row, 10).Value = item["Incoterm"].ToString();
+                        worksheet.Cell(row, 11).Value = item["SizeContainer"].ToString();
+                        worksheet.Cell(row, 12).Value = item["TotalContainer"].ToString();
+                        worksheet.Cell(row, 13).Value = item["ContainerType"].ToString();
+                        worksheet.Cell(row, 14).Value = item["EBSCIC"].ToString();
+                        worksheet.Cell(row, 15).Value = item["DeliveryTime"].ToString();
+                        worksheet.Cell(row, 16).Value = item["TermOfPayment"].ToString();
+                        worksheet.Cell(row, 17).Value = item["PortOfLoading"].ToString();
+                        worksheet.Cell(row, 18).Value = item["Destination"].ToString();
+                        worksheet.Cell(row, 19).Value = item["IdItem"].ToString();
+                        worksheet.Cell(row, 20).Value = item["ItemName"].ToString();
+                        worksheet.Cell(row, 21).Value = item["UnitPrice"].ToString();
+                        worksheet.Cell(row, 22).Value = item["ETD"].ToString();
+                        worksheet.Cell(row, 23).Value = item["ETA"].ToString();
+
+                        worksheet.Cell(row, 24).Value = item["DP"].ToString();
+                        worksheet.Cell(row, 25).Value = item["Payment"].ToString();
+                        worksheet.Cell(row, 26).Value = item["StartDate"].ToString();
+                        worksheet.Cell(row, 27).Value = item["LastDate"].ToString();
+                        worksheet.Cell(row, 28).Value = item["TotalDays"].ToString();
+
+
+
+                    }
+
+                    worksheet.Columns().AdjustToContents();
+
+                    using (MemoryStream stream = new MemoryStream())
+                    {
+                        wb.SaveAs(stream);
+                        stream.Position = 0;
+                        result = stream.ToArray();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+                throw;
+            }
+            return result;
+        }
 
     }
 }
