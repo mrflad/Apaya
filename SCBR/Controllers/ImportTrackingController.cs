@@ -2318,6 +2318,7 @@ namespace SCBR.Controllers
             dataTable.Columns.Add("Destination", typeof(string));
             dataTable.Columns.Add("IdItem", typeof(string));
             dataTable.Columns.Add("ItemName", typeof(string));
+            dataTable.Columns.Add("Qty", typeof(string));
             dataTable.Columns.Add("UnitPrice", typeof(string));
             dataTable.Columns.Add("ETD", typeof(string));
             dataTable.Columns.Add("ETA", typeof(string));
@@ -2359,6 +2360,7 @@ namespace SCBR.Controllers
                         d.Destination,
                         d.IdItem,
                         d.ItemName,
+                        d.Qty,
                         d.UnitPrice,
                         d.ETD,
                         d.ETA,

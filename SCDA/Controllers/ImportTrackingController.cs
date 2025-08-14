@@ -3194,6 +3194,7 @@ namespace SCDA.Controllers
                             Destination = dt["Destination"]?.ToString(),
                             IdItem = dt["IdItem"]?.ToString(),
                             ItemName = dt["ItemName"]?.ToString(),
+                            Qty = dt["Qty"].ToString(),
                             UnitPrice = dt["UnitPrice"]?.ToString(),
                             ETD = dt["ETD"]?.ToString(),
                             ETA = dt["ETA"]?.ToString(),

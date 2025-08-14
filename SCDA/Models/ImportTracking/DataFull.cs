@@ -22,6 +22,7 @@
         public string Destination { get; set; }
         public string IdItem { get; set; }
         public string ItemName { get; set; }
+        public string Qty { get; set; }
         public string UnitPrice { get; set; }
         public string ETD { get; set; }
         public string ETA { get; set; }

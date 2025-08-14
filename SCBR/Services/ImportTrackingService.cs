@@ -810,34 +810,35 @@ namespace SCBR.Services
 
 
                     worksheet.Cell(row, 1).Value = "Category";
-                    worksheet.Cell(row, 2).Value = "IdCode";
-                    worksheet.Cell(row, 3).Value = "SiteName";
-                    worksheet.Cell(row, 4).Value = "VendorName";
-                    worksheet.Cell(row, 5).Value = "PlanETA";
-                    worksheet.Cell(row, 6).Value = "IdStatus";
-                    worksheet.Cell(row, 7).Value = "StatusName";
-                    worksheet.Cell(row, 8).Value = "InvoiceNumber";
-                    worksheet.Cell(row, 9).Value = "InvoiceDate";
+                    worksheet.Cell(row, 2).Value = "Id Code";
+                    worksheet.Cell(row, 3).Value = "Site Name";
+                    worksheet.Cell(row, 4).Value = "Vendor Name";
+                    worksheet.Cell(row, 5).Value = "Plan ETA";
+                    worksheet.Cell(row, 6).Value = "Id Status";
+                    worksheet.Cell(row, 7).Value = "Status Name";
+                    worksheet.Cell(row, 8).Value = "Invoice Number";
+                    worksheet.Cell(row, 9).Value = "Invoice Date";
                     worksheet.Cell(row, 10).Value = "Incoterm";
-                    worksheet.Cell(row, 11).Value = "SizeContainer";
-                    worksheet.Cell(row, 12).Value = "TotalContainer";
-                    worksheet.Cell(row, 13).Value = "ContainerType";
+                    worksheet.Cell(row, 11).Value = "Size Container";
+                    worksheet.Cell(row, 12).Value = "Total Container";
+                    worksheet.Cell(row, 13).Value = "Container Type";
                     worksheet.Cell(row, 14).Value = "EBSCIC";
-                    worksheet.Cell(row, 15).Value = "DeliveryTime";
-                    worksheet.Cell(row, 16).Value = "TermOfPayment";
-                    worksheet.Cell(row, 17).Value = "PortOfLoading";
+                    worksheet.Cell(row, 15).Value = "Delivery Time";
+                    worksheet.Cell(row, 16).Value = "Term Of Payment";
+                    worksheet.Cell(row, 17).Value = "Port Of Loading";
                     worksheet.Cell(row, 18).Value = "Destination";
-                    worksheet.Cell(row, 19).Value = "IdItem";
-                    worksheet.Cell(row, 20).Value = "ItemName";
-                    worksheet.Cell(row, 21).Value = "UnitPrice";
-                    worksheet.Cell(row, 22).Value = "ETD";
-                    worksheet.Cell(row, 23).Value = "ETA";
+                    worksheet.Cell(row, 19).Value = "Id Item";
+                    worksheet.Cell(row, 20).Value = "Item Name";
+                    worksheet.Cell(row, 21).Value = "Qty";
+                    worksheet.Cell(row, 22).Value = "Unit Price";
+                    worksheet.Cell(row, 23).Value = "ETD";
+                    worksheet.Cell(row, 24).Value = "ETA";
 
-                    worksheet.Cell(row, 24).Value = "DP";
-                    worksheet.Cell(row, 25).Value = "Payment";
-                    worksheet.Cell(row, 26).Value = "StartDate";
-                    worksheet.Cell(row, 27).Value = "LastDate";
-                    worksheet.Cell(row, 28).Value = "TotalDays";
+                    worksheet.Cell(row, 25).Value = "DP";
+                    worksheet.Cell(row, 26).Value = "Payment";
+                    worksheet.Cell(row, 27).Value = "StartDate";
+                    worksheet.Cell(row, 28).Value = "LastDate";
+                    worksheet.Cell(row, 29).Value = "TotalDays";
 
 
 
@@ -867,15 +868,16 @@ namespace SCBR.Services
                         worksheet.Cell(row, 18).Value = item["Destination"].ToString();
                         worksheet.Cell(row, 19).Value = item["IdItem"].ToString();
                         worksheet.Cell(row, 20).Value = item["ItemName"].ToString();
-                        worksheet.Cell(row, 21).Value = item["UnitPrice"].ToString();
-                        worksheet.Cell(row, 22).Value = item["ETD"].ToString();
-                        worksheet.Cell(row, 23).Value = item["ETA"].ToString();
+                        worksheet.Cell(row, 21).Value = item["Qty"].ToString();
+                        worksheet.Cell(row, 22).Value = item["UnitPrice"].ToString();
+                        worksheet.Cell(row, 23).Value = item["ETD"].ToString();
+                        worksheet.Cell(row, 24).Value = item["ETA"].ToString();
 
-                        worksheet.Cell(row, 24).Value = item["DP"].ToString();
-                        worksheet.Cell(row, 25).Value = item["Payment"].ToString();
-                        worksheet.Cell(row, 26).Value = item["StartDate"].ToString();
-                        worksheet.Cell(row, 27).Value = item["LastDate"].ToString();
-                        worksheet.Cell(row, 28).Value = item["TotalDays"].ToString();
+                        worksheet.Cell(row, 25).Value = item["DP"].ToString();
+                        worksheet.Cell(row, 26).Value = item["Payment"].ToString();
+                        worksheet.Cell(row, 27).Value = item["StartDate"].ToString();
+                        worksheet.Cell(row, 28).Value = item["LastDate"].ToString();
+                        worksheet.Cell(row, 29).Value = item["TotalDays"].ToString();
 
 
 
