@@ -5,6 +5,7 @@ using SupplyChainApplication.Client.Services.PiditiServices;
 using SupplyChainApplication.Shared.DbModel;
 using SupplyChainApplication.Shared.MainModel;
 using SupplyChainApplication.Shared.MainModel.Piditi;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -45,6 +46,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         private bool selectAll;
         private string selectedNoKoliForModal = string.Empty;
         private Dictionary<string, bool> selectedNoKoli = new Dictionary<string, bool>();
+        private bool isLoading = false;
         public string Barcode
         {
             get => barcodes;
@@ -68,6 +70,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             set => _initialtambahkoli = value;
         }
         private bool IsInitialTambahKoliFilled => !string.IsNullOrWhiteSpace(_initialtambahkoli);
+        private bool IsBarcodeAddKoliReadOnly = true;
 
         private async Task HandleInput(ChangeEventArgs e)
         {
@@ -80,30 +83,30 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         {
             InitialTambahKoli = e.Value?.ToString() ?? string.Empty;
 
-            // Jika Initial dikosongkan ➜ bersihkan semuanya
             if (string.IsNullOrWhiteSpace(InitialTambahKoli))
             {
                 noKoliAddKoli = string.Empty;
                 selectedNoKoli.Clear();
                 FileResult.Clear();
                 originalFileResult.Clear();
-                isNoKoliInitial = false;          // tutup modal jika sedang terbuka
-                errorMessage = string.Empty;   // hapus pesan
+                isNoKoliInitial = false;
+                errorMessage = string.Empty;
+
+                IsBarcodeAddKoliReadOnly = true; // ★
+
+
                 StateHasChanged();
                 return;
             }
 
-            // Initial terisi → cari data
             await RefreshItemDetailAddNoKoli();
             StateHasChanged();
         }
-
 
         public class TempLotable
         {
             public string itemNo { get; set; } = string.Empty;
             public string Lottable { get; set; } = string.Empty;
-
         }
 
         private void ClearBarcode()
@@ -119,20 +122,15 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
         {
             token = sessionStorage.GetItem<string>("token");
 
-
             var nokolinya = new NokoliModel
             {
                 IdSite = Convert.ToInt32(loginService.activeUser.location),
-
-
             };
 
             QueryModel<NokoliModel> acong = new QueryModel<NokoliModel>();
             acong = new QueryModel<NokoliModel>();
             acong.Data = new NokoliModel();
             acong.Data = nokolinya;
-
-
 
             var result = await PiditiService.GetItemDetailsByBarcodess(acong, token);
             foreach (var item in result.Data)
@@ -155,27 +153,25 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
         private void HandleCheckboxChanged()
         {
-            // toggle mode Add Koli
             isCheckboxChecked = !isCheckboxChecked;
 
-            if (isCheckboxChecked)                           // ➜ masuk ke Add Koli
+            if (isCheckboxChecked)
             {
                 Initial = string.Empty;
                 Barcode = string.Empty;
                 itemDetails.Clear();
                 noKoliAddKoli = string.Empty;
-
-                // mulai dari kosong, karena nanti diisi lagi dari modal
-
                 selectedNoKoli.Clear();
+                errorMessage = string.Empty;
+                IsBarcodeAddKoliReadOnly = true; // ★
             }
-            else                                             // ➜ kembali ke scan biasa
+            else
             {
-                // JANGAN hapus noKolis — tetap tampil di field disabled
                 InitialTambahKoli = string.Empty;
                 BarcodeAddKoli = string.Empty;
                 noKoliAddKoli = string.Empty;
                 itemDetails.Clear();
+                errorMessage = string.Empty;
             }
         }
 
@@ -191,7 +187,6 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     {
                         Barcodes = Barcode,
                         Initial = Initial,
-
                     };
 
                     QueryModel<ItemDetailsModel> acong = new QueryModel<ItemDetailsModel>();
@@ -200,9 +195,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     acong.Data = barcodescan;
                     acong.locationid = Convert.ToInt32(loginService.activeUser.location);
 
-
                     var result = await PiditiService.GetItemDetailsByBarcode(acong, token);
-
 
                     if (result.isSuccess && result.Data != null && result.Data.Any())
                     {
@@ -210,23 +203,17 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
                         foreach (var item in result.Data)
                         {
-
                             TempLotable dataLot = new TempLotable
                             {
                                 itemNo = item.ItemNo,
                                 Lottable = item.Lottable2
                             };
 
-
                             if (!DataLottable.Any(dl => dl.itemNo == dataLot.itemNo && dl.Lottable == dataLot.Lottable))
                             {
                                 DataLottable.Add(dataLot);
                             }
 
-
-
-
-                            // Kemudian lakukan pengecekan seperti biasa
                             if (!processedItemNos.Contains(item.ItemNo))
                             {
                                 if (DataLottable.Any(x => x.itemNo.Equals(item.ItemNo)))
@@ -239,7 +226,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                                             ItemName = item.ItemName,
                                             Qty = item.Qty,
                                             NoKoli = item.NoKoli,
-                                            Lottable2 = "lottablesss" // atau "" tergantung kondisi
+                                            Lottable2 = "lottablesss"
                                         });
                                     }
                                     else
@@ -250,19 +237,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                                             ItemName = item.ItemName,
                                             Qty = item.Qty,
                                             NoKoli = item.NoKoli,
-                                            Lottable2 = "" // atau "" tergantung kondisi
+                                            Lottable2 = ""
                                         });
                                     }
-
-
                                 }
-                                //if (HasLottable(item.ItemNo))
-                                //{
-
-                                //    item.Lottable2 = "lottablesss";
-                                //}
-
-                                //itemDetails.Add(item);
                                 processedItemNos.Add(item.ItemNo);
                             }
                         }
@@ -284,7 +262,6 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             StateHasChanged();
         }
 
-
         private async Task HandleInputAddTambahKoli(ChangeEventArgs e)
         {
             BarcodeAddKoli = e.Value.ToString();
@@ -292,10 +269,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             StateHasChanged();
         }
 
-
-
         private async Task RefreshItemDetailAddNoKoli()
         {
+            isLoading = true;
             if (!string.IsNullOrWhiteSpace(InitialTambahKoli))
             {
                 if (long.TryParse(InitialTambahKoli, out long barcodeValue))
@@ -316,43 +292,44 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
                     if (result.isSuccess && result.Data != null && result.Data.Any())
                     {
+                        isLoading = false;
                         FileResult = result.Data;
                         originalFileResult = FileResult.ToList();
                         isNoKoliInitial = true;
 
-                        // autofocus ke barcode ketika initial valid
-                        await JSRuntime.InvokeVoidAsync("eval", "document.getElementById('barcode')?.focus();");
+                        // fokus ke barcode Add Koli (perilaku tetap, hanya diarahkan ke field AddKoli)
+                        await JSRuntime.InvokeVoidAsync("eval", "document.getElementById('barcodeAddKoli')?.focus();");
                         errorMessage = string.Empty;
                     }
                     else
                     {
+                        isLoading = false;
                         errorMessage = "Data tidak ditemukan: " + result.ErrorMessage;
                     }
                 }
                 else
                 {
+                    isLoading = false;
                     errorMessage = "Initial tidak valid.";
                 }
             }
             else
             {
+                isLoading = false;
                 errorMessage = "Initial kosong.";
             }
             StateHasChanged();
         }
 
-        private void OnSelectAllChanged(ChangeEventArgs e)
+        // 👉 Permintaanmu: larang Select All (tidak boleh memilih semuanya)
+        private async void OnSelectAllChanged(ChangeEventArgs e)
         {
-            selectAll = (bool)e.Value;
-            if (FileResult != null && FileResult.Any())
-            {
-                var groupedData = FileResult.GroupBy(x => x.NoKoli).ToList();
-                foreach (var group in groupedData)
-                {
-                    selectedNoKoli[group.Key] = selectAll;
-                }
-            }
+            // Abaikan aksi "pilih semua" dan beri peringatan
+            selectAll = false; // reset tampilan checkbox Select All
+            await JSRuntime.InvokeVoidAsync("alert", "Hanya boleh memilih satu No Koli.");
+            StateHasChanged();
         }
+
         private void OnSelectItemChanged(ChangeEventArgs e, string noKoliKey)
         {
             bool isChecked = (bool)e.Value;
@@ -373,7 +350,7 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
             else
             {
-                // Jika user meng‑uncheck opsi yang sedang aktif
+                // Jika user meng-uncheck opsi yang sedang aktif
                 selectedNoKoli[noKoliKey] = false;
                 selectedNoKoliForModal = string.Empty;
             }
@@ -384,7 +361,6 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             StateHasChanged();
         }
 
-
         private bool IsNoKoliChecked(string noKoliKey)
         {
             if (!selectedNoKoli.ContainsKey(noKoliKey))
@@ -393,14 +369,15 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             }
             return selectedNoKoli[noKoliKey];
         }
+
         private IEnumerable<string> GetUniqueLottables(string itemNo)
         {
             var lottables = itemDetails.Where(item => item.ItemNo == itemNo).Select(item => item.Lottable2 ?? "").ToList();
-            if (!lottables.Contains("")) // Gunakan string kosong sebagai representasi untuk 'pilih lottable'
+            if (!lottables.Contains(""))
             {
-                lottables.Insert(0, ""); // Menambahkan nilai string kosong pada awal daftar
+                lottables.Insert(0, "");
             }
-            return lottables.Distinct(); // Pastikan daftar adalah unik
+            return lottables.Distinct();
         }
 
         private List<string> GetdataLotable(string itemNo)
@@ -417,39 +394,29 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                         val.Add(item.Lottable);
                     }
                 }
-
             }
             catch (Exception ex)
             {
-                ex.Message.ToString();
+                _ = ex.Message.ToString();
             }
             return val;
         }
 
-
         private bool HasLottable(string itemNo)
         {
-
             DataLottable.Any(dl => dl.itemNo == itemNo && !string.IsNullOrWhiteSpace(dl.Lottable));
             return DataLottable.Any(dl => dl.itemNo == itemNo && dl.Lottable != null && dl.Lottable != "");
         }
-
 
         private void SelectData(ChangeEventArgs e, ItemDetails item)
         {
             try
             {
                 item.Lottable2 = e.Value.ToString();
-
-                //var value = itemDetails.Where(val => val.ItemNo == item.ItemNo && val.Qty == item.Qty /*&& val.Lottable2 == item.Lottable2*/).FirstOrDefault();
-                //if (value != null)
-                //{
-                //    value.Lottable2 = e.Value.ToString();
-                //}
             }
             catch (Exception ex)
             {
-                ex.Message.ToString();
+                _ = ex.Message.ToString();
             }
             StateHasChanged();
         }
@@ -468,16 +435,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
             foreach (var item in itemDetails)
             {
-
                 if (HasLottable(item.ItemNo) && item.Lottable2 == "lottablesss")
                 {
-                    // Jika ada item yang belum memilih lottable yang valid, tampilkan alert dan hentikan proses.
                     await JSRuntime.InvokeVoidAsync("alert", "HARAP ISI LOTTABLE");
                     return;
                 }
             }
-
-
 
             var headerCekData = new CekDataDCChecker
             {
@@ -505,16 +468,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 DetailsCheck = detailscheck
             };
 
-
             QueryModel<CheckHeaderDetailDataDCModel> acongcheck = new QueryModel<CheckHeaderDetailDataDCModel>();
             acongcheck = new QueryModel<CheckHeaderDetailDataDCModel>();
             acongcheck.Data = new CheckHeaderDetailDataDCModel();
             acongcheck.Data = datacheck;
 
             acongcheck.locationid = Convert.ToInt32(loginService.activeUser.location);
-
-
-
 
             var queryModelcheck = acongcheck;
             var result = await PiditiService.CheckItemPicklist(token, queryModelcheck);
@@ -529,23 +488,18 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     string itemNo = value.Replace(" ", "");
                     itemNo = itemNo.Substring(0, 10);
 
-
-
                     if (itemDetails.Where(data => data.ItemNo == itemNo).Any() == true)
                     {
                         if (DataItemErr.Where(val => val == itemNo).Any() == false)
                         {
                             DataItemErr.Add(itemNo);
                         }
-
                     }
-
                 }
             }
 
             if (msg == "TRUE")
             {
-
                 var header = new HeaderDataDC
                 {
                     Initial = Initial,
@@ -573,7 +527,6 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     Details = details
                 };
 
-                // Kirim data
                 await SubmitData(data);
                 StateHasChanged();
             }
@@ -581,15 +534,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 await JSRuntime.InvokeVoidAsync("alert", " Gagal, Tedapat Item Yang Tidak Ada di picklist " + msg);
             }
-
         }
-
-
-
 
         private async Task SubmitData(HeaderDetailDataDCModel data)
         {
-            // Mengirim data
             DataItemErr.Clear();
 
             QueryModel<HeaderDetailDataDCModel> acong = new QueryModel<HeaderDetailDataDCModel>();
@@ -599,16 +547,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             acong.userEmail = loginService.activeUser.userName.ToString();
             acong.locationid = Convert.ToInt32(loginService.activeUser.location);
 
-
-
-
             var queryModel = acong;
             var result = await PiditiService.InsertHeaderAndDetailDataDC(token, queryModel);
 
-
-
             string msg = result.Data.message.ToString();
-
 
             string[] valuedata = msg.Split(";");
 
@@ -619,17 +561,13 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     string itemNo = value.Replace(" ", "");
                     itemNo = itemNo.Substring(0, 10);
 
-
-
                     if (itemDetails.Where(data => data.ItemNo == itemNo).Any() == true)
                     {
                         if (DataItemErr.Where(val => val == itemNo).Any() == false)
                         {
                             DataItemErr.Add(itemNo);
                         }
-
                     }
-
                 }
             }
 
@@ -642,14 +580,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 Initial = string.Empty;
                 Barcode = string.Empty;
 
-
-
-
                 var nokolinya = new NokoliModel
                 {
                     IdSite = Convert.ToInt32(loginService.activeUser.location),
-
-
                 };
 
                 QueryModel<NokoliModel> kolis = new QueryModel<NokoliModel>();
@@ -657,64 +590,41 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 kolis.Data = new NokoliModel();
                 kolis.Data = nokolinya;
 
-
-
                 var noKoliss = await PiditiService.GetItemDetailsByBarcodess(kolis, token);
                 foreach (var item in noKoliss.Data)
                 {
                     noKolis = item.NoKoli.ToString();
                 }
-
-
             }
             else
             {
                 await JSRuntime.InvokeVoidAsync("alert", msg + " Melebihi QTY Atau Lottable Tidak Sesuai ");
             }
 
-
-
-
-
-            // Menampilkan pesan
-            //await JSRuntime.InvokeVoidAsync("alert", msg);
-
-            //if (msg.Contains("BERHASIL"))
-            //{
-            //    // Jika sukses, bersihkan data dan reset variabel
-            //    itemDetails.Clear();
-            //    itemQty.Clear();
-            //    itemLottable2.Clear();
-            //    Initial = string.Empty;
-            //    Barcode = string.Empty;
-            //}
-
-
             StateHasChanged();
         }
-
 
 
         private async Task ProcessSelectedKoli()
         {
-            // kumpulkan No Koli yang dicentang
-            var terpilih = selectedNoKoli
-                           .Where(kv => kv.Value)
-                           .Select(kv => kv.Key)
-                           .ToList();
+            var terpilih = selectedNoKoli.Where(kv => kv.Value).Select(kv => kv.Key).ToList();
 
-            // masukkan ke field (dipisah koma)
+            if (terpilih == null || terpilih.Count == 0)
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "Silakan pilih satu No Koli terlebih dahulu.");
+                return;
+            }
+
             noKoliAddKoli = string.Join(", ", terpilih);
 
-            // tutup modal
+            IsBarcodeAddKoliReadOnly = false;
+
             isNoKoliInitial = false;
 
-            // kembalikan fokus ke barcode (opsional)
-            await JSRuntime.InvokeVoidAsync("eval",
-                "document.getElementById('barcode')?.focus();");
-
+            await JSRuntime.InvokeVoidAsync("eval", "document.getElementById('barcodeAddKoli')?.focus();");
             StateHasChanged();
         }
+
         private void ClearInitialTambahKoli()
         {
             InitialTambahKoli = string.Empty;
@@ -723,8 +633,9 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             FileResult.Clear();
             originalFileResult.Clear();
             isNoKoliInitial = false;
-        }
 
+            IsBarcodeAddKoliReadOnly = true;
+        }
 
         private async Task RefreshItemDetailsAddKoli()
         {
@@ -734,14 +645,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             if (!string.IsNullOrWhiteSpace(BarcodeAddKoli) &&
                 !string.IsNullOrWhiteSpace(InitialTambahKoli))
             {
-                /* 2️⃣  Tak perlu long.TryParse kalau barcode bisa huruf/angka.
-                       Kalau memang wajib numerik, biarkan – di sini saya biarkan. */
                 if (long.TryParse(BarcodeAddKoli, out _))
                 {
                     var barcodescan = new ItemDetailsModel
                     {
                         Barcodes = BarcodeAddKoli,
-                        Initial = InitialTambahKoli      // ← FIX
+                        Initial = InitialTambahKoli
                     };
 
                     var acong = new QueryModel<ItemDetailsModel>
@@ -805,22 +714,19 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
             StateHasChanged();
         }
+
         private async Task PrepareAndSubmitDataAddNokoli()
         {
             DataItemErr.Clear();
 
             foreach (var item in itemDetails)
             {
-
                 if (HasLottable(item.ItemNo) && item.Lottable2 == "lottablesss")
                 {
-                    // Jika ada item yang belum memilih lottable yang valid, tampilkan alert dan hentikan proses.
                     await JSRuntime.InvokeVoidAsync("alert", "HARAP ISI LOTTABLE");
                     return;
                 }
             }
-
-
 
             var headerCekData = new CekDataDCChecker
             {
@@ -848,16 +754,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 DetailsCheck = detailscheck
             };
 
-
             QueryModel<CheckHeaderDetailDataDCModel> acongcheck = new QueryModel<CheckHeaderDetailDataDCModel>();
             acongcheck = new QueryModel<CheckHeaderDetailDataDCModel>();
             acongcheck.Data = new CheckHeaderDetailDataDCModel();
             acongcheck.Data = datacheck;
 
             acongcheck.locationid = Convert.ToInt32(loginService.activeUser.location);
-
-
-
 
             var queryModelcheck = acongcheck;
             var result = await PiditiService.CheckItemPicklist(token, queryModelcheck);
@@ -872,23 +774,18 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     string itemNo = value.Replace(" ", "");
                     itemNo = itemNo.Substring(0, 10);
 
-
-
                     if (itemDetails.Where(data => data.ItemNo == itemNo).Any() == true)
                     {
                         if (DataItemErr.Where(val => val == itemNo).Any() == false)
                         {
                             DataItemErr.Add(itemNo);
                         }
-
                     }
-
                 }
             }
 
             if (msg == "TRUE")
             {
-
                 var header = new HeaderDataDC
                 {
                     Initial = InitialTambahKoli,
@@ -916,7 +813,6 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     Details = details
                 };
 
-                // Kirim data
                 await SubmitDataAddKoli(data);
                 StateHasChanged();
             }
@@ -924,15 +820,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             {
                 await JSRuntime.InvokeVoidAsync("alert", " Gagal, Tedapat Item Yang Tidak Ada di picklist " + msg);
             }
-
         }
-
 
         private async Task SubmitDataAddKoli(HeaderDetailDataDCModel data)
         {
-            // ────────────────────────────────
-            // 1. Persiapan & kirim ke service
-            // ────────────────────────────────
             DataItemErr.Clear();
 
             var acong = new QueryModel<HeaderDetailDataDCModel>
@@ -945,9 +836,6 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             var result = await PiditiService.InsertHeaderAndDetailDataDC(token, acong);
             string msg = result.Data?.message ?? string.Empty;
 
-            // ────────────────────────────────
-            // 2. Cek item error (jika ada)
-            // ────────────────────────────────
             foreach (var value in msg.Split(';', StringSplitOptions.RemoveEmptyEntries))
             {
                 if (value.Length >= 9)
@@ -962,9 +850,6 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 }
             }
 
-            // ────────────────────────────────
-            // 3. Sukses  ✅   → reset semua state
-            // ────────────────────────────────
             if (DataItemErr.Count == 0)
             {
                 await JSRuntime.InvokeVoidAsync("alert", "Berhasil");
@@ -975,12 +860,11 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
                 InitialTambahKoli = string.Empty;
                 BarcodeAddKoli = string.Empty;
-                noKoliAddKoli = string.Empty;   // ← NEW: sembunyikan blok No Koli
-                selectedNoKoli.Clear();             // ← NEW: kosongkan checklist
-                selectAll = false;          // ← NEW
-                isNoKoliInitial = false;          // ← NEW: tutup modal bila masih terbuka
+                noKoliAddKoli = string.Empty;
+                selectedNoKoli.Clear();
+                selectAll = false;
+                isNoKoliInitial = false;
 
-                // Refresh nomor koli default
                 var kolisModel = new QueryModel<NokoliModel>
                 {
                     Data = new NokoliModel
@@ -991,12 +875,22 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
                 var noKoliss = await PiditiService.GetItemDetailsByBarcodess(kolisModel, token);
                 noKolis = noKoliss.Data.FirstOrDefault()?.NoKoli ?? string.Empty;
+
+                // >>> Tambahan sesuai permintaan <<<
+                // 1) Uncheck checkbox "Add Koli Existing"
+                ForceSetAddKoliMode(false); // pindah ke mode scan biasa
+                await JSRuntime.InvokeVoidAsync(
+                    "eval",
+                    "document.getElementById('checkboxKoli').checked = false; document.getElementById('waveNumber')?.focus();"
+                );
             }
             else
             {
                 await JSRuntime.InvokeVoidAsync(
                     "alert", $"{msg} Melebihi QTY atau Lottable tidak sesuai");
             }
+
+           
 
             StateHasChanged();
         }
@@ -1006,9 +900,45 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             BarcodeAddKoli = string.Empty;
             errorMessage = string.Empty;
         }
+
         private void ShowChangeKoliModal()
         {
             isNoKoliInitial = true;   // munculkan modal pilih koli
+        }
+
+        private void CloseNoKoliModal()
+        {
+            isNoKoliInitial = false;
+            IsBarcodeAddKoliReadOnly = true;
+            StateHasChanged();
+        }
+        // Set mode Add Koli secara eksplisit tanpa toggle
+        private void ForceSetAddKoliMode(bool enable)
+        {
+            // langsung set flag internal
+            isCheckboxChecked = enable;
+
+            if (enable)
+            {
+                // Masuk ke Add Koli (sama seperti cabang if di HandleCheckboxChanged)
+                Initial = string.Empty;
+                Barcode = string.Empty;
+                itemDetails.Clear();
+                noKoliAddKoli = string.Empty;
+                selectedNoKoli.Clear();
+                IsBarcodeAddKoliReadOnly = true; // tetap kunci barcode add koli
+            }
+            else
+            {
+                // Balik ke scan biasa (sama seperti cabang else di HandleCheckboxChanged)
+                InitialTambahKoli = string.Empty;
+                BarcodeAddKoli = string.Empty;
+                noKoliAddKoli = string.Empty;
+                itemDetails.Clear();
+                IsBarcodeAddKoliReadOnly = true; // kunci lagi untuk jaga-jaga
+            }
+
+            StateHasChanged();
         }
 
     }

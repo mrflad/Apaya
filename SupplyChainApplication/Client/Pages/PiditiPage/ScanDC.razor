@@ -36,8 +36,8 @@
     }
 
     .custom-modal-dialog {
-        max-width: 500px; /* ≈ modal‑lg, silakan ubah angka kalau masih terasa besar */
-        margin: 1.75rem auto; /* jarak atas‑bawah default Bootstrap */
+        max-width: 500px; /* ≈ modal-lg, silakan ubah angka kalau masih terasa besar */
+        margin: 1.75rem auto; /* jarak atas-bawah default Bootstrap */
     }
 
     .header-row {
@@ -96,9 +96,6 @@
 
         @if (IsCheckboxChecked)
         {
-
-
-
             <div class="mb-3">
                 <label for="Initial" class="form-label">Initial:</label>
                 <div class="input-group">
@@ -115,27 +112,28 @@
                 </div>
             </div>
 
+            <div class="mb-3">
+                <label for="NoKoliAddKoli" class="form-label">No Koli:</label>
 
-            @if (!string.IsNullOrWhiteSpace(noKoliAddKoli))
-            {
-                <div class="mb-3">
-                    <label for="NoKoliAddKoli" class="form-label">No Koli:</label>
+                <!-- input + tombol sejajar -->
+                <div class="input-group">
+                    <input type="text"
+                           class="form-control"
+                           id="NoKoliAddKoli"
+                           @bind="noKoliAddKoli"
+                           readonly
+                           placeholder="Belum dipilih" />
 
-                    <!-- input + tombol sejajar -->
-                    <div class="input-group">
-                        <input type="text"
-                               class="form-control"
-                               id="NoKoliAddKoli"
-                               @bind="noKoliAddKoli"
-                               readonly />
-
+                    @if (!string.IsNullOrWhiteSpace(InitialTambahKoli))
+                    {
                         <!-- tombol GANTI NOKOLI → buka modal lagi -->
                         <button class="btn btn-outline-primary ms-2" @onclick="ShowChangeKoliModal">
-                            GANTI NOKOLI
+                            GANTI NOKOLI
                         </button>
-                    </div>
+                    }
                 </div>
-            }
+            </div>
+
 
             <div class="mb-3">
                 <label for="barcode" class="form-label">Barcode:</label>
@@ -144,6 +142,7 @@
                            class="form-control"
                            id="barcodeAddKoli"
                            disabled="@(!IsInitialTambahKoliFilled)"
+                           readonly="@IsBarcodeAddKoliReadOnly"
                            @bind="BarcodeAddKoli"
                            @oninput="HandleInputAddTambahKoli" />
                     <button class="btn btn-danger"
@@ -157,7 +156,6 @@
 
         @if (!IsCheckboxChecked)
         {
-
             @foreach (var item in itemDetails)
             {
                 <li class="list-group-item" @key="item">
@@ -214,9 +212,10 @@
                         </button>
                     </div>
                 </li>
+                <button class="btn btn-primary mt-3" @onclick="PrepareAndSubmitData">Submit</button>
             }
 
-            <button class="btn btn-primary mt-3" @onclick="PrepareAndSubmitData">Submit</button>
+
         }
         else
         {
@@ -276,9 +275,10 @@
                         </button>
                     </div>
                 </li>
+                <button class="btn btn-primary mt-3" @onclick="PrepareAndSubmitDataAddNokoli">Submit Datanya</button>
             }
 
-            <button class="btn btn-primary mt-3" @onclick="PrepareAndSubmitDataAddNokoli">Submit Datanya</button>
+
         }
 
         @if (!string.IsNullOrEmpty(errorMessage))
@@ -289,17 +289,16 @@
         }
     </div>
 
-
     @if (isNoKoliInitial)
     {
         <div class="modal fade show" style="display:block;" tabindex="-1">
-            <!-- ↓ ganti modal‑xl → modal‑lg dan pertahankan class custom -->
+            <!-- ↓ ganti modal-xl → modal-lg dan pertahankan class custom -->
             <div class="modal-dialog modal-lg custom-modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title">Pilih Koli</h5>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close"
-                                @onclick="() => isNoKoliInitial = false">
+                                @onclick="CloseNoKoliModal">
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
@@ -307,15 +306,7 @@
                     <div class="modal-body" style="max-height: 400px; overflow-y: auto;">
                         @if (originalFileResult != null && originalFileResult.Any())
                         {
-                            <div class="form-check mb-2">
-                                <input class="form-check-input" type="checkbox"
-                                       checked="@selectAll"
-                                       @onchange="OnSelectAllChanged"
-                                       id="chkSelectAll" />
-                                <label class="form-check-label ms-1" for="chkSelectAll">
-                                    Select All
-                                </label>
-                            </div>
+                            
 
                             var groupedData = originalFileResult.GroupBy(x => x.NoKoli).ToList();
 
@@ -369,7 +360,6 @@
                                                                     <td>@item.ItemNo</td>
                                                                     <td>@item.ItemName</td>
                                                                     <td>@item.Lottable2</td>
-
                                                                 </tr>
                                                             }
                                                         </tbody>
@@ -397,5 +387,10 @@
         </div>
     }
 
-
+    @if (isLoading)
+    {
+        <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+            <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+        </div>
+    }
 </div>
