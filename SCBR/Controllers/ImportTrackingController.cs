@@ -17,7 +17,7 @@ namespace SCBR.Controllers
     {
         private readonly HttpClient _http;
         private string PathFolder;
-        private int _Days = 0;
+        
 
         ImportTrackingService ImportTrackingService = new ImportTrackingService();
 
@@ -26,7 +26,7 @@ namespace SCBR.Controllers
             _http = http;
             _http.BaseAddress = new Uri(config.GetValue<string>("BaseUri:ImportPurchaseDA"));
             PathFolder = config.GetValue<string>("File:ImportTracking:UploadFilePath");
-            _Days = config.GetValue<int>("tahunreport:daysreportingtahun");
+           
         }
 
         #region Insert
@@ -2171,10 +2171,7 @@ namespace SCBR.Controllers
                 {
                     res.Data = respBody.Data;
 
-                    foreach (var item in respBody.Data)
-                    {
-                        item.ImportHeader.days = _Days;
-                    }
+                    
                     res.isSuccess = respBody.isSuccess;
                     res.ErrorCode = respBody.ErrorCode;
                     res.ErrorMessage = respBody.ErrorMessage;
