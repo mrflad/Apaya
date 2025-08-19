@@ -117,12 +117,12 @@ namespace SCBR.Services
                         worksheet.Cell(row, 5).Value = item.NoLMVendor;
                         worksheet.Cell(row, 6).Value = item.TotalKoli;
                         worksheet.Cell(row, 7).Value = item.TotalDocument;
-                        worksheet.Cell(row, 8).Value = (item.CreateDate != DateTime.MinValue) ? Convert.ToDateTime(item.CreateDate) : "";
+                        worksheet.Cell(row, 8).Value = (item.CreateDate != DateTime.MinValue) ? Convert.ToDateTime(item.CreateDate).AddHours(7) : "";
                         worksheet.Cell(row, 9).Value = item.FromSiteNameTransit;
                         worksheet.Cell(row, 10).Value = item.ToSiteNameTransit;
                         worksheet.Cell(row, 11).Value = item.NoLM;
                         worksheet.Cell(row, 12).Value = item.Status;
-                        worksheet.Cell(row, 13).Value = (item.ProcessSent != DateTime.MinValue) ? Convert.ToDateTime(item.ProcessSent) : "";
+                        worksheet.Cell(row, 13).Value = (item.ProcessSent != DateTime.MinValue) ? Convert.ToDateTime(item.ProcessSent).AddHours(7) : "";
                         worksheet.Cell(row, 14).Value = item.EndStatus;
                     }
 
@@ -185,12 +185,12 @@ namespace SCBR.Services
                         worksheet.Cell(row, 5).Value = item.NoLmVendor;
                         worksheet.Cell(row, 6).Value = item.TotalKoli;
                         worksheet.Cell(row, 7).Value = item.TotalDocument;
-                        worksheet.Cell(row, 8).Value = item.CreateDate;
+                        worksheet.Cell(row, 8).Value = (item.CreateDate != string.Empty) ? Convert.ToDateTime(item.CreateDate).AddHours(7) : "";
                         worksheet.Cell(row, 9).Value = item.FromSiteNameTransit;
                         worksheet.Cell(row, 10).Value = item.ToSiteNameTransit;
                         worksheet.Cell(row, 11).Value = item.NoLm;
                         worksheet.Cell(row, 12).Value = item.Status;
-                        worksheet.Cell(row, 13).Value = item.ProcessSent;
+                        worksheet.Cell(row, 13).Value = (item.ProcessSent != string.Empty) ? Convert.ToDateTime(item.ProcessSent).AddHours(7) : "";
                         worksheet.Cell(row, 14).Value = item.EndStatus;
                         worksheet.Cell(row, 15).Value = item.NoTr;
                         worksheet.Cell(row, 16).Value = item.ItemNo;
