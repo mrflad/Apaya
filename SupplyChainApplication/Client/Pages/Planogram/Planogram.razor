@@ -1,0 +1,558 @@
+﻿@page "/Planogram"
+
+@if (userPriv.Contains("VW"))
+{
+    @* Alert *@
+    @if (!string.IsNullOrEmpty(alertMessage))
+    {
+        <div class="alert alert-info">@alertMessage</div>
+    }
+
+    <figure>
+        <blockquote class="blockquote">
+            <h3>Planogram Details</h3>
+        </blockquote>
+        <figcaption class="blockquote-footer">
+            Planogram Data Details
+        </figcaption>
+    </figure>
+
+    <hr />
+    <br />
+
+    <div class="mb-3 container">
+        <div class="row g-2">
+            <div class="col-md-6">
+                <div class="p-2 text-center border rounded"><strong>PLANOGRAM</strong></div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-2 text-center border rounded"><strong>REPSYS</strong></div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-2 text-center border rounded">
+                    Total Planogram Data : <strong>@TotalPlanogram</strong>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-2 text-center border rounded">
+                    Total Repsys Data : <strong>@TotalRepsys</strong>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-2 text-center border rounded">
+                    Total Match with Repsys : <strong>@PlanogramTrue</strong>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-2 text-center border rounded">
+                    Total Match with Planogram : <strong>@RepsysTrue</strong>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-2 text-center border rounded">
+                    Total Not Match with Repsys : <strong>@PlanogramFalse</strong>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-2 text-center border rounded">
+                    Total Not Match with Planogram : <strong>@RepsysFalse</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <ul class="nav nav-tabs mb-3" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button type="button"
+                    class="nav-link @(activeTab == Tab.Tab1 ? "active" : "")"
+                    @onclick="() => SwitchTabAsync(Tab.Tab1)">
+                Planogram Data Details
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button type="button"
+                    class="nav-link @(activeTab == Tab.Tab2 ? "active" : "")"
+                    @onclick="() => SwitchTabAsync(Tab.Tab2)">
+                Replenishment System Data Details
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button type="button"
+                    class="nav-link @(activeTab == Tab.Tab3 ? "active" : "")"
+                    @onclick="() => SwitchTabAsync(Tab.Tab3)">
+                Failed Read Files
+            </button>
+        </li>
+    </ul>
+
+    @* =================== TAB 1 =================== *@
+    @if (activeTab == Tab.Tab1)
+    {
+        <form class="mt-2">
+            @foreach (var af in advanceFilter)
+            {
+                <div class="input-group my-1">
+                    <select class="form-select" @bind="af.type">
+                        <option hidden disabled value="">Filter By</option>
+                        <option value="StoreName">Store</option>
+                        <option value="CategoryName">Category</option>
+                        <option value="ItemNo">ItemNo</option>
+                        <option value="Description">Description</option>
+                        <option value="RepsysItem">Repsys</option>
+                    </select>
+
+                    @* gunakan @bind (bukan @bind-value) *@
+                    <input type="text" class="form-control" @bind="af.value" placeholder="Type to filter..." />
+
+                    <button class="btn btn-outline-danger fw-bold" type="button"
+                            title="Remove"
+                            @onclick="@(() => advanceFilter.Remove(af))">
+                        <i class="oi oi-x"></i>
+                    </button>
+                </div>
+            }
+        </form>
+
+        <div class="row mt-1 mb-3">
+            <div class="col d-flex align-items-center">
+                <button class="btn btn-outline-info fw-bold me-2" type="button"
+                        @onclick="@(() => { if (advanceFilter.Count < 3) { advanceFilter.Add(new()); } })">
+                    <i class="oi oi-plus"></i> Add Filter
+                </button>
+                <button class="btn btn-outline-primary fw-bold me-2" type="button"
+                        @onclick="fundReturnAdvanceFilter">
+                    <i class="oi oi-magnifying-glass"></i> Filter
+                </button>
+                <button class="btn btn-outline-secondary fw-bold" type="button"
+                        @onclick="resetFundReturnFilter">
+                    <i class="oi oi-reload"></i> Reset
+                </button>
+            </div>
+            <div class="col-auto ms-auto">
+                <button class="btn btn-success" type="button" @onclick="OpenDownloadPlanogramModal">
+                    Download Options
+                </button>
+            </div>
+        </div>
+
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Store</th>
+                    <th>Category</th>
+                    <th>ItemNo</th>
+                    <th>Description</th>
+                    <th>Capacity</th>
+                    <th>Repsys</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (FileResult is not null)
+                {
+                    @foreach (var item in FileResult)
+                    {
+                        <tr>
+                            <td>@item.StoreName</td>
+                            <td>@item.CategoryName</td>
+                            <td>@item.ItemNo</td>
+                            <td>@item.Description</td>
+                            <td>@item.Capacity</td>
+                            <td>@item.PlanogramItem</td> @* <- diperbaiki dari PlanogramItem *@
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+
+        <nav aria-label="Fuel Stock Pagination">
+            <ul class="pagination pagination-sm justify-content-center my-2">
+                @if ((fuelStockPageActive - 2) > 0)
+                {
+                    <li class="page-item px-1 paging-style" @onclick="(() => GetPage(fuelStockPageActive - 1))"><span class="page-link">Previous</span></li>
+                    <li class="page-item paging-style" @onclick="(() => GetPage(fuelStockPageActive - 2))"><span class="page-link">@(fuelStockPageActive - 2)</span></li>
+                    <li class="page-item paging-style" @onclick="(() => GetPage(fuelStockPageActive - 1))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+                }
+                else if ((fuelStockPageActive - 1) > 0)
+                {
+                    <li class="page-item px-1 paging-style" @onclick="(() => GetPage(fuelStockPageActive - 1))"><span class="page-link">Previous</span></li>
+                    <li class="page-item paging-style" @onclick="(() => GetPage(fuelStockPageActive - 1))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+                }
+                else
+                {
+                    <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Previous</span></li>
+                    <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+                }
+
+                <li class="page-item active dis-paging-style"><span class="page-link">@fuelStockPageActive</span></li>
+
+                @if ((fuelStockPageActive + 1) < fuelStockNumberofPages)
+                {
+                    <li class="page-item paging-style" @onclick="(() => GetPage(fuelStockPageActive + 1))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                    <li class="page-item paging-style" @onclick="(() => GetPage(fuelStockPageActive + 2))"><span class="page-link">@(fuelStockPageActive + 2)</span></li>
+                    <li class="page-item px-1 paging-style" @onclick="(() => GetPage(fuelStockPageActive + 1))"><span class="page-link">Next</span></li>
+                }
+                else if (fuelStockPageActive < fuelStockNumberofPages)
+                {
+                    <li class="page-item paging-style" @onclick="(() => GetPage(fuelStockPageActive + 1))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                    <li class="page-item px-1 paging-style" @onclick="(() => GetPage(fuelStockPageActive + 1))"><span class="page-link">Next</span></li>
+                }
+                else
+                {
+                    <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+                    <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Next</span></li>
+                }
+            </ul>
+        </nav>
+    }
+
+    @* =================== TAB 2 =================== *@
+    @if (activeTab == Tab.Tab2)
+    {
+        <form class="mt-2">
+            @foreach (var af in advanceFilterRepsys)
+            {
+                <div class="input-group my-1">
+                    <select class="form-select" @bind="af.type">
+                        <option hidden disabled value="">Filter By</option>
+                        <option value="StoreName">Store</option>
+                        <option value="CategoryName">Category</option>
+                        <option value="ItemNo">ItemNo</option>
+                        <option value="Description">Description</option>
+                        <option value="Planogram">Planogram</option>
+                    </select>
+
+                    @* gunakan @bind (bukan @bind-value) *@
+                    <input type="text" class="form-control" @bind="af.value" placeholder="Type to filter..." />
+
+                    <button class="btn btn-outline-danger fw-bold" type="button"
+                            title="Remove"
+                            @onclick="@(() => advanceFilterRepsys.Remove(af))">
+                        <i class="oi oi-x"></i>
+                    </button>
+                </div>
+            }
+        </form>
+        <div class="row mt-1 mb-3">
+            <div class="col d-flex align-items-center">
+                <button class="btn btn-outline-info fw-bold" type="button"
+                        @onclick="@(() => { if (advanceFilterRepsys.Count < 3) { advanceFilterRepsys.Add(new()); } })">
+                    <i class="oi oi-plus"></i> Add Filter
+                </button>
+                <button class="btn btn-outline-primary fw-bold" type="button" @onclick="fundReturnAdvanceFilterRepsys">
+                    <i class="oi oi-magnifying-glass"></i> Filter
+                </button>
+                <button class="btn btn-outline-secondary fw-bold" type="button" @onclick="resetFundReturnFilterRepsys">
+                    <i class="oi oi-reload"></i> Reset
+                </button>
+            </div>
+            <div class="col-auto ms-auto">
+                <button class="btn btn-success" type="button" @onclick="OpenDownloadRepsysModal">
+                    Download Options
+                </button>
+            </div>
+        </div>
+
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Store</th>
+                    <th>Category</th>
+                    <th>ItemNo</th>
+                    <th>Description</th>
+                    <th>Capacity</th>
+                    <th>Planogram</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (FileResultRepsys is not null)
+                {
+                    @foreach (var item in FileResultRepsys)
+                    {
+                        <tr>
+                            <td>@item.StoreName</td>
+                            <td>@item.CategoryName</td>
+                            <td>@item.ItemNo</td>
+                            <td>@item.Description</td>
+                            <td>@item.Capacity</td>
+                            <td>@item.PlanogramItem</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+
+        <nav aria-label="Fuel Stock Pagination">
+            <ul class="pagination pagination-sm justify-content-center my-2">
+                @if ((fuelStockPageActive - 2) > 0)
+                {
+                    <li class="page-item px-1 paging-style" @onclick="(() => GetPageRepsys(fuelStockPageActive - 1))"><span class="page-link">Previous</span></li>
+                    <li class="page-item paging-style" @onclick="(() => GetPageRepsys(fuelStockPageActive - 2))"><span class="page-link">@(fuelStockPageActive - 2)</span></li>
+                    <li class="page-item paging-style" @onclick="(() => GetPageRepsys(fuelStockPageActive - 1))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+                }
+                else if ((fuelStockPageActive - 1) > 0)
+                {
+                    <li class="page-item px-1 paging-style" @onclick="(() => GetPageRepsys(fuelStockPageActive - 1))"><span class="page-link">Previous</span></li>
+                    <li class="page-item paging-style" @onclick="(() => GetPageRepsys(fuelStockPageActive - 1))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+                }
+                else
+                {
+                    <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Previous</span></li>
+                    <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+                }
+
+                <li class="page-item active dis-paging-style"><span class="page-link">@fuelStockPageActive</span></li>
+
+                @if ((fuelStockPageActive + 1) < fuelStockNumberofPagesRepsys)
+                {
+                    <li class="page-item paging-style" @onclick="(() => GetPageRepsys(fuelStockPageActive + 1))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                    <li class="page-item paging-style" @onclick="(() => GetPageRepsys(fuelStockPageActive + 2))"><span class="page-link">@(fuelStockPageActive + 2)</span></li>
+                    <li class="page-item px-1 paging-style" @onclick="(() => GetPageRepsys(fuelStockPageActive + 1))"><span class="page-link">Next</span></li>
+                }
+                else if (fuelStockPageActive < fuelStockNumberofPagesRepsys)
+                {
+                    <li class="page-item paging-style" @onclick="(() => GetPageRepsys(fuelStockPageActive + 1))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                    <li class="page-item px-1 paging-style" @onclick="(() => GetPageRepsys(fuelStockPageActive + 1))"><span class="page-link">Next</span></li>
+                }
+                else
+                {
+                    <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+                    <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Next</span></li>
+                }
+            </ul>
+        </nav>
+    }
+    @* =================== TAB 3 =================== *@
+    @if (activeTab == Tab.Tab3)
+    {
+        @* <form class="mt-2">
+            @foreach (var af in advanceFilterRepsys)
+            {
+                <div class="input-group my-1">
+                    <select class="form-select" @bind="af.type">
+                        <option hidden disabled value="">Filter By</option>
+                        <option value="StoreName">Store</option>
+                        <option value="CategoryName">Category</option>
+                        <option value="ItemNo">ItemNo</option>
+                        <option value="Description">Description</option>
+                        <option value="Planogram">Planogram</option>
+                    </select>
+                    <input type="text" class="form-control" @bind="af.value" placeholder="Type to filter..." />
+
+                    <button class="btn btn-outline-danger fw-bold" type="button"
+                            title="Remove"
+                            @onclick="@(() => advanceFilterRepsys.Remove(af))">
+                        <i class="oi oi-x"></i>
+                    </button>
+                </div>
+            }
+        </form> *@
+        @* <div class="row mt-1 mb-3">
+            <div class="col d-flex align-items-center">
+                <button class="btn btn-outline-info fw-bold" type="button"
+                        @onclick="@(() => { if (advanceFilterRepsys.Count < 3) { advanceFilterRepsys.Add(new()); } })">
+                    <i class="oi oi-plus"></i> Add Filter
+                </button>
+                <button class="btn btn-outline-primary fw-bold" type="button" @onclick="fundReturnAdvanceFilterRepsys">
+                    <i class="oi oi-magnifying-glass"></i> Filter
+                </button>
+                <button class="btn btn-outline-secondary fw-bold" type="button" @onclick="resetFundReturnFilterRepsys">
+                    <i class="oi oi-reload"></i> Reset
+                </button>
+            </div>
+            <div class="col-auto ms-auto">
+                <button class="btn btn-success" type="button" @onclick="OpenDownloadRepsysModal">
+                    Download Options
+                </button>
+            </div>
+        </div> *@
+
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>File URL</th>
+                    <th>Error Message</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (FileResultFailedFiles is not null)
+                {
+                    @foreach (var item in FileResultFailedFiles)
+                    {
+                        <tr>
+                            <td>@item.fileURL</td>
+                            <td>@item.errorMessage</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    }
+}
+else
+{
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <h3>User Verification Process...</h3>
+        </div>
+    </div>
+}
+
+@if (isLoading)
+{
+    <div class="modal show" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen />
+    </div>
+}
+
+@if (IsDownloadPlanogramModalOpen)
+{
+    <div class="modal show" role="dialog" aria-modal="true"
+         style="display:block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Download Options</h5>
+                    <button type="button" class="btn-close" aria-label="Close"
+                            @onclick="CloseDownloadPlanogramModal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               id="chkDownloadPerCategoryPlanogram"
+                               @bind="DownloadPerCategoryPlanogram" />
+                        <label class="form-check-label" for="chkDownloadPerCategoryPlanogram">
+                            Download per Kategory
+                        </label>
+                    </div>
+
+
+                    @if (DownloadPerCategoryPlanogram)
+                    {
+                        <div class="mb-3">
+                            <label for="downloadCatPlanogram" class="form-label">
+                                Category (untuk Download Detail)
+                            </label>
+                            <select id="downloadCatPlanogram" 
+                                class="form-select" 
+                                @bind="pilihKategori"
+                                @bind:after="() => OnCategoryChanged()">
+                            <option value="" disabled selected>Pilih kategori...</option>
+                            @foreach (var cat in UserCategories.Where(c => c.IsActive))
+                            {
+                                <option value="@cat.CategoryId">@cat.CategoryName</option>
+                            }
+                        </select>
+
+                        </div>
+                    }
+
+
+                    <div class="d-grid gap-2">
+                        @if (!DownloadPerCategoryPlanogram)
+                        {
+                            <!-- Default: hanya tampil kalau checkbox belum dicentang -->
+                            
+
+
+                              <button class="btn btn-primary" type="button" @onclick="DownloadPlanogram">Download All</button>
+                        }
+                        else
+                        {
+
+                            <button class="btn btn-outline-primary"
+                                    @onclick="DownloadPlanogramCategory">
+                                Download Detail (Category)
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" @onclick="CloseDownloadPlanogramModal">Close</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+}
+
+@if (IsDownloadRepsysModalOpen)
+{
+    
+    <div class="modal show" role="dialog" aria-modal="true"
+         style="display:block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Download Options</h5>
+                    <button type="button" class="btn-close" aria-label="Close"
+                            @onclick="CloseDownloadRepsysModal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               id="chkDownloadPerCategoryRepsys"
+                               @bind="DownloadPerCategoryRepsys" />
+                        <label class="form-check-label" for="chkDownloadPerCategoryRepsys">
+                            Download per Kategory
+                        </label>
+                    </div>
+
+
+                    @if (DownloadPerCategoryRepsys)
+                    {
+                        <div class="mb-3">
+                            <label for="downloadCatRepsys" class="form-label">
+                                Category (untuk Download Detail)
+                            </label>
+                            <select id="downloadCatRepsys" 
+                                class="form-select" 
+                                @bind="pilihKategori"
+                                @bind:after="() => OnCategoryChanged()">
+                            <option value="" disabled selected>Pilih kategori...</option>
+                            @foreach (var cat in UserCategories.Where(c => c.IsActive))
+                            {
+                                <option value="@cat.CategoryId">@cat.CategoryName</option>
+                            }
+                        </select>
+
+                        </div>
+                    }
+
+
+                    <div class="d-grid gap-2">
+                        @if (!DownloadPerCategoryPlanogram)
+                        {
+                            <!-- Default: hanya tampil kalau checkbox belum dicentang -->
+                            
+
+
+                              <button class="btn btn-primary" type="button" @onclick="DownloadPlanogramRepsys">Download All</button>
+                        }
+                        else
+                        {
+
+                            <button class="btn btn-outline-primary"
+                                    @onclick="DownloadPlanogramRepsysCategory">
+                                Download Detail (Category)
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" @onclick="CloseDownloadPlanogramModal">Close</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+}

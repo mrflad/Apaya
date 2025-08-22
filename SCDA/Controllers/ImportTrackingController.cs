@@ -3156,7 +3156,6 @@ namespace SCDA.Controllers
             var res = new ResultModel<List<ImportPIDataDownloadV2>>();
             IActionResult actionResult;
             var Data = new List<ImportPIDataDownloadV2>();
-
             try
             {
                 // Ambil data.Data karena service butuh model langsung, bukan QueryModel
