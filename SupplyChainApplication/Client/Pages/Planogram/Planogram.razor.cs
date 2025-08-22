@@ -82,11 +82,20 @@ namespace SupplyChainApplication.Client.Pages.Planogram
         private string CategoryCsv { get; set; } = string.Empty;
 
         private int TotalPlanogram = 0;
+
         private string PlanogramTrue = "";
+        private int PlanogramTrueCount = 0;
+
         private string PlanogramFalse = "";
+        private int PlanogramFalseCount = 0;
+
         private int TotalRepsys = 0;
+
         private string RepsysTrue = "";
+        private int RepsysTrueCount = 0;
+
         private string RepsysFalse = "";
+        private int RepsysFalseCount = 0;
 
         // ----- Injected services -----
         [Inject] public IPlanogramServices PlanogramServices { get; set; }
@@ -143,8 +152,13 @@ namespace SupplyChainApplication.Client.Pages.Planogram
             await PlanogramRepsysCount();
 
             await PlanogramGetFailedFiles();
-            TotalPlanogram = int.Parse(PlanogramTrue) + int.Parse(PlanogramFalse);
-            TotalRepsys = int.Parse(RepsysTrue) + int.Parse(RepsysFalse);
+            PlanogramTrueCount = int.Parse(PlanogramTrue);
+            PlanogramFalseCount = int.Parse(PlanogramFalse);
+            RepsysTrueCount = int.Parse(RepsysTrue);
+            RepsysFalseCount = int.Parse(RepsysFalse);
+
+            TotalPlanogram = PlanogramTrueCount + PlanogramFalseCount;
+            TotalRepsys = RepsysTrueCount + RepsysFalseCount;
 
             isLoading = false;
             StateHasChanged();
