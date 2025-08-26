@@ -758,6 +758,51 @@ namespace SCDA.Services
                 return conBool;
             }
         }
+        internal bool UpdateCrossDockPrice(QueryModel<CrossDockPrice> data, string _conString)
+        {
+            lock (_lockObject)
+            {
+                bool conBool = false;
+                using (SqlConnection con = new SqlConnection(_conString))
+                {
+                    con.Open();
+                    SqlCommand command = new SqlCommand();
+
+                    try
+                    {
+                        command.Connection = con;
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.CommandText = "[CrossDock].[UpdateCrossDockPrice]";
+                        command.CommandTimeout = 1000;
+
+                        command.Parameters.Clear();
+                        command.Parameters.AddWithValue("@Id", data.Data.Id);
+                        command.Parameters.AddWithValue("@FromSiteId", data.Data.FromSiteId);
+                        command.Parameters.AddWithValue("@FromSiteName", data.Data.FromSiteName);
+                        command.Parameters.AddWithValue("@ToSiteId", data.Data.ToSiteId);
+                        command.Parameters.AddWithValue("@ToSiteName", data.Data.ToSiteName);
+                        command.Parameters.AddWithValue("@PriceKg", data.Data.PriceKg);
+                        command.Parameters.AddWithValue("@PriceM3", data.Data.PriceM3);
+                        command.Parameters.AddWithValue("@AuditUsername", data.userEmail);
+                        command.Parameters.AddWithValue("@Action", data.Data.Action);
+
+                        int ret = command.ExecuteNonQuery();
+
+                        if (ret >= 0)
+                            conBool = true;
+                    }
+                    catch (SqlException ex)
+                    {
+                        throw ex;
+                    }
+                    finally
+                    {
+                        con.Close();
+                    }
+                }
+                return conBool;
+            }
+        }
 
         #endregion
 
@@ -1677,6 +1722,78 @@ namespace SCDA.Services
                   
                     command.Parameters.AddWithValue("@RowsOfPage", RowsOfPage);
                     command.Parameters.AddWithValue("@Condition", CrossDockHeaderData.Condition);
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+        internal DataTable GetCrossDockPriceData(string _conString, CrossDockPriceData CrossDockPriceData, int RowsOfPage)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[CrossDock].[GetCrossDockPriceData]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+
+                    command.Parameters.AddWithValue("@PageNumber", CrossDockPriceData.PageNumber);
+                    command.Parameters.AddWithValue("@RowsOfPage", RowsOfPage);
+                    command.Parameters.AddWithValue("@Condition", CrossDockPriceData.Condition);
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
+        internal DataTable GetCrossDockPriceTotalRow(string _conString, CrossDockPriceData CrossDockPriceData, int RowsOfPage)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[CrossDock].[GetCrossDockPriceTotalRow]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+
+                    command.Parameters.AddWithValue("@RowsOfPage", RowsOfPage);
+                    command.Parameters.AddWithValue("@Condition", CrossDockPriceData.Condition);
 
                     SqlDataAdapter da = new SqlDataAdapter();
                     da.SelectCommand = command;

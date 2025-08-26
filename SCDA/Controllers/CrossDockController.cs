@@ -653,6 +653,44 @@ namespace SCDA.Controllers
 
             return actionResult;
         }
+        [HttpPost("UpdateCrossDockPrice")]
+        public async Task<IActionResult> UpdateCrossDockPrice(QueryModel<CrossDockPrice> data)
+        {
+            ResultModel<QueryModel<CrossDockPrice>> res = new ResultModel<QueryModel<CrossDockPrice>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                //DataTable GetData = CrossDockService.ListToDataTable<CrossDockTypeFile>(data.Data.CrossDockTypeFile, data.userEmail, data.userAction, data.userActionDate, "");
+                bool val = CrossDockService.UpdateCrossDockPrice(data, _conString);
+                if (val == true)
+                {
+                    res.Data = data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = data;
+                    res.isSuccess = false;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "Failed Insert Data";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
 
         #endregion
 
@@ -2054,6 +2092,108 @@ namespace SCDA.Controllers
             try
             {
                 HeaderData = CrossDockService.GetCrossDockVendorTotalRow(_conString, data.Data, Convert.ToInt32(_RowsOfPageCrossDock));
+                if (HeaderData.Rows.Count > 0)
+                {
+                    foreach (DataRow dt in HeaderData.Rows)
+                    {
+                        ListData = Convert.ToInt32(dt["NumberRows"]);
+                    }
+
+                    res.Data = ListData;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = true;
+                    res.ErrorCode = "01";
+                    res.ErrorMessage = "Fetch Empty";
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+        [HttpPost("GetCrossDockPriceData")]
+        public async Task<IActionResult> GetCrossDockPriceData(QueryModel<CrossDockPriceData> data)
+        {
+            ResultModel<List<CrossDockPrice>> res = new ResultModel<List<CrossDockPrice>>();
+            DataTable HeaderData = new DataTable();
+            IActionResult actionResult = null;
+            List<CrossDockPrice> Data = new List<CrossDockPrice>();
+
+            try
+            {
+                HeaderData = CrossDockService.GetCrossDockPriceData(_conString, data.Data, Convert.ToInt32(_RowsOfPageCrossDock));
+                if (HeaderData.Rows.Count > 0)
+                {
+                    foreach (DataRow dt in HeaderData.Rows)
+                    {
+                        CrossDockPrice tmp = new CrossDockPrice();
+                        tmp.Id = Convert.ToInt32(dt["Id"]);
+                        tmp.FromSiteId = dt["FromSiteId"].ToString();
+                        tmp.FromSiteName = dt["FromSiteName"].ToString();
+                        tmp.ToSiteId = dt["ToSiteId"].ToString();
+                        tmp.ToSiteName = dt["ToSiteName"].ToString();
+                        tmp.PriceKg = Convert.ToDecimal(dt["PriceKg"]);
+                        tmp.PriceM3 = Convert.ToDecimal(dt["PriceM3"]);
+
+                        Data.Add(tmp);
+                    }
+
+                    res.Data = Data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = true;
+                    res.ErrorCode = "01";
+                    res.ErrorMessage = "Fetch Empty";
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("GetCrossDockPriceTotalRow")]
+        public async Task<IActionResult> GetCrossDockPriceTotalRow(QueryModel<CrossDockPriceData> data)
+        {
+            ResultModel<int?> res = new ResultModel<int?>();
+            int ListData = 0;
+            DataTable HeaderData = new DataTable();
+            IActionResult actionResult = null;
+
+            try
+            {
+                HeaderData = CrossDockService.GetCrossDockPriceTotalRow(_conString, data.Data, Convert.ToInt32(_RowsOfPageCrossDock));
                 if (HeaderData.Rows.Count > 0)
                 {
                     foreach (DataRow dt in HeaderData.Rows)

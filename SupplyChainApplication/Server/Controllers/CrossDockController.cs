@@ -556,6 +556,37 @@ namespace SupplyChainApplication.Server.Controllers
             return actionResult;
 
         }
+        [HttpPost("UpdateCrossDockPrice")]
+        public async Task<IActionResult> UpdateCrossDockPrice([FromHeader(Name = "Authorization")] string token, QueryModel<CrossDockPrice> data)
+        {
+            ResultModel<QueryModel<CrossDockPrice>> res = new ResultModel<QueryModel<CrossDockPrice>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<CrossDockPrice>>($"api/CrossDockFacade/UpdateCrossDockPrice", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<CrossDockPrice>>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
 
         #endregion
 
@@ -1747,6 +1778,99 @@ namespace SupplyChainApplication.Server.Controllers
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
                 var result = await _http.PostAsJsonAsync<QueryModel<CrossDockVendorData>>($"api/CrossDockFacade/GetCrossDockVendorTotalRow", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<int?>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+        [HttpPost("GetCrossDockPriceData")]
+        public async Task<IActionResult> GetCrossDockPriceData([FromHeader(Name = "Authorization")] string token, QueryModel<CrossDockPriceData> data)
+        {
+            ResultModel<List<CrossDockPrice>> res = new ResultModel<List<CrossDockPrice>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<CrossDockPriceData>>($"api/CrossDockFacade/GetCrossDockPriceData", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<CrossDockPrice>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("GetCrossDockPriceTotalRow")]
+        public async Task<IActionResult> GetCrossDockPriceTotalRow([FromHeader(Name = "Authorization")] string token, QueryModel<CrossDockPriceData> data)
+        {
+            ResultModel<int?> res = new ResultModel<int?>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<CrossDockPriceData>>($"api/CrossDockFacade/GetCrossDockPriceTotalRow", data);
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<int?>>();
 
                 if (respBody.isSuccess)

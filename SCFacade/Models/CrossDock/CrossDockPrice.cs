@@ -9,5 +9,6 @@
         public string ToSiteName { get; set; } = string.Empty;
         public decimal PriceKg { get; set; } = 0;
         public decimal PriceM3 { get; set; } = 0;
+        public int Action { get; set; } = 0;
     }
 }

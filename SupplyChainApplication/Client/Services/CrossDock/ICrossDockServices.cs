@@ -36,6 +36,7 @@ namespace SupplyChainApplication.Client.Services.CrossDock
         Task<ResultModel<QueryModel<CrossDockInbondDetailData>>> UpdateCrossDockKoliInbond(string token, QueryModel<CrossDockInbondDetailData> dataDetail);
         Task<ResultModel<QueryModel<CrossDockVendor>>> UpdateCrossDockVendor(string token, QueryModel<CrossDockVendor> dataDetail);
         Task<ResultModel<QueryModel<CrossDockHeaderData>>> UpdateVendorCrossDockHeader(string token, QueryModel<CrossDockHeaderData> data);
+        Task<ResultModel<QueryModel<CrossDockPrice>>> UpdateCrossDockPrice(string token, QueryModel<CrossDockPrice> dataDetail);
         #endregion
 
         #region Get
@@ -64,17 +65,14 @@ namespace SupplyChainApplication.Client.Services.CrossDock
         Task<ResultModel<List<CrossDockHeader>>> GetCrossDockSummary(string token, QueryModel<CrossDockHeaderData> data);
         Task<ResultModel<int?>> GetCrossDockSummaryTotalRow(string token, QueryModel<CrossDockHeaderData> data);
         Task<ResultModel<byte[]>> GetCrossDockData(string token, QueryModel<CrossDockHeaderData> data);
-
+        Task<ResultModel<List<CrossDockPrice>>> GetCrossDockPriceData(string token, QueryModel<CrossDockPriceData> data);
+        Task<ResultModel<int?>> GetCrossDockPriceTotalRow(string token, QueryModel<CrossDockPriceData> data);
+        Task<ResultModel<List<CrossDockVendor>>> GetCrossDockVendorData(string token, QueryModel<CrossDockVendorData> data); //[CrossDock].[GetCrossDockVendorDetail]
+        Task<ResultModel<int?>> GetCrossDockVendorTotalRow(string token, QueryModel<CrossDockVendorData> data); // [GetCrossDockVendorDetailTotalRow]
         #endregion
 
         #region Download
         Task<ResultModel<byte[]>> CrossDockDownloadReportYear(string token, QueryModel<reqCrossDockDownloadReportYear> data);
-
-     
-
-        Task<ResultModel<List<CrossDockVendor>>> GetCrossDockVendorData(string token, QueryModel<CrossDockVendorData> data); //[CrossDock].[GetCrossDockVendorDetail]
-        Task<ResultModel<int?>> GetCrossDockVendorTotalRow(string token, QueryModel<CrossDockVendorData> data); // [GetCrossDockVendorDetailTotalRow]
-
         #endregion
     }
 }
