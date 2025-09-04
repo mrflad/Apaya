@@ -11,6 +11,7 @@ using SupplyChainApplication.Shared.MainModel.CrossDock;
 using SupplyChainApplication.Shared.MainModel.Login;
 using SupplyChainApplication.Shared.MainModel.Monitoring;
 using System.ComponentModel;
+using System.Globalization;
 
 namespace SupplyChainApplication.Client.Pages.CrossDock
 {
@@ -50,6 +51,20 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
         decimal Tinggi = 0;
         decimal Kubikasi = 0;
         decimal Total = 0;
+
+        private bool isManualTotal = false;
+        public string TotalInput
+        {
+            get => Total.ToString("N2", CultureInfo.InvariantCulture);
+            set
+            {
+                if (decimal.TryParse(value, out var result))
+                {
+                    Total = result;
+                    isManualTotal = true; // aktifin manual mode
+                }
+            }
+        }
 
         bool typeSiteVendor = true; //kalau true, gabisa input berat panjang lebar tinggi
         private IJSObjectReference _jsModule;
@@ -190,17 +205,16 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
 
         private async Task HandleInputBerat(ChangeEventArgs e)
         {
-            decimal result;
-            if (decimal.TryParse(e.Value.ToString(), out result))
+            if (decimal.TryParse(e.Value?.ToString(), out var result))
             {
-                berat = Convert.ToDecimal(e.Value.ToString());
-                await Calculate();
+                berat = result;
             }
             else
             {
                 berat = 0;
-                await Calculate();
             }
+            isManualTotal = false;
+            await Calculate();
             StateHasChanged();
         }
 
@@ -220,51 +234,49 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
 
         private async Task HandleInputPanjang(ChangeEventArgs e)
         {
-            decimal result;
-            if (decimal.TryParse(e.Value.ToString(), out result))
+            if (decimal.TryParse(e.Value?.ToString(), out var result))
             {
-                panjang = Convert.ToDecimal(e.Value.ToString());
-                await Calculate();
+                Panjang = result;
             }
             else
             {
-                berat = 0;
-                await Calculate();
+                Panjang = 0;
             }
+            isManualTotal = false; // balik ke auto
+            await Calculate();
             StateHasChanged();
         }
 
         private async Task HandleInputLebar(ChangeEventArgs e)
         {
-            decimal result;
-            if (decimal.TryParse(e.Value.ToString(), out result))
+            if (decimal.TryParse(e.Value?.ToString(), out var result))
             {
-                Lebar = Convert.ToDecimal(e.Value.ToString());
-                await Calculate();
+                Lebar = result;
             }
             else
             {
-                berat = 0;
-                await Calculate();
+                Lebar = 0;
             }
+            isManualTotal = false; // balik ke auto
+            await Calculate();
             StateHasChanged();
         }
 
         private async Task HandleInputTinggi(ChangeEventArgs e)
         {
-            decimal result;
-            if (decimal.TryParse(e.Value.ToString(), out result))
+            if (decimal.TryParse(e.Value?.ToString(), out var result))
             {
-                tinggi = Convert.ToDecimal(e.Value.ToString());
-                await Calculate();
+                Tinggi = result;
             }
             else
             {
-                berat = 0;
-                await Calculate();
+                Tinggi = 0;
             }
+            isManualTotal = false; // balik ke auto
+            await Calculate();
             StateHasChanged();
         }
+
 
         private async Task GetCrossDockHeader(string IdCode)
         {
@@ -365,22 +377,26 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
         {
             try
             {
-                Kubikasi = (Panjang * Lebar * Tinggi) / 1000000;
-                decimal checkKoliBeratRingan = Berat / Kubikasi;
-                if (checkKoliBeratRingan >= 800)
+                if (!isManualTotal)
                 {
-                    Total = (Berat * CrossDockPrice.PriceKg) * (1 - ((Discount ?? 0) / 100));
-                }
-                else
-                {
-                    Total = (Kubikasi * CrossDockPrice.PriceM3) * (1 - ((Discount ?? 0) / 100));
+                    Kubikasi = (Panjang * Lebar * Tinggi) / 1000000;
+                    decimal checkKoliBeratRingan = Berat / Kubikasi;
+                    if (checkKoliBeratRingan >= 800)
+                    {
+                        Total = (Berat * CrossDockPrice.PriceKg) * (1 - ((Discount ?? 0) / 100));
+                    }
+                    else
+                    {
+                        Total = (Kubikasi * CrossDockPrice.PriceM3) * (1 - ((Discount ?? 0) / 100));
+                    }
                 }
             }
             catch (Exception ex)
             {
-                ex.ToString();
+                Console.WriteLine(ex);
             }
         }
+
 
         private void addLine()
         {

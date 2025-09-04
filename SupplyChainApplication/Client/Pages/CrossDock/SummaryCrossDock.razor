@@ -75,6 +75,7 @@
                 <div class="dropdown-menu" aria-labelledby="downloadDropdown">
                     <button class="dropdown-item" @onclick="@(() => DownloadAsync())">Download All</button>
                     <button class="dropdown-item" @onclick="@(() => klikDownload())">Download Detail</button>
+                    <button class="dropdown-item" @onclick="@(() => klikDownloadOTS())">Download OTS</button>
                 </div>
             </div>
         </div>
@@ -289,6 +290,36 @@ else
                 <div class="modal-footer">
                     <div class="col-6 d-flex justify-content-end">
                         <button class="btn btn-success" @onclick="@(() => DownloadAsyncGW())">Download Detail</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if(firstClickOTS)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog" role="document" style="max-width: 30%; width: auto;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <H5>Download Detail</H5>
+                    <button type="button" class="btn-close" @onclick="@(() => klikDownloadOTS())"></button>
+                </div>
+                <div class="modal-body">
+                    <label>Year</label>
+                    <input class="form-control" list="storecodelist" @onchange="@(e => OnYearChanged(e))" placeholder="" />
+                    <datalist id="storecodelist">
+                        <option disabled value="Select Year">Select Year</option>
+                        @foreach (var sds in yearList)
+                        {
+                            <option value="@sds">@sds</option>
+                        }
+                    </datalist>
+                </div>
+                <div class="modal-footer">
+                    <div class="col-6 d-flex justify-content-end">
+                        <button class="btn btn-success" @onclick="@(() => DownloadAsyncOTS())">Download OTS Detail</button>
                     </div>
                 </div>
             </div>

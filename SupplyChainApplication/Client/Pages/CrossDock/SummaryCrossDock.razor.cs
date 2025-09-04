@@ -32,6 +32,7 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
         private bool userChoice;
         private bool isLoading = false;
         private bool firstClick = false;
+        private bool firstClickOTS = false;
 
         private int fuelStockPageActive = 0;
         private int? fuelStockNumberofPages = 0;
@@ -442,7 +443,11 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
             firstClick = !firstClick;
             StateHasChanged();
         }
-
+        private async Task klikDownloadOTS()
+        {
+            firstClickOTS = !firstClickOTS;
+            StateHasChanged();
+        }
 
         private async Task DownloadAsync()
         {
@@ -492,6 +497,38 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
                     var contentType = new MemoryStream(data.Data);
                     using var streamRef = new DotNetStreamReference(stream: contentType);
                     string filename = "CrossDockData" + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".xlsx";
+
+                    await _jsModule.InvokeVoidAsync("exportStream", filename, streamRef);
+                }
+                else
+                {
+                    alertMessage = data.ErrorMessage.ToString();
+
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.ToString();
+            }
+            isLoading = false;
+            StateHasChanged();
+        }
+        private async Task DownloadAsyncOTS()
+        {
+            isLoading = true;
+            try
+            {
+                QueryModel<reqCrossDockDownloadReportYear> CrossDockHeaderData = new QueryModel<reqCrossDockDownloadReportYear>();
+                CrossDockHeaderData.Data = new reqCrossDockDownloadReportYear();
+                CrossDockHeaderData.Data.Year = yearChosed;
+                CrossDockHeaderData.Data.IdCode = loginService.activeUser.location.ToString();
+
+                var data = await CrossDockServices.CrossDockDownloadOTSReportYear(loginService.activeUser.token, CrossDockHeaderData);
+                if (data.Data != null)
+                {
+                    var contentType = new MemoryStream(data.Data);
+                    using var streamRef = new DotNetStreamReference(stream: contentType);
+                    string filename = "CrossDockData_Outstanding" + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".xlsx";
 
                     await _jsModule.InvokeVoidAsync("exportStream", filename, streamRef);
                 }

@@ -2303,6 +2303,75 @@ namespace SCDA.Controllers
             }
             return actionResult;
         }
+        [HttpPost("CrossDockDownloadOTSReportYear")]
+        public async Task<IActionResult> CrossDockDownloadOTSReportYear(QueryModel<reqCrossDockDownloadReportYear> data)
+        {
+            ResultModel<List<respCrossDockDownloadReportYear>> res = new ResultModel<List<respCrossDockDownloadReportYear>>();
+            DataTable HeaderData = new DataTable();
+            IActionResult actionResult = null;
+            List<respCrossDockDownloadReportYear> Data = new List<respCrossDockDownloadReportYear>();
+
+            try
+            {
+                HeaderData = CrossDockService.CrossDockDownloadOTSReportYear(_conString, data.Data);
+                if (HeaderData.Rows.Count > 0)
+                {
+                    foreach (DataRow dt in HeaderData.Rows)
+                    {
+                        respCrossDockDownloadReportYear tmp = new respCrossDockDownloadReportYear();
+                        tmp.IdCode = dt["IdCode"].ToString();
+                        tmp.VendorName = dt["VendorName"].ToString();
+                        tmp.FromSiteName = dt["FromSiteName"].ToString();
+                        tmp.ToSiteName = dt["ToSiteName"].ToString();
+                        tmp.NoLmVendor = dt["NoLmVendor"].ToString();
+                        tmp.TotalKoli = dt["TotalKoli"].ToString();
+                        tmp.TotalDocument = dt["TotalDocument"].ToString();
+                        tmp.CreateDate = dt["CreateDate"].ToString();
+                        tmp.FromSiteNameTransit = dt["FromSiteNameTransit"].ToString();
+                        tmp.ToSiteNameTransit = dt["ToSiteNameTransit"].ToString();
+                        tmp.NoLm = dt["NoLm"].ToString();
+                        tmp.Status = dt["Status"].ToString();
+                        tmp.ProcessSent = dt["ProcessSent"].ToString();
+                        tmp.EndStatus = dt["EndStatus"].ToString();
+                        tmp.NoTr = dt["NoTr"].ToString();
+                        tmp.ItemNo = dt["ItemNo"].ToString();
+                        tmp.Description = dt["Description"].ToString();
+                        tmp.Qty = dt["Qty"].ToString();
+                        tmp.CostAmount = dt["CostAmount"].ToString();
+                        tmp.AmountSupplier = dt["AmountSupplier"].ToString();
+
+                        Data.Add(tmp);
+
+                    }
+
+                    res.Data = Data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = true;
+                    res.ErrorCode = "01";
+                    res.ErrorMessage = "Fetch Empty";
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
 
         #endregion
     }

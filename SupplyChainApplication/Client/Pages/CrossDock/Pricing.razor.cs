@@ -292,18 +292,19 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
         private async Task UpdateCrossDockPrice(CrossDockPrice price, int Choice)
         {
             isLoading = true;
-
             try
             {
+                int maxId = FileResult.Max(p => p.Id);
+                MaxId = maxId + 1;
                 // Determine ID: only use MaxId for create
-                int id = Choice == 3 ? MaxId : price.Id;
+                //int id = Choice == 3 ? MaxId : price.Id;
 
                 // Build request
                 QueryModel<CrossDockPrice> dataDetail = new QueryModel<CrossDockPrice>
                 {
                     Data = new CrossDockPrice
                     {
-                        Id = id,
+                        Id = Choice == 3 ? MaxId : price.Id,
                         FromSiteId = Choice == 3 ? VendorCodeAsal : price.FromSiteId,
                         FromSiteName = Choice == 3 ? VendorNameAsal : price.FromSiteName,
                         ToSiteId = Choice == 3 ? VendorCodeTujuan : price.ToSiteId,
@@ -319,7 +320,6 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
 
                 if (result.isSuccess)
                 {
-                    await OnInitializedAsync();
                     CloseEditModal();
                     await _jsModule.InvokeVoidAsync("showAlert", "Berhasil..!");
                 }
@@ -327,6 +327,7 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
                 {
                     await _jsModule.InvokeVoidAsync("showAlert", result.ErrorMessage);
                 }
+                await OnInitializedAsync();
             }
             catch (Exception ex)
             {

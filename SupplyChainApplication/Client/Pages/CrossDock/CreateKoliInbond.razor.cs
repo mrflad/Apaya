@@ -514,19 +514,19 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
         {
             try
             {
-                if (e.File.Size <= 5242880)
+                if (e.File.Size <= 5242880) // 5 MB limit
                 {
-                    var newData = CrossDockTypeFile.Where(x => x.Id == Id).FirstOrDefault();
+                    var newData = CrossDockTypeFile.FirstOrDefault(x => x.Id == Id);
+                    if (newData == null) return;
 
-                    var datafile = e.File.OpenReadStream(5242880);
-                    var fileBytes = new byte[datafile.Length];
-                    await datafile.ReadAsync(fileBytes, 0, (int)fileBytes.Length);
+                    using var datafile = e.File.OpenReadStream(5242880); // open stream with max size
+                    var fileBytes = new byte[e.File.Size];
+                    await datafile.ReadAsync(fileBytes, 0, (int)e.File.Size);
 
                     newData.Id = Id;
                     newData.fileContent = fileBytes;
                     newData.FileName = e.File.Name;
-                    newData.Size = Convert.ToInt32(e.File.Size);
-
+                    newData.Size = (int)e.File.Size;
                 }
                 else
                 {
@@ -535,12 +535,10 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
             }
             catch (Exception ex)
             {
-                ex.ToString();
+                alertMessage = ex.Message; // better error handling
             }
             StateHasChanged();
         }
-
-
         private void HandleTypeChange(ChangeEventArgs args)
         {
             Type = Convert.ToInt32( args.Value?.ToString());

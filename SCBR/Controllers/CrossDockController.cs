@@ -75,18 +75,30 @@ namespace SCBR.Controllers
                     string RdnName = Path.GetRandomFileName();
                     file.FileName = RdnName + "_" + file.FileName;
                     file.FilePath = CrossDockService.getDateFolder() + "\\" + data.Data.CrossDockInbondDetail.FromSiteId.ToString() + "\\" + file.FileName;
+
+                    // === Compress & Save fisik ===
+                    var compressed = CrossDockService.SaveFile(
+                        PathFolder,
+                        file.fileContent,
+                        file.FileName,
+                        data.Data.CrossDockInbondDetail.FromSiteId.ToString()
+                    );
+
+                    // update file ke versi compressed
+                    file.fileContent = compressed.CompressedBytes;
+                    file.FileName = compressed.FileName;
+                    file.Size = (int)compressed.Size;
+
                     tmpData.Add(file);
                 }
 
                 data.Data.CrossDockTypeFile = tmpData;
 
-                var result = await _http.PostAsJsonAsync<QueryModel<CrossDockInbondDetailData>>($"api/CrossDockDA/InsertCrossDockInbondDetail", data);
-                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<CrossDockInbondDetailData>>>();
+                // kirim data yg sudah compressed ke DB
+                var result = await _http.PostAsJsonAsync<QueryModel<CrossDockInbondDetailData>>(
+                    $"api/CrossDockDA/InsertCrossDockInbondDetail", data);
 
-                foreach (CrossDockTypeFile file in data.Data.CrossDockTypeFile)
-                {
-                    CrossDockService.SaveFile(PathFolder, file.fileContent, file.FileName, data.Data.CrossDockInbondDetail.FromSiteId.ToString());
-                }
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<CrossDockInbondDetailData>>>();
 
                 res.Data = respBody.Data;
                 res.isSuccess = respBody.isSuccess;
@@ -104,9 +116,10 @@ namespace SCBR.Controllers
 
                 actionResult = BadRequest(res);
             }
-            return actionResult;
 
+            return actionResult;
         }
+
 
         [HttpPost("InsertCrossDockOutbondDetail")]
         public async Task<IActionResult> InsertCrossDockOutbondDetail(QueryModel<CrossDockOutbondDetailData> data)
@@ -117,50 +130,43 @@ namespace SCBR.Controllers
 
             try
             {
-                QueryModel<CrossDockOutbondDetail> val = new QueryModel<CrossDockOutbondDetail>();
-                val.Data = new CrossDockOutbondDetail();
-                val.Data.CrossDockInbondDetailId = data.Data.CrossDockOutbondDetail.CrossDockInbondDetailId;
-                val.Data.FromSiteId = data.Data.CrossDockOutbondDetail.FromSiteId;
-
-                var CheckData = await _http.PostAsJsonAsync<QueryModel<CrossDockOutbondDetail>>($"api/CrossDockDA/GetCrossDockOutbondDetail", val);
-                var CheckDataVal = await CheckData.Content.ReadFromJsonAsync<ResultModel<List<CrossDockOutbondDetail>>>();
-
-                if (CheckDataVal.Data == null || CheckDataVal.Data.Count() == 0  || CheckDataVal.Data.Any(x => x.IdStatus == 11) == false )
+                // === Loop file, compress, update data ===
+                foreach (CrossDockTypeFile file in data.Data.CrossDockTypeFile)
                 {
-                    foreach (CrossDockTypeFile file in data.Data.CrossDockTypeFile)
-                    {
-                        string RdnName = Path.GetRandomFileName();
-                        file.FileName = RdnName + "_" + file.FileName;
-                        file.FilePath = CrossDockService.getDateFolder() + "\\" + data.Data.CrossDockOutbondDetail.FromSiteId.ToString() + "\\" + file.FileName;
-                        tmpData.Add(file);
-                    }
+                    string RdnName = Path.GetRandomFileName();
+                    file.FileName = RdnName + "_" + file.FileName;
+                    file.FilePath = CrossDockService.getDateFolder() + "\\" + data.Data.CrossDockOutbondDetail.FromSiteId.ToString() + "\\" + file.FileName;
 
-                    data.Data.CrossDockTypeFile = tmpData;
+                    // === Compress & Save fisik ===
+                    var compressed = CrossDockService.SaveFile(
+                        PathFolder,
+                        file.fileContent,
+                        file.FileName,
+                        data.Data.CrossDockOutbondDetail.FromSiteId.ToString()
+                    );
 
-                    var result = await _http.PostAsJsonAsync<QueryModel<CrossDockOutbondDetailData>>($"api/CrossDockDA/InsertCrossDockOutbondDetail", data);
-                    var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<CrossDockOutbondDetailData>>>();
+                    // update file ke versi compressed
+                    file.fileContent = compressed.CompressedBytes;
+                    file.FileName = compressed.FileName;
+                    file.Size = (int)compressed.Size;
 
-                    foreach (CrossDockTypeFile file in data.Data.CrossDockTypeFile)
-                    {
-                        CrossDockService.SaveFile(PathFolder, file.fileContent, file.FileName, data.Data.CrossDockOutbondDetail.FromSiteId.ToString());
-                    }
-
-                    res.Data = respBody.Data;
-                    res.isSuccess = respBody.isSuccess;
-                    res.ErrorCode = respBody.ErrorCode;
-                    res.ErrorMessage = respBody.ErrorMessage;
-
-                    actionResult = Ok(res);
+                    tmpData.Add(file);
                 }
-                else
-                {
-                    res.Data = null;
-                    res.isSuccess = false;
-                    res.ErrorCode = "00";
-                    res.ErrorMessage = "Data ini sudah tersedia...!";
 
-                    actionResult = Ok(res);
-                }
+                data.Data.CrossDockTypeFile = tmpData;
+
+                // === Kirim data ke DB (API DA) ===
+                var result = await _http.PostAsJsonAsync<QueryModel<CrossDockOutbondDetailData>>(
+                    $"api/CrossDockDA/InsertCrossDockOutbondDetail", data);
+
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<CrossDockOutbondDetailData>>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
             }
             catch (Exception ex)
             {
@@ -171,9 +177,10 @@ namespace SCBR.Controllers
 
                 actionResult = BadRequest(res);
             }
-            return actionResult;
 
+            return actionResult;
         }
+
 
         [HttpPost("InsertCrossDockTransitInbondDetail")]
         public async Task<IActionResult> InsertCrossDockTransitInbondDetail(QueryModel<CrossDockHeaderTransitData> data)
@@ -247,41 +254,61 @@ namespace SCBR.Controllers
         public async Task<IActionResult> InsertCrossDockTransitOutbondDetail(QueryModel<CrossDockHeaderTransitData> data)
         {
             ResultModel<QueryModel<CrossDockHeaderTransitData>> res = new ResultModel<QueryModel<CrossDockHeaderTransitData>>();
-            List<CrossDockTypeFile> tmpData = new List<CrossDockTypeFile>();
             IActionResult actionResult = null;
 
             try
             {
-
-                QueryModel<CrossDockInbondDetail> val = new QueryModel<CrossDockInbondDetail>();
-                val.Data = new CrossDockInbondDetail();
-                val.Data.Id = data.Data.CrossDockHeaderTransit.CrossDockInbondDetailId;
-                val.Data.FromSiteId = data.Data.CrossDockHeaderTransit.FromSiteId;
-                val.Data.SourceSiteId = data.Data.CrossDockHeaderTransit.ToSiteId;
-
-                var CheckData = await _http.PostAsJsonAsync<QueryModel<CrossDockInbondDetail>>($"api/CrossDockDA/GetCrossDockTransitOutbondDetail", val);
-                var CheckDataVal = await CheckData.Content.ReadFromJsonAsync<ResultModel<List<CrossDockOutbondDetail>>>();
-
-                if (CheckDataVal.Data == null || CheckDataVal.Data.Count() == 0 || CheckDataVal.Data.Any(x => x.IdStatus == 11) == false)
+                // === Step 1: Validasi dulu ===
+                var val = new QueryModel<CrossDockInbondDetail>
                 {
-
-                    foreach (CrossDockTypeFile file in data.Data.CrossDockTypeFile)
+                    Data = new CrossDockInbondDetail
                     {
-                        string RdnName = Path.GetRandomFileName();
-                        file.FileName = RdnName + "_" + file.FileName;
-                        file.FilePath = CrossDockService.getDateFolder() + "\\" + data.Data.CrossDockHeaderTransit.FromSiteId.ToString() + "\\" + file.FileName;
+                        Id = data.Data.CrossDockHeaderTransit.CrossDockInbondDetailId,
+                        FromSiteId = data.Data.CrossDockHeaderTransit.FromSiteId,
+                        SourceSiteId = data.Data.CrossDockHeaderTransit.ToSiteId
+                    }
+                };
+
+                var checkData = await _http.PostAsJsonAsync<QueryModel<CrossDockInbondDetail>>(
+                    $"api/CrossDockDA/GetCrossDockTransitOutbondDetail", val);
+
+                var checkDataVal = await checkData.Content.ReadFromJsonAsync<ResultModel<List<CrossDockOutbondDetail>>>();
+
+                if (checkDataVal.Data == null || !checkDataVal.Data.Any() || !checkDataVal.Data.Any(x => x.IdStatus == 11))
+                {
+                    // === Step 2: Proses file (rename, path, compress) ===
+                    var tmpData = new List<CrossDockTypeFile>();
+
+                    foreach (var file in data.Data.CrossDockTypeFile)
+                    {
+                        string rdnName = Path.GetRandomFileName();
+                        file.FileName = rdnName + "_" + file.FileName;
+                        file.FilePath = CrossDockService.getDateFolder() + "\\" +
+                                        data.Data.CrossDockHeaderTransit.FromSiteId.ToString() + "\\" +
+                                        file.FileName;
+
+                        // Compress & Save
+                        var compressed = CrossDockService.SaveFile(
+                            PathFolder,
+                            file.fileContent,
+                            file.FileName,
+                            data.Data.CrossDockHeaderTransit.FromSiteId.ToString()
+                        );
+
+                        file.fileContent = compressed.CompressedBytes;
+                        file.FileName = compressed.FileName;
+                        file.Size = (int)compressed.Size;
+
                         tmpData.Add(file);
                     }
 
                     data.Data.CrossDockTypeFile = tmpData;
 
-                    var result = await _http.PostAsJsonAsync<QueryModel<CrossDockHeaderTransitData>>($"api/CrossDockDA/InsertCrossDockTransitOutbondDetail", data);
-                    var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<CrossDockHeaderTransitData>>>();
+                    // === Step 3: Insert ke DB via API ===
+                    var result = await _http.PostAsJsonAsync<QueryModel<CrossDockHeaderTransitData>>(
+                        $"api/CrossDockDA/InsertCrossDockTransitOutbondDetail", data);
 
-                    foreach (CrossDockTypeFile file in data.Data.CrossDockTypeFile)
-                    {
-                        CrossDockService.SaveFile(PathFolder, file.fileContent, file.FileName, data.Data.CrossDockHeaderTransit.FromSiteId.ToString());
-                    }
+                    var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<CrossDockHeaderTransitData>>>();
 
                     res.Data = respBody.Data;
                     res.isSuccess = respBody.isSuccess;
@@ -292,11 +319,11 @@ namespace SCBR.Controllers
                 }
                 else
                 {
+                    // === Data sudah ada ===
                     res.Data = null;
                     res.isSuccess = false;
                     res.ErrorCode = "00";
                     res.ErrorMessage = "Data ini sudah tersedia...!";
-
                     actionResult = Ok(res);
                 }
             }
@@ -306,12 +333,12 @@ namespace SCBR.Controllers
                 res.isSuccess = false;
                 res.ErrorCode = "99";
                 res.ErrorMessage = ex.Message;
-
                 actionResult = BadRequest(res);
             }
-            return actionResult;
 
+            return actionResult;
         }
+
 
 
         #endregion
@@ -1974,6 +2001,50 @@ namespace SCBR.Controllers
                 var result = await _http.PostAsJsonAsync<QueryModel<reqCrossDockDownloadReportYear>>($"api/CrossDockDA/CrossDockDownloadReportYear", data);
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<respCrossDockDownloadReportYear>>>();
                 bait = CrossDockService.DownloadYear(respBody.Data) ;
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = bait;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+        [HttpPost("CrossDockDownloadOTSReportYear")]
+        public async Task<IActionResult> CrossDockDownloadOTSReportYear(QueryModel<reqCrossDockDownloadReportYear> data)
+        {
+            ResultModel<byte[]> res = new ResultModel<byte[]>();
+            byte[] bait = new byte[0];
+            IActionResult actionResult = null;
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<reqCrossDockDownloadReportYear>>($"api/CrossDockDA/CrossDockDownloadOTSReportYear", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<respCrossDockDownloadReportYear>>>();
+                bait = CrossDockService.DownloadYear(respBody.Data);
 
                 if (respBody.isSuccess)
                 {

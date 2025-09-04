@@ -73,6 +73,7 @@ namespace SupplyChainApplication.Client.Services.CrossDock
 
         #region Download
         Task<ResultModel<byte[]>> CrossDockDownloadReportYear(string token, QueryModel<reqCrossDockDownloadReportYear> data);
+        Task<ResultModel<byte[]>> CrossDockDownloadOTSReportYear(string token, QueryModel<reqCrossDockDownloadReportYear> data);
         #endregion
     }
 }

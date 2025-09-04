@@ -1,9 +1,14 @@
-﻿using QRCoder;
-using System.Drawing.Imaging;
-using System.Drawing;
-using ClosedXML.Excel;
-using SCBR.Models.CrossDock;
+﻿using ClosedXML.Excel;
 using DocumentFormat.OpenXml.Spreadsheet;
+using QRCoder;
+using SCBR.Models.CrossDock;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats;
+using SixLabors.ImageSharp.Formats.Jpeg;
+using SixLabors.ImageSharp.Processing;
+using System.Drawing;
+using System.Drawing.Imaging;
+using Image = SixLabors.ImageSharp.Image;
 
 namespace SCBR.Services
 {
@@ -16,31 +21,106 @@ namespace SCBR.Services
             return datePath;
         }
 
-        public void SaveFile(string path, byte[] content, string filename, string IdSite)
+        //public void SaveFile(string path, byte[] content, string filename, string IdSite)
+        //{
+        //    try
+        //    {
+        //        string datePath = DateTime.Now.ToString("yyyy/MM/dd");
+        //        string fullFolderPath = Path.Combine(path, datePath + "\\" + IdSite);
+        //        string filePath = Path.Combine(fullFolderPath, filename);
+
+        //        if (!Directory.Exists(fullFolderPath))
+        //        {
+        //            Directory.CreateDirectory(fullFolderPath);
+        //        }
+
+        //        // Create a new file     
+        //        using (FileStream fs = System.IO.File.Create(filePath))
+        //        {
+        //            fs.Write(content, 0, content.Length);
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        ex.Message.ToString();
+        //        throw;
+        //    }
+        //}
+
+        public static (string FileName, byte[] CompressedBytes, long Size) SaveFile(
+            string path,
+            byte[] content,
+            string filename,
+            string IdSite)
         {
             try
             {
-                string datePath = DateTime.Now.ToString("yyyy/MM/dd");
-                string fullFolderPath = Path.Combine(path, datePath + "\\" + IdSite);
-                string filePath = Path.Combine(fullFolderPath, filename);
-
-                if (!Directory.Exists(fullFolderPath))
+                using (var image = Image.Load(content, out IImageFormat format))
                 {
-                    Directory.CreateDirectory(fullFolderPath);
-                }
+                    int width = image.Width;
+                    int height = image.Height;
 
-                // Create a new file     
-                using (FileStream fs = System.IO.File.Create(filePath))
-                {
-                    fs.Write(content, 0, content.Length);
+                    // Resize 70% dari ukuran asli
+                    int newWidth = (int)(width * 0.5);
+                    int newHeight = (int)(height * 0.5);
+
+                    image.Mutate(x => x.Resize(newWidth, newHeight));
+
+                    using (var ms = new MemoryStream())
+                    {
+                        if (format == JpegFormat.Instance)
+                        {
+                            var encoder = new JpegEncoder { Quality = 50 };
+                            image.Save(ms, encoder);
+                        }
+                        else
+                        {
+                            image.Save(ms, format);
+                        }
+
+                        byte[] resizedBytes = ms.ToArray();
+
+                        // Simpan fisik ke folder
+                        var finalFileName = SavePhysicalFile(path, resizedBytes, filename, IdSite);
+
+                        return (finalFileName, resizedBytes, resizedBytes.Length);
+                    }
                 }
             }
             catch (Exception ex)
             {
-                ex.Message.ToString();
+                Console.WriteLine($"SaveFile error: {ex.Message}");
                 throw;
             }
         }
+        private static string SavePhysicalFile(string path, byte[] content, string filename, string IdSite)
+        {
+            string datePath = DateTime.Now.ToString("yyyy/MM/dd");
+            string fullFolderPath = Path.Combine(path, datePath, IdSite);
+            string filePath = Path.Combine(fullFolderPath, filename);
+
+            if (!Directory.Exists(fullFolderPath))
+            {
+                Directory.CreateDirectory(fullFolderPath);
+            }
+
+            // Cek duplikat filename
+            int fileCounter = 1;
+            string originalFileName = Path.GetFileNameWithoutExtension(filename);
+            string fileExtension = Path.GetExtension(filename);
+
+            while (System.IO.File.Exists(filePath))
+            {
+                filename = $"{originalFileName} ({fileCounter}){fileExtension}";
+                filePath = Path.Combine(fullFolderPath, filename);
+                fileCounter++;
+            }
+
+            File.WriteAllBytes(filePath, content);
+
+            return filename;
+        }
+
 
         public byte[] DownloadFile(string path)
         {
