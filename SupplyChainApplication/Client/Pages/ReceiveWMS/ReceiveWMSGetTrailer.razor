@@ -1,0 +1,191 @@
+﻿@using Microsoft.AspNetCore.Components.Web
+@inject IReceiveWMSServices ReceiveWMSServices
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+@inject INotificationService _notice
+
+@page "/ReceiveWMSGetTrailer"
+
+
+
+@if (userPriv.Contains("VW"))
+{
+
+    <figure>
+        <blockquote class="blockquote">
+            <h3>Load Data Trailer <Icon Type="reload" Theme="outline" OnClick="OnInitializedAsync" /></h3>
+        </blockquote>
+        <figcaption class="blockquote-footer">
+            Distribution Center
+        </figcaption>
+    </figure>
+    <hr />
+    <br />
+
+
+    <div class="row mb-3 align-items-center">
+        <div class="col-auto">
+            <label for="exampleFormControlInput1" class="col-form-label">
+                <strong>Trailer Id</strong>
+            </label>
+        </div>
+        <div class="col">
+            <div class="input-group">
+                <input type="text"
+                       class="form-control"
+                       id="exampleFormControlInput1"
+                   @bind="TrailerId" />
+
+                <button @onclick="GetTrailer" class="btn btn-primary">
+                    <i class="bi bi-download"></i> Load
+                </button>
+                <button @onclick="Clear" class="btn btn-danger">
+                    <i class="bi bi-x-circle"></i> Clear
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <br />
+
+    @if (FileResult.Count != 0)
+    {
+
+        <div class="row">
+            <div class="col-md-12">
+                <table class="table">
+                    <tbody>
+                        <tr>
+                            <td><strong>Warehouse</strong></td>
+                            <td>:</td>
+                            <td>@FileResult.FirstOrDefault()?.Warehouse - @loginService.locationsList.Where(x => x.locationId == FileResult.FirstOrDefault()?.Warehouse).FirstOrDefault()?.locationName</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Source</strong></td>
+                            <td>:</td>
+                            <td>
+                                @string.Join(", ", FileResult
+                        .Select(x => $"{x.SourceId} - {x.SourceName}")
+                        .Distinct())
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Trailer Id</strong></td>
+                            <td>:</td>
+                            <td>
+                                @string.Join(", ", FileResult
+                        .Select(x => x.TrailerId)
+                        .Distinct())
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="table-responsive-sm" style="max-height: 500px; overflow-y: auto;">
+            <table class="table table-bordered table-striped">
+                <thead class="bg-light" style="position: sticky; top: 0; z-index: 1;">
+                    <tr class="align-text-top">
+                        <th style="position: sticky; top: 0; background: white; z-index: 2;">Rcpt. Num</th>
+                        <th style="position: sticky; top: 0; background: white; z-index: 2;">Item</th>
+                        <th style="position: sticky; top: 0; background: white; z-index: 2;">Item Name</th>
+                        <th style="position: sticky; top: 0; background: white; z-index: 2;">Total Qty</th>
+                        <th style="position: sticky; top: 0; background: white; z-index: 2;">Open Qty</th>
+                        <th style="position: sticky; top: 0; background: white; z-index: 2;">Received Qty</th>
+                        <th style="position: sticky; top: 0; background: white; z-index: 2;">UOM</th>
+                        <th style="position: sticky; top: 0; background: white; z-index: 2;">Number</th>
+                        <th style="position: sticky; top: 0; background: white; z-index: 2;">Line Num</th>
+                        <th style="position: sticky; top: 0; background: white; z-index: 2;">Trail Sts</th>
+                        <th style="position: sticky; top: 0; background: white; z-index: 2;">Lead Sts</th>
+                        <th style="position: sticky; top: 0; background: white; z-index: 2;">Lot</th>
+                        <th style="position: sticky; top: 0; background: white; z-index: 2;">Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var data in FileResult)
+                    {
+                        <tr>
+                            <td>@data.ReceiptId</td>
+                            <td>@data.Item</td>
+                            <td>@data.ItemDesc</td>
+                            <td>@data.TotalQty</td>
+                            <td>@data.OpenQty</td>
+                            <td>@data.ReceivedQty</td>
+                            <td>@data.UOM</td>
+                            <td>@data.InternalReceiptNum</td>
+                            <td>@data.InternalReceiptLineNum</td>
+                            <td>@data.TrailingStatus</td>
+                            <td>@data.LeadingStatus</td>
+                            <td>@data.LotControlled</td>
+                            <td>@data.Notes</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (FileResult.Count() != 0)
+        {
+            <div class="text-end mt-3">
+                <button class="btn btn-success mt-1" @onclick="@(() => ApproveHeaderAsync())">Save</button>
+                <button class="btn btn-danger mt-1" @onclick="@(() => Clear())">Clear</button>
+            </div>
+        }
+        <br />
+
+
+    }
+
+
+
+
+    @if (isModalVisible)
+    {
+        <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Confirmation</h5>
+                        <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsync(false))"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Are you sure you want to proceed?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsync(false))">No</button>
+                        <button type="button" class="btn btn-primary" @onclick="@(() => HandleUserChoiceAsync(true))">Yes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+
+
+
+
+}
+else
+{
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <h3>User Verification Process...</h3>
+        </div>
+    </div>
+
+}
+
+
+
+
+
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}

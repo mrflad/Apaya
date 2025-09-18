@@ -1,0 +1,411 @@
+﻿@using System.Globalization;
+@using Microsoft.AspNetCore.Components.Web
+@inject IReceiveWMSServices ReceiveWMSServices
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/ReceiveWMSChecker"
+
+
+@if (userPriv.Contains("VW"))
+{
+    <figure>
+        <blockquote class="blockquote">
+            <h3>Receive Checker <Icon Type="reload" Theme="outline" OnClick="OnInitializedAsync" /></h3>
+        </blockquote>
+        <figcaption class="blockquote-footer">
+            Distribution Center
+        </figcaption>
+    </figure>
+    <hr />
+    <br />
+
+
+    <div class="form-container mb-3">
+        <ul class="nav nav-tabs" id="myTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="home-tab" data-toggle="tab" data-target="#scan" type="button" role="tab" aria-controls="scan" aria-selected="true">
+                    Scan
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="profile-tab" data-toggle="tab" data-target="#history" type="button" role="tab" aria-controls="history" aria-selected="false">
+                    History
+                </button>
+            </li>
+        </ul>
+    </div>
+
+
+    <div class="tab-content mt-3" id="myTabContent">
+        <div class="tab-pane fade show active" id="scan" role="tabpanel" aria-labelledby="home-tab">
+            <div class="form-container mb-2">
+                <label for="exampleFormControlInput1" class="form-label small">Warehouse</label>
+                <input type="email" class="form-control form-control-sm" id="exampleFormControlInput1" value="@SiteNameData" readonly />
+            </div>
+            <div class="form-container mb-2">
+                <label for="exampleFormControlInput1" class="form-label small">
+                    Trailer Id <span style="margin-left: 5px;">
+                        <a data-toggle="modal" data-target="#incidentAccidentPreviewModal" class="text-decoration-none">More info..</a>
+                    </span>
+                </label>
+                <input type="text" class="form-control form-control-sm" value="@idTrailer" @onchange="HandleInputIdSystem" id="exampleFormControlInput1" disabled="@isInputDisabledTrailerId" />
+            </div>
+            @if (Header.ReceiveHeaderId != string.Empty)
+            {
+                <div class="form-container mb-2">
+                    <label for="exampleFormControlInput1" class="form-label small">Barcode</label>
+                    <input type="text" class="form-control form-control-sm" value="@barcode" @onchange="HandleBarcode" id="exampleFormControlInput1" />
+                    <hr />
+                </div>
+
+            }
+
+            @foreach (var dataTmp in TMPChecker.OrderByDescending(x => x.AuditDateTime).ToList())
+            {
+                <div class="form-container mb-2">
+                    <div class="card mb-2 shadow-sm">
+                        <div class="card-body p-2">
+                            <div class="row g-1 mb-2">
+                                <div class="col-12 col-md-3">
+                                    <label class="form-label small mb-1">Item No</label>
+                                    <input type="text" class="form-control form-control-sm" value="@dataTmp.ItemNo" readonly />
+                                </div>
+                                <div class="col-12 col-md-9">
+                                    <label class="form-label small mb-1">Item Name</label>
+                                    <input type="text" class="form-control form-control-sm" value="@dataTmp.ItemName" readonly />
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small mb-1">Notes</label>
+                                <input type="text" class="form-control form-control-sm" value="@dataTmp.Notes" readonly />
+                            </div>
+
+                            <div class="row g-1 mb-2">
+                                <div class="col-12 col-md-5">
+                                    <label class="form-label small mb-1">Disp Code</label>
+                                    @{
+                                        if (ReceiveWMSDispCode?.Any() == true && string.IsNullOrEmpty(dataTmp.DispositionCode))
+                                        {
+                                            dataTmp.DispositionCode = ReceiveWMSDispCode.First().Id;
+                                            dataTmp.DispositionCodeName = ReceiveWMSDispCode.First().Description;
+                                        }
+                                    }
+                                    <select class="form-select form-select-sm"
+                                            value="@dataTmp.DispositionCode"
+                                    @onchange="(e) => OnDispCodeChanged(e, dataTmp)">
+                                        @foreach (var item in ReceiveWMSDispCode)
+                                        {
+                                            <option value="@item.Id" selected="@(item.Id == dataTmp.DispositionCode)">@item.Id - @item.Description</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-12 col-md-7">
+                                    @{
+                                        var valUOM = UOM.Where(x => x.Item == dataTmp.ItemNo).OrderBy(y => y.Sequence).FirstOrDefault()?.QuantityUM ?? string.Empty;
+                                    }
+
+                                    <label class="form-label small mb-1">Qty </label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="number" class="form-control"
+                                       @bind-value="dataTmp.Qty"
+                                       @bind-value:event="oninput"
+                                       @onblur="() => OnQtyChanged(dataTmp.Id)" />
+                                        @if (!string.IsNullOrEmpty(dataTmp.UOM))
+                                        {
+                                            <span class="input-group-text">@valUOM</span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+
+
+
+                          @*  @if (dataTmp.LPN.Count() != 0)
+                            {
+                                @foreach (var ValLPN in dataTmp.LPN)
+                                {
+                                    <div class="row g-1 mb-2">
+                                        <div class="col-12 col-md-2">
+                                            <label class="form-label small mb-1">LineNum</label>
+                                            <input type="text" class="form-control form-control-sm" @bind-value="@ValLPN.InternalReceiptLineNumber" readonly />
+                                        </div>
+                                        <div class="col-12 col-md-4">
+                                            <label class="form-label small mb-1"> Qty
+                                                <span class="small">
+                                                    (@($"Conv. : {Math.Round(ValLPN.ConvertedLocQty)} - {ValLPN.ConvertedLocUm}"))
+                                                </span>
+
+                                            </label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" class="form-control form-control-sm" @bind-value="@ValLPN.Qty" readonly />
+                                                <span class="input-group-text">@ValLPN.QuantityUm</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-12 col-md-6">
+                                            <label class="form-label small mb-1">LPN</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" class="form-control"
+                                                   @bind-value="@ValLPN.LicencePlate"
+                                                   @bind-value:event="oninput" />
+                                                <button class="btn btn-outline-danger" type="button" @onclick="() => ValLPN.LicencePlate = string.Empty">
+                                                    <i class="oi oi-delete"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }*@
+
+                            @if (dataTmp.LPN.Count() != 0)
+                            {
+                                <div class="row g-1">
+                                    @foreach (var ValLPN in dataTmp.LPN)
+                                    {
+                                        <div class="col-12 ">
+                                            <div class="card shadow-sm mb-1">
+                                                <div class="card-body">
+                                                 @*   <p class="card-title mb-2">
+                                                        LineNum : <strong>@ValLPN.InternalReceiptLineNumber</strong>
+                                                    </p>*@
+
+                                                    <p class="card-title text-muted small d-block mt-1">
+                                                        <strong>@Math.Round(@ValLPN.Qty) @ValLPN.QuantityUm </strong> | Line : <strong> @ValLPN.InternalReceiptLineNumber </strong> |
+                                                        <span class="text-muted small">
+                                                            (Conv. @Math.Round(ValLPN.ConvertedLocQty) @ValLPN.ConvertedLocUm) 
+                                                        </span> 
+                                                    </p>
+
+                                                    <div class="input-group input-group-sm">
+                                                        <input type="text" class="form-control"
+                                                           @bind-value="@ValLPN.LicencePlate"
+                                                           @bind-value:event="oninput" />
+                                                                    <button class="btn btn-outline-danger" type="button"
+                                                            @onclick="() => ValLPN.LicencePlate = string.Empty">
+                                                            <i class="oi oi-delete"></i>
+                                                        </button>
+                                                    </div>
+                                                  @*  <span class="text-muted small d-block mt-1">
+                                                        (Conv. @Math.Round(ValLPN.ConvertedLocQty) @ValLPN.ConvertedLocUm)
+                                                    </span>*@
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+
+
+                            @if (dataTmp.LotControlled == true)
+                            {
+                                <div class="row g-1 mb-2">
+                                    <div class="col-12 col-md-2">
+                                        <label class="form-label small mb-1">Lottable</label>
+                                        <input type="text" class="form-control form-control-sm" @bind-value="@dataTmp.Lottable" />
+                                    </div>
+                                    <div class="col-12 col-md-5">
+                                        <label class="form-label small mb-1">Lot Expiration</label>
+                                        <input type="date" class="form-control form-control-sm" value="@FormatDate(dataTmp.LotExpiration)" @onchange="(e) => OnLotExpirationChanged(e.Value?.ToString(), dataTmp)" />
+                                    </div>
+                                </div>
+                            }
+
+                            <div class="text-end mt-2">
+                                <button class="btn btn-danger btn-sm" @onclick="@(() => DeleteChecker(dataTmp))">
+                                    <i class="bi bi-trash"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            <div class="form-container mb-3">
+                <hr />
+                <button type="button" class="btn btn-primary mx-1 btn-sm" @onclick="() => SaveAsync()">Save</button>
+                <button type="button" class="btn btn-danger mx-1 btn-sm" @onclick="() => Clearsync()">Clear</button>
+            </div>
+        </div>
+        <div class="tab-pane fade" id="history" role="tabpanel" aria-labelledby="profile-tab">
+            <div class="form-container mb-3">
+                <form class="mt-2">
+                    @foreach (var advFilter in advanceFilter)
+                    {
+                        <div class="row g-2 my-1">
+                            <div class="col-12 col-md-auto">
+                                <select class="form-select w-100" @bind="advFilter.type">
+                                    <option value="ItemNo">Item No</option>
+                                    <option value="ItemName">Item Name</option>
+                                    <option value="TrailerId">Trailer</option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md">
+                                <input type="text" class="form-control w-100" @bind-value="advFilter.value" @bind-value:event="oninput" />
+                            </div>
+                            <div class="col-6 col-md-auto">
+                                <button class="btn btn-info w-100" type="button" title="Search" @onclick="fundReturnAdvanceFilter">🔍</button>
+                            </div>
+                            <div class="col-6 col-md-auto">
+                                <button class="btn btn-warning w-100" type="button" title="Clear" @onclick="resetFundReturnFilter">❌</button>
+                            </div>
+                        </div>
+                    }
+                </form>
+                <br />
+                @foreach (var item in TmpFileResult)
+                {
+                    <div class="table-responsive">
+                        <div class="card mb-2 shadow-sm">
+                            <div class="card-body p-2">
+                                <h6 class="card-title mb-1 small">@item.ItemName (@item.ItemNo)</h6>
+                                <div class="col-md-12">
+                                    <table class="table table-borderless small table-sm">
+                                        <tbody>
+                                            <tr>
+                                                <td><strong>Trailer Id</strong></td>
+                                                <td>:</td>
+                                                <td><span>@item.TrailerId</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Qty</strong></td>
+                                                <td>:</td>
+                                                <td>@item.Qty @item.UOM</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Lot</strong></td>
+                                                <td>:</td>
+                                                <td>@item.Lottable / @item.LotExpiration</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Disposition</strong></td>
+                                                <td>:</td>
+                                                <td>@item.DispositionCode / @item.DispositionCodeName</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>License Plate</strong> </td>
+                                                <td>:</td>
+                                                <td>
+                                                    <div>
+                                                        <span>@item.LicencePlate</span>
+                                                    </div>
+                                                    <div class="mt-0">
+                                                        <a @onclick="() => LPNPreviewAll(item.ReceiveHeaderId, item.LicencePlate)"
+                                                            class="text-primary text-decoration-none small me-2" style="font-size: 12px;">
+                                                            🖨️ Print 1
+                                                        </a>
+                                                        <a @onclick="() => LPNPreviewAll(item.ReceiveHeaderId, string.Empty)"
+                                                            class="text-primary text-decoration-none small" style="font-size: 12px;">
+                                                            🖨️ Print 2
+                                                        </a>
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                            @{
+                                                string StatusVal = Status.Where(x => x.Status == item.Status).FirstOrDefault()?.StatusName ?? string.Empty;
+                                            }
+                                            <tr>
+                                                <td><strong>Status</strong></td>
+                                                <td>:</td>
+                                                <td class="@(item.Status == 4 ? "text-success" : "text-danger")"><strong>@StatusVal</strong></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <p class="mb-0 text-muted small" style="font-size: 0.8rem;">
+                                    @item.AuditUserName • @item.AuditDateTime.ToString("yyyy-MM-dd HH:mm:ss")
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <nav aria-label="Fuel Stock Pagination">
+                    <ul class="pagination pagination-sm justify-content-center my-2">
+                        @if ((fuelStockPageActive - 2) > 0)
+                        {
+                            <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+                            <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 2)))"><span class="page-link">@(fuelStockPageActive - 2)</span></li>
+                            <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+                        }
+                        else if ((fuelStockPageActive - 1) > 0)
+                        {
+                            <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+                            <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+                        }
+                        else
+                        {
+                            <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Previous</span></li>
+                            <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+                        }
+
+                        <li class="page-item active dis-paging-style"><span class="page-link">@fuelStockPageActive</span></li>
+
+                        @if ((fuelStockPageActive + 1) < fuelStockNumberofPages)
+                        {
+                            <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                            <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 2)))"><span class="page-link">@(fuelStockPageActive + 2)</span></li>
+                            <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+                        }
+                        else if (fuelStockPageActive < fuelStockNumberofPages)
+                        {
+                            <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                            <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+                        }
+                        else
+                        {
+                            <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+                            <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Next</span></li>
+                        }
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+
+    @if (isModalVisible)
+    {
+        <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Confirmation</h5>
+                        <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsync(false))"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Are you sure you want to proceed with this data ?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsync(false))">No</button>
+                        <button type="button" class="btn btn-primary" @onclick="@(() =>  HandleUserChoiceAsync(true))">Yes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+
+
+    @if (isLoading)
+    {
+        <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+            <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+        </div>
+    }
+
+}
+else
+{
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <h3>User Verification Process...</h3>
+        </div>
+    </div>
+}
+

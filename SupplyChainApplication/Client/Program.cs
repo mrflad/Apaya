@@ -16,6 +16,7 @@ using SupplyChainApplication.Client.Services.ReportDC;
 using SupplyChainApplication.Client.Services.Shrinkage;
 using SupplyChainApplication.Client.Services.StockBalancing;
 using SupplyChainApplication.Client.Services.TransportTrackingServices;
+using SupplyChainApplication.Client.Services.ReceiveWMS;
 
 using SupplyChainApplication.Client.Shared;
 
@@ -36,6 +37,7 @@ builder.Services.AddScoped<IFlowThruServices, FlowThruServices>();
 builder.Services.AddScoped<IShrinkageServices, ShrinkageServices>();
 builder.Services.AddScoped<IStockBalancingServices, StockBalancingServices>();
 builder.Services.AddScoped<IPlanogramServices, PlanogramServices>();
+builder.Services.AddScoped<IReceiveWMSServices, ReceiveWMSServices>();
 
 builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
 

@@ -1,0 +1,231 @@
+﻿@using Microsoft.AspNetCore.Components.Web
+@inject IReceiveWMSServices ReceiveWMSServices
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/ReceiveWMSUpdateItemUOMPage"
+
+@if (userPriv.Contains("VW"))
+{
+
+    <figure>
+        <blockquote class="blockquote">
+            <h3>List Update UOM <Icon Type="reload" Theme="outline" OnClick="OnInitializedAsync" /></h3>
+        </blockquote>
+        <figcaption class="blockquote-footer">
+            Distribution Center
+        </figcaption>
+    </figure>
+    <hr />
+    <br />
+
+    <form class="mt-2">
+        @foreach (var advFilter in advanceFilter)
+        {
+            <div class="input-group my-1">
+                <div class="input-group-prepend">
+                    <select class="form-select" @bind="advFilter.type">
+                        <option hidden disabled value="">Filter By</option>
+                        <option value="SiteId">Site Id</option>
+                        <option value="SiteName">Site Name</option>
+                        <option value="CategoryName">Category Name</option>
+                        <option value="ItemNo">Item No</option>
+                        <option value="Description">Description</option>
+                    </select>
+                </div>
+                <input type="text" class="form-control" aria-label="Text input with dropdown button" @bind-value="advFilter.value">
+                <div class="input-group-append">
+                    <button class="btn btn-outline-danger fw-bold" type="button" @onclick="@(() => advanceFilter.Remove(advFilter))"><i class="oi oi-x"></i></button>
+                </div>
+            </div>
+        }
+    </form>
+    <div class="row mt-1 mb-3">
+        <div class="col">
+            <button class="btn btn-outline-info fw-bold" type="button" @onclick="@(() => { if (advanceFilter.Count() < 3) {advanceFilter.Add(new());}})"><i class="oi oi-plus"></i> Add Filter</button>
+            <button class="btn btn-outline-primary fw-bold" type="button" @onclick="fundReturnAdvanceFilter"><i class="oi oi-magnifying-glass"></i> Filter</button>
+            <button class="btn btn-outline-secondary fw-bold" type="button" @onclick="resetFundReturnFilter"><i class="oi oi-reload"></i> Reset</button>
+        </div>
+    </div>
+
+    <hr />
+    <div class="table-responsive">
+        <table class="table table-striped table-sm">
+            <thead>
+                <tr class="align-text-top">
+                    <th>Item Id</th>
+                    <th>Sequence</th>
+                    <th>Site Id</th>
+                    <th>Site Name</th>
+                    <th>Category Name</th>
+                    <th>Item No</th>
+                    <th>Desc</th>
+                    <th>Qty Um</th>
+                    <th>Conversion Qty</th>
+                    <th>Status</th>
+                    <th>Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var data in FileResult)
+                {
+                    <tr>
+                        <td>@data.ItemId</td>
+                        <td>@data.Sequence</td>
+                        <td>@data.SiteId</td>
+                        <td>@data.SiteName</td>
+                        <td>@data.CategoryName</td>
+                        <td class="text-decoration-underline text-primary" @onclick="@(() => DetailItem(data))"
+                            data-toggle="modal"
+                            data-target="#DetailItem"
+                            style="cursor:pointer">
+                            @data.ItemNo
+                        </td>
+                        <td>@data.Description</td>
+                        <td>@data.QtyUm</td>
+                        <td>@data.ConvertionQty</td>
+                        @{
+                            string StatusVal = Status.Where(x => x.Status == data.Status).FirstOrDefault()?.StatusName ?? string.Empty;
+                            string colorClass = data.Status == 9 ? "text-success" :
+                            data.Status == 10 ? "text-danger" : "text-primary";
+                        }
+                        <td class="text-center @colorClass">@StatusVal</td>
+                        <td>@data.Remark</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+    </div>
+
+    <nav aria-label="Fuel Stock Pagination">
+        <ul class="pagination pagination-sm justify-content-center my-2">
+            @if ((fuelStockPageActive - 2) > 0)
+            {
+                <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 2)))"><span class="page-link">@(fuelStockPageActive - 2)</span></li>
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+            }
+            else if ((fuelStockPageActive - 1) > 0)
+            {
+                <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+            }
+            else
+            {
+                <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Previous</span></li>
+                <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+            }
+
+            <li class="page-item active dis-paging-style"><span class="page-link">@fuelStockPageActive</span></li>
+
+            @if ((fuelStockPageActive + 1) < fuelStockNumberofPages)
+            {
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 2)))"><span class="page-link">@(fuelStockPageActive + 2)</span></li>
+                <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+            }
+            else if (fuelStockPageActive < fuelStockNumberofPages)
+            {
+                <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+            }
+            else
+            {
+                <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+                <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Next</span></li>
+            }
+        </ul>
+    </nav>
+
+    <div id="DetailItem" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">@DetailItemVal.ItemNo - @DetailItemVal.Description</h5>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Sequence</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control form-control-sm" value="@DetailItemVal.Sequence" id="exampleFormControlInput1" readonly />
+                            </div>
+                        </div>
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Length</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control form-control-sm" value="@DetailItemVal.Length" id="exampleFormControlInput1" readonly />
+                            </div>
+                        </div>
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Width</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control form-control-sm" value="@DetailItemVal.Width" id="exampleFormControlInput1" readonly />
+                            </div>
+                        </div>
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Height</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control form-control-sm" value="@DetailItemVal.Height" id="exampleFormControlInput1" readonly />
+                            </div>
+                        </div>
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Weight</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control form-control-sm" value="@DetailItemVal.Weight" id="exampleFormControlInput1" readonly />
+                            </div>
+                        </div>
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">TreatPercent</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control form-control-sm" @bind-value="@DetailItemVal.TreatPercent" id="exampleFormControlInput1" readonly />
+                            </div>
+                        </div>
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">TreatLoose</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control form-control-sm" value="@DetailItemVal.TreatLoose.ToString()" id="exampleFormControlInput1" readonly />
+                            </div>
+                        </div>
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">DimensionUm</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control form-control-sm" @bind-value="@DetailItemVal.DimensionUm" id="exampleFormControlInput1" readonly />
+                            </div>
+                        </div>
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">WeightUm</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control form-control-sm" @bind-value="@DetailItemVal.WeightUm" id="exampleFormControlInput1" readonly />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primay m-1" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+}
+else
+{
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <h3>User Verification Process...</h3>
+        </div>
+    </div>
+}
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}

@@ -1,0 +1,30 @@
+﻿namespace SCFacade.Models.ReceiveWMS
+{
+    public class ReceiveWMSReportReceiptTrailer
+    {
+        public string Warehouse { get; set; } = string.Empty;
+        public string ReceiptId { get; set; } = string.Empty;
+        public string ReceiptType { get; set; } = string.Empty;
+        public int ErpOrderLineNum { get; set; } = 0;
+        public string Item { get; set; } = string.Empty;
+        public string ItemDesc { get; set; } = string.Empty;
+        public string Company { get; set; } = string.Empty;
+        public decimal OriginalTotalQuantityPO { get; set; } = 0;
+        public decimal TotalQty { get; set; } = 0;
+        public decimal OpenQty { get; set; } = 0;
+        public decimal ReceivedQty { get; set; } = 0;
+        public string UOM { get; set; } = string.Empty;
+        public string PurchaseOrderId { get; set; } = string.Empty;
+        public int InternalOrderLineNumber { get; set; } = 0;
+        public int PurchaseOrderLineNumber { get; set; } = 0;
+        public int InternalReceiptNum { get; set; } = 0;
+        public int InternalReceiptLineNum { get; set; } = 0;
+        public string TrailerId { get; set; } = string.Empty;
+        public string TrailingStatus { get; set; } = string.Empty;
+        public string LeadingStatus { get; set; } = string.Empty;
+        public string SourceId { get; set; } = string.Empty;
+        public string SourceName { get; set; } = string.Empty;
+        public string LotControlled { get; set; } = string.Empty;
+        public string Notes { get; set; } = string.Empty;
+    }
+}

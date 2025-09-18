@@ -1,0 +1,532 @@
+﻿@using Microsoft.AspNetCore.Components.Web
+@inject IReceiveWMSServices ReceiveWMSServices
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/ReceiveWMSDetail/{Id}"
+
+
+    <div class="row">
+        <div class="col-8">
+            <figure style="height: 40px;">
+                <blockquote class="blockquote">
+                    <h3>Receive Detail <Icon Type="reload" Theme="outline" OnClick="OnInitializedAsync" /></h3>
+                </blockquote>
+                <figcaption class="blockquote-footer">
+                    Distribution Center
+                </figcaption>
+            </figure>
+        </div>
+        <div class="col-4 d-flex justify-content-end">
+            @if (Header.Status == 1)
+            {
+                <button class="btn btn-danger m-1" @onclick="() => ConfirmAsync(3)">Cancel</button>
+                <button class="btn btn-success m-1" @onclick="() => ConfirmAsync(2)">Confirm</button>
+            }
+        </div>
+    </div>
+    <hr />
+    <br />
+    <div class="row">
+        <div class="col-md-12">
+            <table class="table">
+                <tbody>
+                    <tr>
+                        <td><strong>Trailer Id</strong></td>
+                        <td>:</td>
+                        <td>@Header.TrailerId</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Warehouse</strong></td>
+                        <td>:</td>
+                        <td>@Header.Warehouse</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Warehouse Name</strong></td>
+                        <td>:</td>
+                        <td>@Header.WarehouseName</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Source</strong></td>
+                        <td>:</td>
+                        <td>@Header.SourceId</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Source Name</strong></td>
+                        <td>:</td>
+                        <td>@Header.SourceName</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Status</strong></td>
+                        <td>:</td>
+                        <td class="text-primary">@Status.Where(x => x.Status == Header.Status).FirstOrDefault()?.StatusName</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="d-flex">
+        <div class="dropdown">
+            <button class="btn btn-secondary dropdown-toggle me-2" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                Download File
+            </button>
+            <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                <a class="dropdown-item btn btn-secondary" @onclick="(() => LPNPreview(Header.ReceiveHeaderId.ToString(), string.Empty))">Download LPN</a>
+            </div>
+        </div>
+    </div>
+
+    <hr />
+
+
+    <div class="form-container mb-3">
+        <ul class="nav nav-tabs" id="myTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="home-tab" data-toggle="tab" data-target="#reconsile" type="button" role="tab" aria-controls="reconsile" @onclick="OnInitializedAsync" aria-selected="true">
+                    Reconsile
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="profile-tab" data-toggle="tab" data-target="#scale" type="button" role="tab" aria-controls="scale" @onclick="() => LoadSCALE()" aria-selected="false">
+                    SCALE
+                </button>
+            </li>
+        </ul>
+    </div>
+
+
+    <div class="tab-content mt-3" id="myTabContent">
+        <div class="tab-pane fade show active" id="reconsile" role="tabpanel" aria-labelledby="home-tab">
+            <div class="table-responsive-sm ">
+                <table class="table table-striped table-sm ">
+                    <thead>
+                        <tr class="align-text-top">
+                            <th class="d-none">Id</th>
+                            @if (Header.Status == 1)
+                            {
+                                <th style="width: 100px;">Action</th>
+                            }
+                            <th>Id</th>
+                            <th style="text-align:center">Receipt</th>
+                            <th style="text-align:center">Receipt Line</th>
+                            <th>Item No</th>
+                            <th>Item Name</th>
+                            <th>UOM</th>
+                            <th style="text-align:right">Open Qty</th>
+                            <th style="text-align:right">Checker Qty</th>
+                            <th style="text-align:right">Different Qty</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in FileResult.Where(t => t.Status == 4).OrderBy(x => x.ItemNo).ThenByDescending(x => x.OpenQty))
+                        {
+                            <tr>
+                                <td class="d-none">@item.ReceiptId.ToString()</td>
+                                @if (Header.Status == 1 && item.Status == 4)
+                                {
+                                    if (item.ReceiptType != "TRANSFER IN")
+                                    {
+                                        <td style="width: 100px;">
+                                            <button class="btn btn-outline-warning btn-sm mt-1" data-toggle="modal" data-target="#Updateqty"
+                                    @onclick="@(() => PrepareUpdateQty(item.InternalReceiptLineNumber,item.ItemNo, item.ItemName,item.OpenQty))">
+                                                ✏️
+                                            </button>
+                                            <button class="btn btn-outline-danger btn-sm mt-1" @onclick="() => DeleteAsync(item.InternalReceiptLineNumber,item.ItemNo, item.ItemName)">
+                                                ❌
+                                            </button>
+                                        </td>
+                                    }
+                                    else
+                                    {
+                                        <td></td>
+                                    }
+                                }
+                                <td>@item.ReceiptId</td>
+                                <td style="text-align:center">@item.InternalReceiptNumber</td>
+                                <td style="text-align:center">@item.InternalReceiptLineNumber</td>
+                                <td class="text-decoration-underline text-primary"
+                                    @onclick="@(() => DetailItem(item.ReceiveDetailId))"
+                                    data-toggle="modal"
+                                    data-target="#DetailItem"
+                                    style="cursor:pointer">
+                                    @item.ItemNo
+                                </td>
+                                <td>@item.ItemName</td>
+                                <td>@item.UOM</td>
+                                <td style="text-align:right">@item.OpenQty.ToString("0.00")</td>
+                                <td class="text-decoration-underline text-primary"
+                                    @onclick="() => CheckerTempData(item.ItemNo, item.InternalReceiptLineNumber)"
+                                    data-toggle="modal"
+                                    data-target="#incidentAccidentPreviewModalCheckerDetail"
+                                    style="text-align:right; cursor:pointer">
+                                    @item.AllocatedQty.ToString("0.00")
+                                </td>
+                                <td style="text-align:right"
+                                    class="@(item.DifferentQty == 0 ? "text-success" : "bg-danger text-white")">
+                                    @item.DifferentQty
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+        <div class="tab-pane fade" id="scale" role="tabpanel" aria-labelledby="profile-tab">
+            <div class="row">
+                <div class="col-8">
+                </div>
+                @{
+                    @if (ScaleData.Count() != 0)
+                    {
+                        bool hasSent = ScaleData.Any(x => x.Status == 6);
+                        bool hasLocated = ScaleData.Any(x => x.Status == 7);
+                        bool allDone = ScaleData.All(x => x.Status == 8);
+
+                        if (!allDone)
+                        {
+                            if (hasSent)
+                            {
+                                <div class="col-4 d-flex justify-content-end">
+                                    <button class="btn btn-primary m-1" @onclick="() => SCLEAsync(1)">Sent</button>
+                                </div>
+                            }
+                            else if (hasLocated)
+                            {
+                                <div class="col-4 d-flex justify-content-end">
+                                    <button class="btn btn-success m-1" @onclick="() => SCLEAsync(2)">Locate</button>
+                                </div>
+                            }
+                        }
+                    }
+                }
+
+            </div>
+            <div class="table-responsive-sm">
+                <table class="table table-striped table-sm ">
+                    <thead>
+                        <tr class="align-text-top">
+                            <th style="text-align:center">Receipt</th>
+                            <th style="text-align:center">Receipt Line</th>
+                            <th>Item No</th>
+                            <th>Item Name</th>
+                            <th style="text-align:right">Qty</th>
+                            <th>UOM</th>
+                            <th>Lottable</th>
+                            <th>Lot Exp</th>
+                            <th class="text-center">LPN</th>
+                            <th class="text-center">Dsp. Name</th>
+                            <th class="text-center">Status</th>
+                            <th>Remark</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in ScaleData.OrderBy(x => x.ItemNo).ThenByDescending(x => x.Qty))
+                        {
+                            <tr>
+                                <td style="text-align:center">@item.InternalReceiptNumber.ToString()</td>
+                                <td style="text-align:center">@item.InternalReceiptLineNumber.ToString()</td>
+                                <td>@item.ItemNo</td>
+                                <td>@item.ItemName</td>
+                                <td class="text-decoration-underline text-primary" 
+                                    @onclick="@(() => DetailUOM(item))"
+                                        data-toggle="modal"
+                                        data-target="#DetailUOM"
+                                        style="cursor:pointer; text-align:right">
+                                        @item.Qty.ToString("0.00")
+                                </td>
+                                <td>@item.UOM</td>
+                                <td>@item.Lottable</td>
+                                <td>@item.LotExpiration</td>
+                                 <td class="text-center">@item.LicencePlate</td>
+                                <td class="text-center">@item.DispositionCodeName</td>
+                                <td class="text-primary text-center">@Status.Where(x => x.Status == item.Status).FirstOrDefault()?.StatusName</td>
+                                <td>@item.Remark</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+
+    @if (isModalVisible)
+    {
+        <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Confirmation</h5>
+                        <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsync(false))"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Are you sure you want to proceed with this data ?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsync(false))">No</button>
+                        <button type="button" class="btn btn-primary" @onclick="@(() =>  HandleUserChoiceAsync(true))">Yes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (isModalVisibleSCALE)
+    {
+        <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Confirmation</h5>
+                        <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsyncSCALE(false))"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Are you sure you want to proceed with this data ?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsyncSCALE(false))">No</button>
+                        <button type="button" class="btn btn-primary" @onclick="@(() =>  HandleUserChoiceAsyncSCALE(true))">Yes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (isModalVisibleDeletItem)
+    {
+        <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Confirmation</h5>
+                        <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsyncDeleteItem(false))"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Are you sure you want delete this data ? <strong>(@editItemNo - @editItemName)</strong></p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsyncDeleteItem(false))">No</button>
+                        <button type="button" class="btn btn-primary" @onclick="@(() =>  HandleUserChoiceAsyncDeleteItem(true))">Yes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+
+
+    <div id="incidentAccidentPreviewModalCheckerDetail" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <a><strong>@(TMPChecker?.FirstOrDefault()?.ItemNo ?? string.Empty) - @(TMPChecker?.FirstOrDefault()?.ItemName ?? string.Empty)</strong></a>
+                    </h5>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                        <table class="table table-striped ">
+                            <thead>
+                                <tr class="align-text-top">
+                                    <th>User</th>                               
+                                    <th>LPN</th>
+                                    <th style="text-align:right">Qty</th>
+                                    <th>UOM</th>
+                                    <th>Lottable</th>
+                                    <th>Lott Exp</th>
+                                    <th>Dsp. Name</th>
+                                    <th style="text-align:center">Status</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var data in TMPChecker.OrderBy(x => x.Status))
+                                {
+                                    <tr>
+                                        <td>@data.AuditUserName</td>
+                                        <td class="text-decoration-underline text-primary"
+                                            @onclick="() => LPNPreview(data.ReceiveHeaderId, data.LicencePlate)"
+                                            style="text-align:right; cursor:pointer">
+                                            @data.LicencePlate
+                                        </td>
+                                        <td style="text-align:right">@data.Qty.ToString()</td>
+                                        <td>@data.UOM</td>
+                                        <td>@data.Lottable</td>
+                                        <td>@data.LotExpiration </td>
+                                        <td>@data.DispositionCodeName</td>
+                                        <td class="text-primary" style="text-align:center">@Status.Where(x => x.Status == data.Status).FirstOrDefault()?.StatusName</td>
+                                        <td style="text-align:center">
+                                            @if (data.Status == 4)
+                                            {
+                                                @if (Header.Status == 1)
+                                                {
+                                                    <button class="btn btn-danger btn-sm" @onclick="() => RejectChecker(data.ReceiveCheckerHeaderId, data.ItemNo)">Reject</button>
+                                                }
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="Updateqty" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Update Qty</h5>
+                    <button type="button" class="close" data-dismiss="modal" @onclick="() => ClearEdit()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Item No</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control form-control-sm" value="@editItemNo" id="exampleFormControlInput1" readonly />
+                            </div>
+                        </div>
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Item Name</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control form-control-sm" value="@editItemName" id="exampleFormControlInput1" readonly />
+                            </div>
+                        </div>
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Open Qty</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control form-control-sm" value="@editOpenQty" id="exampleFormControlInput1" readonly />
+                            </div>
+                        </div>
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Update Qty</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control form-control-sm" @bind-value="@editAllocatedQty" id="exampleFormControlInput1" />
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary m-1" data-dismiss="modal" @onclick="() => UpdateQty()">Save</button>
+                    <button type="button" class="btn btn-danger m-1" data-dismiss="modal" @onclick="() => ClearEdit()">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="DetailItem" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">@tmpDetail.ItemNo - @tmpDetail.ItemName</h5>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Receipt Type</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control form-control-sm" value="@tmpDetail.ReceiptType" id="exampleFormControlInput1" readonly />
+                            </div>
+                        </div>
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Original Qty</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control form-control-sm" value="@tmpDetail.OriginalTotalQuantity" id="exampleFormControlInput1" readonly />
+                            </div>
+                        </div>
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Lot Controlled</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control form-control-sm" value="@tmpDetail.LotControlled.ToString()" id="exampleFormControlInput1" readonly />
+                            </div>
+                        </div>
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Notes</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control form-control-sm" value="@tmpDetail.Notes" id="exampleFormControlInput1" readonly />
+                            </div>
+                        </div>
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Remarks</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control form-control-sm" @bind-value="@tmpDetail.Remarks" id="exampleFormControlInput1" readonly />
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primay m-1" data-dismiss="modal" @onclick="() => ClearEdit()">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="DetailUOM" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Detail UOM</h5>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Item No</label>
+                            <div class="col-sm-10">
+                            <input type="text" class="form-control form-control-sm" value="@ScaleDataTmp.ItemNo" id="exampleFormControlInput1" readonly />
+                            </div>
+                        </div>
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Item Name</label>
+                            <div class="col-sm-10">
+                            <input type="text" class="form-control form-control-sm" value="@ScaleDataTmp.ItemName" id="exampleFormControlInput1" readonly />
+                            </div>
+                        </div>
+                        <div class="form-group row mb-2">
+                            <label for="ItemData" class="col-sm-2 col-form-label">Converted Loc Qty</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control form-control-sm" value="@ScaleDataTmp.ConvertedLocQty" id="exampleFormControlInput1" readonly />
+                            </div>
+                        </div>
+                    <div class="form-group row mb-2">
+                        <label for="ItemData" class="col-sm-2 col-form-label">Converted Loc Um</label>
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control form-control-sm" value="@ScaleDataTmp.ConvertedLocUm" id="exampleFormControlInput1" readonly />
+                        </div>
+                    </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}

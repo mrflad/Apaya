@@ -30,6 +30,20 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="Pages\ReceiveWMS\ReceiveWMSChecker.razor" />
+    <None Include="Pages\ReceiveWMS\ReceiveWMSDetail.razor" />
+    <None Include="Pages\ReceiveWMS\ReceiveWMSGetTrailer.razor" />
+    <None Include="Pages\ReceiveWMS\ReceiveWMSNewItemUOM.razor" />
+    <None Include="Pages\ReceiveWMS\ReceiveWMSNewItemUOMPage.razor" />
+    <None Include="Pages\ReceiveWMS\ReceiveWMSOutstanding.razor" />
+    <None Include="Pages\ReceiveWMS\ReceiveWMSSummary.razor" />
+    <None Include="Pages\ReceiveWMS\ReceiveWMSTrailerPage.razor" />
+    <None Include="Pages\ReceiveWMS\ReceiveWMSUpdateItemUOM.razor" />
+    <None Include="Pages\ReceiveWMS\ReceiveWMSUpdateItemUOMPage.razor" />
+    <None Include="Pages\ReceiveWMS\ReceiveWMSUploadTrailer.razor" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="AntDesign" Version="0.16.3" />
     <PackageReference Include="AntDesign.Charts" Version="0.3.2" />
     <PackageReference Include="Blazored.SessionStorage" Version="2.4.0" />
@@ -37,6 +51,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="7.0.4" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="7.0.4" PrivateAssets="all" />
     <PackageReference Include="Microsoft.AspNetCore.Http.Features" Version="5.0.17" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Abstractions" Version="2.3.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="6.24.0" />
   </ItemGroup>
