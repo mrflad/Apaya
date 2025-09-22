@@ -51,15 +51,42 @@
                         <a data-toggle="modal" data-target="#incidentAccidentPreviewModal" class="text-decoration-none">More info..</a>
                     </span>
                 </label>
-                <input type="text" class="form-control form-control-sm" value="@idTrailer" @onchange="HandleInputIdSystem" id="exampleFormControlInput1" disabled="@isInputDisabledTrailerId" />
+                @*<input type="text" class="form-control form-control-sm" value="@idTrailer" @onchange="HandleInputIdSystem" id="exampleFormControlInput1" disabled="@isInputDisabledTrailerId" />*@
+                <div class="input-group input-group-sm">
+                    <input type="text" class="form-control"
+                           value="@idTrailer"
+                           @onchange="HandleInputIdSystem"
+                           id="exampleFormControlInput1"
+                           disabled="@isInputDisabledTrailerId" />
+
+                    <button class="btn btn-outline-danger" type="button"
+                        @onclick="() => ClearTrailer()"
+                            title="Hapus Trailer ID">
+                        <i class="oi oi-delete"></i>
+                    </button>
+                </div>
             </div>
             @if (Header.ReceiveHeaderId != string.Empty)
             {
-                <div class="form-container mb-2">
+                @*<div class="form-container mb-2">
                     <label for="exampleFormControlInput1" class="form-label small">Barcode</label>
                     <input type="text" class="form-control form-control-sm" value="@barcode" @onchange="HandleBarcode" id="exampleFormControlInput1" />
                     <hr />
+                </div>*@
+
+                <div class="form-container mb-3">
+                    <label for="exampleDataList" class="form-label">Barcode/Item</label>
+                    <input class="form-control" value="@barcode" @onchange="HandleBarcode" list="UserList" placeholder="Type to search...">
+                    <datalist id="UserList">
+                        @foreach (var proc in Detail)
+                        {
+                            <option value="@proc.ItemNo">@proc.ItemNo - @proc.ItemName</option>
+                        }
+                    </datalist>
                 </div>
+
+
+
 
             }
 

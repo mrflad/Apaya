@@ -497,28 +497,81 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
                 {
                     if (lineQtyToAllocate <= 0) break;
 
+                    //var uomCount = Math.Floor(lineQtyToAllocate / uom.ConversionQty);
+                    //if (uomCount > 0)
+                    //{
+                    //    decimal allocatedQty = uomCount * uom.ConversionQty;
+
+                    //    string lpnNumber = await onQtyChangedDispCode(item);
+
+                    //    item.LPN.Add(new ReceiveWMSCheckerLPN
+                    //    {
+                    //        Qty = allocatedQty,                   // selalu dalam base UOM (contoh: MTR)
+                    //        QuantityUm = baseUom.QuantityUM,
+
+                    //        ConvertedLocQty = uomCount,           // contoh: 1
+                    //        ConvertedLocUm = uom.QuantityUM,      // contoh: ROLL / PALLET / MTR
+
+                    //        LicencePlate = lpnNumber,
+                    //        InternalReceiptLineNumber = po.InternalReceiptLineNumber
+                    //    });
+
+                    //    lineQtyToAllocate -= allocatedQty;
+                    //    remainingQty -= allocatedQty;
+                    //}
+
                     var uomCount = Math.Floor(lineQtyToAllocate / uom.ConversionQty);
                     if (uomCount > 0)
                     {
                         decimal allocatedQty = uomCount * uom.ConversionQty;
 
-                        string lpnNumber = await onQtyChangedDispCode(item);
-
-                        item.LPN.Add(new ReceiveWMSCheckerLPN
+                        if (uom.QuantityUM == "PL" && uomCount > 1)
                         {
-                            Qty = allocatedQty,                   // selalu dalam base UOM (contoh: MTR)
-                            QuantityUm = baseUom.QuantityUM,
+                            // pecah per LPN
+                            for (int i = 0; i < uomCount; i++)
+                            {
+                                string lpnNumber = await onQtyChangedDispCode(item);
 
-                            ConvertedLocQty = uomCount,           // contoh: 1
-                            ConvertedLocUm = uom.QuantityUM,      // contoh: ROLL / PALLET / MTR
+                                item.LPN.Add(new ReceiveWMSCheckerLPN
+                                {
+                                    Qty = uom.ConversionQty,              // setiap LPN 1 konversi qty
+                                    QuantityUm = baseUom.QuantityUM,      // PL
 
-                            LicencePlate = lpnNumber,
-                            InternalReceiptLineNumber = po.InternalReceiptLineNumber
-                        });
+                                    ConvertedLocQty = 1,                  // tiap LPN = 1 PL
+                                    ConvertedLocUm = uom.QuantityUM,      // contoh: PL
 
-                        lineQtyToAllocate -= allocatedQty;
-                        remainingQty -= allocatedQty;
+                                    LicencePlate = lpnNumber,
+                                    InternalReceiptLineNumber = po.InternalReceiptLineNumber
+                                });
+
+                                lineQtyToAllocate -= uom.ConversionQty;
+                                remainingQty -= uom.ConversionQty;
+                            }
+                        }
+                        else
+                        {
+                            // default, seperti semula
+                            string lpnNumber = await onQtyChangedDispCode(item);
+
+                            item.LPN.Add(new ReceiveWMSCheckerLPN
+                            {
+                                Qty = allocatedQty,                   // dalam base UOM
+                                QuantityUm = baseUom.QuantityUM,
+
+                                ConvertedLocQty = uomCount,
+                                ConvertedLocUm = uom.QuantityUM,
+
+                                LicencePlate = lpnNumber,
+                                InternalReceiptLineNumber = po.InternalReceiptLineNumber
+                            });
+
+                            lineQtyToAllocate -= allocatedQty;
+                            remainingQty -= allocatedQty;
+                        }
                     }
+
+
+
                 }
 
                 // kalau ada sisa kecil yg tidak bisa dibagi ke UOM besar → masukkan ke base UOM
@@ -908,7 +961,9 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
                     var result = await ReceiveWMSServices.InsertReceiveWMSChecker(loginService.activeUser.token, dataDetail);
                     if (result.isSuccess == true)
                     {
-                        Clearsync();
+                        //Clearsync();
+                        Checker.Clear();
+                        TMPChecker.Clear();
                         await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Success..!");
                     }
                     else
@@ -922,6 +977,14 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
                 ex.Message.ToString();
             }
             isLoading = false;
+            StateHasChanged();
+        }
+
+        private void ClearTrailer()
+        {
+            TrailerId = string.Empty;
+            Header = new ReceiveWMSHeader();
+            isInputDisabledTrailerId = false;
             StateHasChanged();
         }
 
