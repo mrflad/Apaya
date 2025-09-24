@@ -134,10 +134,10 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
                     Checker = valChecker.Data;
                 }
 
-                if (FileResult.Count() != 0)
-                {
-                    await CheckUOM(FileResult);
-                }
+                //if (FileResult.Count() != 0)
+                //{
+                //    await CheckUOM(FileResult);
+                //}
 
 
                 foreach (var lm in FileResult)

@@ -20,6 +20,7 @@
         public string Notes { get; set; } = string.Empty;
         public int StatusDetail { get; set; } = 0;
         public string Remarks { get; set; } = string.Empty;
+        public DateTime AuditDateTime { get; set; } = DateTime.MinValue;
 
         public DateTime DateFrom { get; set; } = DateTime.MinValue;
         public DateTime DateTo { get; set; } = DateTime.MinValue;

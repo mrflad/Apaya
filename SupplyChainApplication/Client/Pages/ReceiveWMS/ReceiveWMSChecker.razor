@@ -55,9 +55,16 @@
                 <div class="input-group input-group-sm">
                     <input type="text" class="form-control"
                            value="@idTrailer"
-                           @onchange="HandleInputIdSystem"
+                           list="TrailerList"
+                       @onchange="HandleInputIdSystem"
                            id="exampleFormControlInput1"
                            disabled="@isInputDisabledTrailerId" />
+                    <datalist id="TrailerList">
+                        @foreach (var trailer in ListTrailer)
+                        {
+                            <option value="@trailer.TrailerId">@trailer.TrailerId</option>
+                        }
+                    </datalist>
 
                     <button class="btn btn-outline-danger" type="button"
                         @onclick="() => ClearTrailer()"

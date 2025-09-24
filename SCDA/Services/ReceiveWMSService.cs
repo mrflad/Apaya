@@ -39,6 +39,41 @@ namespace SCDA.Services
 
         #region Get
 
+        internal DataTable GetReceiveWMSHeaderStatus(ReceiveWMSHeader ReceiveWMSHeader, string _conString)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[ReceiveWMS].[GetReceiveWMSHeaderStatus]";
+                    command.CommandTimeout = 1000;
+
+                    command.Parameters.Clear();
+                    command.Parameters.AddWithValue("@Status", ReceiveWMSHeader.Status);
+                    command.Parameters.AddWithValue("@Warehouse", ReceiveWMSHeader.Warehouse);
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
         internal DataTable GetReceiveWMSHeaderPage(ReceiveWMSHeader ReceiveWMSHeader, string _conString, int RowsOfPage)
         {
             DataTable Data = new DataTable(); ;

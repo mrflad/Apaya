@@ -27,6 +27,53 @@ namespace SupplyChainApplication.Server.Controllers
 
         #region Get
 
+        [HttpPost("GetReceiveWMSHeaderStatus")]
+        public async Task<IActionResult> GetReceiveWMSHeaderStatus([FromHeader(Name = "Authorization")] string token, QueryModel<ReceiveWMSHeader> data)
+        {
+            ResultModel<List<ReceiveWMSHeader>> res = new ResultModel<List<ReceiveWMSHeader>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ReceiveWMSHeader>>($"api/ReceiveWMSFacade/GetReceiveWMSHeaderStatus", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ReceiveWMSHeader>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
         [HttpPost("GetReceiveWMSHeaderPage")]
         public async Task<IActionResult> GetReceiveWMSHeaderPage([FromHeader(Name = "Authorization")] string token, QueryModel<ReceiveWMSHeader> data)
         {

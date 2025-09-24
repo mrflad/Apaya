@@ -160,21 +160,39 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
 
             try
             {
-                var groupedData = FileResult
-                    .GroupBy(x => new { x.TrailerId, x.Warehouse, x.SourceId }).ToList();
+                //var groupedData = FileResult
+                //    .GroupBy(x => new { x.TrailerId, x.Warehouse, x.SourceId }).ToList();
 
-                if (groupedData.Count() == 1)
-                {
+                //if (groupedData.Count() == 1)
+                //{
                     if (FileResult.Any(x => x.TrailingStatus == "Check In Pending" && x.LeadingStatus == "Check In Pending"))
                     {
                         QueryModel<ReceiveWMSHeaderDetail> TmpTrailer = new QueryModel<ReceiveWMSHeaderDetail>();
                         TmpTrailer.Data = new();
                         TmpTrailer.Data.ReceiveWMSHeader.ReceiveHeaderId = Guid.NewGuid().ToString();
                         TmpTrailer.Data.ReceiveWMSHeader.TrailerId = FileResult.FirstOrDefault()?.TrailerId;
+
                         TmpTrailer.Data.ReceiveWMSHeader.Warehouse = FileResult.FirstOrDefault()?.Warehouse;
                         TmpTrailer.Data.ReceiveWMSHeader.WarehouseName = loginService.locationsList.Where(x => x.locationId == TmpTrailer.Data.ReceiveWMSHeader.Warehouse).FirstOrDefault().locationName;
-                        TmpTrailer.Data.ReceiveWMSHeader.SourceId = FileResult.FirstOrDefault()?.SourceId;
-                        TmpTrailer.Data.ReceiveWMSHeader.SourceName = FileResult.FirstOrDefault()?.SourceName;
+
+
+                        var sourceId = FileResult
+                                       .Where(f => !string.IsNullOrEmpty(f.SourceId))
+                                       .GroupBy(f => f.SourceId)
+                                       .Select(g => g.Key)
+                                       .Take(50)
+                                       .ToList();
+
+                        TmpTrailer.Data.ReceiveWMSHeader.SourceId = string.Join(",", sourceId);
+
+                        var sourceName = FileResult
+                                            .Where(f => !string.IsNullOrEmpty(f.SourceName))
+                                            .GroupBy(f => f.SourceName)
+                                            .Select(g => g.Key)
+                                            .Take(100)
+                                            .ToList();
+
+                        TmpTrailer.Data.ReceiveWMSHeader.SourceName = string.Join(",", sourceName);
                         TmpTrailer.userEmail = loginService.activeUser.userName;
 
                         foreach (var valData in FileResult)
@@ -237,14 +255,14 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
                         StateHasChanged();
                         await NoticeWithIcon(NotificationType.Error, "Status must be Check In Pending !");
                     }
-                }
-                else
-                {
-                    isLoading = false;
-                    isModalVisible = false;
-                    StateHasChanged();
-                    await NoticeWithIcon(NotificationType.Error, "Error Multiple Trailer or Source !");
-                }
+                //}
+                //else
+                //{
+                //    isLoading = false;
+                //    isModalVisible = false;
+                //    StateHasChanged();
+                //    await NoticeWithIcon(NotificationType.Error, "Error Multiple Trailer or Source !");
+                //}
             }
             catch (Exception ex)
             {

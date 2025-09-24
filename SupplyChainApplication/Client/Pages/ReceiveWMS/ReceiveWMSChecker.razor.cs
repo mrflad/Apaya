@@ -19,6 +19,7 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
 {
     public partial class ReceiveWMSChecker : ComponentBase
     {
+        List<ReceiveWMSHeader> ListTrailer = new List<ReceiveWMSHeader>();
         ReceiveWMSHeader Header = new ReceiveWMSHeader();
         List<SupplyChainApplication.Shared.MainModel.ReceiveWMS.ReceiveWMSDetail> Detail = new();
         List<SupplyChainApplication.Shared.MainModel.ReceiveWMS.ReceiveWMSChecker> Checker = new();
@@ -265,6 +266,19 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
             if (data.Data != null)
             {
                 TmpFileResult = data.Data;
+            }
+
+
+            QueryModel<ReceiveWMSHeader> Trail = new QueryModel<ReceiveWMSHeader>();
+            Trail.Data = new ReceiveWMSHeader();
+            Trail.Data.Warehouse = loginService.activeUser.location;
+            Trail.Data.Status = 1;
+            Trail.userEmail = loginService.activeUser.userName;
+
+            var dataTrail = await ReceiveWMSServices.GetReceiveWMSHeaderStatus(loginService.activeUser.token, Trail);
+            if (dataTrail.Data != null)
+            {
+                ListTrailer = dataTrail.Data;
             }
 
 
@@ -878,6 +892,19 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
             isLoading = true;
             try
             {
+
+                foreach (var LPN in TMPChecker)
+                {
+                    foreach (var dataLPN in LPN.LPN)
+                    {
+                        if (await CheckLPN(dataLPN.LicencePlate) == true)
+                        {
+                            await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "LPN already exist..! " + LPN.ItemNo + " - " + dataLPN.LicencePlate);
+                            throw new Exception();
+                        }
+                    }
+                }
+
                 Checker.Clear();
                 foreach (var dataTmp in TMPChecker)
                 {
@@ -964,6 +991,10 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
                         //Clearsync();
                         Checker.Clear();
                         TMPChecker.Clear();
+
+                        await GetData(idTrailer);
+                        await GetReceiveWMSChecker(Header.ReceiveHeaderId);
+
                         await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Success..!");
                     }
                     else
@@ -980,16 +1011,36 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
             StateHasChanged();
         }
 
-        private void ClearTrailer()
+        private async void ClearTrailer()
         {
+            isLoading = true;
             TrailerId = string.Empty;
             Header = new ReceiveWMSHeader();
+            Detail.Clear();
+            Checker.Clear();
+            TMPChecker.Clear();
             isInputDisabledTrailerId = false;
+
+
+            QueryModel<ReceiveWMSHeader> Trail = new QueryModel<ReceiveWMSHeader>();
+            Trail.Data = new ReceiveWMSHeader();
+            Trail.Data.Warehouse = loginService.activeUser.location;
+            Trail.Data.Status = 1;
+            Trail.userEmail = loginService.activeUser.userName;
+
+            var dataTrail = await ReceiveWMSServices.GetReceiveWMSHeaderStatus(loginService.activeUser.token, Trail);
+            if (dataTrail.Data != null)
+            {
+                ListTrailer = dataTrail.Data;
+            }
+
+            isLoading = false;
             StateHasChanged();
         }
 
-        private void Clearsync()
+        private async void Clearsync()
         {
+            isLoading = true;
             try
             {
                 TrailerId = string.Empty;
@@ -998,12 +1049,24 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
                 Checker.Clear();
                 TMPChecker.Clear();
                 isInputDisabledTrailerId = false;
+
+                QueryModel<ReceiveWMSHeader> Trail = new QueryModel<ReceiveWMSHeader>();
+                Trail.Data = new ReceiveWMSHeader();
+                Trail.Data.Warehouse = loginService.activeUser.location;
+                Trail.Data.Status = 1;
+                Trail.userEmail = loginService.activeUser.userName;
+
+                var dataTrail = await ReceiveWMSServices.GetReceiveWMSHeaderStatus(loginService.activeUser.token, Trail);
+                if (dataTrail.Data != null)
+                {
+                    ListTrailer = dataTrail.Data;
+                }
             }
             catch (Exception ex)
             {
                 ex.Message.ToString();
             }
-
+            isLoading = false;
             StateHasChanged();
         }
 

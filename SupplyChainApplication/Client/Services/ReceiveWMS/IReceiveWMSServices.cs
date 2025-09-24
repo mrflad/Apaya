@@ -8,6 +8,7 @@ namespace SupplyChainApplication.Client.Services.ReceiveWMS
     {
         #region Get
 
+        Task<ResultModel<List<ReceiveWMSHeader>>> GetReceiveWMSHeaderStatus(string token, QueryModel<ReceiveWMSHeader> data);
         Task<ResultModel<List<ReceiveWMSHeader>>> GetReceiveWMSHeaderPage(string token, QueryModel<ReceiveWMSHeader> data);
         Task<ResultModel<int?>> GetReceiveWMSHeaderPageTotal(string token, QueryModel<ReceiveWMSHeader> data);
         Task<ResultModel<List<ReceiveWMSTrailer>>> GetReceiveWMSSCALETrailerIdPage(string token, QueryModel<ReceiveWMSTrailerData> data);

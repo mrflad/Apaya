@@ -28,6 +28,65 @@ namespace SCDA.Controllers
 
         #region Get
 
+        [HttpPost("GetReceiveWMSHeaderStatus")]
+        public async Task<IActionResult> GetReceiveWMSHeaderStatus(QueryModel<ReceiveWMSHeader> data)
+        {
+            ResultModel<List<ReceiveWMSHeader>> res = new ResultModel<List<ReceiveWMSHeader>>();
+            List<ReceiveWMSHeader> Data = new List<ReceiveWMSHeader>();
+            DataTable Tmp = new DataTable();
+            IActionResult actionResult = null;
+
+            try
+            {
+                Tmp = ReceiveWMSService.GetReceiveWMSHeaderStatus(data.Data, _conString);
+                if (Tmp.Rows.Count > 0)
+                {
+
+                    foreach (DataRow dt in Tmp.Rows)
+                    {
+                        ReceiveWMSHeader tmp = new ReceiveWMSHeader();
+
+                        tmp.ReceiveHeaderId = dt["ReceiveHeaderId"].ToString() ?? string.Empty;
+                        tmp.TrailerId = dt["TrailerId"].ToString() ?? string.Empty;
+                        tmp.Warehouse = dt["Warehouse"].ToString() ?? string.Empty;
+                        tmp.WarehouseName = dt["WarehouseName"].ToString() ?? string.Empty;
+                        tmp.SourceId = dt["SourceId"].ToString() ?? string.Empty;
+                        tmp.SourceName = dt["SourceName"].ToString() ?? string.Empty;
+                        tmp.Status = dt["Status"] != DBNull.Value ? Convert.ToInt32(dt["Status"]) : 0;
+                        tmp.AuditUserName = dt["AuditUserName"].ToString() ?? string.Empty;
+                        tmp.AuditDateTime = dt["AuditDateTime"] != DBNull.Value ? Convert.ToDateTime(dt["AuditDateTime"]) : DateTime.MinValue;
+
+                        Data.Add(tmp);
+                    }
+                    res.Data = Data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = true;
+                    res.ErrorCode = "01";
+                    res.ErrorMessage = "Fetch Empty";
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
         [HttpPost("GetReceiveWMSHeaderPage")]
         public async Task<IActionResult> GetReceiveWMSHeaderPage(QueryModel<ReceiveWMSHeader> data)
         {
@@ -1027,6 +1086,7 @@ namespace SCDA.Controllers
                             Notes = dt["Notes"]?.ToString() ?? string.Empty,
                             StatusDetail = dt["StatusDetail"] != DBNull.Value ? Convert.ToInt32(dt["StatusDetail"]) : 0,
                             Remarks = dt["Remarks"]?.ToString() ?? string.Empty,
+                            AuditDateTime = dt["AuditDateTime"] != DBNull.Value ? Convert.ToDateTime(dt["AuditDateTime"]) : DateTime.MinValue,
                         };
 
 
