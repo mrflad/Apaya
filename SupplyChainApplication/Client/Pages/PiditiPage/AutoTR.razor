@@ -1,0 +1,532 @@
+﻿@page "/AutoTR"
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+<style>
+    /* ====== BASE ====== */
+    .item-card {
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        transition: box-shadow .15s ease, transform .05s ease;
+    }
+
+        .item-card:hover {
+            box-shadow: 0 .15rem .8rem rgba(0,0,0,.06);
+        }
+
+    .item-section {
+        border: 1px dashed #e5e7eb;
+        border-radius: 10px;
+        padding: 12px;
+        background: #fff;
+    }
+
+    .lbl {
+        font-size: .82rem;
+        color: #6c757d;
+        margin-bottom: .25rem;
+    }
+
+    /* ====== NARROW COLUMNS (no media query) ====== */
+    .col-qty {
+        flex: 0 0 auto;
+        width: 90px;
+    }
+
+    .col-uom {
+        flex: 0 0 auto;
+        width: 88px;
+    }
+
+    .col-lot {
+        flex: 1 1 260px;
+        min-width: 220px;
+        max-width: 600px;
+    }
+
+    .col-seri {
+        flex: 1 1 240px;
+        min-width: 200px;
+        max-width: 340px;
+    }
+
+    .col-tuju {
+        flex: 1 1 280px;
+        min-width: 220px;
+        max-width: 420px;
+    }
+
+    /* ====== COMPACT MODE (padat) ====== */
+    .compact .item-card {
+        padding: .75rem !important;
+    }
+
+    .compact .item-section {
+        padding: .55rem !important;
+        border-radius: 10px;
+    }
+
+    .compact .row.g-3 {
+        --bs-gutter-x: .5rem;
+        --bs-gutter-y: .5rem;
+    }
+
+    .compact .row.g-2 {
+        --bs-gutter-x: .5rem;
+        --bs-gutter-y: .5rem;
+    }
+
+    .compact .form-control,
+    .compact .form-select {
+        padding: .35rem .5rem;
+        font-size: .9rem;
+        height: auto;
+    }
+
+    .compact .input-group > .form-control {
+        padding-right: .5rem;
+    }
+
+    .compact .lbl {
+        font-size: .8rem;
+        margin-bottom: .2rem;
+    }
+
+    .compact .btn-icon {
+        padding: .25rem .4rem;
+        line-height: 1;
+    }
+
+        .compact .btn-icon i {
+            font-size: .9rem;
+        }
+
+    /* table kecil pada modal list */
+    .table-sm td, .table-sm th {
+        padding: .35rem .5rem;
+        font-size: .9rem;
+    }
+</style>
+
+<div class="container-fluid py-3 py-lg-4">
+    <!-- Header -->
+    <div class="card shadow-sm border-0 mb-3">
+        <div class="card-body d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
+            <div>
+                <h3 class="mb-1">Selisih Receiving</h3>
+                <div class="text-muted small">
+                    @ResolveLocationNameToko(loginService.activeUser.location)
+                </div>
+            </div>
+
+            <!-- Action bar -->
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-success"
+                        @onclick="ShowItemModal"
+                        disabled="@(originalFileResult.Count == 0)">
+                    <i class="fa fa-list-ul me-1"></i> Tampilkan Pop-up
+                </button>
+
+                <button class="btn btn-primary"
+                        @onclick="PrepareAndSubmitData"
+                        disabled="@(SelectedDisplayItems.All(item => decimal.TryParse(item.SISA_QTY, out var sisa) && sisa == 0))">
+                    <i class="fa fa-paper-plane me-1"></i> Submit
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <!-- Splash loading -->
+        <div class="modal-backdrop fade show"></div>
+        <div class="modal show d-block" role="dialog" aria-modal="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content bg-transparent border-0 shadow-none">
+                    <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Input Nomor BA -->
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-header bg-white">
+                <h6 class="mb-0">Nomor Berita Acara</h6>
+            </div>
+            <div class="card-body">
+                @foreach (var i in Enumerable.Range(0, inputNoBA.Count))
+                {
+                    var inputId = $"noBA-{i}";
+                    <div class="row g-2 align-items-center mb-2">
+                        <div class="col-12 col-md-9">
+                            <label for="@inputId" class="form-label small text-muted mb-1">Pilih / Ketik Nomor BA</label>
+                            <div class="input-group">
+                                <input id="@inputId"
+                                       class="form-control"
+                                       list="UserList3"
+                                       placeholder="Ketik untuk mencari…"
+                                       @bind-value="inputNoBA[i].SupplierTokoSelectedNoBA"
+                                       @bind-value:event="onchange"
+                                       @oninput="e => OnSupplierTokoChanged(e, i)" />
+                                <button class="btn btn-outline-danger" type="button" title="Hapus" @onclick="() => OnDelete(i)">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <datalist id="UserList3">
+                    @foreach (var it in PiditiVendorAddItem)
+                    {
+                        <option value="@it.NomorBA"></option>
+                    }
+                </datalist>
+            </div>
+        </div>
+
+        <!-- Detail Items (COMPACT) -->
+        @if (showDetailInputs)
+        {
+            <div class="card shadow-sm border-0 mb-3 compact">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0">Detail Item</h6>
+                </div>
+
+                <div class="card-body">
+                    <div class="row g-3 row-cols-1">
+                        @foreach (var row in SelectedDisplayItems)
+                        {
+                            <div class="col">
+                                <div class="item-card p-3 h-100 position-relative">
+
+                                    <!-- Tombol Pecah & Hapus -->
+                                    <div class="btn-group position-absolute top-0 end-0 m-2" role="group" aria-label="Aksi item">
+                                        @if (int.TryParse(row.SISA_QTY, out var sisaInt) && sisaInt > 1)
+                                        {
+                                            <button type="button"
+                                                    class="btn p-1 border-0 bg-transparent text-reset"
+                                                    title="Pecah Sisa Qty"
+                                                    @onclick="() => OnSplitSisa(row)">
+                                                <i class="fa fa-plus me-2"></i>
+                                                <span>➕</span>
+                                            </button>
+                                        }
+
+                                        <button type="button"
+                                                class="btn p-1 border-0 bg-transparent text-reset"
+                                                title="Hapus baris ini"
+                                                @onclick="() => OnRemoveRow(row)">
+                                            <i class="fa fa-trash me-2"></i>
+                                            <span>🗑️</span>
+                                        </button>
+                                    </div>
+
+                                    <!-- Disembunyikan: No BA Sistem -->
+                                    <input type="hidden" value="@row.BANew" />
+
+                                    <!-- ========== Bagian 1: Info Item ========== -->
+                                    <div class="item-section mb-2">
+                                        <div class="row g-2 align-items-end">
+                                            @if (!string.IsNullOrWhiteSpace(row.NoLM))
+                                            {
+                                                <div class="col-12 col-sm-6 col-lg-3">
+                                                    <label class="lbl">Nomor Loading Manifest</label>
+                                                    <input class="form-control" value="@row.NoLM" disabled />
+                                                </div>
+                                            }
+                                            else if (!string.IsNullOrWhiteSpace(row.Initial))
+                                            {
+                                                <div class="col-12 col-sm-6 col-lg-3">
+                                                    <label class="lbl">Initial</label>
+                                                    <input class="form-control" value="@row.Initial" disabled />
+                                                </div>
+                                            }
+
+                                            <div class="col-12 col-sm-6 col-lg-3">
+                                                <label class="lbl">Shipment Id</label>
+                                                <input class="form-control" value="@row.ShipmentId" disabled />
+                                            </div>
+
+                                            <div class="col-12 col-sm-6 col-lg-3">
+                                                <label class="lbl">Item No</label>
+                                                <input class="form-control" value="@row.ItemNo" disabled />
+                                            </div>
+
+                                            <div class="col-12">
+                                                <label class="lbl">Description</label>
+                                                <input class="form-control text-truncate" title="@row.Description" value="@row.Description" disabled />
+                                            </div>
+
+                                            <div class="col-lot">
+                                                <label class="lbl">Lottable2 (Lama)</label>
+                                                <input class="form-control" value="@row.Lottable2" disabled />
+                                            </div>
+
+                                            <div class="col-uom">
+                                                <label class="lbl">UOM</label>
+                                                <input class="form-control" value="@row.UOM" disabled />
+                                            </div>
+
+                                            <div class="col-12 col-lg">
+                                                <label class="lbl">Keterangan Barang</label>
+                                                <input class="form-control" value="@GetKeteranganTampil(row)" disabled />
+                                            </div>
+
+                                            <div class="col-qty">
+                                                <label class="lbl">Sisa Total Qty</label>
+                                                <input class="form-control text-end" value="@row.SISA_QTY" disabled />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- ========== Bagian 2: Alokasi Utama (Tujuan – Seri – TotalQty) ========== -->
+                                    <div class="item-section mb-2">
+                                        <div class="d-flex flex-wrap gap-2">
+
+                                            <div class="col-tuju">
+                                                <label class="lbl">Tujuan</label>
+                                                <select class="form-select"
+                                                        value="@GetDestination(row)"
+                                                        @onchange="e => OnDestinationChanged(e, row)">
+                                                    <option hidden value="99999">Select Location</option>
+                                                    @if (loginService.locationsList?.Count > 0)
+                                                    {
+                                                        <option value="">HO - HEAD OFFICE</option>
+                                                        @foreach (var loc in loginService.locationsList)
+                                                        {
+                                                            <option value="@loc.locationId">@loc.locationId - @loc.locationName</option>
+                                                        }
+                                                    }
+                                                </select>
+                                            </div>
+
+                                            @if (ShouldShowSerialInput(row))
+                                            {
+                                                <div class="col-seri">
+                                                    <label class="lbl">Seri Baru</label>
+                                                    <input class="form-control"
+                                                           placeholder="Masukkan seri pengganti"
+                                                           value="@GetSerialForRow(row)"
+                                                           @onchange="e => OnSerialInputChanged(e, row)" />
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <!-- tidak ada spacer agar layout tetap rapat bila seri tidak ditampilkan -->
+                                            }
+
+                                            <div class="col-qty">
+                                                <label class="lbl">Total Qty</label>
+                                                <input class="form-control text-end"
+                                                       type="number" inputmode="numeric" min="0" step="1"
+                                                       value="@GetUserQtyByRow(row)"
+                                                       @onchange="e => OnQtyChangedByRow(e, row)"
+                                                       disabled="@(row.SISA_QTY == "0")" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- ========== Bagian 3: Alokasi Split (NO SPACER saat UseCustomSerial=false) ========== -->
+                                    @if (GetExtraAllocs(row)?.Count > 0)
+                                    {
+                                        <div class="item-section">
+                                            <div class="fw-semibold mb-2" style="font-size:.9rem;">Alokasi Split</div>
+
+                                            @foreach (var alloc in GetExtraAllocs(row))
+                                            {
+                                                <div class="d-flex flex-wrap align-items-end gap-2 mb-2">
+                                                    <div class="col-tuju">
+                                                        <label class="lbl">Tujuan (Split)</label>
+                                                        <select class="form-select"
+                                                                value="@alloc.Destination"
+                                                                @onchange="e => OnDestinationChangedExtra(e, row, alloc.Id)">
+                                                            <option hidden value="99999">Select Location</option>
+                                                            @if (loginService.locationsList?.Count > 0)
+                                                            {
+                                                                <option value="">HO - HEAD OFFICE</option>
+                                                                @foreach (var loc in loginService.locationsList)
+                                                                {
+                                                                    <option value="@loc.locationId">@loc.locationId - @loc.locationName</option>
+                                                                }
+                                                            }
+                                                        </select>
+                                                    </div>
+
+                                                    @if (alloc.UseCustomSerial)
+                                                    {
+                                                        <div class="col-seri">
+                                                            <label class="lbl">Seri Baru (Split)</label>
+                                                            <input class="form-control"
+                                                                   placeholder="Masukkan seri pengganti"
+                                                                   value="@alloc.Serial"
+                                                                   @onchange="e => OnSerialInputChangedExtra(e, row, alloc.Id)" />
+                                                        </div>
+                                                    }
+                                                    @* TIDAK ADA else/SPACER di sini supaya tidak ada ruang kosong *@
+
+                                                    <div class="col-qty">
+                                                        <label class="lbl">Total Qty (Split)</label>
+                                                        <div class="input-group">
+                                                            <input class="form-control text-end"
+                                                                   type="number" inputmode="numeric" min="0" step="1"
+                                                                   value="@alloc.Qty"
+                                                                   @onchange="e => OnQtyChangedByRowExtra(e, row, alloc.Id)"
+                                                                   disabled="@(row.SISA_QTY == "0")" />
+                                                            <button type="button"
+                                                                    class="btn btn-outline-danger"
+                                                                    title="Hapus alokasi"
+                                                                    @onclick="() => RemoveExtraAlloc(row, alloc.Id)">
+                                                                <span aria-hidden="true">&times;</span>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Modal: Pilih Item No -->
+        @if (isNoKoliInitial)
+        {
+            <div class="modal-backdrop fade show"></div>
+            <div class="modal show d-block" tabindex="-1" role="dialog" aria-modal="true">
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <div class="modal-content shadow-sm">
+                        <div class="modal-header bg-primary text-white">
+                            <h5 class="modal-title">Pilih Item No</h5>
+                            <button type="button" class="btn-close btn-close-white" aria-label="Close" @onclick="() => isNoKoliInitial = false"></button>
+                        </div>
+
+                        <div class="modal-body">
+                            @if (originalFileResult.Any())
+                            {
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox"
+                                           id="chkSelectAll" checked="@selectAll"
+                                           @onchange="OnSelectAllChanged" />
+                                    <label class="form-check-label ms-1" for="chkSelectAll">Pilih Semua</label>
+                                </div>
+
+                                <!-- FLAT LIST -->
+                                <div class="d-flex flex-column gap-3">
+                                    @foreach (var grp in originalFileResult.GroupBy(g => new { g.ItemNo, g.ShipmentId }))
+                                    {
+                                        var groupKey = $"{grp.Key.ItemNo}||{grp.Key.ShipmentId}";
+
+                                        <div class="border rounded-3">
+                                            <div class="d-flex align-items-center justify-content-between p-2">
+                                                <div class="d-flex align-items-center">
+                                                    <input type="checkbox"
+                                                           class="form-check-input me-2"
+                                                           checked="@IsChecked(groupKey)"
+                                                           @onchange="e => OnSelectItem(e, groupKey)" />
+                                                    <span class="fw-semibold">
+                                                        @grp.Key.ItemNo
+                                                        <span class="text-muted"> — Shipment: @grp.Key.ShipmentId</span>
+                                                    </span>
+                                                </div>
+                                                <span class="badge bg-light text-muted">@grp.Count() baris</span>
+                                            </div>
+
+                                            <div class="px-2 pb-2">
+                                                <div class="table-responsive">
+                                                    <table class="table table-sm align-middle mb-0">
+                                                        <thead class="table-light">
+                                                            <tr>
+                                                                <th>Shipment Id</th>
+                                                                <th>Description</th>
+                                                                <th>Lottable2</th>
+                                                                <th>UOM</th>
+                                                                <th>Total Qty</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @foreach (var it in grp)
+                                                            {
+                                                                <tr>
+                                                                    <td>@it.ShipmentId</td>
+                                                                    <td class="text-truncate" style="max-width:380px" title="@it.Description">@it.Description</td>
+                                                                    <td>@it.Lottable2</td>
+                                                                    <td>@it.UOM</td>
+                                                                    <td>@it.TotalQty</td>
+                                                                </tr>
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                                <!-- END FLAT LIST -->
+                            }
+                            else
+                            {
+                                <div class="text-muted">Tidak ada data.</div>
+                            }
+                        </div>
+
+                        <div class="modal-footer bg-light">
+                            <button class="btn btn-outline-secondary" @onclick="() => isNoKoliInitial = false">Tutup</button>
+                            <button class="btn btn-primary" @onclick="OnProsesClicked">
+                                <i class="fa fa-play me-1"></i> Proses
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Modal: Message -->
+        @if (showMessageModal)
+        {
+            <div class="modal-backdrop fade show"></div>
+            <div class="modal show d-block" tabindex="-1" role="dialog" aria-modal="true">
+                <div class="modal-dialog">
+                    <div class="modal-content shadow-sm">
+                        <div class="modal-header bg-primary text-white">
+                            <h5 class="modal-title">Pesan</h5>
+                            <button type="button" class="btn-close btn-close-white" aria-label="Close" @onclick="() => showMessageModal = false"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p class="mb-0">@message</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Modal: Ganti Seri? -->
+        @if (showSerialPromptModal)
+        {
+            <div class="modal-backdrop fade show"></div>
+            <div class="modal show d-block" tabindex="-1" role="dialog" aria-modal="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content shadow-sm">
+                        <div class="modal-header bg-primary text-white">
+                            <h5 class="modal-title">Konfirmasi</h5>
+                            <button type="button" class="btn-close btn-close-white" aria-label="Close" @onclick="SerialPromptNo"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p class="mb-0">Apakah Anda ingin mengganti seri?</p>
+                        </div>
+                        <div class="modal-footer bg-light">
+                            <button class="btn btn-outline-secondary" @onclick="SerialPromptNo">Tidak</button>
+                            <button class="btn btn-primary" @onclick="SerialPromptYes">Iya</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>

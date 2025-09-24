@@ -351,11 +351,11 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
 
 
 
-        public void NavigateToDetailBarsak(string initial, string nomorBA, string departuresite)
+        public void NavigateToDetailBarsak(string initial, string nomorBA, string nomorBAAutoTR, string departuresite)
         {
 
 
-            string tempurl = Base64Encode($"{loginService.activeUser.location};{initial};{nomorBA};{departuresite}");
+            string tempurl = Base64Encode($"{loginService.activeUser.location};{initial};{nomorBA};{nomorBAAutoTR};{departuresite}");
             NavigationManager.NavigateTo($"/DetailSuggestBA/{tempurl}");
         }
         private static string Base64Encode(string plainText)

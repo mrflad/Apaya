@@ -141,31 +141,31 @@
         </button>
         </div> *@
             @*<div class="year-dropdown d-flex justify-content-end">
-                <button class="btn btn-outline-primary dropdown-toggle" type="button" id="downloadDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                    Download Report
-                </button>
-                <div class="dropdown-menu" aria-labelledby="downloadDropdown">
-                    <button class="dropdown-item" type="button" @onclick="OpenPopUpReport">
-                        Report Barang Bermasalah
-                    </button>
-                </div>
-            </div>*@
+        <button class="btn btn-outline-primary dropdown-toggle" type="button" id="downloadDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+        Download Report
+        </button>
+        <div class="dropdown-menu" aria-labelledby="downloadDropdown">
+        <button class="dropdown-item" type="button" @onclick="OpenPopUpReport">
+        Report Barang Bermasalah
+        </button>
+        </div>
+        </div>*@
 
-          @*   <div class="dropdown col-4 d-flex justify-content-end align-items-center">
-                <div class="dropdown m-3">
-                    <button class="btn btn-outline-primary dropdown-toggle" type="button" id="downloadDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        Download Report
-                    </button>
-                    <div class="dropdown-menu" aria-labelledby="downloadDropdown">
-                        <button class="dropdown-item" @onclick="@(() => OpenPopUpReport())"> Report Barang Bermasalah</button>
-                    </div>
-                </div>
-            </div>
- *@
+            @*   <div class="dropdown col-4 d-flex justify-content-end align-items-center">
+        <div class="dropdown m-3">
+        <button class="btn btn-outline-primary dropdown-toggle" type="button" id="downloadDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        Download Report
+        </button>
+        <div class="dropdown-menu" aria-labelledby="downloadDropdown">
+        <button class="dropdown-item" @onclick="@(() => OpenPopUpReport())"> Report Barang Bermasalah</button>
+        </div>
+        </div>
+        </div>
+        *@
 
             <div class="row">
                 <div class="col-md-12 text-right d-flex justify-content-end">
-                  
+
                     <div class="dropdown m-3">
                         <div class="dropdown m-3">
                             <button class="btn btn-outline-primary dropdown-toggle" type="button" id="downloadDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -253,6 +253,7 @@
                         <th>Initial</th>
 
                         <th>Nomor BA</th>
+                        <th>Nomor Berita Acara Reference</th>
                         <th>Departure Site</th>
                         <th>Status</th>
                         <th>Tanggal & Waktu</th>
@@ -268,6 +269,7 @@
                                 <td>@group.Initial</td>
 
                                 <td>@group.NomorBA</td>
+                                <td>@group.NoBAAutoTR</td>
 
                                 <td> @group.DepartureSite - @ResolveLocationName(group.DepartureSite)</td>
 
@@ -284,7 +286,7 @@
                                     @(group.AuditDateTime.AddHours(7).ToString("yyyy-MM-dd HH:mm:ss"))
                                 </td>
                                 <td class="text-center">
-                                    <button class="btn btn-warning btn-sm" @onclick="() => NavigateToDetailBarsak(group.Initial, group.NomorBA, group.DepartureSite)">Detail</button>
+                                    <button class="btn btn-warning btn-sm" @onclick="() => NavigateToDetailBarsak(group.Initial, group.NomorBA, group.NoBAAutoTR, group.DepartureSite)">Detail</button>
                                 </td>
                             </tr>
                         }

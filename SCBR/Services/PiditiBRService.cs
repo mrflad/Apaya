@@ -3,11 +3,14 @@ using PdfSharpCore;
 using PdfSharpCore.Drawing;
 using PdfSharpCore.Pdf;
 using QRCoder;
+using SCBR.Models.Piditi;
 using System.Data;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace SCBR.Services
 {
@@ -1390,6 +1393,199 @@ namespace SCBR.Services
                 throw;
             }
             return result;
+        }
+
+        public static void StampBANewByFirst2Digits(List<ADetailNoBA> rows)
+        {
+            if (rows == null || rows.Count == 0) return;
+
+            var lastBA = rows.First().BATerakhir?.Trim() ?? string.Empty;
+            if (string.IsNullOrEmpty(lastBA)) return;
+
+            // Coba match suffix 3 digit di ujung, sisanya dianggap prefix
+            var regex = new Regex(@"^(.*?)(\d{3})$");
+            var prefix = lastBA;
+            int lastSeq = 0;
+
+            var m = regex.Match(lastBA);
+            if (m.Success)
+            {
+                prefix = m.Groups[1].Value;           // bagian sebelum 3 digit terakhir
+                lastSeq = int.Parse(m.Groups[2].Value); // 3 digit terakhir
+            }
+            // kalau tidak match, prefix = seluruh lastBA, lastSeq tetap 0
+
+            var prefixMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var r in rows)
+            {
+                var itemNo = r.ItemNo?.Trim() ?? string.Empty;
+                var key = itemNo.Length >= 2 ? itemNo.Substring(0, 2) : itemNo;
+
+                if (!prefixMap.ContainsKey(key))
+                {
+                    lastSeq++;
+                    prefixMap[key] = $"{prefix}{lastSeq:D3}";
+                }
+
+                r.BANew = prefixMap[key];
+            }
+        }
+
+        public static void StampBANewByFirst2DigitsNew(List<DetailDataInsertReturn> rows)
+        {
+            if (rows == null || rows.Count == 0) return;
+
+            // Sumber penomoran
+            string autoTR = rows.FirstOrDefault(r => !string.IsNullOrWhiteSpace(r.AutoTRBARunningNumber))
+                                ?.AutoTRBARunningNumber?.Trim();
+            string message = rows.FirstOrDefault(r => !string.IsNullOrWhiteSpace(r.MESSAGE))
+                                ?.MESSAGE?.Trim();
+
+            string prefix;
+            int seq; // akan dinaikkan sebelum dipakai
+
+            if (!string.IsNullOrEmpty(autoTR))
+            {
+
+                var m = Regex.Match(autoTR, @"^(.*?)(\d{3})$");
+                if (m.Success)
+                {
+                    prefix = m.Groups[1].Value;
+                    seq = int.Parse(m.Groups[2].Value);
+                }
+                else
+                {
+                    // Fallback: pakai full sebagai prefix, mulai dari 001
+                    prefix = autoTR;
+                    seq = 0;
+                }
+            }
+            else
+            {
+                // AutoTR kosong -> pakai MESSAGE
+                if (!string.IsNullOrEmpty(message))
+                {
+                    // Format dengan plus: BA...+001  -> ambil BA... sebagai prefix
+                    var mPlus = Regex.Match(message, @"^(.*?)[+](\d{3})$");
+                    if (mPlus.Success)
+                    {
+                        prefix = mPlus.Groups[1].Value;
+                        seq = 0; // mulai 001
+                    }
+                    else
+                    {
+                        // ⚠️ Perbaikan penting:
+                        // JANGAN potong 3 digit terakhir; gunakan FULL MESSAGE sebagai prefix.
+                        // Contoh: MESSAGE = "BA10038202522223" -> BANew pertama "BA10038202522223001"
+                        prefix = message;
+                        seq = 0;
+                    }
+                }
+                else
+                {
+                    // Tidak ada sumber prefix -> tidak stamping
+                    return;
+                }
+            }
+
+            // Kelompok per kategori = 2 digit depan ItemNo, urutan kemunculan
+            string KeyFrom(DetailDataInsertReturn r)
+            {
+                var item = r.ItemNo?.Trim() ?? string.Empty;
+                return item.Length >= 2 ? item.Substring(0, 2) : item;
+            }
+
+            var categoryOrder = new List<string>();
+            foreach (var r in rows)
+            {
+                var key = KeyFrom(r);
+                if (!categoryOrder.Any(k => string.Equals(k, key, StringComparison.OrdinalIgnoreCase)))
+                    categoryOrder.Add(key);
+            }
+
+            // Assign BANew berurutan, TIDAK reset per kategori (running global)
+            foreach (var cat in categoryOrder)
+            {
+                foreach (var r in rows.Where(x => string.Equals(KeyFrom(x), cat, StringComparison.OrdinalIgnoreCase)))
+                {
+                    seq++;
+                    r.BANew = $"{prefix}{seq:D3}";
+                }
+            }
+        }
+
+        public static void StampItemLotFromJsonIsiData(List<AGetReportSentTRList> rows)
+        {
+            if (rows == null || rows.Count == 0) return;
+
+            // Cache parsing per JsonIsiData + pointer round-robin per JsonIsiData
+            var cache = new Dictionary<string, List<(string itemNo, string lotNo, string qty)>>(StringComparer.Ordinal);
+            var nextIndex = new Dictionary<string, int>(StringComparer.Ordinal);
+
+            foreach (var r in rows)
+            {
+                if (r == null) continue;
+                var json = r.JsonIsiData?.Trim();
+                if (string.IsNullOrWhiteSpace(json)) continue;
+
+                if (!cache.TryGetValue(json, out var lineList))
+                {
+                    try
+                    {
+                        using var doc = JsonDocument.Parse(json);
+
+                        JsonElement first = doc.RootElement;
+                        if (first.ValueKind == JsonValueKind.Array)
+                        {
+                            if (first.GetArrayLength() == 0) continue;
+                            first = first[0];
+                        }
+
+                        if (!first.TryGetProperty("SourceLines", out var src) ||
+                            src.ValueKind != JsonValueKind.Array ||
+                            src.GetArrayLength() == 0)
+                        {
+                            continue;
+                        }
+
+                        lineList = new List<(string itemNo, string lotNo, string qty)>(src.GetArrayLength());
+                        foreach (var line in src.EnumerateArray())
+                        {
+                            var itemNo = line.TryGetProperty("ItemNo", out var itemNoEl) ? itemNoEl.GetString() : null;
+                            var lotNo = line.TryGetProperty("LotNo", out var lotNoEl) ? lotNoEl.GetString() : null;
+
+                            string qty = null;
+                            if (line.TryGetProperty("Quantity", out var qtyEl))
+                            {
+                                qty = qtyEl.ValueKind == JsonValueKind.Number
+                                      ? qtyEl.GetRawText()       // aman untuk int/decimal, tetap dalam bentuk string angka
+                                      : qtyEl.GetString();
+                            }
+
+                            lineList.Add((itemNo, lotNo, qty));
+                        }
+
+                        cache[json] = lineList;
+                        nextIndex[json] = 0;
+                    }
+                    catch (JsonException)
+                    {
+                        // JSON tidak valid -> biarkan baris ini apa adanya
+                        continue;
+                    }
+                }
+
+                if (lineList == null || lineList.Count == 0) continue;
+
+                // Distribusikan per kemunculan (round-robin) agar tidak semua mengambil index 0
+                var idx = nextIndex[json];
+                var pick = lineList[idx % lineList.Count];
+                nextIndex[json] = idx + 1;
+
+                r.ItemNo = pick.itemNo;
+                r.LotNo = pick.lotNo;
+                r.Qty = pick.qty;   // <<-- Quantity ikut diisi ke properti string Qty
+            }
         }
     }
 
