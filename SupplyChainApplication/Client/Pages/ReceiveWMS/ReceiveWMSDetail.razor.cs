@@ -455,8 +455,8 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
 
             try
             {
-                if (UOM.Count() != 0)
-                {
+                //if (UOM.Count() != 0)
+                //{
                     List<ReceiveWMSScaleData> ValData = ScaleData.Where(x => x.Status == 6).ToList();
 
                     if (ValData.Count != 0)
@@ -494,11 +494,11 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
                     {
                         await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "No Data Sent..!");
                     }
-                }
-                else
-                {
-                    await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Invalid Data UOM..!");
-                }
+                //}
+                //else
+                //{
+                //    await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Invalid Data UOM..!");
+                //}
 
 
             }
