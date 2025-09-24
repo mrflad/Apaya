@@ -3973,6 +3973,336 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
             }
             return res;
         }
+        public async Task<ResultModel<List<ANoBA>>> GetNoBA(QueryModel<ANoBAParam> data, string Token)
+        {
+            ResultModel<List<ANoBA>> res = new ResultModel<List<ANoBA>>();
 
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {Token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ANoBAParam>>($"api/PiditiToFacade/GetNoBA", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ANoBA>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+            }
+            return res;
+        }
+
+        public async Task<ResultModel<List<ADetailNoBA>>> GetDataDetailNoBA(QueryModel<ADetailNoBAParam> data, string Token)
+        {
+            ResultModel<List<ADetailNoBA>> res = new ResultModel<List<ADetailNoBA>>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {Token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ADetailNoBAParam>>($"api/PiditiToFacade/GetDataDetailNoBA", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ADetailNoBA>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+            }
+            return res;
+        }
+        public async Task<ResultModel<Root>> SendAutoTR(string token, List<Document> data)
+        {
+            ResultModel<Root> res = new ResultModel<Root>();
+
+            try
+            {
+                // Bersihkan dan tambahkan header baru
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+
+                // Kirim data dengan parameter initial sebagai query string
+                var result = await _http.PostAsJsonAsync($"api/PiditiToFacade/SendAutoTR", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<Root>>();
+
+                // Map respons ke ResultModel
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+
+            return res;
+        }
+
+        public async Task<ResultModel<List<ADetailItemAutoTR>>> GetDetailAutoTRItem(QueryModel<DataSuggestBA> data, string Token)
+        {
+            ResultModel<List<ADetailItemAutoTR>> res = new ResultModel<List<ADetailItemAutoTR>>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {Token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<DataSuggestBA>>($"api/PiditiToFacade/GetDetailAutoTRItem", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ADetailItemAutoTR>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+            }
+            return res;
+        }
+
+        public async Task<ResultModel<Root>> SendAutoTRAgain(string token, List<Document> data)
+        {
+            ResultModel<Root> res = new ResultModel<Root>();
+
+            try
+            {
+                // Bersihkan dan tambahkan header baru
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+
+                // Kirim data dengan parameter initial sebagai query string
+                var result = await _http.PostAsJsonAsync($"api/PiditiToFacade/SendAutoTRAgain", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<Root>>();
+
+                // Map respons ke ResultModel
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+
+            return res;
+        }
+
+
+        //public async Task<ResultModel<ReturnMessageInsertDC>> InsertSugestBarangRusakTokoAutoTR(string token, QueryModel<HeaderDetailSuggestBarangRusakInsertAutoTR> File)
+        //{
+        //    ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
+
+        //    try
+        //    {
+        //        _http.DefaultRequestHeaders.Clear();
+        //        _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+
+        //        var resault = await _http.PostAsJsonAsync<QueryModel<HeaderDetailSuggestBarangRusakInsertAutoTR>>("api/PiditiToFacade/InsertSugestBarangRusakTokoAutoTR", File);
+        //        var result = await resault.Content.ReadFromJsonAsync<ResultModel<ReturnMessageInsertDC>>();
+
+        //        res.Data = result.Data;
+        //        res.isSuccess = result.isSuccess;
+        //        res.ErrorCode = result.ErrorCode;
+        //        res.ErrorMessage = result.ErrorMessage;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        res.Data = null;
+        //        res.isSuccess = false;
+        //        res.ErrorCode = "99";
+        //        res.ErrorMessage = ex.Message;
+        //    }
+        //    return res;
+        //}
+
+
+
+        public async Task<ResultModel<List<DetailDataInsertReturn>>> InsertSugestBarangRusakTokoAutoTR(QueryModel<HeaderDetailSuggestBarangRusakInsertAutoTR> data, string Token)
+        {
+            ResultModel<List<DetailDataInsertReturn>> res = new ResultModel<List<DetailDataInsertReturn>>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {Token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<HeaderDetailSuggestBarangRusakInsertAutoTR>>($"api/PiditiToFacade/InsertSugestBarangRusakTokoAutoTR", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<DetailDataInsertReturn>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+            }
+            return res;
+        }
+
+        public async Task<ResultModel<List<AGetReportSentTRList>>> GetReportSentTR(QueryModel<DataSuggestBA> data, string Token)
+        {
+            ResultModel<List<AGetReportSentTRList>> res = new ResultModel<List<AGetReportSentTRList>>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {Token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<DataSuggestBA>>($"api/PiditiToFacade/GetReportSentTR", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<AGetReportSentTRList>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+            }
+            return res;
+        }
+
+
+        public async Task<ResultModel<List<ADetailSuggestBarangRusakAutoTR>>> GetDetailSuggestBarangRusakAutoTR(QueryModel<DataSuggestBA> data, string Token)
+        {
+            ResultModel<List<ADetailSuggestBarangRusakAutoTR>> res = new ResultModel<List<ADetailSuggestBarangRusakAutoTR>>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {Token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<DataSuggestBA>>($"api/PiditiToFacade/GetDetailSuggestBarangRusakAutoTR", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ADetailSuggestBarangRusakAutoTR>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+            }
+            return res;
+        }
     }
 }

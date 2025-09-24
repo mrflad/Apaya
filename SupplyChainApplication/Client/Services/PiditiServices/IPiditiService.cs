@@ -242,5 +242,27 @@ namespace SupplyChainApplication.Client.Services.PiditiServices
         //////////////////////////NEW///////////////////////////////////////////////
         Task<ResultModel<List<AItemDetailsAddNoKoli>>> GetItemDetailsByInitialAddItem(QueryModel<ItemDetailsModel> data, string Token);
         Task<ResultModel<byte[]>> GetDataScaleDC(QueryModel<GetDataCheckerDC> data, string Token);
+
+
+        Task<ResultModel<List<ANoBA>>> GetNoBA(QueryModel<ANoBAParam> data, string Token);
+
+        Task<ResultModel<List<ADetailNoBA>>> GetDataDetailNoBA(QueryModel<ADetailNoBAParam> data, string Token);
+
+        Task<ResultModel<Root>> SendAutoTR(string token, List<Document> data);
+
+
+        Task<ResultModel<List<ADetailItemAutoTR>>> GetDetailAutoTRItem(QueryModel<DataSuggestBA> data, string Token);
+
+        Task<ResultModel<Root>> SendAutoTRAgain(string token, List<Document> data);
+
+
+        //Task<ResultModel<ReturnMessageInsertDC>> InsertSugestBarangRusakTokoAutoTR(string token, QueryModel<HeaderDetailSuggestBarangRusakInsertAutoTR> File);
+
+        Task<ResultModel<List<DetailDataInsertReturn>>> InsertSugestBarangRusakTokoAutoTR(QueryModel<HeaderDetailSuggestBarangRusakInsertAutoTR> data, string Token);
+        Task<ResultModel<List<AGetReportSentTRList>>> GetReportSentTR(QueryModel<DataSuggestBA> data, string Token);
+
+        Task<ResultModel<List<ADetailSuggestBarangRusakAutoTR>>> GetDetailSuggestBarangRusakAutoTR(QueryModel<DataSuggestBA> data, string Token);
+
+
     }
 }

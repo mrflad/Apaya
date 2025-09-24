@@ -40,6 +40,12 @@ namespace SupplyChainApplication.Shared.MainModel.Piditi
         public string Asalnya { get; set; } = string.Empty;
 
         public string Commentnya { get; set; } = string.Empty;
+        public string Initial { get; set; } = string.Empty;
 
+        public string UOM { get; set; } = string.Empty;
+        public string ItemName { get; set; } = string.Empty;
+        public string TotalQty { get; set; } = string.Empty;
+        public string OriginalTRNo { get; set; } = string.Empty;
+        public string BANew { get; set; } = string.Empty;
     }
 }

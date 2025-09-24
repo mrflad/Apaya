@@ -2438,6 +2438,7 @@ public class PiditiDAController : Controller
                     tmp.IdDetailSuggestBarangRusak = dt["IdDetailSuggestBarangRusak"].ToString();
                     tmp.Initial = dt["Initial"].ToString();
                     tmp.NomorBA = dt["NomorBA"].ToString();
+
                     tmp.WaveNumber = Convert.ToInt32(dt["WaveNumber"]);
                     tmp.ShipmentId = dt["ShipmentId"].ToString();
                     tmp.IdStatus = Convert.ToInt32(dt["IdStatus"]);
@@ -2449,6 +2450,9 @@ public class PiditiDAController : Controller
                     tmp.KeteranganBarang = dt["KeteranganBarang"].ToString();
                     tmp.Decision = dt["StatusBarang"].ToString();
                     tmp.StatusName = dt["StatusName"].ToString();
+
+                    tmp.AuditDateTime = dt["AuditDateTime"].ToString();
+
                     Data.Add(tmp);
 
                 }
@@ -3993,7 +3997,7 @@ public class PiditiDAController : Controller
                     tmp.AuditActivity = dt["AuditActivity"].ToString();
                     tmp.Initial = dt["Initial"].ToString();
                     tmp.IdStatusReject = dt["IdStatusReject"].ToString();
-
+                    tmp.NoBAAutoTR = dt["NoBAAutoTR"].ToString();
                     Data.Add(tmp);
 
                 }
@@ -5367,6 +5371,550 @@ public class PiditiDAController : Controller
         }
         return actionResult;
     }
+    [HttpPost("InsertValueAutoTR")]
+    public async Task<IActionResult> InsertValueAutoTR(QueryModel<AllParameterInsertAutoTR> data)
+    {
+        ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
 
+        try
+        {
+            // Proses data melalui service
+            DataTable dataTable = await Task.Run(() =>
+                PiditiDAService.InsertValueAutoTR(
+                    data.Data.ParameterAutoTR,
+                    data.Data.TrackingSendTRSelisihType,
+                    data.Data.DetailInsertAutoTRType,
+                    _conString,
+                    data.userEmail
+                )
+            );
+
+            if (dataTable?.Rows.Count > 0)
+            {
+                // Jika data berhasil disimpan
+                res.Data = new ReturnMessageInsertDC
+                {
+                    message = dataTable.Rows[0]["MESSAGE"].ToString()
+                };
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                return Ok(res);
+            }
+
+            // Jika tidak ada data yang dikembalikan
+            res.isSuccess = false;
+            res.ErrorCode = "02";
+            res.ErrorMessage = "No data returned.";
+            return BadRequest(res);
+        }
+        catch (SqlException ex)
+        {
+            // Tangani error SQL
+            res.isSuccess = false;
+            res.ErrorCode = "01";
+            res.ErrorMessage = $"Database error: {ex.Message}";
+            return StatusCode(500, res);
+        }
+        catch (Exception ex)
+        {
+            // Tangani error umum
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+            return StatusCode(500, res);
+        }
+
+
+
+    }
+
+    [HttpPost("GetNoBA")]
+    public async Task<IActionResult> GetNoBA(QueryModel<ANoBAParam> data)
+    {
+        ResultModel<List<ANoBA>> res = new ResultModel<List<ANoBA>>();
+        DataTable HeaderData = new DataTable();
+        IActionResult actionResult = null;
+        List<ANoBA> Data = new List<ANoBA>();
+
+        try
+        {
+            HeaderData = PiditiDAService.GetNoBA(_conString, data.Data.Toside);
+            if (HeaderData.Rows.Count > 0)
+            {
+                foreach (DataRow dt in HeaderData.Rows)
+                {
+                    ANoBA tmp = new ANoBA();
+
+                    tmp.NomorBA = dt["NomorBA"].ToString();
+
+
+                    Data.Add(tmp);
+
+                }
+
+                res.Data = Data;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
+            }
+            else
+            {
+                res.Data = null;
+                res.isSuccess = true;
+                res.ErrorCode = "01";
+                res.ErrorMessage = "Fetch Empty";
+
+                actionResult = Ok(res);
+            }
+        }
+        catch (Exception ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+
+            actionResult = BadRequest(res);
+        }
+        return actionResult;
+    }
+
+    [HttpPost("GetDataDetailNoBA")]
+    public async Task<IActionResult> GetDataDetailNoBA(QueryModel<ADetailNoBAParam> data)
+    {
+        ResultModel<List<ADetailNoBA>> res = new ResultModel<List<ADetailNoBA>>();
+        DataTable HeaderData = new DataTable();
+        IActionResult actionResult = null;
+        List<ADetailNoBA> Data = new List<ADetailNoBA>();
+
+        try
+        {
+            HeaderData = PiditiDAService.GetDataDetailNoBA(_conString, data.Data.NoBA, data.locationid);
+            if (HeaderData.Rows.Count > 0)
+            {
+                foreach (DataRow dt in HeaderData.Rows)
+                {
+                    ADetailNoBA tmp = new ADetailNoBA();
+                    tmp.ShipmentId = dt["ShipmentId"].ToString();
+                    tmp.ItemNo = dt["ItemNo"].ToString();
+                    tmp.Description = dt["Description"].ToString();
+                    tmp.Lottable2 = dt["Lottable2"].ToString();
+                    tmp.TotalQty = dt["TotalQty"].ToString();
+                    tmp.UOM = dt["UOM"].ToString();
+                    tmp.ToSiteId = dt["ToSiteId"].ToString();
+                    tmp.DepartureSite = dt["DepartureSite"].ToString();
+                    tmp.NomorBA = dt["NomorBA"].ToString();
+                    tmp.BATerakhir = dt["LastNoBA"].ToString();
+                    tmp.SISA_QTY = dt["SISA_QTY"].ToString();
+                    tmp.KeteranganBarang = dt["KeteranganBarang"].ToString();
+                    tmp.StatusBarang = dt["StatusBarang"].ToString();
+                    tmp.Initial = dt["Initial"].ToString();
+                    Data.Add(tmp);
+
+                }
+
+                res.Data = Data;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
+            }
+            else
+            {
+                res.Data = null;
+                res.isSuccess = true;
+                res.ErrorCode = "01";
+                res.ErrorMessage = "Fetch Empty";
+
+                actionResult = Ok(res);
+            }
+        }
+        catch (Exception ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+
+            actionResult = BadRequest(res);
+        }
+        return actionResult;
+    }
+    [HttpPost("GetDetailAutoTRItem")]
+    public async Task<IActionResult> GetDetailAutoTRItem(QueryModel<DataSuggestBA> data)
+    {
+        ResultModel<List<ADetailItemAutoTR>> res = new ResultModel<List<ADetailItemAutoTR>>();
+        DataTable HeaderData = new DataTable();
+        IActionResult actionResult = null;
+        List<ADetailItemAutoTR> Data = new List<ADetailItemAutoTR>();
+
+        try
+        {
+            HeaderData = PiditiDAService.GetDetailAutoTRItem(_conString, data.locationid, data.Data.NomorBA);
+            if (HeaderData.Rows.Count > 0)
+            {
+                foreach (DataRow dt in HeaderData.Rows)
+                {
+                    ADetailItemAutoTR tmp = new ADetailItemAutoTR();
+                    tmp.IdDetailSelisihReceiving = Convert.ToInt32(dt["IdDetailSelisihReceiving"]);
+
+                    tmp.ItemNo = dt["ItemNo"].ToString();
+                    tmp.ItemName = dt["ItemName"].ToString();
+                    tmp.NoBA = dt["NoBA"].ToString();
+
+                    tmp.ShipmentId = dt["ShipmentId"].ToString();
+
+                    tmp.Lottable = dt["Lottable"].ToString();
+                    tmp.UOM = dt["UOM"].ToString();
+                    tmp.OriginalTRNo = dt["OriginalTRNo"].ToString();
+
+                    tmp.NoBASistem = dt["NoBASistem"].ToString();
+                    tmp.IdStatus = dt["IdStatus"].ToString();
+
+                    tmp.TotalQty = dt["TotalQty"].ToString();
+                    tmp.NoLM = dt["NoLM"].ToString();
+                    tmp.Initial = dt["Initial"].ToString();
+                    tmp.StatusName = dt["StatusName"].ToString();
+                    tmp.FromSite = dt["FromSite"].ToString();
+
+                    Data.Add(tmp);
+
+                }
+
+                res.Data = Data;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
+            }
+            else
+            {
+                res.Data = null;
+                res.isSuccess = true;
+                res.ErrorCode = "01";
+                res.ErrorMessage = "Fetch Empty";
+
+                actionResult = Ok(res);
+            }
+        }
+        catch (Exception ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+
+            actionResult = BadRequest(res);
+        }
+        return actionResult;
+    }
+
+    //[HttpPost("UpdatetValueAutoTR")]
+    //public async Task<IActionResult> UpdatetValueAutoTR(QueryModel<AllParameterInsertAutoTR> data)
+    //{
+    //    ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
+
+    //    try
+    //    {
+    //        // Proses data melalui service
+    //        DataTable dataTable = await Task.Run(() =>
+    //            PiditiDAService.UpdatetValueAutoTR(
+    //                data.Data.ParameterAutoTR,
+    //                data.Data.TrackingSendTRSelisihType,
+    //                data.Data.DetailInsertAutoTRType,
+    //                _conString,
+    //                data.userEmail
+    //            )
+    //        );
+
+    //        if (dataTable?.Rows.Count > 0)
+    //        {
+    //            // Jika data berhasil disimpan
+    //            res.Data = new ReturnMessageInsertDC
+    //            {
+    //                message = dataTable.Rows[0]["MESSAGE"].ToString()
+    //            };
+    //            res.isSuccess = true;
+    //            res.ErrorCode = "00";
+    //            return Ok(res);
+    //        }
+
+    //        // Jika tidak ada data yang dikembalikan
+    //        res.isSuccess = false;
+    //        res.ErrorCode = "02";
+    //        res.ErrorMessage = "No data returned.";
+    //        return BadRequest(res);
+    //    }
+    //    catch (SqlException ex)
+    //    {
+    //        // Tangani error SQL
+    //        res.isSuccess = false;
+    //        res.ErrorCode = "01";
+    //        res.ErrorMessage = $"Database error: {ex.Message}";
+    //        return StatusCode(500, res);
+    //    }
+    //    catch (Exception ex)
+    //    {
+    //        // Tangani error umum
+    //        res.isSuccess = false;
+    //        res.ErrorCode = "99";
+    //        res.ErrorMessage = ex.Message;
+    //        return StatusCode(500, res);
+    //    }
+    //}
+
+    [HttpPost("InsertSugestBarangRusakTokoAutoTR")]
+    public async Task<IActionResult> InsertSugestBarangRusakTokoAutoTR(
+    QueryModel<HeaderDetailSuggestBarangRusakInsertAutoTR> data)
+    {
+        var res = new ResultModel<List<DetailDataInsertReturn>>();
+
+        try
+        {
+            var dataTable = PiditiDAService.InsertSugestBarangRusakTokoAutoTR(
+                data.Data.HeaderSuggestBarangRusak,
+                data.Data.DetailSuggestBarangRusak,
+                _conString,
+                data.userEmail,
+                data.locationid
+            );
+
+            if (dataTable != null && dataTable.Rows.Count > 0)
+            {
+                // helper aman untuk nama kolom
+                string GetVal(DataRow r, string col) =>
+                    (r.Table.Columns.Contains(col) && r[col] != DBNull.Value) ? r[col].ToString() : string.Empty;
+
+                var list = dataTable.Rows
+                    .Cast<DataRow>()
+                    .Select(r => new DetailDataInsertReturn
+                    {
+                        MESSAGE = GetVal(r, "MESSAGE"),
+                        ItemNo = GetVal(r, "ItemNo"),
+                        Lottable = !string.IsNullOrEmpty(GetVal(r, "Lottable"))
+                                        ? GetVal(r, "Lottable")
+                                        : GetVal(r, "Lottable2"),
+                        ShipmentId = GetVal(r, "ShipmentId"),
+                        SentStatus = GetVal(r, "SentStatus"),
+                        AutoTRBARunningNumber = GetVal(r, "AutoTRBARunningNumber")
+
+                    })
+                    .ToList();
+
+                res.Data = list;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = string.Empty;
+
+                return Ok(res);
+            }
+
+            // Tidak ada data yang dikembalikan
+            res.Data = new List<DetailDataInsertReturn>();
+            res.isSuccess = false;
+            res.ErrorCode = "02";
+            res.ErrorMessage = "No data returned.";
+            return BadRequest(res);
+        }
+        catch (SqlException ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "01";
+            res.ErrorMessage = $"SQL Error: {ex.Message}";
+            return BadRequest(res);
+        }
+        catch (Exception ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = $"Unexpected Error: {ex.Message}";
+            return BadRequest(res);
+        }
+    }
+
+    [HttpPost("UpdateTrackingSendTRAuto")]
+    public async Task<IActionResult> UpdateTrackingSendTRAuto(QueryModel<AllParameterInsertAutoTR> data)
+    {
+        ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
+
+        try
+        {
+            // Proses data melalui service
+            DataTable dataTable = await Task.Run(() =>
+               PiditiDAService.UpdateTrackingSendTRAuto(
+                   data.Data.ParameterAutoTR,
+                   data.Data.TrackingSendTRSelisihType,
+                   data.Data.DetailInsertAutoTRType,
+                   _conString,
+                   data.userEmail
+               )
+           );
+
+            if (dataTable?.Rows.Count > 0)
+            {
+                // Jika data berhasil disimpan
+                res.Data = new ReturnMessageInsertDC
+                {
+                    message = dataTable.Rows[0]["MESSAGE"].ToString()
+                };
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                return Ok(res);
+            }
+
+            // Jika tidak ada data yang dikembalikan
+            res.isSuccess = false;
+            res.ErrorCode = "02";
+            res.ErrorMessage = "No data returned.";
+            return BadRequest(res);
+        }
+        catch (SqlException ex)
+        {
+            // Tangani error SQL
+            res.isSuccess = false;
+            res.ErrorCode = "01";
+            res.ErrorMessage = $"Database error: {ex.Message}";
+            return StatusCode(500, res);
+        }
+        catch (Exception ex)
+        {
+            // Tangani error umum
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+            return StatusCode(500, res);
+        }
+
+
+
+    }
+    [HttpPost("GetReportSentTR")]
+    public async Task<IActionResult> GetReportSentTR(QueryModel<DataSuggestBA> data)
+    {
+        ResultModel<List<AGetReportSentTRList>> res = new ResultModel<List<AGetReportSentTRList>>();
+        DataTable HeaderData = new DataTable();
+        IActionResult actionResult = null;
+        List<AGetReportSentTRList> Data = new List<AGetReportSentTRList>();
+
+        try
+        {
+            HeaderData = PiditiDAService.GetReportSentTR(_conString, data.locationid, data.Data.NomorBA);
+            if (HeaderData.Rows.Count > 0)
+            {
+                foreach (DataRow dt in HeaderData.Rows)
+                {
+                    AGetReportSentTRList tmp = new AGetReportSentTRList();
+
+                    tmp.JsonIsiData = dt["JsonIsiData"].ToString();
+                    tmp.StatusSend = dt["StatusSend"].ToString();
+                    tmp.AuditDateTime = dt["AuditDateTime"].ToString();
+                    Data.Add(tmp);
+
+                }
+
+                res.Data = Data;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
+            }
+            else
+            {
+                res.Data = null;
+                res.isSuccess = true;
+                res.ErrorCode = "01";
+                res.ErrorMessage = "Fetch Empty";
+
+                actionResult = Ok(res);
+            }
+        }
+        catch (Exception ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+
+            actionResult = BadRequest(res);
+        }
+        return actionResult;
+    }
+
+    [HttpPost("GetDetailSuggestBarangRusakAutoTR")]
+    public async Task<IActionResult> GetDetailSuggestBarangRusakAutoTR(QueryModel<DataSuggestBA> data)
+    {
+        ResultModel<List<ADetailSuggestBarangRusakAutoTR>> res = new ResultModel<List<ADetailSuggestBarangRusakAutoTR>>();
+        DataTable HeaderData = new DataTable();
+        IActionResult actionResult = null;
+        List<ADetailSuggestBarangRusakAutoTR> Data = new List<ADetailSuggestBarangRusakAutoTR>();
+
+        try
+        {
+            HeaderData = PiditiDAService.GetDetailSuggestBarangRusakAutoTR(_conString, data.locationid, data.Data.NomorBA);
+            if (HeaderData.Rows.Count > 0)
+            {
+                foreach (DataRow dt in HeaderData.Rows)
+                {
+                    ADetailSuggestBarangRusakAutoTR tmp = new ADetailSuggestBarangRusakAutoTR();
+
+                    tmp.ItemNo = dt["ItemNo"].ToString();
+                    tmp.Quantity = Convert.ToInt32(dt["Quantity"]);
+                    tmp.LotNo = dt["LotNo"].ToString();
+                    tmp.sourceofSupplied = dt["sourceofSupplied"].ToString();
+
+
+                    tmp.HeaderStore = dt["HeaderStore"].ToString();
+
+                    tmp.DetailStore = dt["DetailStore"].ToString();
+                    tmp.externalDocumentNo = dt["externalDocumentNo"].ToString();
+                    tmp.Uom = dt["Uom"].ToString();
+                    tmp.NoBA = dt["NoBA"].ToString();
+
+
+                    tmp.StatusSend = dt["StatusSend"].ToString();
+                    tmp.AuditUsername = dt["AuditUsername"].ToString();
+                    tmp.AuditDateTime = dt["AuditDateTime"].ToString();
+
+                    tmp.NoBAAutoTR = dt["NoBAAutoTR"].ToString();
+
+                    Data.Add(tmp);
+
+                }
+
+                res.Data = Data;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = "";
+
+                actionResult = Ok(res);
+            }
+            else
+            {
+                res.Data = null;
+                res.isSuccess = true;
+                res.ErrorCode = "01";
+                res.ErrorMessage = "Fetch Empty";
+
+                actionResult = Ok(res);
+            }
+        }
+        catch (Exception ex)
+        {
+            res.Data = null;
+            res.isSuccess = false;
+            res.ErrorCode = "99";
+            res.ErrorMessage = ex.Message;
+
+            actionResult = BadRequest(res);
+        }
+        return actionResult;
+    }
 
 }
