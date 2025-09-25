@@ -344,7 +344,8 @@ namespace SCFacade.Services
                 TotalQty = data.AllocatedQty,
                 UserDef1 = data.UOM, 
                 UserStamp = Header.AuditUserName,
-                Warehouse = Header.Warehouse
+                Warehouse = Header.Warehouse,
+                LotControlled = data.LotControlled
             };
 
             return result;
