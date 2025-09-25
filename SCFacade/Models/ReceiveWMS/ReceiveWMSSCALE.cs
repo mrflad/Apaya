@@ -146,6 +146,8 @@ namespace SCFacade.Models.ReceiveWMS
         public string UserDef1 { get; set; } = string.Empty;
         public string UserStamp { get; set; } = string.Empty;
         public string Warehouse { get; set; } = string.Empty;
+        public bool LotControlled { get; set; } = false;
+
     }
 
     public class ContainerData
