@@ -1214,7 +1214,7 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
 
                     while (isExist && attempt < maxAttempt)
                     {
-                        result = loginService.activeUser.location + DateTime.Now.ToString("yyMMdd") + "SCFT" + GenerateUniqueNumber(8);
+                        result = loginService.activeUser.location + DateTime.Now.ToString("yyMMdd") + "FT" + GenerateUniqueNumber(7);
 
                         isExist = await CheckLPN(result);
                         attempt++;
