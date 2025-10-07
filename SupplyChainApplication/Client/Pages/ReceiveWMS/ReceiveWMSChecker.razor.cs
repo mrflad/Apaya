@@ -14,6 +14,7 @@ using System.Text;
 using DocumentFormat.OpenXml.Drawing.Charts;
 using System.Data;
 using Microsoft.AspNetCore.Mvc;
+using DocumentFormat.OpenXml.ExtendedProperties;
 
 namespace SupplyChainApplication.Client.Pages.ReceiveWMS
 {
@@ -255,18 +256,18 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
             TmpFileResult.Clear();
             Clearsync();
 
-            QueryModel<ReceiveWMSTrailerData> ReceiveWMSHeader = new QueryModel<ReceiveWMSTrailerData>();
-            ReceiveWMSHeader.Data = new ReceiveWMSTrailerData();
-            ReceiveWMSHeader.Data.Warehouse = loginService.activeUser.location;
-            ReceiveWMSHeader.Data.PageNumber = PageNumber;
-            ReceiveWMSHeader.Data.Condition = filter;
-            ReceiveWMSHeader.userEmail = loginService.activeUser.userName;
+            //QueryModel<ReceiveWMSTrailerData> ReceiveWMSHeader = new QueryModel<ReceiveWMSTrailerData>();
+            //ReceiveWMSHeader.Data = new ReceiveWMSTrailerData();
+            //ReceiveWMSHeader.Data.Warehouse = loginService.activeUser.location;
+            //ReceiveWMSHeader.Data.PageNumber = PageNumber;
+            //ReceiveWMSHeader.Data.Condition = filter;
+            //ReceiveWMSHeader.userEmail = loginService.activeUser.userName;
 
-            var data = await ReceiveWMSServices.GetReceiveWMSCheckerByUserPage(loginService.activeUser.token, ReceiveWMSHeader);
-            if (data.Data != null)
-            {
-                TmpFileResult = data.Data;
-            }
+            //var data = await ReceiveWMSServices.GetReceiveWMSCheckerByUserPage(loginService.activeUser.token, ReceiveWMSHeader);
+            //if (data.Data != null)
+            //{
+            //    TmpFileResult = data.Data;
+            //}
 
 
             QueryModel<ReceiveWMSHeader> Trail = new QueryModel<ReceiveWMSHeader>();
@@ -721,7 +722,7 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
                             data.AuditDateTime = DateTime.Now;
                             data.UOM = check.FirstOrDefault().UOM;
                             data.Qty = 0;
-                            data.Notes = check.FirstOrDefault()?.Notes ?? string.Empty;
+                            data.Notes = string.Join(";", check.Where(x => !string.IsNullOrEmpty(x.Notes)).Select(x => x.Notes));
                             data.LotControlled = check.FirstOrDefault()?.LotControlled ?? false;
 
                             await CheckUOM(data.ItemNo);
@@ -1397,6 +1398,56 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
                 return false;
 
             return true;
+        }
+
+        private async Task OnTabScan()
+        {
+            isLoading = true;
+            try
+            {
+                await LoadData(fuelStockPageActive, "");
+                advanceFilter.Clear();
+                advanceFilter.Add(new());
+
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+            }
+            isLoading = false;
+            StateHasChanged();
+        }
+
+        private async Task OnTabHistory()
+        {
+            isLoading = true;
+            try
+            {
+                TmpFileResult.Clear();
+
+                await GetReceiveWMSCheckerByUserPageTotal("");
+
+                QueryModel<ReceiveWMSTrailerData> ReceiveWMSHeader = new QueryModel<ReceiveWMSTrailerData>();
+                ReceiveWMSHeader.Data = new ReceiveWMSTrailerData();
+                ReceiveWMSHeader.Data.Warehouse = loginService.activeUser.location;
+                ReceiveWMSHeader.Data.PageNumber = 1;
+                ReceiveWMSHeader.Data.Condition = "";
+                ReceiveWMSHeader.userEmail = loginService.activeUser.userName;
+
+                var data = await ReceiveWMSServices.GetReceiveWMSCheckerByUserPage(loginService.activeUser.token, ReceiveWMSHeader);
+                if (data.Data != null)
+                {
+                    TmpFileResult = data.Data;
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+            }
+            isLoading = false;
+            StateHasChanged();
         }
 
         private void GetReportReceive()

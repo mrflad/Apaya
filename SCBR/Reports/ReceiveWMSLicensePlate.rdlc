@@ -34,8 +34,8 @@
                             </Paragraph>
                           </Paragraphs>
                           <rd:DefaultName>ItemNo</rd:DefaultName>
-                          <Top>1.02097in</Top>
-                          <Left>0.09997in</Left>
+                          <Top>0.88606in</Top>
+                          <Left>0.10005in</Left>
                           <Height>0.03968in</Height>
                           <Width>0.53095in</Width>
                           <Style>
@@ -65,8 +65,8 @@
                             </Paragraph>
                           </Paragraphs>
                           <rd:DefaultName>ItemNo1</rd:DefaultName>
-                          <Top>1.02097in</Top>
-                          <Left>0.74502in</Left>
+                          <Top>0.88606in</Top>
+                          <Left>0.7451in</Left>
                           <Height>0.03968in</Height>
                           <Width>2.15159in</Width>
                           <ZIndex>1</ZIndex>
@@ -97,8 +97,8 @@
                             </Paragraph>
                           </Paragraphs>
                           <rd:DefaultName>ItemNo</rd:DefaultName>
-                          <Top>1.07454in</Top>
-                          <Left>0.09997in</Left>
+                          <Top>0.93963in</Top>
+                          <Left>0.10005in</Left>
                           <Height>0.03968in</Height>
                           <Width>0.53095in</Width>
                           <ZIndex>2</ZIndex>
@@ -129,8 +129,8 @@
                             </Paragraph>
                           </Paragraphs>
                           <rd:DefaultName>ItemNo1</rd:DefaultName>
-                          <Top>1.07454in</Top>
-                          <Left>0.74502in</Left>
+                          <Top>0.93963in</Top>
+                          <Left>0.7451in</Left>
                           <Height>0.03968in</Height>
                           <Width>2.15159in</Width>
                           <ZIndex>3</ZIndex>
@@ -161,8 +161,8 @@
                             </Paragraph>
                           </Paragraphs>
                           <rd:DefaultName>ItemNo</rd:DefaultName>
-                          <Top>1.1301in</Top>
-                          <Left>0.09997in</Left>
+                          <Top>0.99519in</Top>
+                          <Left>0.10005in</Left>
                           <Height>0.03968in</Height>
                           <Width>0.53096in</Width>
                           <ZIndex>4</ZIndex>
@@ -193,8 +193,8 @@
                             </Paragraph>
                           </Paragraphs>
                           <rd:DefaultName>ItemNo1</rd:DefaultName>
-                          <Top>1.1301in</Top>
-                          <Left>0.74501in</Left>
+                          <Top>0.99519in</Top>
+                          <Left>0.74509in</Left>
                           <Height>0.03968in</Height>
                           <Width>2.15159in</Width>
                           <ZIndex>5</ZIndex>
@@ -225,8 +225,8 @@
                             </Paragraph>
                           </Paragraphs>
                           <rd:DefaultName>ItemNo</rd:DefaultName>
-                          <Top>1.18366in</Top>
-                          <Left>0.09996in</Left>
+                          <Top>1.10431in</Top>
+                          <Left>0.10004in</Left>
                           <Height>0.03968in</Height>
                           <Width>0.53096in</Width>
                           <ZIndex>6</ZIndex>
@@ -257,8 +257,8 @@
                             </Paragraph>
                           </Paragraphs>
                           <rd:DefaultName>ItemNo1</rd:DefaultName>
-                          <Top>1.18366in</Top>
-                          <Left>0.745in</Left>
+                          <Top>1.10431in</Top>
+                          <Left>0.74508in</Left>
                           <Height>0.03968in</Height>
                           <Width>2.15159in</Width>
                           <ZIndex>7</ZIndex>
@@ -281,7 +281,7 @@
                                 <TextRun>
                                   <Value>=Fields!LicensePlate.Value</Value>
                                   <Style>
-                                    <FontSize>6pt</FontSize>
+                                    <FontSize>5pt</FontSize>
                                   </Style>
                                 </TextRun>
                               </TextRuns>
@@ -291,8 +291,8 @@
                             </Paragraph>
                           </Paragraphs>
                           <rd:DefaultName>LicensePlate</rd:DefaultName>
-                          <Top>0.13859in</Top>
-                          <Left>0.1in</Left>
+                          <Top>0.08303in</Top>
+                          <Left>0.10006in</Left>
                           <Height>0.07021in</Height>
                           <Width>2.79663in</Width>
                           <ZIndex>8</ZIndex>
@@ -315,13 +315,13 @@
                                 <TextRun>
                                   <Value>Mitra 10 License Plate - </Value>
                                   <Style>
-                                    <FontSize>8pt</FontSize>
+                                    <FontSize>6pt</FontSize>
                                   </Style>
                                 </TextRun>
                                 <TextRun>
                                   <Value>=Fields!WarehouseName.Value</Value>
                                   <Style>
-                                    <FontSize>8pt</FontSize>
+                                    <FontSize>6pt</FontSize>
                                   </Style>
                                 </TextRun>
                               </TextRuns>
@@ -331,9 +331,9 @@
                             </Paragraph>
                           </Paragraphs>
                           <rd:DefaultName>Textbox47</rd:DefaultName>
-                          <Top>0.04737in</Top>
+                          <Top>0.0196in</Top>
                           <Left>0.1in</Left>
-                          <Height>0.07732in</Height>
+                          <Height>0.04954in</Height>
                           <Width>2.79662in</Width>
                           <ZIndex>9</ZIndex>
                           <Style>
@@ -351,10 +351,10 @@
                           <Value>=Fields!QRCode.Value</Value>
                           <MIMEType>image/png</MIMEType>
                           <Sizing>FitProportional</Sizing>
-                          <Top>0.26435in</Top>
-                          <Left>1.09473in</Left>
-                          <Height>0.67329in</Height>
-                          <Width>0.79966in</Width>
+                          <Top>0.16713in</Top>
+                          <Left>1.19265in</Left>
+                          <Height>0.70504in</Height>
+                          <Width>1.01841in</Width>
                           <ZIndex>10</ZIndex>
                           <Style>
                             <Border>
@@ -362,6 +362,70 @@
                             </Border>
                           </Style>
                         </Image>
+                        <Textbox Name="ItemNo8">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>Qty</Value>
+                                  <Style>
+                                    <FontSize>5pt</FontSize>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>ItemNo</rd:DefaultName>
+                          <Top>1.04876in</Top>
+                          <Left>0.10006in</Left>
+                          <Height>0.03968in</Height>
+                          <Width>0.53096in</Width>
+                          <ZIndex>11</ZIndex>
+                          <Style>
+                            <Border>
+                              <Style>None</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                        <Textbox Name="ItemNo9">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!Qty.Value</Value>
+                                  <Style>
+                                    <FontSize>5pt</FontSize>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>ItemNo1</rd:DefaultName>
+                          <Top>1.04876in</Top>
+                          <Left>0.7451in</Left>
+                          <Height>0.03968in</Height>
+                          <Width>2.15159in</Width>
+                          <ZIndex>12</ZIndex>
+                          <Style>
+                            <Border>
+                              <Style>None</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
                       </ReportItems>
                       <KeepTogether>true</KeepTogether>
                       <Style>
@@ -403,7 +467,7 @@
         </Style>
       </Tablix>
     </ReportItems>
-    <Height>1.35235in</Height>
+    <Height>1.3086in</Height>
     <Style />
   </Body>
   <Width>2.95869in</Width>
@@ -458,10 +522,14 @@
           <DataField>WarehouseName</DataField>
           <rd:TypeName>System.String</rd:TypeName>
         </Field>
+        <Field Name="Qty">
+          <DataField>Qty</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
       </Fields>
       <rd:DataSetInfo>
         <rd:DataSetName>ReceiveWMSLicensePlate</rd:DataSetName>
-        <rd:SchemaPath>F:\Randy\Temp\ReceiveWMS\GIT_Source\SCBR\DataSets\ReceiveWMSLicensePlate.xsd</rd:SchemaPath>
+        <rd:SchemaPath>F:\Randy\Project\SupplyChainApp\Source\SCBR\DataSets\ReceiveWMSLicensePlate.xsd</rd:SchemaPath>
         <rd:TableName>ReceiveWMSChecker</rd:TableName>
         <rd:TableAdapterFillMethod />
         <rd:TableAdapterGetDataMethod />

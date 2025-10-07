@@ -1203,7 +1203,7 @@ namespace SCBR.Controllers
                 dt.Columns.Add("ReceiptDate");
                 dt.Columns.Add("QRCode", typeof(byte[]));
                 dt.Columns.Add("WarehouseName");
-
+                dt.Columns.Add("Qty");
 
 
                 if (data.Data.TrailerId == string.Empty)
@@ -1221,6 +1221,7 @@ namespace SCBR.Controllers
                             dr["ReceiptDate"] = valChecker.AuditDateTime.ToString("dd MMMM yyyy");
                             dr["QRCode"] = ReceiveWMSService.GenerateQRCode2(valChecker.LicencePlate ?? "");
                             dr["WarehouseName"] = Header.WarehouseName ?? "";
+                            dr["Qty"] = valChecker.Qty.ToString() ?? "";
                             dt.Rows.Add(dr);
                         }
                     }
@@ -1238,6 +1239,7 @@ namespace SCBR.Controllers
                     dr["ReceiptDate"] = valLicensePlate.AuditDateTime.ToString("dd MMMM yyyy");
                     dr["QRCode"] = ReceiveWMSService.GenerateQRCode2(valLicensePlate.LicencePlate ?? "");
                     dr["WarehouseName"] = Header.WarehouseName ?? "";
+                    dr["Qty"] = valLicensePlate.Qty.ToString() ?? "";
                     dt.Rows.Add(dr);
                 }
 

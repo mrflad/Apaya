@@ -382,6 +382,7 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
 
             try
             {
+               
                 if (StatusProcess == 3)
                 {
                     QueryModel<ReceiveWMSHeader> dataDetail = new QueryModel<ReceiveWMSHeader>();
@@ -404,34 +405,41 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
                 }
                 else
                 {
-                    if (FileResult.Where(y => y.Status == 4).Sum(x => x.DifferentQty) == 0)
+                    if (CheckDispoCode(Checker) == false)
                     {
-                        QueryModel<ReceiveWMSHeader> dataDetail = new QueryModel<ReceiveWMSHeader>();
-                        dataDetail.Data = new ReceiveWMSHeader();
-
-                        dataDetail.Data.ReceiveHeaderId = Id;
-                        dataDetail.Data.Warehouse = Header.Warehouse;
-                        dataDetail.Data.Status = StatusProcess;
-                        dataDetail.userEmail = loginService.activeUser.userName;
-
-                        var result = await ReceiveWMSServices.UpdateReceiveWMSHeaderStatus(loginService.activeUser.token, dataDetail);
-                        if (result.isSuccess == true)
+                        if (await CheckContainer(Checker) == false)
                         {
-                            await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Success..!");
-                        }
-                        else
-                        {
-                            await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", result.ErrorMessage);
+                            if (FileResult.Where(y => y.Status == 4).Sum(x => x.DifferentQty) == 0)
+                            {
+                                QueryModel<ReceiveWMSHeader> dataDetail = new QueryModel<ReceiveWMSHeader>();
+                                dataDetail.Data = new ReceiveWMSHeader();
+
+                                dataDetail.Data.ReceiveHeaderId = Id;
+                                dataDetail.Data.Warehouse = Header.Warehouse;
+                                dataDetail.Data.Status = StatusProcess;
+                                dataDetail.userEmail = loginService.activeUser.userName;
+
+                                var result = await ReceiveWMSServices.UpdateReceiveWMSHeaderStatus(loginService.activeUser.token, dataDetail);
+                                if (result.isSuccess == true)
+                                {
+                                    await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Success..!");
+                                }
+                                else
+                                {
+                                    await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", result.ErrorMessage);
+                                }
+                            }
+                            else
+                            {
+                                await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Total quantity does not match..!");
+                            }
                         }
                     }
                     else
                     {
-                        await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Total quantity does not match..!");
+                        await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "DispositionCode is null..!");
                     }
                 }
-
-
-          
             }
             catch (Exception ex)
             {
@@ -446,73 +454,59 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
             StateHasChanged();
         }
 
+        private bool _isProcessing = false;
         private async Task SentDataScale()
         {
-            isLoading = true;
 
-            await LoadData();
-            await LoadSCALE();
+            if (_isProcessing || isLoading) return;
+
+            _isProcessing = true;
+            isLoading = true;
 
             try
             {
-                //if (UOM.Count() != 0)
-                //{
-                    List<ReceiveWMSScaleData> ValData = ScaleData.Where(x => x.Status == 6).ToList();
+                await LoadData();
+                await LoadSCALE();
 
-                    if (ValData.Count != 0)
+                List<ReceiveWMSScaleData> ValData = ScaleData.Where(x => x.Status == 6).ToList();
+                if (ValData.Count != 0)
+                {
+                    QueryModel<ReceiveWMSGeneralModel> dataDetail = new QueryModel<ReceiveWMSGeneralModel>();
+                    dataDetail.Data = new ReceiveWMSGeneralModel();
+                    dataDetail.Data.ReceiveWMSScaleData = ValData;
+                    dataDetail.Data.Warehouse = Header.Warehouse;
+                    dataDetail.userEmail = loginService.activeUser.userName;
+                    dataDetail.userAction = Guid.NewGuid().ToString();
+
+                    var result = await ReceiveWMSServices.receiptcheckin(loginService.activeUser.token, dataDetail);
+
+                    if (result.isSuccess == true)
                     {
-                        //foreach (var ValTmp in ValData)
-                        //{
-                        //    var dataUOM = UOM.FirstOrDefault(x => x.Item == ValTmp.ItemNo && x.QuantityUM == "PL")?.ConversionQty ?? 0;
-
-                        //    if (dataUOM > 0)
-                        //    {
-                        //        ValTmp.AuditActivity = dataUOM.ToString();
-                        //    }
-     
-                        //}
-
-
-                        QueryModel<ReceiveWMSGeneralModel> dataDetail = new QueryModel<ReceiveWMSGeneralModel>();
-                        dataDetail.Data = new ReceiveWMSGeneralModel();
-
-                        dataDetail.Data.ReceiveWMSScaleData = ValData;
-                        dataDetail.Data.Warehouse = Header.Warehouse;
-                        dataDetail.userEmail = loginService.activeUser.userName;
-
-                        var result = await ReceiveWMSServices.receiptcheckin(loginService.activeUser.token, dataDetail);
-                        if (result.isSuccess == true)
-                        {
-                            await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Success..!");
-                        }
-                        else
-                        {
-                            await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", result.ErrorMessage);
-                        }
+                        await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Success..!");
                     }
                     else
                     {
-                        await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "No Data Sent..!");
+                        await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", result.ErrorMessage);
                     }
-                //}
-                //else
-                //{
-                //    await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Invalid Data UOM..!");
-                //}
-
-
+                }
+                else
+                {
+                    await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "No Data Sent..!");
+                }
             }
             catch (Exception ex)
             {
                 ex.Message.ToString();
             }
-
-            StatusProcess = 0;
-            await LoadData();
-            await LoadSCALE();
-
-            isLoading = false;
-            StateHasChanged();
+            finally
+            {
+                StatusProcess = 0;
+                await LoadData();
+                await LoadSCALE();
+                isLoading = false;
+                _isProcessing = false;
+                StateHasChanged();
+            }
         }
 
         private async Task LocateDataScale()
@@ -813,6 +807,88 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
             {
                 StateHasChanged();
             }
+        }
+
+        private async Task<bool> CheckContainer(List<SupplyChainApplication.Shared.MainModel.ReceiveWMS.ReceiveWMSChecker> Checker)
+        {
+            bool resultData = false;
+
+            List<SupplyChainApplication.Shared.MainModel.ReceiveWMS.ReceiveWMSChecker> dataChecker = new();
+
+            try
+            {
+                foreach (var group in Checker.Where(y => y.Status == 4).GroupBy(x => x.LicencePlate))
+                {
+               
+                    var tmpVal = new SupplyChainApplication.Shared.MainModel.ReceiveWMS.ReceiveWMSChecker
+                    {
+                        LicencePlate = group.Key
+                    };
+
+                    dataChecker.Add(tmpVal);
+
+                }
+
+                var dataDetail = new QueryModel<ReceiveWMSHeaderDetail>
+                {
+                    Data = new ReceiveWMSHeaderDetail(),
+                    userEmail = loginService.activeUser.userName
+                };
+
+                dataDetail.Data.ReceiveWMSHeader.Warehouse = Header.Warehouse;
+                dataDetail.Data.ReceiveWMSChecker = dataChecker;
+
+                var result = await ReceiveWMSServices.ContainersValidate(loginService.activeUser.token, dataDetail);
+
+                if (result.isSuccess)
+                {
+                    var Lpn = result.Data;
+                    if (Lpn != null)
+                    {
+                        foreach (var datVal in Lpn)
+                        {
+                            if (datVal.ErrorCode != "null" && datVal.ErrorCode != null)
+                            {
+                                await _jsModule.InvokeVoidAsync("showAlert", datVal.Message);
+                                resultData = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    await _jsModule.InvokeVoidAsync("showAlert", result.ErrorMessage);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+            }
+            finally
+            {
+                StateHasChanged();
+            }
+            return resultData;
+        }
+
+        private bool CheckDispoCode(List<SupplyChainApplication.Shared.MainModel.ReceiveWMS.ReceiveWMSChecker> Checker)
+        {
+            bool resultData = false;
+            try
+            {
+                var val = Checker.Any(x => x.DispositionCode == "" || x.DispositionCodeName == "");
+                if (val == true)
+                {
+                    resultData = true;
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+            }
+            return resultData;
         }
 
         private void DetailUOM(ReceiveWMSScaleData data)

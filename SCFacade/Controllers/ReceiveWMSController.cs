@@ -18,6 +18,7 @@ using DocumentFormat.OpenXml.Bibliography;
 using DocumentFormat.OpenXml.EMMA;
 using System.Net.Http.Json;
 using static SCFacade.Controllers.CrossDockController;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace SCBR.Controllers
 {
@@ -46,10 +47,13 @@ namespace SCBR.Controllers
         private string urlItemUOM = string.Empty;
         private string urlGetReceipt = string.Empty;
         private string urlSaveReceiptHeader = string.Empty;
+        private string urlContainersValidate = string.Empty;
+
+        private readonly IMemoryCache _cache;
 
         ReceiveWMSService ReceiveWMSService = new ReceiveWMSService();
 
-        public ReceiveWMSController(HttpClient http, IConfiguration config)
+        public ReceiveWMSController(HttpClient http, IConfiguration config, IMemoryCache cache)
         {
             var handler = new HttpClientHandler
             {
@@ -78,6 +82,8 @@ namespace SCBR.Controllers
             urlDispCode = config.GetValue<string>("BaseUri:ReportServiceReceiptDispCode");
             urlGetReceipt = config.GetValue<string>("ScaleAuth:GetReceipt");
             urlSaveReceiptHeader = config.GetValue<string>("ScaleAuth:SaveReceiptHeader");
+            urlContainersValidate = config.GetValue<string>("ScaleAuth:ContainersValidate");
+            _cache = cache;
         }
 
         #region Get
@@ -1621,6 +1627,58 @@ namespace SCBR.Controllers
             return actionResult;
         }
 
+        [HttpPost("ContainersValidate")]
+        public async Task<IActionResult> ContainersValidate(QueryModel<ReceiveWMSHeaderDetail> Data)
+        {
+            ResultModel<List<RespondValiedateCont>> res = new ResultModel<List<RespondValiedateCont>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+
+                string token = ReceiveWMSService.GetToken(url, client_id, client_secret, resource);
+                if (token != string.Empty && token != null)
+                {
+                    urlContainersValidate = urlContainersValidate.Replace("zzzzz", Data.Data.ReceiveWMSHeader.Warehouse.ToString());
+
+                    var ValData = await ReceiveWMSService.ContainersValidate(urlContainersValidate, Data.Data.ReceiveWMSChecker, token, Data.Data.ReceiveWMSHeader.Warehouse);
+
+                    if (ValData.Count() != 0)
+                    {
+                        res.Data = ValData;
+
+                        res.isSuccess = true;
+                        res.ErrorCode = "00";
+                        res.ErrorMessage = string.Empty;
+
+                        actionResult = Ok(res);
+                    }
+                    else
+                    {
+                        res.Data = null;
+
+                        res.isSuccess = false;
+                        res.ErrorCode = "99";
+                        res.ErrorMessage = "No Data";
+
+                        actionResult = Ok(res);
+                    }
+                }
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
         [HttpPost("receiptcheckin")]
         public async Task<IActionResult> receiptcheckin(QueryModel<ReceiveWMSGeneralModel> Data)
         {
@@ -1629,6 +1687,14 @@ namespace SCBR.Controllers
 
             try
             {
+
+                if (_cache.TryGetValue(Data.userAction, out _))
+                {
+                    return Ok(new { isSuccess = true, message = "Duplicate request ignored" });
+                }
+
+                _cache.Set(Data.userAction, true, TimeSpan.FromMinutes(5));
+
                 string token = ReceiveWMSService.GetToken(url, client_id, client_secret, resource);
                 if (token != string.Empty && token != null)
                 {

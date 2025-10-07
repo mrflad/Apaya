@@ -58,6 +58,7 @@ namespace SupplyChainApplication.Client.Services.ReceiveWMS
         #region SCALE
 
         Task<ResultModel<List<SCALEItemUOM>>> GetItemUOMs(string token, QueryModel<ReceiveWMSHeaderDetail> data);
+        Task<ResultModel<List<RespondValiedateCont>>> ContainersValidate(string token, QueryModel<ReceiveWMSHeaderDetail> data);
         Task<ResultModel<ReceiveWMSGeneralModel>> receiptcheckin(string token, QueryModel<ReceiveWMSGeneralModel> data);
         Task<ResultModel<ReceiveWMSGeneralModel>> LocatePending(string token, QueryModel<ReceiveWMSGeneralModel> data);
         Task<ResultModel<ReceiveWMSTrailerData>> AssignedToTrailerId(string token, QueryModel<ReceiveWMSTrailerData> data);

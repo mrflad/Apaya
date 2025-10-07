@@ -13,6 +13,13 @@ namespace SCFacade.Models.ReceiveWMS
         public int Sequence { get; set; } = 0;
     }
 
+    public class RespondValiedateCont
+    {
+        public string ErrorCode { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+    }
+
+
     public class DataScaleAccessTokenResponse
     {
         [JsonProperty("token_type")]

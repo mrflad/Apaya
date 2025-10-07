@@ -1312,6 +1312,46 @@ namespace SupplyChainApplication.Client.Services.ReceiveWMS
             return res;
         }
 
+        public async Task<ResultModel<List<RespondValiedateCont>>> ContainersValidate(string token, QueryModel<ReceiveWMSHeaderDetail> data)
+        {
+            ResultModel<List<RespondValiedateCont>> res = new ResultModel<List<RespondValiedateCont>>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ReceiveWMSHeaderDetail>>($"api/ReceiveWMS/ContainersValidate", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<RespondValiedateCont>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+            return res;
+        }
+
         public async Task<ResultModel<ReceiveWMSGeneralModel>> receiptcheckin(string token, QueryModel<ReceiveWMSGeneralModel> data)
         {
             ResultModel<ReceiveWMSGeneralModel> res = new ResultModel<ReceiveWMSGeneralModel>();

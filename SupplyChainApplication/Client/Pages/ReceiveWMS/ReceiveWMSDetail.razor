@@ -192,7 +192,7 @@
                             if (hasSent)
                             {
                                 <div class="col-4 d-flex justify-content-end">
-                                    <button class="btn btn-primary m-1" @onclick="() => SCLEAsync(1)">Sent</button>
+                                    <button class="btn btn-primary m-1" @onclick="() => SCLEAsync(1)" >Sent</button>
                                 </div>
                             }
                             else if (hasLocated)
@@ -293,7 +293,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsyncSCALE(false))">No</button>
-                        <button type="button" class="btn btn-primary" @onclick="@(() =>  HandleUserChoiceAsyncSCALE(true))">Yes</button>
+                    <button type="button" class="btn btn-primary" @onclick="@(() =>  HandleUserChoiceAsyncSCALE(true))" disabled="@isLoading">Yes</button>
                     </div>
                 </div>
             </div>

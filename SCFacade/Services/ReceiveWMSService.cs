@@ -79,6 +79,44 @@ namespace SCFacade.Services
             return result;
         }
 
+        public async Task<List<RespondValiedateCont>> ContainersValidate(string url, List<ReceiveWMSChecker> data, string token, string Warehouse)
+        {
+            List<RespondValiedateCont> result = new();
+
+            try
+            {
+                foreach (var valData in data)
+                {
+                    var client = new RestClient($"{url}"+valData.LicencePlate + "&warehouse="+ Warehouse + "");
+                    RestRequest request = new RestRequest();
+                    request.Method = Method.Get;
+                    request.AddHeader("accept", "application/json");
+                    request.AddHeader("Warehouse", Warehouse);
+                    request.AddHeader("Authorization", $"Bearer {token}");
+
+                    RestResponse response = client.Execute(request);
+                    if (response.IsSuccessful && response.Content != null)
+                    {
+                        var temp = System.Text.Json.JsonSerializer.Deserialize<RespondValiedateCont>(
+                            response.Content,
+                            new System.Text.Json.JsonSerializerOptions
+                            {
+                                PropertyNameCaseInsensitive = true
+                            });
+
+                        temp.Message = temp.Message + "|" + valData.ItemNo + "-"+  valData.ItemName + "|" + valData.LicencePlate;
+                        result.Add(temp);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+            }
+
+            return result;
+        }
+
 
         public async Task<Models.ReceiveWMS.Root> ProcessDataScaleReceivingCheckin(ReceiveWMSScaleData dataList)
         {
