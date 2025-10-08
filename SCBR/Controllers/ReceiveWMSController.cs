@@ -1612,6 +1612,38 @@ namespace SCBR.Controllers
 
         }
 
+        [HttpPost("UpdateReceiveWMSSCALEStatus")]
+        public async Task<IActionResult> UpdateReceiveWMSSCALEStatus(QueryModel<ReceiveWMSGeneralModel> data)
+        {
+            ResultModel<QueryModel<ReceiveWMSGeneralModel>> res = new ResultModel<QueryModel<ReceiveWMSGeneralModel>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+
+                var result = await _http.PostAsJsonAsync<QueryModel<ReceiveWMSGeneralModel>>($"api/ReceiveWMSDA/UpdateReceiveWMSSCALEStatus", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<ReceiveWMSGeneralModel>>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+
+        }
+
 
         #endregion
 

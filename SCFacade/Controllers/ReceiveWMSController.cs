@@ -1018,6 +1018,25 @@ namespace SCBR.Controllers
                                         dd.LotControlled = worksheet.Cell("X" + tmpVal).Value.ToString();
                                         dd.Notes = worksheet.Cell("Y" + tmpVal).Value.ToString();
 
+                                        dd.UserDef1 = worksheet.Cell("Z" + tmpVal).Value.ToString() ?? "";
+                                        dd.Length = decimal.TryParse(worksheet.Cell("AA" + tmpVal).Value.ToString(), out decimal valLength) ? valLength : 0;
+                                        dd.Width = decimal.TryParse(worksheet.Cell("AB" + tmpVal).Value.ToString(), out decimal valWidth) ? valWidth : 0;
+                                        dd.Height = decimal.TryParse(worksheet.Cell("AC" + tmpVal).Value.ToString(), out decimal valHeight) ? valHeight : 0;
+                                        dd.DimensionUm = worksheet.Cell("AD" + tmpVal).Value.ToString() ?? "";
+                                        dd.Volume = decimal.TryParse(worksheet.Cell("AE" + tmpVal).Value.ToString(), out decimal valVolume) ? valVolume : 0;
+                                        dd.TotalVolume = decimal.TryParse(worksheet.Cell("AF" + tmpVal).Value.ToString(), out decimal valTotalVolume) ? valTotalVolume : 0;
+                                        dd.Weight = decimal.TryParse(worksheet.Cell("AG" + tmpVal).Value.ToString(), out decimal valWeight) ? valWeight : 0;
+                                        dd.WeightUm = worksheet.Cell("AH" + tmpVal).Value.ToString() ?? "";
+                                        dd.TotalWeight = decimal.TryParse(worksheet.Cell("AI" + tmpVal).Value.ToString(), out decimal valTotalWeight) ? valTotalWeight : 0;
+                                        dd.ItemCategory1 = worksheet.Cell("AJ" + tmpVal).Value.ToString() ?? string.Empty;
+                                        dd.ItemCategory2 = worksheet.Cell("AK" + tmpVal).Value.ToString() ?? string.Empty;
+                                        dd.ItemCategory3 = worksheet.Cell("AL" + tmpVal).Value.ToString() ?? string.Empty;
+                                        dd.ItemCategory4 = worksheet.Cell("AM" + tmpVal).Value.ToString() ?? string.Empty;
+                                        dd.ItemCategory5 = worksheet.Cell("AN" + tmpVal).Value.ToString() ?? string.Empty;
+                                        dd.ItemCategory6 = worksheet.Cell("AO" + tmpVal).Value.ToString() ?? string.Empty;
+
+
+
                                         daataVal.Add(dd);
                                     }
                                 }
@@ -1549,6 +1568,38 @@ namespace SCBR.Controllers
 
                 var result = await _http.PostAsJsonAsync<QueryModel<ReceiveWMSHeader>>($"api/ReceiveWMSBR/UpdateReceiveWMSHeaderStatus", data);
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<ReceiveWMSHeader>>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+
+        }
+
+        [HttpPost("UpdateReceiveWMSSCALEStatus")]
+        public async Task<IActionResult> UpdateReceiveWMSSCALEStatus(QueryModel<ReceiveWMSGeneralModel> data)
+        {
+            ResultModel<QueryModel<ReceiveWMSGeneralModel>> res = new ResultModel<QueryModel<ReceiveWMSGeneralModel>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+
+                var result = await _http.PostAsJsonAsync<QueryModel<ReceiveWMSGeneralModel>>($"api/ReceiveWMSBR/UpdateReceiveWMSSCALEStatus", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<ReceiveWMSGeneralModel>>>();
 
                 res.Data = respBody.Data;
                 res.isSuccess = respBody.isSuccess;

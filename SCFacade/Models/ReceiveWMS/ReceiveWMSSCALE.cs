@@ -132,28 +132,118 @@ namespace SCFacade.Models.ReceiveWMS
 
     public class ReceiptDetail
     {
+        //public int InternalReceiptLineNum { get; set; } = 0;
+        //public string Company { get; set; } = string.Empty;
+        //public DateTime DateTimeStamp { get; set; } = DateTime.Now;
+        //public int InternalReceiptNum { get; set; } = 0;
+        //public string Item { get; set; } = string.Empty;
+        //public string ItemDesc { get; set; } = string.Empty;
+        //public string? Lot { get; set; }
+        //public decimal OpenQty { get; set; } = 0;
+        //public decimal OriginalTotalQuantity { get; set; } = 0;
+        //public string ProcessStamp { get; set; } = string.Empty;
+        //public int PurchaseOrderDetailId { get; set; } = 0;
+        //public string PurchaseOrderId { get; set; } = string.Empty;
+        //public int PurchaseOrderLineNumber { get; set; } = 0;
+        //public string QuantityUm { get; set; } = string.Empty;
+        //public DateTime ReceiptDate { get; set; } = DateTime.Now;
+        //public string ReceiptId { get; set; } = string.Empty;
+        //public string ShipFrom { get; set; } = string.Empty;
+        //public decimal TotalQty { get; set; } = 0;
+        //public string UserDef1 { get; set; } = string.Empty;
+        //public string UserStamp { get; set; } = string.Empty;
+        //public string Warehouse { get; set; } = string.Empty;
+        //public bool LotControlled { get; set; } = false;
+
+
         public int InternalReceiptLineNum { get; set; } = 0;
+        public bool CatchWeightReqd { get; set; } = false;
         public string Company { get; set; } = string.Empty;
+        public decimal ConversionHeight { get; set; } = 0;
+        public decimal ConversionLength { get; set; } = 0;
+        public decimal ConversionQty { get; set; } = 0;
+        public string? ConversionUm { get; set; }
+        public decimal ConversionWeight { get; set; } = 0;
+        public decimal ConversionWidth { get; set; } = 0;
+        public string? CustomerOrderNum { get; set; }
         public DateTime DateTimeStamp { get; set; } = DateTime.Now;
+        public int ErpOrderLineNum { get; set; } = 0;
+        public string? ErpOrderNum { get; set; }
+        public string? ErpOrderType { get; set; }
+        public string? ExpectedInvSts { get; set; }
+        public DateTime? ExpirationDateTime { get; set; }
+        public string? HazardousCode { get; set; }
+        public string? InterfaceRecordId { get; set; }
         public int InternalReceiptNum { get; set; } = 0;
+        public string? InventorySts { get; set; }
         public string Item { get; set; } = string.Empty;
+        public string ItemCategory1 { get; set; } = string.Empty;
+        public string? ItemCategory2 { get; set; }
+        public string? ItemCategory3 { get; set; }
+        public string? ItemCategory4 { get; set; }
+        public string? ItemCategory5 { get; set; }
+        public string? ItemCategory6 { get; set; }
+        public string? ItemCategory7 { get; set; }
+        public string? ItemCategory8 { get; set; }
+        public string? ItemCategory9 { get; set; }
+        public string? ItemCategory10 { get; set; }
+        public string? ItemClass { get; set; }
+        public string? ItemColor { get; set; }
+        public string? ItemDepartment { get; set; }
         public string ItemDesc { get; set; } = string.Empty;
+        public string ItemDimensionUm { get; set; } = string.Empty;
+        public string? ItemDivision { get; set; }
+        public decimal ItemHeight { get; set; } = 0;
+        public decimal ItemLength { get; set; } = 0;
+        public decimal ItemListPrice { get; set; } = 0;
+        public decimal ItemNetPrice { get; set; } = 0;
+        public string? ItemSize { get; set; }
+        public string? ItemStyle { get; set; }
+        public decimal ItemWeight { get; set; } = 0;
+        public decimal ItemWidth { get; set; } = 0;
+        public int LaunchNum { get; set; } = 0;
+        public string? LocatingRule { get; set; }
         public string? Lot { get; set; }
+        public bool LotControlled { get; set; } = false;
+        public bool? ManuallyEntered { get; set; }
+        public DateTime? ManufacturedDateTime { get; set; }
         public decimal OpenQty { get; set; } = 0;
         public decimal OriginalTotalQuantity { get; set; } = 0;
+        public int Priority { get; set; } = 0;
         public string ProcessStamp { get; set; } = string.Empty;
         public int PurchaseOrderDetailId { get; set; } = 0;
         public string PurchaseOrderId { get; set; } = string.Empty;
         public int PurchaseOrderLineNumber { get; set; } = 0;
+        public int PutListNum { get; set; } = 0;
+        public string? PutLoc { get; set; }
+        public string? PutZone { get; set; }
         public string QuantityUm { get; set; } = string.Empty;
         public DateTime ReceiptDate { get; set; } = DateTime.Now;
         public string ReceiptId { get; set; } = string.Empty;
+        public bool? SerialNumReqd { get; set; }
         public string ShipFrom { get; set; } = string.Empty;
+        public string? SourceId { get; set; }
+        public string? StatusFlowName { get; set; }
         public decimal TotalQty { get; set; } = 0;
+        public decimal? TotalWeight { get; set; }
         public string UserDef1 { get; set; } = string.Empty;
+        public string? UserDef2 { get; set; }
+        public string? UserDef3 { get; set; }
+        public string? UserDef4 { get; set; }
+        public string? UserDef5 { get; set; }
+        public string? UserDef6 { get; set; }
+        public int UserDef7 { get; set; } = 0;
+        public int UserDef8 { get; set; } = 0;
         public string UserStamp { get; set; } = string.Empty;
+        public decimal Value { get; set; } = 0;
+        public string? VolumeUm { get; set; }
         public string Warehouse { get; set; } = string.Empty;
-        public bool LotControlled { get; set; } = false;
+        public string? WeightUm { get; set; }
+
+
+
+
+
 
     }
 

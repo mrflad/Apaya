@@ -53,6 +53,8 @@ namespace SupplyChainApplication.Client.Services.ReceiveWMS
 
         Task<ResultModel<QueryModel<ReceiveWMSHeader>>> UpdateReceiveWMSHeaderStatus(string token, QueryModel<ReceiveWMSHeader> data);
 
+        Task<ResultModel<QueryModel<ReceiveWMSGeneralModel>>> UpdateReceiveWMSSCALEStatus(string token, QueryModel<ReceiveWMSGeneralModel> data);
+
         #endregion
 
         #region SCALE

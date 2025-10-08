@@ -472,6 +472,24 @@ namespace SCDA.Controllers
                         tmp.AuditUserName = dt["AuditUserName"].ToString() ?? string.Empty;
                         tmp.AuditDateTime = dt["AuditDateTime"] != DBNull.Value ? Convert.ToDateTime(dt["AuditDateTime"]) : DateTime.MinValue;
 
+                        tmp.UserDef1 = dt["UserDef1"].ToString() ?? string.Empty;
+                        tmp.Length = dt["Length"] != DBNull.Value ? Convert.ToDecimal(dt["Length"]) : 0;
+                        tmp.Width = dt["Width"] != DBNull.Value ? Convert.ToDecimal(dt["Width"]) : 0;
+                        tmp.Height = dt["Height"] != DBNull.Value ? Convert.ToDecimal(dt["Height"]) : 0;
+                        tmp.DimensionUm = dt["DimensionUm"].ToString() ?? string.Empty;
+                        tmp.Volume = dt["Volume"] != DBNull.Value ? Convert.ToDecimal(dt["Volume"]) : 0;
+                        tmp.TotalVolume = dt["TotalVolume"] != DBNull.Value ? Convert.ToDecimal(dt["TotalVolume"]) : 0;
+                        tmp.Weight = dt["Weight"] != DBNull.Value ? Convert.ToDecimal(dt["Weight"]) : 0;
+                        tmp.WeightUm = dt["WeightUm"].ToString() ?? string.Empty;
+                        tmp.TotalWeight = dt["TotalWeight"] != DBNull.Value ? Convert.ToDecimal(dt["TotalWeight"]) : 0;
+                        tmp.ItemCategory1 = dt["ItemCategory1"]?.ToString() ?? string.Empty;
+                        tmp.ItemCategory2 = dt["ItemCategory2"]?.ToString() ?? string.Empty;
+                        tmp.ItemCategory3 = dt["ItemCategory3"]?.ToString() ?? string.Empty;
+                        tmp.ItemCategory4 = dt["ItemCategory4"]?.ToString() ?? string.Empty;
+                        tmp.ItemCategory5 = dt["ItemCategory5"]?.ToString() ?? string.Empty;
+                        tmp.ItemCategory6 = dt["ItemCategory6"]?.ToString() ?? string.Empty;
+
+
                         Data.Add(tmp);
                     }
                     res.Data = Data;
@@ -1836,6 +1854,45 @@ namespace SCDA.Controllers
                 DataTable Tracking = ReceiveWMSService.ListToDataTable<ReceiveWMSScaleTracking>(data.Data.ReceiveWMSDetailTracking, data.userEmail, data.userAction, data.userActionDate, "");
 
                 bool val = ReceiveWMSService.UpdateReceiveWMSDetailStatus(data.Data, Tracking, _conString, data.userEmail);
+                if (val == true)
+                {
+                    res.Data = data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = data;
+                    res.isSuccess = false;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "Failed Insert Data";
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("UpdateReceiveWMSSCALEStatus")]
+        public async Task<IActionResult> UpdateReceiveWMSSCALEStatus(QueryModel<ReceiveWMSGeneralModel> data)
+        {
+            ResultModel<QueryModel<ReceiveWMSGeneralModel>> res = new ResultModel<QueryModel<ReceiveWMSGeneralModel>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                bool val = ReceiveWMSService.UpdateReceiveWMSSCALEStatus(data.Data, _conString, data.userEmail);
                 if (val == true)
                 {
                     res.Data = data;

@@ -1,8 +1,10 @@
 ﻿using AntDesign;
+using DocumentFormat.OpenXml.Wordprocessing;
 using Microsoft.AspNetCore.Components;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.JSInterop;
 using Newtonsoft.Json;
+using SupplyChainApplication.Client.Pages.CrossDock;
 using SupplyChainApplication.Client.Pages.Shrinkage;
 using SupplyChainApplication.Client.Services.Shrinkage;
 using SupplyChainApplication.Shared.DbModel;
@@ -32,6 +34,14 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
         private List<string> userPriv = new();
 
         ReceiveWMSScaleData ScaleDataTmp = new();
+
+        string TmpScaleId = string.Empty;
+        string TmpLPN = string.Empty;
+        string TmpItemNo = string.Empty;
+        string TmpItemName = string.Empty;
+        decimal TmpQty = 0;
+        string TmpUOM = string.Empty;
+        int TmpStatus = 0;
 
 
         SupplyChainApplication.Shared.MainModel.ReceiveWMS.ReceiveWMSDetail tmpDetail = new();
@@ -409,29 +419,38 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
                     {
                         if (await CheckContainer(Checker) == false)
                         {
-                            if (FileResult.Where(y => y.Status == 4).Sum(x => x.DifferentQty) == 0)
+                            var CheckLPN = await CheckLPNVal(Checker);
+
+                            if (CheckLPN.Count() == 0)
                             {
-                                QueryModel<ReceiveWMSHeader> dataDetail = new QueryModel<ReceiveWMSHeader>();
-                                dataDetail.Data = new ReceiveWMSHeader();
-
-                                dataDetail.Data.ReceiveHeaderId = Id;
-                                dataDetail.Data.Warehouse = Header.Warehouse;
-                                dataDetail.Data.Status = StatusProcess;
-                                dataDetail.userEmail = loginService.activeUser.userName;
-
-                                var result = await ReceiveWMSServices.UpdateReceiveWMSHeaderStatus(loginService.activeUser.token, dataDetail);
-                                if (result.isSuccess == true)
+                                if (FileResult.Where(y => y.Status == 4).Sum(x => x.DifferentQty) == 0)
                                 {
-                                    await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Success..!");
+                                    QueryModel<ReceiveWMSHeader> dataDetail = new QueryModel<ReceiveWMSHeader>();
+                                    dataDetail.Data = new ReceiveWMSHeader();
+
+                                    dataDetail.Data.ReceiveHeaderId = Id;
+                                    dataDetail.Data.Warehouse = Header.Warehouse;
+                                    dataDetail.Data.Status = StatusProcess;
+                                    dataDetail.userEmail = loginService.activeUser.userName;
+
+                                    var result = await ReceiveWMSServices.UpdateReceiveWMSHeaderStatus(loginService.activeUser.token, dataDetail);
+                                    if (result.isSuccess == true)
+                                    {
+                                        await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Success..!");
+                                    }
+                                    else
+                                    {
+                                        await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", result.ErrorMessage);
+                                    }
                                 }
                                 else
                                 {
-                                    await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", result.ErrorMessage);
+                                    await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Total quantity does not match..!");
                                 }
                             }
                             else
                             {
-                                await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Total quantity does not match..!");
+                                await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Duplicate LPN..| " + string.Join(";", CheckLPN));
                             }
                         }
                     }
@@ -873,6 +892,37 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
             return resultData;
         }
 
+        private async Task<List<string>> CheckLPNVal(List<SupplyChainApplication.Shared.MainModel.ReceiveWMS.ReceiveWMSChecker> Checker)
+        {
+            List<string> resultData = new();
+
+            try
+            {
+                if (Checker != null && Checker.Count > 0)
+                {
+                    var duplicateLPN = Checker
+                        .GroupBy(c => c.LicencePlate) 
+                        .Where(g => g.Count() > 1) 
+                        .Select(g => g.Key)
+                        .ToList();
+
+                    if (duplicateLPN.Any())
+                    {
+                        resultData = duplicateLPN; 
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+            }
+            finally
+            {
+                StateHasChanged();
+            }
+            return resultData;
+        }
+
         private bool CheckDispoCode(List<SupplyChainApplication.Shared.MainModel.ReceiveWMS.ReceiveWMSChecker> Checker)
         {
             bool resultData = false;
@@ -896,7 +946,61 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
             ScaleDataTmp = data;
         }
 
+        private void EditStatus(string ScaleId, string LPN, string ItemNo, string ItemName, decimal Qty, string UOM, int Status)
+        {
+            TmpScaleId = ScaleId;
+            TmpLPN = LPN;
+            TmpItemNo = ItemNo;
+            TmpItemName = ItemName;
+            TmpQty = Qty;
+            TmpUOM = UOM;
+            TmpStatus = Status;
 
+            StateHasChanged();
+        }
+
+        private async Task EditStatus()
+        {
+            isLoading = true;
+            try
+            {
+
+                QueryModel<ReceiveWMSGeneralModel> data = new QueryModel<ReceiveWMSGeneralModel>();
+                data.Data = new ReceiveWMSGeneralModel();
+
+                ReceiveWMSScaleData tmp = new();
+                tmp.ReceiveScaleId = TmpScaleId;
+                tmp.Status = TmpStatus;
+
+                data.Data.ReceiveWMSScaleData.Add(tmp);
+                data.Data.Warehouse = loginService.activeUser.location;
+                data.userEmail = loginService.activeUser.userName;
+
+                await ReceiveWMSServices.UpdateReceiveWMSSCALEStatus(loginService.activeUser.token, data);
+             
+
+            }
+            catch (Exception ex)
+            {
+                ex.ToString();
+            }
+
+
+            await LoadData();
+            await LoadSCALE();
+
+            TmpScaleId = string.Empty;
+            TmpLPN = string.Empty;
+            TmpItemNo = string.Empty;
+            TmpItemName = string.Empty;
+            TmpQty = 0;
+            TmpUOM = string.Empty;
+            TmpStatus = 0;
+
+            isLoading = false;
+            StateHasChanged();
+
+        }
 
     }
 }

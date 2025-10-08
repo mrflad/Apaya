@@ -56,6 +56,7 @@
                 <tr class="align-text-top">
                     <th class="d-none">Id</th>
                     <th class="text-center">Action</th>
+                    <th>Create Date</th>
                     <th>Trailer Id</th>
                     <th>Id Site</th>
                     <th>Site Name</th>
@@ -74,6 +75,7 @@
                             <button class="btn btn-warning" @onclick="@(() => GetDetail(data.ReceiveHeaderId.ToString()))">Detail</button>
                             @*<button class="btn btn-primary m-1" @onclick="@(() => GetDetaiInitial(data.Id.ToString(), data.FromSiteId.ToString()))">Print</button>*@
                         </td>
+                        <td>@data.AuditDateTime.ToString("dd-MM-yyyy")</td>
                         <td>@data.TrailerId.ToString()</td>
                         <td>@data.Warehouse</td>
                         <td>@data.WarehouseName</td>

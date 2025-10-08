@@ -223,7 +223,25 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
                                 Remarks = string.Empty,
                                 AuditUserName = loginService.activeUser.userName,
                                 AuditDateTime = DateTime.Now,
-                                AuditActivity = "I"
+                                AuditActivity = "I",
+
+                                UserDef1 = valData.UserDef1 ?? string.Empty,
+                                Length = valData.Length,
+                                Width = valData.Width,
+                                Height = valData.Height,
+                                DimensionUm = valData.DimensionUm ?? string.Empty,
+                                Volume = valData.Volume,
+                                TotalVolume = valData.TotalVolume,
+                                Weight = valData.Weight,
+                                WeightUm = valData.WeightUm ?? string.Empty,
+                                TotalWeight = valData.TotalWeight,
+                                ItemCategory1 = valData.ItemCategory1 ?? string.Empty,
+                                ItemCategory2 = valData.ItemCategory2 ?? string.Empty,
+                                ItemCategory3 = valData.ItemCategory3 ?? string.Empty,
+                                ItemCategory4 = valData.ItemCategory4 ?? string.Empty,
+                                ItemCategory5 = valData.ItemCategory5 ?? string.Empty,
+                                ItemCategory6 = valData.ItemCategory6 ?? string.Empty
+
                             };
 
                             TmpTrailer.Data.ReceiveWMSDetail.Add(receiveDetail);

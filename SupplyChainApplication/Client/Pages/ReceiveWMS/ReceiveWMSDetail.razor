@@ -39,6 +39,11 @@
                         <td>@Header.TrailerId</td>
                     </tr>
                     <tr>
+                        <td><strong>Create Date</strong></td>
+                        <td>:</td>
+                        <td>@Header.AuditDateTime.ToString("dd-MM-yyyy")</td>
+                    </tr>
+                    <tr>
                         <td><strong>Warehouse</strong></td>
                         <td>:</td>
                         <td>@Header.Warehouse</td>
@@ -222,6 +227,7 @@
                             <th class="text-center">Dsp. Name</th>
                             <th class="text-center">Status</th>
                             <th>Remark</th>
+                            <th>Action</th>
                         </tr>
                     </thead>
 
@@ -247,6 +253,12 @@
                                 <td class="text-center">@item.DispositionCodeName</td>
                                 <td class="text-primary text-center">@Status.Where(x => x.Status == item.Status).FirstOrDefault()?.StatusName</td>
                                 <td>@item.Remark</td>
+                                <td>
+                                <button class="btn btn-outline-warning btn-sm mt-1" @onclick="() => EditStatus(item.ReceiveScaleId, item.LicencePlate, item.ItemNo, item.ItemName, item.Qty, item.UOM, item.Status)"
+                                            data-toggle="modal" data-target="#incidentAccidentPreviewModalStataus">
+                                    ✏️
+                                    </button>
+                                </td>
                             </tr>
                         }
                     </tbody>
@@ -256,6 +268,66 @@
 
         </div>
     </div>
+
+
+<div id="incidentAccidentPreviewModalStataus" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Update Status</h5>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="form-group row mb-2" >
+                        <label for="ItemNo" class="col-sm-4 col-form-label">LPN</label>
+                        <div class="col-sm-8">
+                            <input type="text" class="form-control" id="ItemNo" disabled="disabled" placeholder="@TmpLPN" @bind="@TmpLPN" />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-2">
+                        <label for="ItemNo" class="col-sm-4 col-form-label">Item No</label>
+                        <div class="col-sm-8">
+                            <input type="text" class="form-control" id="ItemNo" disabled="disabled" placeholder="@TmpItemNo" @bind="@TmpItemNo" />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-2">
+                        <label for="ItemNo" class="col-sm-4 col-form-label">Item Name</label>
+                        <div class="col-sm-8">
+                            <input type="text" class="form-control" id="ItemNo" disabled="disabled" placeholder="@TmpItemName" @bind="@TmpItemName" />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-2">
+                        <label for="ItemNo" class="col-sm-4 col-form-label">Qty</label>
+                        <div class="col-sm-8">
+                            <input type="text" class="form-control" id="ItemNo" disabled="disabled" placeholder="@TmpQty" @bind="@TmpQty" />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-2">
+                        <label for="ItemNo" class="col-sm-4 col-form-label">UOM</label>
+                        <div class="col-sm-8">
+                            <input type="text" class="form-control" id="ItemNo" disabled="disabled" placeholder="@TmpUOM" @bind="@TmpUOM" />
+                        </div>
+                    </div>
+
+                    <div class="form-group row mb-2">
+                        <label for="ItemData" class="col-sm-4 col-form-label">Status</label>
+                        <div class="col-sm-8">
+                            <select class="form-select" id="exampleFormControlSelect1" @bind="TmpStatus">
+                                <option value="6">CheckIn Pending</option>
+                                <option value="7">Locate Pending</option>
+                                <option value="8">Putaway Pending</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-dismiss="modal" @onclick="@(() => EditStatus())">Ok</button>
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 
     @if (isModalVisible)
