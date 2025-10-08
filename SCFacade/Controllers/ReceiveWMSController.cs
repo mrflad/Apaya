@@ -1014,7 +1014,7 @@ namespace SCBR.Controllers
                                         dd.TrailingStatus = worksheet.Cell("S" + tmpVal).Value.ToString();
                                         dd.LeadingStatus = worksheet.Cell("T" + tmpVal).Value.ToString();
                                         dd.SourceId = worksheet.Cell("U" + tmpVal).Value.ToString();
-                                        dd.SourceName = worksheet.Cell("V" + tmpVal).Value.ToString();
+                                        dd.SourceName = worksheet.Cell("W" + tmpVal).Value.ToString();
                                         dd.LotControlled = worksheet.Cell("X" + tmpVal).Value.ToString();
                                         dd.Notes = worksheet.Cell("Y" + tmpVal).Value.ToString();
 
