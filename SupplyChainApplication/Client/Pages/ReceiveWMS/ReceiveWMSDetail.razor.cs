@@ -900,9 +900,16 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
             {
                 if (Checker != null && Checker.Count > 0)
                 {
+                    //var duplicateLPN = Checker
+                    //    .GroupBy(c => c.LicencePlate) 
+                    //    .Where(g => g.Count() > 1) 
+                    //    .Select(g => g.Key)
+                    //    .ToList();
+
                     var duplicateLPN = Checker
-                        .GroupBy(c => c.LicencePlate) 
-                        .Where(g => g.Count() > 1) 
+                        .Where(c => c.Status == 4) // hanya ambil data dengan Status = 4
+                        .GroupBy(c => c.LicencePlate)
+                        .Where(g => g.Count() > 1)
                         .Select(g => g.Key)
                         .ToList();
 
