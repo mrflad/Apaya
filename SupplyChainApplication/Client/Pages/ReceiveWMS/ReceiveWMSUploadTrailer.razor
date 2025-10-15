@@ -26,7 +26,7 @@
         <InputFile class="form-control"
                 @key=@(inputFileId)
                 OnChange="@OnInputFileChange"
-                    accept=".xlsx"
+                   accept=".xlsx,.csv"
                     maxFileSize="5242880" />
 
         <a @onclick="TemplateUpload"

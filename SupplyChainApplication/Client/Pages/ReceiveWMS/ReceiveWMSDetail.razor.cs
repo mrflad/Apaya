@@ -935,8 +935,8 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
             bool resultData = false;
             try
             {
-                var val = Checker.Any(x => x.DispositionCode == "" || x.DispositionCodeName == "");
-                if (val == true)
+                var val = Checker.Where(x => x.Status == 4 && x.DispositionCode == "" && x.DispositionCodeName == "");
+                if (val.Count() >= 1)
                 {
                     resultData = true;
                 }
