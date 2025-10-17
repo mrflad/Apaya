@@ -23,6 +23,7 @@
               <xs:element name="QRCode" msprop:Generator_ColumnPropNameInTable="QRCodeColumn" msprop:Generator_ColumnPropNameInRow="QRCode" msprop:Generator_UserColumnName="QRCode" msprop:Generator_ColumnVarNameInTable="columnQRCode" type="xs:string" minOccurs="0" />
               <xs:element name="WarehouseName" msprop:Generator_ColumnPropNameInRow="WarehouseName" msprop:Generator_ColumnPropNameInTable="WarehouseNameColumn" msprop:Generator_ColumnVarNameInTable="columnWarehouseName" msprop:Generator_UserColumnName="WarehouseName" type="xs:string" minOccurs="0" />
 			  <xs:element name="Qty" msprop:Generator_ColumnPropNameInRow="Qty" msprop:Generator_ColumnPropNameInTable="QtyColumn" msprop:Generator_ColumnVarNameInTable="columnQty" msprop:Generator_UserColumnName="Qty" type="xs:string" minOccurs="0" />
+			  <xs:element name="Lottable" msprop:Generator_ColumnPropNameInRow="Lottable" msprop:Generator_ColumnPropNameInTable="LottableColumn" msprop:Generator_ColumnVarNameInTable="columnLottable" msprop:Generator_UserColumnName="Lottable" type="xs:string" minOccurs="0" />
 			</xs:sequence>
           </xs:complexType>
         </xs:element>

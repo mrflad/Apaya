@@ -15,6 +15,8 @@ using DocumentFormat.OpenXml.Drawing.Charts;
 using System.Data;
 using Microsoft.AspNetCore.Mvc;
 using DocumentFormat.OpenXml.ExtendedProperties;
+using AntDesign;
+using DocumentFormat.OpenXml.Bibliography;
 
 namespace SupplyChainApplication.Client.Pages.ReceiveWMS
 {
@@ -256,18 +258,18 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
             TmpFileResult.Clear();
             Clearsync();
 
-            //QueryModel<ReceiveWMSTrailerData> ReceiveWMSHeader = new QueryModel<ReceiveWMSTrailerData>();
-            //ReceiveWMSHeader.Data = new ReceiveWMSTrailerData();
-            //ReceiveWMSHeader.Data.Warehouse = loginService.activeUser.location;
-            //ReceiveWMSHeader.Data.PageNumber = PageNumber;
-            //ReceiveWMSHeader.Data.Condition = filter;
-            //ReceiveWMSHeader.userEmail = loginService.activeUser.userName;
+            QueryModel<ReceiveWMSTrailerData> ReceiveWMSHeader = new QueryModel<ReceiveWMSTrailerData>();
+            ReceiveWMSHeader.Data = new ReceiveWMSTrailerData();
+            ReceiveWMSHeader.Data.Warehouse = loginService.activeUser.location;
+            ReceiveWMSHeader.Data.PageNumber = PageNumber;
+            ReceiveWMSHeader.Data.Condition = filter;
+            ReceiveWMSHeader.userEmail = loginService.activeUser.userName;
 
-            //var data = await ReceiveWMSServices.GetReceiveWMSCheckerByUserPage(loginService.activeUser.token, ReceiveWMSHeader);
-            //if (data.Data != null)
-            //{
-            //    TmpFileResult = data.Data;
-            //}
+            var data = await ReceiveWMSServices.GetReceiveWMSCheckerByUserPage(loginService.activeUser.token, ReceiveWMSHeader);
+            if (data.Data != null)
+            {
+                TmpFileResult = data.Data;
+            }
 
 
             QueryModel<ReceiveWMSHeader> Trail = new QueryModel<ReceiveWMSHeader>();
@@ -888,6 +890,9 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
 
         }
 
+
+        static string NormalizeLP(string? lp) => (lp ?? string.Empty).Replace("\uFEFF", "").Trim().Trim('"').ToUpperInvariant();
+
         private async Task SaveCheck()
         {
             isLoading = true;
@@ -976,31 +981,51 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
                         break;
                     }
                 }
+           
+                var dup = Checker
+                              .Where(x => !string.IsNullOrWhiteSpace(x.LicencePlate))
+                              .Select(x => new { LP = NormalizeLP(x.LicencePlate), Row = x })
+                              .GroupBy(x => x.LP)
+                              .Where(g => g.Count() > 1)  
+                              .Select(g => new { LP = g.Key, Count = g.Count() })
+                              .ToList();
 
-                if (Checker.Count() != 0)
+                if (dup.Any())
                 {
-                    QueryModel<ReceiveWMSHeaderDetail> dataDetail = new QueryModel<ReceiveWMSHeaderDetail>();
-                    dataDetail.Data = new ReceiveWMSHeaderDetail();
+                    var first = dup.First();
+                    await _jsModule.InvokeAsync<IJSObjectReference>(
+                    "showAlert",
+                           $"Duplicate Licence Plate: {first.LP}"
+                       );
 
-                    dataDetail.Data.ReceiveWMSHeader.Warehouse = Header.Warehouse;
-                    dataDetail.Data.ReceiveWMSChecker = Checker;
-                    dataDetail.userEmail = loginService.activeUser.userName;
-
-                    var result = await ReceiveWMSServices.InsertReceiveWMSChecker(loginService.activeUser.token, dataDetail);
-                    if (result.isSuccess == true)
+                    Checker.Clear();
+                }
+                else
+                {
+                    if (Checker.Count() != 0)
                     {
-                        //Clearsync();
-                        Checker.Clear();
-                        TMPChecker.Clear();
+                        QueryModel<ReceiveWMSHeaderDetail> dataDetail = new QueryModel<ReceiveWMSHeaderDetail>();
+                        dataDetail.Data = new ReceiveWMSHeaderDetail();
 
-                        await GetData(idTrailer);
-                        await GetReceiveWMSChecker(Header.ReceiveHeaderId);
+                        dataDetail.Data.ReceiveWMSHeader.Warehouse = Header.Warehouse;
+                        dataDetail.Data.ReceiveWMSChecker = Checker;
+                        dataDetail.userEmail = loginService.activeUser.userName;
 
-                        await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Success..!");
-                    }
-                    else
-                    {
-                        await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", result.ErrorMessage);
+                        var result = await ReceiveWMSServices.InsertReceiveWMSChecker(loginService.activeUser.token, dataDetail);
+                        if (result.isSuccess == true)
+                        {
+                            Checker.Clear();
+                            TMPChecker.Clear();
+
+                            await GetData(idTrailer);
+                            await GetReceiveWMSChecker(Header.ReceiveHeaderId);
+
+                            await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Success..!");
+                        }
+                        else
+                        {
+                            await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", result.ErrorMessage);
+                        }
                     }
                 }
             }

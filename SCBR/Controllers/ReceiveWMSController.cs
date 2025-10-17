@@ -1204,6 +1204,7 @@ namespace SCBR.Controllers
                 dt.Columns.Add("QRCode", typeof(byte[]));
                 dt.Columns.Add("WarehouseName");
                 dt.Columns.Add("Qty");
+                dt.Columns.Add("Lottable");
 
 
                 if (data.Data.TrailerId == string.Empty)
@@ -1222,6 +1223,7 @@ namespace SCBR.Controllers
                             dr["QRCode"] = ReceiveWMSService.GenerateQRCode2(valChecker.LicencePlate ?? "");
                             dr["WarehouseName"] = Header.WarehouseName ?? "";
                             dr["Qty"] = valChecker.Qty.ToString() ?? "";
+                            dr["Lottable"] = valChecker.Lottable.ToString() ?? "";
                             dt.Rows.Add(dr);
                         }
                     }
@@ -1240,6 +1242,7 @@ namespace SCBR.Controllers
                     dr["QRCode"] = ReceiveWMSService.GenerateQRCode2(valLicensePlate.LicencePlate ?? "");
                     dr["WarehouseName"] = Header.WarehouseName ?? "";
                     dr["Qty"] = valLicensePlate.Qty.ToString() ?? "";
+                    dr["Lottable"] = valLicensePlate.Lottable.ToString() ?? "";
                     dt.Rows.Add(dr);
                 }
 

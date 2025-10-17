@@ -406,6 +406,18 @@
                                     <FontSize>5pt</FontSize>
                                   </Style>
                                 </TextRun>
+                                <TextRun>
+                                  <Value> / </Value>
+                                  <Style>
+                                    <FontSize>5pt</FontSize>
+                                  </Style>
+                                </TextRun>
+                                <TextRun>
+                                  <Value>=Fields!Lottable.Value</Value>
+                                  <Style>
+                                    <FontSize>5pt</FontSize>
+                                  </Style>
+                                </TextRun>
                               </TextRuns>
                               <Style />
                             </Paragraph>
@@ -434,6 +446,7 @@
                         </Border>
                       </Style>
                     </Rectangle>
+                    <rd:Selected>true</rd:Selected>
                   </CellContents>
                 </TablixCell>
               </TablixCells>
@@ -524,6 +537,10 @@
         </Field>
         <Field Name="Qty">
           <DataField>Qty</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="Lottable">
+          <DataField>Lottable</DataField>
           <rd:TypeName>System.String</rd:TypeName>
         </Field>
       </Fields>

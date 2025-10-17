@@ -295,6 +295,8 @@ namespace SCBR.DataSets {
             
             private global::System.Data.DataColumn columnQty;
             
+            private global::System.Data.DataColumn columnLottable;
+            
             [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
             [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
             public ReceiveWMSCheckerDataTable() {
@@ -394,6 +396,14 @@ namespace SCBR.DataSets {
             
             [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
             [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public global::System.Data.DataColumn LottableColumn {
+                get {
+                    return this.columnLottable;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
             [global::System.ComponentModel.Browsable(false)]
             public int Count {
                 get {
@@ -429,7 +439,7 @@ namespace SCBR.DataSets {
             
             [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
             [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
-            public ReceiveWMSCheckerRow AddReceiveWMSCheckerRow(string LicensePlate, string ItemNo, string ItemName, string TrailerId, System.DateTime ReceiptDate, string QRCode, string WarehouseName, string Qty) {
+            public ReceiveWMSCheckerRow AddReceiveWMSCheckerRow(string LicensePlate, string ItemNo, string ItemName, string TrailerId, System.DateTime ReceiptDate, string QRCode, string WarehouseName, string Qty, string Lottable) {
                 ReceiveWMSCheckerRow rowReceiveWMSCheckerRow = ((ReceiveWMSCheckerRow)(this.NewRow()));
                 object[] columnValuesArray = new object[] {
                         LicensePlate,
@@ -439,7 +449,8 @@ namespace SCBR.DataSets {
                         ReceiptDate,
                         QRCode,
                         WarehouseName,
-                        Qty};
+                        Qty,
+                        Lottable};
                 rowReceiveWMSCheckerRow.ItemArray = columnValuesArray;
                 this.Rows.Add(rowReceiveWMSCheckerRow);
                 return rowReceiveWMSCheckerRow;
@@ -470,6 +481,7 @@ namespace SCBR.DataSets {
                 this.columnQRCode = base.Columns["QRCode"];
                 this.columnWarehouseName = base.Columns["WarehouseName"];
                 this.columnQty = base.Columns["Qty"];
+                this.columnLottable = base.Columns["Lottable"];
             }
             
             [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
@@ -491,6 +503,8 @@ namespace SCBR.DataSets {
                 base.Columns.Add(this.columnWarehouseName);
                 this.columnQty = new global::System.Data.DataColumn("Qty", typeof(string), null, global::System.Data.MappingType.Element);
                 base.Columns.Add(this.columnQty);
+                this.columnLottable = new global::System.Data.DataColumn("Lottable", typeof(string), null, global::System.Data.MappingType.Element);
+                base.Columns.Add(this.columnLottable);
             }
             
             [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
@@ -761,6 +775,22 @@ namespace SCBR.DataSets {
             
             [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
             [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public string Lottable {
+                get {
+                    try {
+                        return ((string)(this[this.tableReceiveWMSChecker.LottableColumn]));
+                    }
+                    catch (global::System.InvalidCastException e) {
+                        throw new global::System.Data.StrongTypingException("The value for column \'Lottable\' in table \'ReceiveWMSChecker\' is DBNull.", e);
+                    }
+                }
+                set {
+                    this[this.tableReceiveWMSChecker.LottableColumn] = value;
+                }
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
             public bool IsLicensePlateNull() {
                 return this.IsNull(this.tableReceiveWMSChecker.LicensePlateColumn);
             }
@@ -853,6 +883,18 @@ namespace SCBR.DataSets {
             [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
             public void SetQtyNull() {
                 this[this.tableReceiveWMSChecker.QtyColumn] = global::System.Convert.DBNull;
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public bool IsLottableNull() {
+                return this.IsNull(this.tableReceiveWMSChecker.LottableColumn);
+            }
+            
+            [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+            [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Design.TypedDataSetGenerator", "17.0.0.0")]
+            public void SetLottableNull() {
+                this[this.tableReceiveWMSChecker.LottableColumn] = global::System.Convert.DBNull;
             }
         }
         
