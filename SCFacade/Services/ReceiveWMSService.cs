@@ -120,6 +120,10 @@ namespace SCFacade.Services
 
         public async Task<Models.ReceiveWMS.Root> ProcessDataScaleReceivingCheckin(ReceiveWMSScaleData dataList)
         {
+
+            CheckinDetailEntity detail = new();
+            CheckinContainerEntity cont = new();
+
             var root = new Models.ReceiveWMS.Root
             {
                 PartialError = null,
@@ -137,57 +141,114 @@ namespace SCFacade.Services
             };
 
 
-            var detail = new CheckinDetailEntity
+            if (dataList.DispositionCode == "1")
             {
-                InternalLineNum = dataList.InternalReceiptLineNumber,
-                Quantity = (int)dataList.Qty,
-                LocatingRule = null,
-                ToLocation = null,
-                DispositionCode = dataList.DispositionCode,
-                ReasonCode = null,
-                Error = null,
-                SuppressQCCheck = false,
-                SuppressVerifyItemUOM = true,
-                SuppressItemWithNoDM = true,
-                Uoms = null,
-                LocInvAttributesId = null,
-                ItemUms = null,
-                CheckinContainerEntities = new List<CheckinContainerEntity>()
-            };
+                detail = new CheckinDetailEntity
+                {
+                    InternalLineNum = dataList.InternalReceiptLineNumber,
+                    Quantity = (int)dataList.Qty,
+                    LocatingRule = null,
+                    ToLocation = null,
+                    DispositionCode = dataList.DispositionCode,
+                    ReasonCode = null,
+                    Error = null,
+                    SuppressQCCheck = false,
+                    SuppressVerifyItemUOM = true,
+                    SuppressItemWithNoDM = true,
+                    Uoms = null,
+                    LocInvAttributesId = null,
+                    ItemUms = null,
+                    CheckinContainerEntities = new List<CheckinContainerEntity>()
+                };
 
-            CheckinContainerEntity cont;
 
-            cont = new CheckinContainerEntity
+                cont = new CheckinContainerEntity
+                {
+                    ERPLineNumber = null,
+                    InternalContainerNum = 0,
+                    InternalReceiptLineNum = 0,
+                    IncludeInterfaced = false,
+                    Item = null,
+                    ItemDesc = null,
+                    ItemImageUrl = null,
+                    Company = null,
+                    ConvertedLocQty = Convert.ToInt32(dataList.ConvertedLocQty),
+                    ConvertedLocUm = dataList.ConvertedLocUm,
+                    Quantity = (int)dataList.Qty,
+                    QuantityUm = dataList.UOM,
+                    LicensePlate = dataList.LicencePlate,
+                    CatchWeightItems = null,
+                    SerialNums = null,
+                    Lot = dataList.Lottable,
+                    LotExpiration = dataList.LotExpiration,
+                    InventoryStatus = null,
+                    Frozen = false,
+                    LotAttributes = null,
+                    Selected = false,
+                    ReasonCode = null,
+                    DispositionCode = dataList.DispositionCode,
+                    LocatingRule = null,
+                    LocInvAttributesId = null,
+                    ToLocation = null,
+                    X = 1,
+                    Y = 1
+                };
+            }
+            else
             {
-                ERPLineNumber = null,
-                InternalContainerNum = 0,
-                InternalReceiptLineNum = 0,
-                IncludeInterfaced = false,
-                Item = null,
-                ItemDesc = null,
-                ItemImageUrl = null,
-                Company = null,
-                ConvertedLocQty = Convert.ToInt32(dataList.ConvertedLocQty),
-                ConvertedLocUm = dataList.ConvertedLocUm,
-                Quantity = (int)dataList.Qty,
-                QuantityUm = dataList.UOM,
-                LicensePlate = dataList.LicencePlate,
-                CatchWeightItems = null,
-                SerialNums = null,
-                Lot = dataList.Lottable,
-                LotExpiration = dataList.LotExpiration,
-                InventoryStatus = null,
-                Frozen = false,
-                LotAttributes = null,
-                Selected = false,
-                ReasonCode = null,
-                DispositionCode = dataList.DispositionCode,
-                LocatingRule = null,
-                LocInvAttributesId = null,
-                ToLocation = null,
-                X = 1,
-                Y = 1
-            };
+                detail = new CheckinDetailEntity
+                {
+                    InternalLineNum = dataList.InternalReceiptLineNumber,
+                    Quantity = (int)dataList.Qty,
+                    LocatingRule = dataList.DispositionCodeName,
+                    ToLocation = null,
+                    DispositionCode = dataList.DispositionCode,
+                    ReasonCode = null,
+                    Error = null,
+                    SuppressQCCheck = false,
+                    SuppressVerifyItemUOM = true,
+                    SuppressItemWithNoDM = true,
+                    Uoms = null,
+                    LocInvAttributesId = null,
+                    ItemUms = null,
+                    CheckinContainerEntities = new List<CheckinContainerEntity>()
+                };
+
+
+                cont = new CheckinContainerEntity
+                {
+                    ERPLineNumber = null,
+                    InternalContainerNum = 0,
+                    InternalReceiptLineNum = 0,
+                    IncludeInterfaced = false,
+                    Item = null,
+                    ItemDesc = null,
+                    ItemImageUrl = null,
+                    Company = null,
+                    ConvertedLocQty = Convert.ToInt32(dataList.ConvertedLocQty),
+                    ConvertedLocUm = dataList.ConvertedLocUm,
+                    Quantity = (int)dataList.Qty,
+                    QuantityUm = dataList.UOM,
+                    LicensePlate = dataList.LicencePlate,
+                    CatchWeightItems = null,
+                    SerialNums = null,
+                    Lot = dataList.Lottable,
+                    LotExpiration = dataList.LotExpiration,
+                    InventoryStatus = null,
+                    Frozen = false,
+                    LotAttributes = null,
+                    Selected = false,
+                    ReasonCode = null,
+                    DispositionCode = dataList.DispositionCode,
+                    LocatingRule = dataList.DispositionCodeName,
+                    LocInvAttributesId = null,
+                    ToLocation = null,
+                    X = 1,
+                    Y = 1
+                };
+            }
+
+    
 
             #region Old
             //if (decimal.TryParse(Convert.ToString(dataList.AuditActivity), out decimal result))

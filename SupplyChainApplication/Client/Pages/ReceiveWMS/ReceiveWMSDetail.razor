@@ -127,7 +127,7 @@
                     </thead>
 
                     <tbody>
-                        @foreach (var item in FileResult.Where(t => t.Status == 4).OrderBy(x => x.ItemNo).ThenByDescending(x => x.OpenQty))
+                        @foreach (var item in FileResult.Where(t => t.Status == 4).OrderBy(x => x.ReceiptId).ThenBy(x => x.ItemNo))
                         {
                             <tr>
                                 <td class="d-none">@item.ReceiptId.ToString()</td>
