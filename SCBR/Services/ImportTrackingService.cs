@@ -859,7 +859,7 @@ namespace SCBR.Services
                         worksheet.Cell(row, 9).Value = item["InvoiceDate"].ToString();
                         worksheet.Cell(row, 10).Value = item["Incoterm"].ToString();
                         worksheet.Cell(row, 11).Value = item["SizeContainer"].ToString();
-                        worksheet.Cell(row, 12).Value = item["TotalContainer"].ToString();
+                        worksheet.Cell(row, 12).Value = int.TryParse(item["TotalContainer"]?.ToString(), out int val) ? val : 0;
                         worksheet.Cell(row, 13).Value = item["ContainerType"].ToString();
                         worksheet.Cell(row, 14).Value = item["EBSCIC"].ToString();
                         worksheet.Cell(row, 15).Value = item["DeliveryTime"].ToString();
@@ -868,8 +868,8 @@ namespace SCBR.Services
                         worksheet.Cell(row, 18).Value = item["Destination"].ToString();
                         worksheet.Cell(row, 19).Value = item["IdItem"].ToString();
                         worksheet.Cell(row, 20).Value = item["ItemName"].ToString();
-                        worksheet.Cell(row, 21).Value = item["Qty"].ToString();
-                        worksheet.Cell(row, 22).Value = item["UnitPrice"].ToString();
+                        worksheet.Cell(row, 21).Value = decimal.TryParse(item["Qty"]?.ToString(), out decimal val3) ? val3 : 0;
+                        worksheet.Cell(row, 22).Value = decimal.TryParse(item["UnitPrice"]?.ToString(), out decimal val4) ? val4 : 0;
                         worksheet.Cell(row, 23).Value = item["ETD"].ToString();
                         worksheet.Cell(row, 24).Value = item["ETA"].ToString();
 
@@ -877,7 +877,7 @@ namespace SCBR.Services
                         worksheet.Cell(row, 26).Value = item["Payment"].ToString();
                         worksheet.Cell(row, 27).Value = item["StartDate"].ToString();
                         worksheet.Cell(row, 28).Value = item["LastDate"].ToString();
-                        worksheet.Cell(row, 29).Value = item["TotalDays"].ToString();
+                        worksheet.Cell(row, 29).Value = int.TryParse(item["TotalDays"]?.ToString(), out int val2) ? val2 : 0;
 
 
 
