@@ -85,7 +85,7 @@
                     <label for="exampleDataList" class="form-label">Barcode/Item</label>
                     <input class="form-control" value="@barcode" @onchange="HandleBarcode" list="UserList" placeholder="Type to search...">
                     <datalist id="UserList">
-                        @foreach (var proc in Detail)
+                        @foreach (var proc in Detail.Where(x => x.Status == 4))
                         {
                             <option value="@proc.ItemNo">@proc.ItemNo - @proc.ItemName</option>
                         }

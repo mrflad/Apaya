@@ -960,6 +960,48 @@ namespace SCDA.Services
             }
         }
 
+        internal bool InsertReceiveWMSDetail(ReceiveWMSHeader ReceiveWMSHeader, int InternalReceiptNumber, DataTable ListData, string _conString, string Username)
+        {
+            lock (_lockObject)
+            {
+                bool conBool = false;
+                using (SqlConnection con = new SqlConnection(_conString))
+                {
+                    con.Open();
+                    SqlCommand command = new SqlCommand();
+
+                    try
+                    {
+                        command.Connection = con;
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.CommandText = "[ReceiveWMS].[InsertReceiveWMSDetail]";
+                        command.CommandTimeout = 1000;
+
+                        command.Parameters.Clear();
+                        command.Parameters.AddWithValue("@DetailData", ListData);
+                        command.Parameters.AddWithValue("@InternalReceiptNumber", InternalReceiptNumber);                  
+                        command.Parameters.AddWithValue("@Warehouse", ReceiveWMSHeader.Warehouse);                    
+                        command.Parameters.AddWithValue("@AuditUserName", Username);
+
+
+                        int ret = command.ExecuteNonQuery();
+
+                        if (ret >= 0)
+                            conBool = true;
+                    }
+                    catch (SqlException ex)
+                    {
+                        throw ex;
+                    }
+                    finally
+                    {
+                        con.Close();
+                    }
+                }
+                return conBool;
+            }
+        }
+
         internal bool InsertReceiveWMSSCALETracking(ReceiveWMSGeneralModel ReceiveWMSGeneralModel, DataTable ListDataTracking, DataTable ListDataTrackingLocate, DataTable ListDataScaleData, string _conString)
         {
             lock (_lockObject)
@@ -1319,23 +1361,26 @@ namespace SCDA.Services
 
                     try
                     {
-                        using (SqlCommand command = new SqlCommand("[ReceiveWMS].[UpdateReceiveWMSDetailStatus]", con, transaction))
+                        foreach (var valData in ReceiveWMSHeaderDetail.ReceiveWMSDetail)
                         {
-                            command.CommandType = CommandType.StoredProcedure;
-                            command.CommandTimeout = 1000;
-                            command.Parameters.Clear();
+                            using (SqlCommand command = new SqlCommand("[ReceiveWMS].[UpdateReceiveWMSDetailStatus]", con, transaction))
+                            {
+                                command.CommandType = CommandType.StoredProcedure;
+                                command.CommandTimeout = 1000;
+                                command.Parameters.Clear();
 
-                            command.Parameters.Clear();
-                            command.Parameters.AddWithValue("@ReceiveDetailId", ReceiveWMSHeaderDetail.ReceiveWMSDetail.FirstOrDefault().ReceiveDetailId);
-                            command.Parameters.AddWithValue("@Warehouse", ReceiveWMSHeaderDetail.ReceiveWMSHeader.Warehouse);
-                            command.Parameters.AddWithValue("@Status", ReceiveWMSHeaderDetail.ReceiveWMSDetail.FirstOrDefault().Status);
-                            command.Parameters.AddWithValue("@Remarks", ReceiveWMSHeaderDetail.ReceiveWMSDetail.FirstOrDefault().Remarks);
-                            command.Parameters.AddWithValue("@AuditUserName", Username);
+                                command.Parameters.Clear();
+                                command.Parameters.AddWithValue("@ReceiveDetailId", valData.ReceiveDetailId);
+                                command.Parameters.AddWithValue("@Warehouse", ReceiveWMSHeaderDetail.ReceiveWMSHeader.Warehouse);
+                                command.Parameters.AddWithValue("@Status", valData.Status);
+                                command.Parameters.AddWithValue("@Remarks", valData.Remarks);
+                                command.Parameters.AddWithValue("@AuditUserName", Username);
 
-                            int ret = command.ExecuteNonQuery();
+                                int ret = command.ExecuteNonQuery();
 
-                            if (ret >= 0)
-                                conBool = true;
+                                if (ret >= 0)
+                                    conBool = true;
+                            }
                         }
 
                         using (SqlCommand command = new SqlCommand("[ReceiveWMS].[InsertReceiveWMSDetailTracking]", con, transaction))

@@ -126,7 +126,7 @@ namespace SCFacade.Models.ReceiveWMS
     }
 
     public class InternalReceiptLine
-    { 
+    {
         public int InternalReceiptLineNum { get; set; }
     }
 
@@ -426,6 +426,12 @@ namespace SCFacade.Models.ReceiveWMS
         public string ProcessStamp { get; set; }
         public DateTime? DateTimeStamp { get; set; }
     }
+
+    public class DeleteReceipt
+    {
+        public string InternalReceiptNum { get; set; }
+    }
+
 
 
 }

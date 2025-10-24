@@ -539,7 +539,6 @@ namespace SCFacade.Services
             return result;
         }
 
-
         public async Task<List<RootNewItemUnitOfMeasure>> ProcessDataitemUnitOfMeasuresApiNew(List<ReceiveWMSItemUOM> data)
         {
             var result = new List<RootNewItemUnitOfMeasure>();
@@ -648,8 +647,17 @@ namespace SCFacade.Services
             return result;
         }
 
+        public async Task<List<DeleteReceipt>> ProcessDataScaleDeletedReceipt(ReceiveWMSDetail data)
+        {
+            var result = new List<DeleteReceipt>();
 
+            result.Add(new DeleteReceipt
+            {
+                InternalReceiptNum = data.InternalReceiptNumber.ToString()
+            });
 
+            return result;
+        }
 
 
 
@@ -1290,6 +1298,88 @@ namespace SCFacade.Services
                     });
                 }
             }
+
+            return Data;
+        }
+
+        public async Task<ReceiveWMSHeaderDetail> DeletedReceipt(string url, ReceiveWMSHeaderDetail Data, string token, string Username)
+        {
+            var Cons = await ProcessDataScaleDeletedReceipt(Data.ReceiveWMSDetail.FirstOrDefault());
+
+            var jsonContent = JsonConvert.SerializeObject(Cons);
+            string contentData = "";
+            string remark = "";
+
+            try
+            {
+                RestRequest request = new RestRequest();
+                var client = new RestClient(url);
+                request.Method = Method.Post;
+                request.AddHeader("Content-Type", "application/json");
+                request.AddHeader("Accept", "application/json");
+                request.AddHeader("Warehouse", Data.ReceiveWMSHeader.Warehouse);
+                request.AddHeader("UserName", Username);
+                request.AddHeader("Authorization", "Bearer " + token);
+                request.AddJsonBody(Cons);
+
+                var response = await client.ExecuteAsync(request);
+                contentData = response?.Content ?? "";
+
+                if (string.IsNullOrWhiteSpace(contentData) || contentData.Contains("ErrorType"))
+                {
+                    try
+                    {
+                        var json = JObject.Parse(contentData);
+                        remark = json["Message"]?.ToString() ?? "Unknown error occurred.";
+
+                        foreach (var tmpVal in Data.ReceiveWMSDetail)
+                        {
+                            tmpVal.Remarks = remark;
+                        }
+                    }
+                    catch
+                    {
+                        remark = "Failed to parse error message.";
+                        foreach (var tmpVal in Data.ReceiveWMSDetail)
+                        {
+                            tmpVal.Remarks = remark;
+                        }
+                    }
+                }
+                else
+                {
+                    foreach (var tmpVal in Data.ReceiveWMSDetail)
+                    {
+                        tmpVal.Status = 5;
+                    }
+
+
+                    remark = "";
+                }
+            }
+            catch (Exception ex)
+            { 
+                foreach (var tmpVal in Data.ReceiveWMSDetail)
+                {
+                    tmpVal.Remarks = ex.Message;
+                }
+            }
+
+
+            foreach (var tmpVal in Data.ReceiveWMSDetail)
+            {
+                Data.ReceiveWMSDetailTracking.Add(new ReceiveWMSScaleTracking
+                {
+                    ReceiveTrackingId = Guid.NewGuid().ToString(),
+                    ReceiveScaleId = tmpVal.ReceiveDetailId,
+                    SentJson = jsonContent,
+                    RespondJson = contentData,
+                    AuditUserName = Username,
+                    AuditDateTime = DateTime.Now,
+                    AuditActivity = "I"
+                });
+            }
+
 
             return Data;
         }

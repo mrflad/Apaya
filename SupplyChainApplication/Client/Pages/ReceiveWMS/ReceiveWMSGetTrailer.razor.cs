@@ -240,7 +240,8 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
                                 ItemCategory3 = valData.ItemCategory3 ?? string.Empty,
                                 ItemCategory4 = valData.ItemCategory4 ?? string.Empty,
                                 ItemCategory5 = valData.ItemCategory5 ?? string.Empty,
-                                ItemCategory6 = valData.ItemCategory6 ?? string.Empty
+                                ItemCategory6 = valData.ItemCategory6 ?? string.Empty,
+                                NoSuratJalan = valData.NoSuratJalan ?? string.Empty
 
                             };
 

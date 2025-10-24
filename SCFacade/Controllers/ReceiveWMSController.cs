@@ -42,6 +42,7 @@ namespace SCBR.Controllers
         private string urlassignedToTrailerId = string.Empty;
         private string urlDetailUpdateQty = string.Empty;
         private string urlDeletedReceiptDetails = string.Empty;
+        private string urlDeletedReceipt = string.Empty;
         private string urlReportTrailer = string.Empty;
         private string urlDispCode = string.Empty;
         private string urlItemUOM = string.Empty;
@@ -83,6 +84,7 @@ namespace SCBR.Controllers
             urlGetReceipt = config.GetValue<string>("ScaleAuth:GetReceipt");
             urlSaveReceiptHeader = config.GetValue<string>("ScaleAuth:SaveReceiptHeader");
             urlContainersValidate = config.GetValue<string>("ScaleAuth:ContainersValidate");
+            urlDeletedReceipt = config.GetValue<string>("ScaleAuth:DeletedReceipt");
             _cache = cache;
         }
 
@@ -1034,10 +1036,133 @@ namespace SCBR.Controllers
                                         dd.ItemCategory4 = worksheet.Cell("AM" + tmpVal).Value.ToString() ?? string.Empty;
                                         dd.ItemCategory5 = worksheet.Cell("AN" + tmpVal).Value.ToString() ?? string.Empty;
                                         dd.ItemCategory6 = worksheet.Cell("AO" + tmpVal).Value.ToString() ?? string.Empty;
+                                        dd.NoSuratJalan = worksheet.Cell("AP" + tmpVal).Value.ToString() ?? string.Empty;
 
 
 
                                         daataVal.Add(dd);
+                                    }
+                                }
+                                else
+                                {
+                                    break;
+                                }
+                            }
+                        }
+                    }
+
+                    res.Data = daataVal;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    actionResult = BadRequest("Connection failure reporting seervice..");
+                }
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("GetReceiveDataTrailerAddReceipt")]
+        public async Task<IActionResult> GetReceiveDataTrailerAddReceipt(QueryModel<ReceiveWMSReportReceiptTrailer> data)
+        {
+            ResultModel<List<ReceiveWMSReportReceiptTrailer>> res = new ResultModel<List<ReceiveWMSReportReceiptTrailer>>();
+            IActionResult actionResult = null;
+            int tmpVal = 7;
+
+            List<ReceiveWMSReportReceiptTrailer> daataVal = new List<ReceiveWMSReportReceiptTrailer>();
+            string DateNow = DateTime.Now.ToString("yyyy-MM-dd");
+            string DateNowMinus = DateTime.Now.AddDays(-1000).ToString("yyyy-MM-dd");
+            string url = urlReportTrailer + data.Data.Warehouse + "&Sdate=" + DateNowMinus + "+&Edate=" + DateNow + "&TRAILER_ID=" + data.Data.TrailerId + "&rs:Format=EXCELOPENXML";
+
+            try
+            {
+                var response = await _http.GetAsync(url);
+                if (response.IsSuccessStatusCode)
+                {
+                    var stream = await response.Content.ReadAsByteArrayAsync();
+                    using (var ms = new MemoryStream(stream))
+                    {
+                        var loadOptions = new ClosedXML.Excel.LoadOptions
+                        {
+                            GraphicEngine = NoGraphicsEngine.Instance
+                        };
+
+                        using (var workbook = new XLWorkbook(ms, loadOptions))
+                        {
+                            var worksheet = workbook.Worksheet(1);
+                            while (true)
+                            {
+                                tmpVal++;
+
+                                ReceiveWMSReportReceiptTrailer dd = new ReceiveWMSReportReceiptTrailer();
+                                if (!string.IsNullOrWhiteSpace(worksheet.Cell("A" + tmpVal).Value.ToString()))
+                                {
+                                    decimal dataVal = decimal.TryParse(worksheet.Cell("J" + tmpVal)?.Value.ToString(), out var ChkVal) ? ChkVal : 0;
+                                    if (dataVal > 0)
+                                    {
+                                        if (worksheet.Cell("B" + tmpVal).Value.ToString() == data.Data.ReceiptId)
+                                        {
+                                            dd.Warehouse = worksheet.Cell("A" + tmpVal).Value.ToString();
+                                            dd.ReceiptId = worksheet.Cell("B" + tmpVal).Value.ToString();
+                                            dd.ReceiptType = worksheet.Cell("C" + tmpVal).Value.ToString();
+
+                                            int intVal;
+                                            dd.ErpOrderLineNum = int.TryParse(worksheet.Cell("D" + tmpVal).Value.ToString(), out intVal) ? intVal : 0;
+
+                                            dd.Item = worksheet.Cell("E" + tmpVal).Value.ToString();
+                                            dd.ItemDesc = worksheet.Cell("F" + tmpVal).Value.ToString();
+                                            dd.Company = worksheet.Cell("G" + tmpVal).Value.ToString();
+
+                                            decimal decVal;
+                                            dd.OriginalTotalQuantityPO = decimal.TryParse(worksheet.Cell("H" + tmpVal).Value.ToString(), out decVal) ? decVal : 0;
+                                            dd.TotalQty = decimal.TryParse(worksheet.Cell("I" + tmpVal).Value.ToString(), out decVal) ? decVal : 0;
+                                            dd.OpenQty = decimal.TryParse(worksheet.Cell("J" + tmpVal).Value.ToString(), out decVal) ? decVal : 0;
+                                            dd.ReceivedQty = decimal.TryParse(worksheet.Cell("K" + tmpVal).Value.ToString(), out decVal) ? decVal : 0;
+
+                                            dd.UOM = worksheet.Cell("L" + tmpVal).Value.ToString();
+                                            dd.PurchaseOrderId = worksheet.Cell("M" + tmpVal).Value.ToString();
+
+                                            dd.InternalOrderLineNumber = int.TryParse(worksheet.Cell("N" + tmpVal).Value.ToString(), out intVal) ? intVal : 0;
+                                            dd.PurchaseOrderLineNumber = int.TryParse(worksheet.Cell("O" + tmpVal).Value.ToString(), out intVal) ? intVal : 0;
+                                            dd.InternalReceiptNum = int.TryParse(worksheet.Cell("P" + tmpVal).Value.ToString(), out intVal) ? intVal : 0;
+                                            dd.InternalReceiptLineNum = int.TryParse(worksheet.Cell("Q" + tmpVal).Value.ToString(), out intVal) ? intVal : 0;
+
+                                            dd.TrailerId = worksheet.Cell("R" + tmpVal).Value.ToString();
+                                            dd.TrailingStatus = worksheet.Cell("S" + tmpVal).Value.ToString();
+                                            dd.LeadingStatus = worksheet.Cell("T" + tmpVal).Value.ToString();
+                                            dd.SourceId = worksheet.Cell("U" + tmpVal).Value.ToString();
+                                            dd.SourceName = worksheet.Cell("W" + tmpVal).Value.ToString();
+                                            dd.LotControlled = worksheet.Cell("X" + tmpVal).Value.ToString();
+                                            dd.Notes = worksheet.Cell("Y" + tmpVal).Value.ToString();
+
+                                            dd.UserDef1 = worksheet.Cell("Z" + tmpVal).Value.ToString() ?? "";
+                                            dd.Length = decimal.TryParse(worksheet.Cell("AA" + tmpVal).Value.ToString(), out decimal valLength) ? valLength : 0;
+                                            dd.Width = decimal.TryParse(worksheet.Cell("AB" + tmpVal).Value.ToString(), out decimal valWidth) ? valWidth : 0;
+                                            dd.Height = decimal.TryParse(worksheet.Cell("AC" + tmpVal).Value.ToString(), out decimal valHeight) ? valHeight : 0;
+                                            dd.DimensionUm = worksheet.Cell("AD" + tmpVal).Value.ToString() ?? "";
+                                            dd.Volume = decimal.TryParse(worksheet.Cell("AE" + tmpVal).Value.ToString(), out decimal valVolume) ? valVolume : 0;
+                                            dd.TotalVolume = decimal.TryParse(worksheet.Cell("AF" + tmpVal).Value.ToString(), out decimal valTotalVolume) ? valTotalVolume : 0;
+                                            dd.Weight = decimal.TryParse(worksheet.Cell("AG" + tmpVal).Value.ToString(), out decimal valWeight) ? valWeight : 0;
+                                            dd.WeightUm = worksheet.Cell("AH" + tmpVal).Value.ToString() ?? "";
+                                            dd.TotalWeight = decimal.TryParse(worksheet.Cell("AI" + tmpVal).Value.ToString(), out decimal valTotalWeight) ? valTotalWeight : 0;
+                                            dd.ItemCategory1 = worksheet.Cell("AJ" + tmpVal).Value.ToString() ?? string.Empty;
+                                            dd.ItemCategory2 = worksheet.Cell("AK" + tmpVal).Value.ToString() ?? string.Empty;
+                                            dd.ItemCategory3 = worksheet.Cell("AL" + tmpVal).Value.ToString() ?? string.Empty;
+                                            dd.ItemCategory4 = worksheet.Cell("AM" + tmpVal).Value.ToString() ?? string.Empty;
+                                            dd.ItemCategory5 = worksheet.Cell("AN" + tmpVal).Value.ToString() ?? string.Empty;
+                                            dd.ItemCategory6 = worksheet.Cell("AO" + tmpVal).Value.ToString() ?? string.Empty;
+                                            dd.NoSuratJalan = worksheet.Cell("AP" + tmpVal).Value.ToString() ?? string.Empty;
+
+                                            daataVal.Add(dd);
+                                        }
                                     }
                                 }
                                 else
@@ -1521,6 +1646,38 @@ namespace SCBR.Controllers
 
         }
 
+        [HttpPost("InsertReceiveWMSDetail")]
+        public async Task<IActionResult> InsertReceiveWMSDetail(QueryModel<ReceiveWMSHeaderDetail> data)
+        {
+            ResultModel<QueryModel<ReceiveWMSHeaderDetail>> res = new ResultModel<QueryModel<ReceiveWMSHeaderDetail>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+
+                var result = await _http.PostAsJsonAsync<QueryModel<ReceiveWMSHeaderDetail>>($"api/ReceiveWMSBR/InsertReceiveWMSDetail", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<ReceiveWMSHeaderDetail>>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+
+        }
+
         #endregion
 
         #region Update
@@ -1976,6 +2133,56 @@ namespace SCBR.Controllers
                     urlDeletedReceiptDetails = urlDeletedReceiptDetails.Replace("zzzzz", Data.Data.ReceiveWMSHeader.Warehouse.ToString());
 
                     Data.Data = await ReceiveWMSService.DeletedReceiptDetails(urlDeletedReceiptDetails, Data.Data, token, Data.userEmail);
+
+                    var result = await _http.PostAsJsonAsync<QueryModel<ReceiveWMSHeaderDetail>>($"api/ReceiveWMSBR/UpdateReceiveWMSDetailStatus", Data);
+                    var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<ReceiveWMSHeaderDetail>>>();
+
+                    res.Data = respBody.Data.Data;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = false;
+                    res.ErrorCode = "99";
+                    res.ErrorMessage = "No Data";
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("DeletedReceipt")]
+        public async Task<IActionResult> DeletedReceipt(QueryModel<ReceiveWMSHeaderDetail> Data)
+        {
+            ResultModel<ReceiveWMSHeaderDetail> res = new ResultModel<ReceiveWMSHeaderDetail>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                string token = ReceiveWMSService.GetToken(url, client_id, client_secret, resource);
+                if (token != string.Empty && token != null)
+                {
+                    urlDeletedReceipt = urlDeletedReceipt.Replace("zzzzz", Data.Data.ReceiveWMSHeader.Warehouse.ToString());
+
+                    Data.Data = await ReceiveWMSService.DeletedReceipt(urlDeletedReceipt, Data.Data, token, Data.userEmail);
 
                     var result = await _http.PostAsJsonAsync<QueryModel<ReceiveWMSHeaderDetail>>($"api/ReceiveWMSBR/UpdateReceiveWMSDetailStatus", Data);
                     var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<ReceiveWMSHeaderDetail>>>();

@@ -488,6 +488,7 @@ namespace SCDA.Controllers
                         tmp.ItemCategory4 = dt["ItemCategory4"]?.ToString() ?? string.Empty;
                         tmp.ItemCategory5 = dt["ItemCategory5"]?.ToString() ?? string.Empty;
                         tmp.ItemCategory6 = dt["ItemCategory6"]?.ToString() ?? string.Empty;
+                        tmp.NoSuratJalan = dt["NoSuratJalan"]?.ToString() ?? string.Empty;
 
 
                         Data.Add(tmp);
@@ -1105,6 +1106,8 @@ namespace SCDA.Controllers
                             StatusDetail = dt["StatusDetail"] != DBNull.Value ? Convert.ToInt32(dt["StatusDetail"]) : 0,
                             Remarks = dt["Remarks"]?.ToString() ?? string.Empty,
                             AuditDateTime = dt["AuditDateTime"] != DBNull.Value ? Convert.ToDateTime(dt["AuditDateTime"]) : DateTime.MinValue,
+                            AuditUsername = dt["AuditUsername"]?.ToString() ?? string.Empty,
+                            NoSuratJalan = dt["NoSuratJalan"]?.ToString() ?? string.Empty,
                         };
 
 
@@ -1516,6 +1519,47 @@ namespace SCDA.Controllers
             {
                 DataTable GetData = ReceiveWMSService.ListToDataTable<ReceiveWMSDetail>(data.Data.ReceiveWMSDetail, data.userEmail, data.userAction, data.userActionDate, "");
                 bool val = ReceiveWMSService.InsertReceiveWMSHeaderAndDetail(data.Data.ReceiveWMSHeader, GetData, _conString, data.userEmail);
+                if (val == true)
+                {
+                    res.Data = data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = data;
+                    res.isSuccess = false;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "Failed Insert Data";
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("InsertReceiveWMSDetail")]
+        public async Task<IActionResult> InsertReceiveWMSDetail(QueryModel<ReceiveWMSHeaderDetail> data)
+        {
+            ResultModel<QueryModel<ReceiveWMSHeaderDetail>> res = new ResultModel<QueryModel<ReceiveWMSHeaderDetail>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                DataTable GetData = ReceiveWMSService.ListToDataTable<ReceiveWMSDetail>(data.Data.ReceiveWMSDetail, data.userEmail, data.userAction, data.userActionDate, "");
+                bool val = ReceiveWMSService.InsertReceiveWMSDetail(data.Data.ReceiveWMSHeader, data.Data.ReceiveWMSDetail.FirstOrDefault().InternalReceiptNumber, GetData, _conString, data.userEmail);
                 if (val == true)
                 {
                     res.Data = data;

@@ -967,6 +967,53 @@ namespace SupplyChainApplication.Server.Controllers
             return actionResult;
         }
 
+        [HttpPost("GetReceiveDataTrailerAddReceipt")]
+        public async Task<IActionResult> GetReceiveDataTrailerAddReceipt([FromHeader(Name = "Authorization")] string token, QueryModel<ReceiveWMSReportReceiptTrailer> data)
+        {
+            ResultModel<List<ReceiveWMSReportReceiptTrailer>> res = new ResultModel<List<ReceiveWMSReportReceiptTrailer>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ReceiveWMSReportReceiptTrailer>>($"api/ReceiveWMSFacade/GetReceiveDataTrailerAddReceipt", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ReceiveWMSReportReceiptTrailer>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
         [HttpPost("GetReceiveDataDispCode")]
         public async Task<IActionResult> GetReceiveDataDispCode([FromHeader(Name = "Authorization")] string token, QueryModel<ReceiveWMSDispCode> data)
         {
@@ -1414,6 +1461,40 @@ namespace SupplyChainApplication.Server.Controllers
 
         }
 
+        [HttpPost("InsertReceiveWMSDetail")]
+        public async Task<IActionResult> InsertReceiveWMSDetail([FromHeader(Name = "Authorization")] string token, QueryModel<ReceiveWMSHeaderDetail> data)
+        {
+            ResultModel<QueryModel<ReceiveWMSHeaderDetail>> res = new();
+            IActionResult actionResult = null;
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ReceiveWMSHeaderDetail>>($"api/ReceiveWMSFacade/InsertReceiveWMSDetail", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<ReceiveWMSHeaderDetail>>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+
+        }
+
+
         #endregion
 
         #region Update
@@ -1820,6 +1901,53 @@ namespace SupplyChainApplication.Server.Controllers
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
                 var result = await _http.PostAsJsonAsync<QueryModel<ReceiveWMSHeaderDetail>>($"api/ReceiveWMSFacade/DeletedReceiptDetails", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<ReceiveWMSHeaderDetail>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("DeletedReceipt")]
+        public async Task<IActionResult> DeletedReceipt([FromHeader(Name = "Authorization")] string token, QueryModel<ReceiveWMSHeaderDetail> data)
+        {
+            ResultModel<ReceiveWMSHeaderDetail> res = new ResultModel<ReceiveWMSHeaderDetail>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ReceiveWMSHeaderDetail>>($"api/ReceiveWMSFacade/DeletedReceipt", data);
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<ReceiveWMSHeaderDetail>>();
 
                 if (respBody.isSuccess)

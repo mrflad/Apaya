@@ -22,6 +22,9 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
         [Parameter]
         public string Id { get; set; }
 
+        List<SupplyChainApplication.Shared.MainModel.ReceiveWMS.ReceiveWMSReportReceiptTrailer> AddReceipt = new();
+        private string ReceiptId = string.Empty;
+
         List<SupplyChainApplication.Shared.MainModel.ReceiveWMS.ReceiveWMSDetail> FileResult = new();
         ReceiveWMSHeader Header = new ReceiveWMSHeader();
         List<ReceiveWMSStatus> Status = new List<ReceiveWMSStatus>();
@@ -43,6 +46,12 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
         string TmpUOM = string.Empty;
         int TmpStatus = 0;
 
+        private bool ShowParentModal = false;
+        private bool ShowConfirmModal = false;
+        private string InputValue = string.Empty;
+
+        private bool ShowParentModalAddReceipt = false;
+        private bool ShowConfirmModalAddReceipt = false;
 
         SupplyChainApplication.Shared.MainModel.ReceiveWMS.ReceiveWMSDetail tmpDetail = new();
 
@@ -337,6 +346,8 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
 
         private async Task HandleUserChoiceAsyncSCALE(bool choice)
         {
+            if (_isProcessing || isLoading) return;
+
             try
             {
                 if (choice == true && isConfirmButtonClickedSCALE == true && FlagScale == 1)
@@ -352,12 +363,11 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
             {
                 ex.Message.ToString();
             }
-
-            isConfirmButtonClickedSCALE = false;
-            FlagScale = 0;
-            isModalVisibleSCALE = false;
-            StateHasChanged();
-
+            {
+                isConfirmButtonClickedSCALE = false;
+                FlagScale = 0;
+                isModalVisibleSCALE = false;
+            }
         }
 
         private async Task HandleUserChoiceAsyncDeleteItem(bool choice)
@@ -1005,6 +1015,235 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
             TmpStatus = 0;
 
             isLoading = false;
+            StateHasChanged();
+
+        }
+
+        private void ShowModalParent()
+        {
+            InputValue = string.Empty;
+            ShowParentModal = true;
+        }
+
+        private void ShowModalParentAddReceipt()
+        {
+            AddReceipt.Clear();
+            ReceiptId = string.Empty;
+            ShowParentModalAddReceipt = true;
+        }
+
+        private void ShowConfirm()
+        {
+            ShowConfirmModal = true;
+        }
+
+        private async Task HandleConfirmOk()
+        {
+            isLoading = true;
+            await LoadData();
+            await LoadSCALE();
+
+            try
+            {
+                bool dataResult = true;
+                var GetData = FileResult.Where(x => x.ReceiptId == InputValue).ToList();
+
+                if (GetData.Count() != 0)
+                {
+                    foreach (var value in GetData)
+                    {
+                        var dataLine = FileResult.Where(x => x.InternalReceiptLineNumber == value.InternalReceiptLineNumber).ToList();
+                        var dataChecker = Checker.Any(x => x.InternalReceiptLineNumber == value.InternalReceiptLineNumber && x.Status == 4);
+                        if (dataLine.Count() == 1 && dataChecker == true)
+                        {
+                            dataResult = true;
+                            await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Data checker already exist..!");
+                            break;
+                        }
+                        else
+                        {
+                            dataResult = false;
+                        }
+                    }
+                }
+                else
+                {
+                    isLoading = false;
+                    await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "No Receipt Not Found..!");
+                }
+
+
+                if (dataResult == false)
+                {
+                    QueryModel<ReceiveWMSHeaderDetail> tmp = new();
+                    tmp.Data = new();
+                    tmp.Data.ReceiveWMSHeader.Warehouse = loginService.activeUser.location;
+                    tmp.Data.ReceiveWMSHeader.AuditUserName = loginService.activeUser.userName;
+                    tmp.Data.ReceiveWMSDetail = GetData;
+                    tmp.userEmail = loginService.activeUser.userName;
+
+                    var valData = await ReceiveWMSServices.DeletedReceipt(loginService.activeUser.token, tmp);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+            }
+
+            await LoadData();
+            await LoadSCALE();
+
+            ShowConfirmModal = false;
+            ShowParentModal = false;
+
+            isLoading = false;
+            StateHasChanged();
+        }
+
+        private async Task NoticeWithIcon(NotificationType type, string Desc)
+        {
+            await _notice.Open(new NotificationConfig()
+            {
+                Message = "Notification",
+                Description = Desc,
+                Duration = 3,
+                NotificationType = type
+            });
+        }
+
+        private async Task GetTrailer()
+        {
+            isLoading = true;
+
+            AddReceipt.Clear();
+            QueryModel<ReceiveWMSReportReceiptTrailer> Trailer = new QueryModel<ReceiveWMSReportReceiptTrailer>();
+            Trailer.Data = new();
+            Trailer.Data.Warehouse = loginService.activeUser.location;
+            Trailer.Data.TrailerId = Header.TrailerId;
+            Trailer.Data.ReceiptId = ReceiptId;
+
+            var data = await ReceiveWMSServices.GetReceiveDataTrailerAddReceipt(loginService.activeUser.token, Trailer);
+            if (data.Data != null)
+            {
+                AddReceipt = data.Data;
+            }
+            isLoading = false;
+
+            StateHasChanged();
+        }
+
+
+        private async Task SaveButtonOk()
+        {
+            isLoading = true;
+
+            try
+            {
+                if (AddReceipt.Any(x => x.TrailingStatus == "Check In Pending" && x.LeadingStatus == "Check In Pending"))
+                {
+                    QueryModel<ReceiveWMSHeaderDetail> TmpTrailer = new QueryModel<ReceiveWMSHeaderDetail>();
+                    TmpTrailer.Data = new();
+                    TmpTrailer.Data.ReceiveWMSHeader.Warehouse = AddReceipt.FirstOrDefault()?.Warehouse;
+
+                    var sourceId = AddReceipt
+                                   .Where(f => !string.IsNullOrEmpty(f.SourceId))
+                                   .GroupBy(f => f.SourceId)
+                                   .Select(g => g.Key)
+                                   .Take(50)
+                                   .ToList();
+
+                    TmpTrailer.Data.ReceiveWMSHeader.SourceId = string.Join(",", sourceId);
+
+                    var sourceName = AddReceipt
+                                        .Where(f => !string.IsNullOrEmpty(f.SourceName))
+                                        .GroupBy(f => f.SourceName)
+                                        .Select(g => g.Key)
+                                        .Take(100)
+                                        .ToList();
+
+                    TmpTrailer.Data.ReceiveWMSHeader.SourceName = string.Join(",", sourceName);
+                    TmpTrailer.userEmail = loginService.activeUser.userName;
+
+                    foreach (var valData in AddReceipt)
+                    {
+                        var receiveDetail = new SupplyChainApplication.Shared.MainModel.ReceiveWMS.ReceiveWMSDetail
+                        {
+                            ReceiveDetailId = Guid.NewGuid().ToString(),
+                            ReceiveHeaderId = Header.ReceiveHeaderId,
+                            ReceiptId = valData.ReceiptId,
+                            ReceiptType = valData.ReceiptType,
+                            PurchaseOrderId = valData.PurchaseOrderId,
+                            PurchaseOrderLineNumber = valData.PurchaseOrderLineNumber,
+                            InternalOrderLineNumber = valData.InternalOrderLineNumber,
+                            InternalReceiptNumber = valData.InternalReceiptNum,
+                            InternalReceiptLineNumber = valData.InternalReceiptLineNum,
+                            ERPOrderLineNum = valData.ErpOrderLineNum.ToString(),
+                            ItemNo = valData.Item,
+                            ItemName = valData.ItemDesc,
+                            OriginalTotalQuantity = valData.OriginalTotalQuantityPO,
+                            TotalQty = valData.TotalQty,
+                            OpenQty = valData.OpenQty,
+                            ReceivedQty = valData.ReceivedQty,
+                            AllocatedQty = 0, // default kosong
+                            UOM = valData.UOM,
+                            LotControlled = valData.LotControlled == "Yes" ? true : false,
+                            Notes = valData.Notes,
+                            Status = 4,
+                            Remarks = string.Empty,
+                            AuditUserName = loginService.activeUser.userName,
+                            AuditDateTime = DateTime.Now,
+                            AuditActivity = "I",
+
+                            UserDef1 = valData.UserDef1 ?? string.Empty,
+                            Length = valData.Length,
+                            Width = valData.Width,
+                            Height = valData.Height,
+                            DimensionUm = valData.DimensionUm ?? string.Empty,
+                            Volume = valData.Volume,
+                            TotalVolume = valData.TotalVolume,
+                            Weight = valData.Weight,
+                            WeightUm = valData.WeightUm ?? string.Empty,
+                            TotalWeight = valData.TotalWeight,
+                            ItemCategory1 = valData.ItemCategory1 ?? string.Empty,
+                            ItemCategory2 = valData.ItemCategory2 ?? string.Empty,
+                            ItemCategory3 = valData.ItemCategory3 ?? string.Empty,
+                            ItemCategory4 = valData.ItemCategory4 ?? string.Empty,
+                            ItemCategory5 = valData.ItemCategory5 ?? string.Empty,
+                            ItemCategory6 = valData.ItemCategory6 ?? string.Empty,
+                            NoSuratJalan = valData.NoSuratJalan ?? string.Empty
+
+                        };
+
+                        TmpTrailer.Data.ReceiveWMSDetail.Add(receiveDetail);
+                    }
+
+
+                    var ValResult = await ReceiveWMSServices.InsertReceiveWMSDetail(loginService.activeUser.token, TmpTrailer);
+                    if (ValResult.isSuccess == true)
+                    {
+                        await NoticeWithIcon(NotificationType.Success, "Insert Data Success !");
+
+                    }
+                    else
+                    {
+                        await NoticeWithIcon(NotificationType.Error, ValResult.ErrorMessage);
+                    }
+                }
+                else
+                {
+                    await NoticeWithIcon(NotificationType.Error, "Status must be Check In Pending !");
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+                isLoading = false;
+            }
+
+            isLoading = false;
+            await LoadData();
+            await LoadSCALE();
             StateHasChanged();
 
         }

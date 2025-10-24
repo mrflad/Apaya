@@ -39,6 +39,8 @@ namespace SCBR.Services
                     worksheet.Cell(1, 16).Value = "StatusDetail";
                     worksheet.Cell(1, 17).Value = "Remarks";
                     worksheet.Cell(1, 18).Value = "AuditDateTime";
+                    worksheet.Cell(1, 19).Value = "AuditUsername";
+                    worksheet.Cell(1, 20).Value = "NoSuratJalan";
 
                     foreach (ReceiveWMSDetailDownload dataRow in Data)
                     {
@@ -60,6 +62,8 @@ namespace SCBR.Services
                         worksheet.Cell(row, 16).Value = Status.Where(x => x.Status == dataRow.StatusDetail).FirstOrDefault()?.StatusName ?? string.Empty;
                         worksheet.Cell(row, 17).Value = dataRow.Remarks;
                         worksheet.Cell(row, 18).Value = dataRow.AuditDateTime.AddHours(7);
+                        worksheet.Cell(row, 19).Value = dataRow.AuditUsername;
+                        worksheet.Cell(row, 20).Value = dataRow.NoSuratJalan;
                         row++;
                     }
 

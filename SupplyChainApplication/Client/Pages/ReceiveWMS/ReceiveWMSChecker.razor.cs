@@ -942,6 +942,15 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
                         Checker.Clear();
                         break;
                     }
+                    if (dataTmp.LotControlled == true && dataTmp.Lottable == string.Empty)
+                    {
+                        await _jsModule.InvokeAsync<IJSObjectReference>(
+                            "showAlert",
+                            $"Lottable : {dataTmp.ItemNo} ({dataTmp.ItemName})  is null or empty..!"
+                        );
+                        Checker.Clear();
+                        break;
+                    }
 
 
                     var valTotalQtyDetail = Detail.Where(x => x.ItemNo == dataTmp.ItemNo).ToList().Sum(y => y.OpenQty);

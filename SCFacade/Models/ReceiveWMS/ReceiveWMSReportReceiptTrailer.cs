@@ -43,5 +43,6 @@
         public string ItemCategory4 { get; set; } = string.Empty;
         public string ItemCategory5 { get; set; } = string.Empty;
         public string ItemCategory6 { get; set; } = string.Empty;
+        public string NoSuratJalan { get; set; } = string.Empty;
     }
 }

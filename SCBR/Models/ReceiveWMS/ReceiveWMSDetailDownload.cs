@@ -21,6 +21,8 @@
         public int StatusDetail { get; set; } = 0;
         public string Remarks { get; set; } = string.Empty;
         public DateTime AuditDateTime { get; set; } = DateTime.MinValue;
+        public string AuditUsername { get; set; } = string.Empty;
+        public string NoSuratJalan { get; set; } = string.Empty;
 
         public DateTime DateFrom { get; set; } = DateTime.MinValue;
         public DateTime DateTo { get; set; } = DateTime.MinValue;

@@ -4,6 +4,7 @@
 @inject IJSRuntime iJSRuntime;
 @inject ILoginServices loginService
 @inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+@inject INotificationService _notice
 
 @page "/ReceiveWMSDetail/{Id}"
 
@@ -72,17 +73,33 @@
             </table>
         </div>
     </div>
-
     <div class="d-flex">
         <div class="dropdown">
-            <button class="btn btn-secondary dropdown-toggle me-2" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                Download File
-            </button>
-            <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                <a class="dropdown-item btn btn-secondary" @onclick="(() => LPNPreview(Header.ReceiveHeaderId.ToString(), string.Empty))">Download LPN</a>
+        <button class="btn btn-secondary dropdown-toggle me-2" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            Action
+        </button>
+
+        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                <button class="dropdown-item"
+                        @onclick="(() => LPNPreview(Header.ReceiveHeaderId.ToString(), string.Empty))">
+                    Download LPN
+                </button>
+                @if (Header.Status == 1)
+                {
+                    <button class="dropdown-item" @onclick="()=> ShowModalParentAddReceipt()">
+                        Add Receipt
+                    </button>
+                    @if (!FileResult.Any(x => x.ReceiptType == "TRANSFER IN"))
+                    {
+                        <button class="dropdown-item" @onclick="()=> ShowModalParent()">
+                            Delete Receipt
+                        </button>
+                    }
+                }
             </div>
         </div>
     </div>
+
 
     <hr />
 
@@ -115,6 +132,10 @@
                                 <th style="width: 100px;">Action</th>
                             }
                             <th>Id</th>
+                            @if (!FileResult.Any(x => x.ReceiptType == "TRANSFER IN"))
+                            {
+                                <th>Surat Jalan</th>
+                            }
                             <th style="text-align:center">Receipt</th>
                             <th style="text-align:center">Receipt Line</th>
                             <th>Item No</th>
@@ -151,6 +172,10 @@
                                     }
                                 }
                                 <td>@item.ReceiptId</td>
+                                @if (!FileResult.Any(x => x.ReceiptType == "TRANSFER IN"))
+                                {
+                                    <td>@item.NoSuratJalan</td>
+                                }
                                 <td style="text-align:center">@item.InternalReceiptNumber</td>
                                 <td style="text-align:center">@item.InternalReceiptLineNumber</td>
                                 <td class="text-decoration-underline text-primary"
@@ -365,7 +390,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsyncSCALE(false))">No</button>
-                    <button type="button" class="btn btn-primary" @onclick="@(() =>  HandleUserChoiceAsyncSCALE(true))" disabled="@isLoading">Yes</button>
+                    <button type="button" class="btn btn-primary" @onclick="async () => await HandleUserChoiceAsyncSCALE(true)" disabled="@isLoading">Yes</button>
                     </div>
                 </div>
             </div>
@@ -593,6 +618,125 @@
     </div>
 
 
+    <Modal Title="Delete Receipt"
+           @bind-Visible="ShowParentModal"
+           OnCancel="()=>ShowParentModal=false"
+           OnOk="ShowConfirm"
+           MaskClosable="false">
+
+        <p>Input No Receipt...</p>
+        <Input Placeholder=""
+               @bind-Value="InputValue"
+               Style="width: 100%;" />
+
+        <Modal Title="Confirmation"
+               @bind-Visible="ShowConfirmModal"
+               OnOk="HandleConfirmOk"
+               OnCancel="()=>ShowConfirmModal=false"
+               MaskClosable="false">
+        <p>Are you sure to <strong>DELETE</strong> this data ? <strong>@InputValue</strong></p>
+        </Modal>
+    </Modal>
+
+    <Modal Title="Add Receipt"
+        @bind-Visible="ShowParentModalAddReceipt"
+        Style="top: 10px"
+        MaxBodyHeight="@("100vh")"
+        Width="1000"
+        OnCancel="()=>ShowParentModalAddReceipt=false"
+        OnOk="SaveButtonOk"
+        MaskClosable="false">
+
+        <div class="row mb-3 align-items-center">
+            <div class="col-auto">
+                <label for="exampleFormControlInput1" class="col-form-label">
+                    <strong>Trailer Id</strong>
+                </label>
+            </div>
+            <div class="col">
+                <div class="input-group">
+                    <input type="text"
+                           disabled
+                           class="form-control"
+                           id="exampleFormControlInput1"
+                           @bind="Header.TrailerId" />
+                </div>
+            </div>
+        </div>
+
+
+    <div class="row mb-3 align-items-center">
+        <div class="col-auto">
+            <label for="exampleFormControlInput1" class="col-form-label">
+                <strong>Receipt Id</strong>
+            </label>
+        </div>
+        <div class="col">
+            <div class="input-group">
+                <input type="text"
+                       class="form-control"
+                       id="exampleFormControlInput1"
+                       @bind="ReceiptId" />
+
+                <button @onclick="GetTrailer" class="btn btn-primary">
+                    <i class="bi bi-download"></i> Load
+                </button>
+            </div>
+        </div>
+    </div>
+
+        <br />
+
+    @if (AddReceipt.Count != 0)
+    {
+        <div class="table-responsive-sm" style="max-height: 500px; overflow-y: auto;">
+            <table class="table table-bordered table-striped">
+                <thead class="bg-light" style="position: sticky; top: 0; z-index: 1;">
+                    <tr class="align-text-top">
+                        <th style="position: sticky; top: 0; background: white; z-index: 2;">Rcpt. Num</th>
+                        <th style="position: sticky; top: 0; background: white; z-index: 2;">Item</th>
+                        <th style="position: sticky; top: 0; background: white; z-index: 2;">Item Name</th>
+                        <th style="position: sticky; top: 0; background: white; z-index: 2;">Total Qty</th>
+                        <th style="position: sticky; top: 0; background: white; z-index: 2;">Open Qty</th>
+                        <th style="position: sticky; top: 0; background: white; z-index: 2;">Received Qty</th>
+                        <th style="position: sticky; top: 0; background: white; z-index: 2;">UOM</th>
+                        <th style="position: sticky; top: 0; background: white; z-index: 2;">Number</th>
+                        <th style="position: sticky; top: 0; background: white; z-index: 2;">Line Num</th>
+                        <th style="position: sticky; top: 0; background: white; z-index: 2;">Trail Sts</th>
+                        <th style="position: sticky; top: 0; background: white; z-index: 2;">Lead Sts</th>
+                        <th style="position: sticky; top: 0; background: white; z-index: 2;">Lot</th>
+                        <th style="position: sticky; top: 0; background: white; z-index: 2;">Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var data in AddReceipt)
+                    {
+                        <tr>
+                            <td>@data.ReceiptId</td>
+                            <td>@data.Item</td>
+                            <td>@data.ItemDesc</td>
+                            <td>@data.TotalQty</td>
+                            <td>@data.OpenQty</td>
+                            <td>@data.ReceivedQty</td>
+                            <td>@data.UOM</td>
+                            <td>@data.InternalReceiptNum</td>
+                            <td>@data.InternalReceiptLineNum</td>
+                            <td>@data.TrailingStatus</td>
+                            <td>@data.LeadingStatus</td>
+                            <td>@data.LotControlled</td>
+                            <td>@data.Notes</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+
+        <br />
+
+
+    }
+    </Modal>
 
 
 
