@@ -108,7 +108,7 @@ namespace SCBR.Services
                     page.Orientation = PageOrientation.Landscape;
                     gfx = XGraphics.FromPdfPage(page);
                     tableWidth = (int)(page.Width - 2 * x);
-                    tableStartY = y + qrCodeSize + 30 + 25 + spacing;
+                    tableStartY = y + qrCodeSize + 40 + 25 + spacing;
 
                     string noKoli = group.Key;
                     string firstToSiteName = group.AsEnumerable()
@@ -142,6 +142,7 @@ namespace SCBR.Services
                     gfx.DrawString("Initial: " + Initial, font, XBrushes.Black, new XRect(x, y + qrCodeSize + 10, page.Width, page.Height), XStringFormats.TopLeft);
                     gfx.DrawString("No Koli: " + noKoli, font, XBrushes.Black, new XRect(x, y + qrCodeSize + 25, page.Width, page.Height), XStringFormats.TopLeft);
                     gfx.DrawString("To Site: " + firstToSiteName, font, XBrushes.Black, new XRect(x, y + qrCodeSize + 40, page.Width, page.Height), XStringFormats.TopLeft);
+                    gfx.DrawString("Print Date: " + DateTime.Now.ToString("dd-MMM-yyyy"), font, XBrushes.Black, new XRect(x, y + qrCodeSize + 55, page.Width, page.Height), XStringFormats.TopLeft);
                     DrawHeader();
                 }
 

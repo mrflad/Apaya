@@ -970,7 +970,7 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
                             tmp.UOM = tmpVal.QuantityUm;
                             tmp.ConvertedLocQty = tmpVal.ConvertedLocQty;
                             tmp.ConvertedLocUm = tmpVal.ConvertedLocUm;
-                            tmp.Lottable = dataTmp.Lottable;
+                            tmp.Lottable = dataTmp.Lottable.ToUpper();
                             tmp.LotExpiration = dataTmp.LotExpiration;
                             tmp.LicencePlate = tmpVal.LicencePlate;
                             tmp.DispositionCode = dataTmp.DispositionCode;
