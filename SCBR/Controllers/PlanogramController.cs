@@ -345,6 +345,7 @@ namespace SCBR.Controllers
         private DataTable ConvertToDataTablePlanogram(List<PlanogramDownload> data)
         {
             DataTable dataTable = new DataTable();
+            dataTable.Columns.Add("StoreId", typeof(string));
             dataTable.Columns.Add("StoreName", typeof(string));
             dataTable.Columns.Add("CategoryId", typeof(string));
             dataTable.Columns.Add("CategoryName", typeof(string));
@@ -365,6 +366,7 @@ namespace SCBR.Controllers
                     if (d == null) continue;
 
                     dataTable.Rows.Add(
+                        d.StoreId,
                         d.StoreName,
                         d.CategoryId,
                         d.CategoryName,
@@ -430,6 +432,7 @@ namespace SCBR.Controllers
         private DataTable ConvertToDataTablePlanogramRepsys(List<PlanogramDownload> data)
         {
             DataTable dataTable = new DataTable();
+            dataTable.Columns.Add("StoreId", typeof(string));
             dataTable.Columns.Add("StoreName", typeof(string));
             dataTable.Columns.Add("CategoryId", typeof(string));
             dataTable.Columns.Add("CategoryName", typeof(string));
@@ -450,6 +453,7 @@ namespace SCBR.Controllers
                     if (d == null) continue;
 
                     dataTable.Rows.Add(
+                        d.StoreId,
                         d.StoreName,
                         d.CategoryId,
                         d.CategoryName,

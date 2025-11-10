@@ -1,0 +1,247 @@
+﻿@page "/BIStockSalesDetail"
+@* @if (userPriv.Contains("VW"))
+{ *@
+    @* Alert *@
+    @if (!string.IsNullOrEmpty(alertMessage))
+    {
+        <div class="alert alert-info">@alertMessage</div>
+    }
+
+    <figure>
+        <blockquote class="blockquote">
+            <h3>BIStockSales Details</h3>
+        </blockquote>
+        <figcaption class="blockquote-footer">
+            BI Stock Sales Data Details
+        </figcaption>
+    </figure>
+
+    <hr />
+    <br />
+    <!-- Period Filter -->
+<div class="row mb-3">
+    <div class="col-md-6">
+        <label class="form-label fw-bold">Period Start</label>
+        <div class="input-group">
+            <input type="number" class="form-control" placeholder="Year" min="2000" max="2100" 
+                   @bind="periodStartYear" />
+            <input type="number" class="form-control" placeholder="Month (1-12)" min="1" max="12"
+                   @bind="periodStartMonth" />
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <label class="form-label fw-bold">Period End</label>
+        <div class="input-group">
+            <input type="number" class="form-control" placeholder="Year" min="2000" max="2100"
+                   @bind="periodEndYear" />
+            <input type="number" class="form-control" placeholder="Month (1-12)" min="1" max="12"
+                   @bind="periodEndMonth" />
+        </div>
+    </div>
+</div>
+
+        <form class="mt-2">
+            @foreach (var af in advanceFilter)
+            {
+                <div class="input-group my-1">
+                    <select class="form-select" @bind="af.type">
+                        <option hidden disabled value="">Filter By</option>
+                        <option value="CategoryDescription">Category</option>
+                        <option value="LocationCode">Location Code</option>
+                        <option value="ItemMasterBrand">Item Master Brand</option>
+                        <option value="ItemCode">Item Code</option>
+                        <option value="ItemName">Item Name</option>
+                    </select>
+
+                    @* gunakan @bind (bukan @bind-value) *@
+                    <input type="text" class="form-control" @bind="af.value" placeholder="Type to filter..." />
+
+                    <button class="btn btn-outline-danger fw-bold" type="button"
+                            title="Remove"
+                            @onclick="@(() => advanceFilter.Remove(af))">
+                        <i class="oi oi-x"></i>
+                    </button>
+                </div>
+            }
+        </form>
+
+        <div class="row mt-1 mb-3">
+            <div class="col d-flex align-items-center">
+                <button class="btn btn-outline-info fw-bold me-2" type="button"
+                        @onclick="@(() => { if (advanceFilter.Count < 3) { advanceFilter.Add(new()); } })">
+                    <i class="oi oi-plus"></i> Add Filter
+                </button>
+                <button class="btn btn-outline-primary fw-bold me-2" type="button"
+                        @onclick="fundReturnAdvanceFilter">
+                    <i class="oi oi-magnifying-glass"></i> Filter
+                </button>
+                <button class="btn btn-outline-secondary fw-bold" type="button"
+                        @onclick="resetFundReturnFilter">
+                    <i class="oi oi-reload"></i> Reset
+                </button>
+            </div>
+            <div class="col-auto ms-auto">
+                <button class="btn btn-success" type="button" @onclick="OpenDownloadPlanogramModal">
+                    Download Options
+                </button>
+            </div>
+        </div>
+
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Location Code</th>
+                    <th>Location Name</th>
+                    <th>Consignment</th>
+                    <th>Category Description</th>
+                    <th>Item Master Brand</th>
+                    <th>Item Function</th>
+                    <th>Item Sub-Function</th>
+                    <th>Item Code</th>
+                    <th>Item Name</th>
+                    <th>Transaction Cost</th>
+                    <th>QTY Base UOM</th>
+                    <th>Stock Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (FileResult is not null)
+                {
+                    @foreach (var item in FileResult)
+                    {
+                        <tr>
+                            <td>@item.LocationCode</td>
+                            <td>@item.LocationName</td>
+                            <td>@item.Consignment</td>
+                            <td>@item.CategoryDescription</td>
+                            <td>@item.ItemMasterBrand</td>
+                            <td>@item.ItemFunction</td>
+                            <td>@item.ItemSubFunction</td>
+                            <td>@item.ItemCode</td>
+                        <td>@item.ItemName</td>
+                        <td>@item.TransactionCost</td>
+                        <td>@item.QtyBaseUOM</td>
+                        <td>@item.StockValue</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+
+        <nav aria-label="Fuel Stock Pagination">
+            <ul class="pagination pagination-sm justify-content-center my-2">
+                @if ((fuelStockPageActive - 2) > 0)
+                {
+                    <li class="page-item px-1 paging-style" @onclick="(() => GetPage(fuelStockPageActive - 1))"><span class="page-link">Previous</span></li>
+                    <li class="page-item paging-style" @onclick="(() => GetPage(fuelStockPageActive - 2))"><span class="page-link">@(fuelStockPageActive - 2)</span></li>
+                    <li class="page-item paging-style" @onclick="(() => GetPage(fuelStockPageActive - 1))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+                }
+                else if ((fuelStockPageActive - 1) > 0)
+                {
+                    <li class="page-item px-1 paging-style" @onclick="(() => GetPage(fuelStockPageActive - 1))"><span class="page-link">Previous</span></li>
+                    <li class="page-item paging-style" @onclick="(() => GetPage(fuelStockPageActive - 1))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+                }
+                else
+                {
+                    <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Previous</span></li>
+                    <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+                }
+
+                <li class="page-item active dis-paging-style"><span class="page-link">@fuelStockPageActive</span></li>
+
+                @if ((fuelStockPageActive + 1) < fuelStockNumberofPages)
+                {
+                    <li class="page-item paging-style" @onclick="(() => GetPage(fuelStockPageActive + 1))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                    <li class="page-item paging-style" @onclick="(() => GetPage(fuelStockPageActive + 2))"><span class="page-link">@(fuelStockPageActive + 2)</span></li>
+                    <li class="page-item px-1 paging-style" @onclick="(() => GetPage(fuelStockPageActive + 1))"><span class="page-link">Next</span></li>
+                }
+                else if (fuelStockPageActive < fuelStockNumberofPages)
+                {
+                    <li class="page-item paging-style" @onclick="(() => GetPage(fuelStockPageActive + 1))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                    <li class="page-item px-1 paging-style" @onclick="(() => GetPage(fuelStockPageActive + 1))"><span class="page-link">Next</span></li>
+                }
+                else
+                {
+                    <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+                    <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Next</span></li>
+                }
+            </ul>
+        </nav>
+@* }
+else
+{
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <h3>User Verification Process...</h3>
+        </div>
+    </div>
+} *@
+
+@if (IsDownloadPlanogramModalOpen)
+{
+    <div class="modal show" role="dialog" aria-modal="true"
+         style="display:block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Download per Kategori</h5>
+                    <button type="button" class="btn-close" aria-label="Close"
+                            @onclick="CloseDownloadPlanogramModal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+                        <label for="downloadCatPlanogram" class="form-label">
+                            Pilih Kategori
+                        </label>
+                        <select id="downloadCatPlanogram"
+                                class="form-select"
+                                @bind="pilihKategori"
+                                @bind:after="OnCategoryChanged">
+                            <option value="" disabled selected>Pilih kategori...</option>
+
+                            @if (FileResultCategory is not null && FileResultCategory.Any())
+                            {
+                                @foreach (var cat in FileResultCategory)
+                                {
+                                    <option value="@cat.Category">@cat.Category</option>
+                                    @* kalau properti-nya beda, misal "CategoryDescription", ubah jadi:
+                                       <option value="@cat.CategoryDescription">@cat.CategoryDescription</option> *@
+                                }
+                            }
+                            else
+                            {
+                                <option disabled>(Kategori belum tersedia)</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary"
+                                type="button"
+                                @onclick="DownloadBIStockSalesCategory"
+                                disabled="@string.IsNullOrEmpty(pilihKategori)">
+                            Download (Category)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" @onclick="CloseDownloadPlanogramModal">Close</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+}
+
+
+@if (isLoading)
+{
+    <div class="modal show" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen />
+    </div>
+}

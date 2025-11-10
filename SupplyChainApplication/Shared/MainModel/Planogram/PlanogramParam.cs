@@ -8,7 +8,6 @@ namespace SupplyChainApplication.Shared.MainModel.Planogram
 {
     public class PlanogramParam
     {
-
         public string ItemCategory { get; set; }
     }
 }

@@ -366,6 +366,7 @@ namespace SCDA.Controllers
                     {
                         var tmp = new PlanogramDownloadModel
                         {
+                            StoreId = dt["StoreId"]?.ToString(),
                             StoreName = dt["StoreName"]?.ToString(),
                             CategoryId = dt["CategoryId"]?.ToString(),
                             CategoryName = dt["CategoryName"]?.ToString(),
@@ -431,6 +432,7 @@ namespace SCDA.Controllers
                     {
                         var tmp = new PlanogramDownloadModel
                         {
+                            StoreId = dt["StoreId"]?.ToString(),
                             StoreName = dt["StoreName"]?.ToString(),
                             CategoryId = dt["CategoryId"]?.ToString(),
                             CategoryName = dt["CategoryName"]?.ToString(),

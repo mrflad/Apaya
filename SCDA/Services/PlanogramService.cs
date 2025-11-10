@@ -254,9 +254,6 @@ namespace SCDA.Services
             }
             return Data;
         }
-
-
-
         internal DataTable PlanogramDownload(string _conString, PlanogramDownload data)
         {
             DataTable Data = new DataTable(); ;
