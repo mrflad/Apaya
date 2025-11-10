@@ -1175,6 +1175,40 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
             StateHasChanged();
         }
 
+        private async Task LPNPreviewChecker(ReceiveWMSCheckerLPN dataDetail, ReceiveWMSCheckerTMP dataDetailHeader)
+        {
+            isLoading = true;
+            try
+            {
+                QueryModel<SupplyChainApplication.Shared.MainModel.ReceiveWMS.ReceiveWMSChecker> TmpHeader = new();
+                TmpHeader.Data = new();
+                TmpHeader.Data.LicencePlate = dataDetail.LicencePlate;
+                TmpHeader.Data.ItemNo = dataDetailHeader.ItemNo;
+                TmpHeader.Data.ItemName = dataDetailHeader.ItemName;
+                TmpHeader.Data.TrailerId = idTrailer;
+                TmpHeader.Data.AuditDateTime = DateTime.Now;
+                TmpHeader.userAction = loginService.locationsList.Where(x => x.locationId == loginService.activeUser.location).FirstOrDefault()?.locationName ?? string.Empty;
+                TmpHeader.Data.Qty = dataDetail.Qty;
+                TmpHeader.Data.Lottable = dataDetailHeader.Lottable;
+
+                var result = await ReceiveWMSServices.ReceiveWMSGetReportLPNChecker(loginService.activeUser.token, TmpHeader);
+
+                if (result.isSuccess == true)
+                {
+                    var base64 = Convert.ToBase64String(result.Data);
+                    var url = $"data:application/pdf;base64,{base64}";
+                    await _jsModule.InvokeVoidAsync("openPdf", url);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ex.ToString();
+            }
+            isLoading = false;
+            StateHasChanged();
+        }
+
         internal string Base64Encode(string plainText)
         {
             var plainTextBytes = System.Text.Encoding.UTF8.GetBytes(plainText);

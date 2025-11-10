@@ -1967,6 +1967,48 @@ namespace SCDA.Controllers
             return actionResult;
         }
 
+        [HttpPost("UpdateReceiveWMSSCALE")]
+        public async Task<IActionResult> UpdateReceiveWMSSCALE(QueryModel<ReceiveWMSGeneralModel> data)
+        {
+            ResultModel<QueryModel<ReceiveWMSGeneralModel>> res = new ResultModel<QueryModel<ReceiveWMSGeneralModel>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+
+                DataTable ScaleData = ReceiveWMSService.ListToDataTable<ReceiveWMSScaleData>(data.Data.ReceiveWMSScaleData, data.userEmail, data.userAction, data.userActionDate, "");
+
+                bool val = ReceiveWMSService.UpdateReceiveWMSSCALE(data.Data, ScaleData, _conString, data.userEmail);
+                if (val == true)
+                {
+                    res.Data = data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = data;
+                    res.isSuccess = false;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "Failed Insert Data";
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
 
         #endregion
 

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.JSInterop;
 using Newtonsoft.Json;
+using OneOf.Types;
 using SupplyChainApplication.Client.Pages.CrossDock;
 using SupplyChainApplication.Client.Pages.Shrinkage;
 using SupplyChainApplication.Client.Services.Shrinkage;
@@ -45,6 +46,7 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
         decimal TmpQty = 0;
         string TmpUOM = string.Empty;
         int TmpStatus = 0;
+        int TmpStatusALL = 0;
 
         private bool ShowParentModal = false;
         private bool ShowConfirmModal = false;
@@ -87,6 +89,10 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
         private bool isModalVisibleStatus = false;
         private int TypeDataStatus = 0;
 
+        private bool selectAll;
+        private List<ReceiveWMSScaleData> selectedItems = new();
+        private List<ReceiveWMSScaleData> confirmedItems = new();
+
 
         IJSObjectReference _jsModule;
 
@@ -100,6 +106,8 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
             _jsModule = await iJSRuntime.InvokeAsync<IJSObjectReference>("import", "./Pages/CrossDock/KoliDetailInbond.razor.js");
             await LoadData();
             await LoadSCALE();
+            selectedItems.Clear();
+            selectAll = false;
             isLoading = false;
             StateHasChanged();
         }
@@ -401,8 +409,7 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
 
 
             try
-            {
-               
+            {      
                 if (StatusProcess == 3)
                 {
                     QueryModel<ReceiveWMSHeader> dataDetail = new QueryModel<ReceiveWMSHeader>();
@@ -1246,6 +1253,76 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
             await LoadSCALE();
             StateHasChanged();
 
+        }
+
+        private void onClickUpdateStatus()
+        {
+            selectAll = false;
+            selectedItems = new();
+            confirmedItems = new();
+            TmpStatusALL = 0;
+        }
+
+        private void ToggleSelectAll(ChangeEventArgs e)
+        {
+            selectAll = (bool)e.Value;
+            if (selectAll)
+                selectedItems = ScaleData.ToList();
+            else
+                selectedItems.Clear();
+        }
+
+        private void ToggleSelectItem(ChangeEventArgs e, ReceiveWMSScaleData item)
+        {
+            bool isChecked = (bool)e.Value;
+            if (isChecked)
+            {
+                if (!selectedItems.Contains(item))
+                    selectedItems.Add(item);
+            }
+            else
+            {
+                selectedItems.Remove(item);
+                selectAll = false;
+            }
+        }
+
+        private async Task SaveUpdateStatus()
+        {
+            confirmedItems = selectedItems.ToList();
+            isLoading = true;
+            try
+            {
+                if (confirmedItems.Count > 0)
+                {
+                    foreach (var dataValTmp in confirmedItems)
+                    {
+                        dataValTmp.Status = TmpStatusALL;
+                    }
+
+                    QueryModel<ReceiveWMSGeneralModel> DataTmp = new QueryModel<ReceiveWMSGeneralModel>();
+                    DataTmp.Data = new();
+                    DataTmp.Data.Warehouse = loginService.activeUser.location;
+                    DataTmp.Data.ReceiveWMSScaleData = confirmedItems;
+
+                    var data = await ReceiveWMSServices.UpdateReceiveWMSSCALE(loginService.activeUser.token, DataTmp);
+                    if (data.Data != null)
+                    {
+                        await OnInitializedAsync();
+                    }
+                }
+                else
+                {
+                    await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "No Data Selected..!");
+                }
+             
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+            }
+            isLoading = false;
+            StateHasChanged();
         }
 
     }

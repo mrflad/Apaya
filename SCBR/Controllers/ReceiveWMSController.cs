@@ -1168,7 +1168,6 @@ namespace SCBR.Controllers
             return actionResult;
         }
 
-
         [HttpPost("ReceiveWMSGetReportLPN")]
         public async Task<IActionResult> ReceiveWMSGetReportLPN(QueryModel<ReceiveWMSHeader> data)
         {
@@ -1247,6 +1246,76 @@ namespace SCBR.Controllers
                 }
 
 
+
+                string mimeType = string.Empty;
+                int extension = 1;
+
+                var reportPath = Path.Combine(Directory.GetCurrentDirectory(), "Reports", "ReceiveWMSLicensePlate.rdlc");
+                if (!System.IO.File.Exists(reportPath))
+                {
+                    return NotFound($"Report file not found: {reportPath}");
+                }
+
+                Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+
+                var parameters = new Dictionary<string, string>();
+                var localReport = new LocalReport(reportPath);
+                localReport.AddDataSource("ReceiveWMSChecker", dt);
+                var result = localReport.Execute(RenderType.Pdf, extension, parameters, mimeType);
+
+
+                res.Data = result.MainStream.ToArray();
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = string.Empty;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+
+        [HttpPost("ReceiveWMSGetReportLPNChecker")]
+        public async Task<IActionResult> ReceiveWMSGetReportLPNChecker(QueryModel<ReceiveWMSChecker> data)
+        {
+
+            ResultModel<byte[]> res = new ResultModel<byte[]>();
+            IActionResult actionResult = null;
+
+
+            try
+            {
+                DataTable dt = new System.Data.DataTable();
+                dt.Columns.Add("LicensePlate");
+                dt.Columns.Add("ItemNo");
+                dt.Columns.Add("ItemName");
+                dt.Columns.Add("TrailerId");
+                dt.Columns.Add("ReceiptDate");
+                dt.Columns.Add("QRCode", typeof(byte[]));
+                dt.Columns.Add("WarehouseName");
+                dt.Columns.Add("Qty");
+                dt.Columns.Add("Lottable");
+
+                DataRow dr = dt.NewRow();
+                dr["LicensePlate"] = data.Data.LicencePlate ?? "";
+                dr["ItemNo"] = data.Data.ItemNo ?? "";
+                dr["ItemName"] = data.Data.ItemName ?? "";
+                dr["TrailerId"] = data.Data.TrailerId ?? "";
+                dr["ReceiptDate"] = data.Data.AuditDateTime.ToString("dd MMMM yyyy");
+                dr["QRCode"] = ReceiveWMSService.GenerateQRCode2(data.Data.LicencePlate ?? "");
+                dr["WarehouseName"] = data.userAction ?? "";
+                dr["Qty"] = data.Data.Qty.ToString("N2") ?? "";
+                dr["Lottable"] = data.Data.Lottable.ToString() ?? "";
+                dt.Rows.Add(dr);
 
                 string mimeType = string.Empty;
                 int extension = 1;
@@ -1657,6 +1726,38 @@ namespace SCBR.Controllers
             {
 
                 var result = await _http.PostAsJsonAsync<QueryModel<ReceiveWMSGeneralModel>>($"api/ReceiveWMSDA/UpdateReceiveWMSSCALEStatus", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<ReceiveWMSGeneralModel>>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+
+        }
+
+        [HttpPost("UpdateReceiveWMSSCALE")]
+        public async Task<IActionResult> UpdateReceiveWMSSCALE(QueryModel<ReceiveWMSGeneralModel> data)
+        {
+            ResultModel<QueryModel<ReceiveWMSGeneralModel>> res = new ResultModel<QueryModel<ReceiveWMSGeneralModel>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+
+                var result = await _http.PostAsJsonAsync<QueryModel<ReceiveWMSGeneralModel>>($"api/ReceiveWMSDA/UpdateReceiveWMSSCALE", data);
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<ReceiveWMSGeneralModel>>>();
 
                 res.Data = respBody.Data;

@@ -1457,6 +1457,45 @@ namespace SCDA.Services
             }
         }
 
+        internal bool UpdateReceiveWMSSCALE(ReceiveWMSGeneralModel ReceiveWMSGeneralModel, DataTable ListDataScaleData, string _conString, string Username)
+        {
+            lock (_lockObject)
+            {
+                bool conBool = false;
+                using (SqlConnection con = new SqlConnection(_conString))
+                {
+                    con.Open();
+                    SqlCommand command = new SqlCommand();
+
+                    try
+                    {
+                        command.Connection = con;
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.CommandText = "[ReceiveWMS].[UpdateReceiveWMSSCALE]";
+                        command.CommandTimeout = 1000;
+
+                        command.Parameters.Clear();
+                        command.Parameters.AddWithValue("@Warehouse", ReceiveWMSGeneralModel.Warehouse);
+                        command.Parameters.AddWithValue("@ReceiveScaleData", ListDataScaleData);
+
+                        int ret = command.ExecuteNonQuery();
+
+                        if (ret >= 0)
+                            conBool = true;
+                    }
+                    catch (SqlException ex)
+                    {
+                        throw ex;
+                    }
+                    finally
+                    {
+                        con.Close();
+                    }
+                }
+                return conBool;
+            }
+        }
+
         #endregion
 
     }

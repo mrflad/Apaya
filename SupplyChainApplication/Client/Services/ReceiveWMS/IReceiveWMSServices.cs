@@ -37,6 +37,7 @@ namespace SupplyChainApplication.Client.Services.ReceiveWMS
         Task<ResultModel<List<ReceiveWMSItemUOM>>> ReceiveWMSSCALEItemUOMUpdatePage(string token, QueryModel<ReceiveWMSItemUOMData> data);
         Task<ResultModel<int?>> ReceiveWMSSCALEItemUOMUpdatePageTotal(string token, QueryModel<ReceiveWMSItemUOMData> data);
         Task<ResultModel<byte[]>> ReceiveWMSGetReportLPN(string token, QueryModel<ReceiveWMSHeader> data);
+        Task<ResultModel<byte[]>> ReceiveWMSGetReportLPNChecker(string token, QueryModel<ReceiveWMSChecker> data);
 
         #endregion
 
@@ -57,6 +58,8 @@ namespace SupplyChainApplication.Client.Services.ReceiveWMS
         Task<ResultModel<QueryModel<ReceiveWMSHeader>>> UpdateReceiveWMSHeaderStatus(string token, QueryModel<ReceiveWMSHeader> data);
 
         Task<ResultModel<QueryModel<ReceiveWMSGeneralModel>>> UpdateReceiveWMSSCALEStatus(string token, QueryModel<ReceiveWMSGeneralModel> data);
+
+        Task<ResultModel<QueryModel<ReceiveWMSGeneralModel>>> UpdateReceiveWMSSCALE(string token, QueryModel<ReceiveWMSGeneralModel> data);
 
         #endregion
 
