@@ -24,6 +24,7 @@ using AntDesign;
 using SupplyChainApplication.Client.Services.ImportTrackingV2;
 using OneOf.Types;
 using Microsoft.JSInterop;
+using System.Text;
 
 namespace SupplyChainApplication.Client.Pages.ReceiveWMS
 {
@@ -167,57 +168,118 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
         }
 
 
+        //public async Task OnInputFileChange(InputFileChangeEventArgs e)
+        //{
+        //    isLoading = true;
+        //    alertMessage = string.Empty;
+        //    ReceiveWMSTrailer.Clear();
+        //    try
+        //    {
+        //        if (e.File != null && e.File.Size > 5242880)
+        //        {
+        //            Clear();
+        //            await NoticeWithIcon(NotificationType.Error, "Maximum File Size 5Mb !");
+        //        }
+        //        else
+        //        {
+        //            Regex regex = new Regex(".+\\.xlsx", RegexOptions.Compiled);
+        //            if (!regex.IsMatch(e.File.Name))
+        //            {
+        //                Clear();
+        //                await NoticeWithIcon(NotificationType.Error, "Only Excel File !");
+        //            }
+        //            else
+        //            {
+        //                await SplitExcel(e.File);
+        //            }
+
+
+        //            var distinctTrailerIds = ReceiveWMSTrailer
+        //                                        .Select(x => x.TrailerId)
+        //                                        .Distinct()
+        //                                        .ToList();
+
+        //            if (distinctTrailerIds.Count > 50)
+        //            {
+        //                Clear();
+        //                await NoticeWithIcon(NotificationType.Error, "Over Rows..! Maks TrailerId is 50..!");
+        //                StateHasChanged();
+        //            }
+        //            else
+        //            {
+        //                FileImport = e.File;
+        //            }
+        //        }
+
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        Clear();
+        //        await NoticeWithIcon(NotificationType.Error, ex.Message.ToString());
+        //    }
+        //    isLoading = false;
+        //}
+
+
         public async Task OnInputFileChange(InputFileChangeEventArgs e)
         {
             isLoading = true;
             alertMessage = string.Empty;
             ReceiveWMSTrailer.Clear();
+
             try
             {
-                if (e.File != null && e.File.Size > 5242880)
+                if (e.File != null && e.File.Size > 5_242_880) // 5 MB
                 {
                     Clear();
                     await NoticeWithIcon(NotificationType.Error, "Maximum File Size 5Mb !");
+                    return;
                 }
-                else
+
+                var name = e.File?.Name?.Trim() ?? string.Empty;
+                var lower = name.ToLowerInvariant();
+
+                if (!(lower.EndsWith(".xlsx") || lower.EndsWith(".csv")))
                 {
-                    Regex regex = new Regex(".+\\.xlsx", RegexOptions.Compiled);
-                    if (!regex.IsMatch(e.File.Name))
-                    {
-                        Clear();
-                        await NoticeWithIcon(NotificationType.Error, "Only Excel File !");
-                    }
-                    else
-                    {
-                        await SplitExcel(e.File);
-                    }
-
-
-                    var distinctTrailerIds = ReceiveWMSTrailer
-                                                .Select(x => x.TrailerId)
-                                                .Distinct()
-                                                .ToList();
-
-                    if (distinctTrailerIds.Count > 50)
-                    {
-                        Clear();
-                        await NoticeWithIcon(NotificationType.Error, "Over Rows..! Maks TrailerId is 50..!");
-                        StateHasChanged();
-                    }
-                    else
-                    {
-                        FileImport = e.File;
-                    }
+                    Clear();
+                    await NoticeWithIcon(NotificationType.Error, "Only Excel (.xlsx) or CSV (.csv) file!");
+                    return;
                 }
 
+                // Baca file sesuai ekstensi
+                if (lower.EndsWith(".xlsx"))
+                    await SplitExcel(e.File);
+                else
+                    await SplitCsv(e.File);      // <-- fungsi baru untuk CSV
+
+                // Validasi jumlah TrailerId unik
+                var distinctTrailerIds = ReceiveWMSTrailer
+                                            .Select(x => x.TrailerId)
+                                            .Where(x => !string.IsNullOrWhiteSpace(x))
+                                            .Distinct(StringComparer.OrdinalIgnoreCase)
+                                            .ToList();
+
+                if (distinctTrailerIds.Count > 50)
+                {
+                    Clear();
+                    await NoticeWithIcon(NotificationType.Error, "Over Rows..! Maks TrailerId is 50..!");
+                    StateHasChanged();
+                    return;
+                }
+
+                FileImport = e.File;
             }
             catch (Exception ex)
             {
                 Clear();
-                await NoticeWithIcon(NotificationType.Error, ex.Message.ToString());
+                await NoticeWithIcon(NotificationType.Error, ex.Message);
             }
-            isLoading = false;
+            finally
+            {
+                isLoading = false;
+            }
         }
+
 
         private async Task SplitExcel(IBrowserFile file)
         {
@@ -278,6 +340,137 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
                 throw;
             }
         }
+
+        private async Task SplitCsv(IBrowserFile file)
+        {
+            try
+            {
+                using var stream = file.OpenReadStream(maxAllowedSize: 5_242_880);
+                using var ms = new MemoryStream();
+                await stream.CopyToAsync(ms);
+                ms.Position = 0;
+
+                using var sr = new StreamReader(ms, detectEncodingFromByteOrderMarks: true);
+
+                string? line;
+                int row = 1;
+                while ((line = await sr.ReadLineAsync()) != null)
+                {
+                    row++;
+
+                    if (row > 1)
+                    {
+                        // Skip baris kosong
+                        if (string.IsNullOrWhiteSpace(line))
+                            continue;
+
+                        // Split CSV aman (dukung tanda kutip)
+                        var parts = SplitDelimitedLine(line);
+
+                        // Jika ada header di baris 1, deteksi dan lewati
+                        if (row == 1 && IsHeaderRow(parts))
+                            continue;
+
+                        // Pastikan minimal 6 kolom
+                        if (parts.Length < 6)
+                            continue;
+
+                        var detail = new ReceiveWMSTrailer
+                        {
+                            ReceiveTrailerId = Guid.NewGuid().ToString(),
+                            Warehouse = loginService.activeUser.location,
+                            TONo = parts[0]?.Trim(),
+                            LMNo = parts[1]?.Trim(),
+                            TRNo = parts[2]?.Trim(),
+                            GINo = parts[3]?.Trim(),
+                            InternalReceiptNo = ParseIntSafe(OnlyDigits(parts[4])),
+                            TrailerId = parts[5]?.Trim(),
+                            Status = 10,
+                            AuditUserName = loginService.activeUser.userName
+                        };
+
+                        // Lewati baris tanpa TrailerId
+                        if (!string.IsNullOrWhiteSpace(detail.TrailerId))
+                            continue;
+
+                        ReceiveWMSTrailer.Add(detail);
+                    }
+                }
+            }
+            catch
+            {
+                throw; 
+            }
+        }
+
+        // Versi fleksibel: bisa pakai '|' atau delimiter lain
+        private static string[] SplitDelimitedLine(string line, char delimiter = '|')
+        {
+            var result = new List<string>();
+            var sb = new StringBuilder();
+            bool inQuotes = false;
+
+            for (int i = 0; i < line.Length; i++)
+            {
+                char c = line[i];
+
+                if (c == '"')
+                {
+                    // Double quotes di dalam quoted field -> jadi 1 quote
+                    if (inQuotes && i + 1 < line.Length && line[i + 1] == '"')
+                    {
+                        sb.Append('"');
+                        i++; // skip quote kedua
+                    }
+                    else
+                    {
+                        inQuotes = !inQuotes;
+                    }
+                }
+                else if (c == delimiter && !inQuotes)
+                {
+                    result.Add(sb.ToString());
+                    sb.Clear();
+                }
+                else
+                {
+                    sb.Append(c);
+                }
+            }
+
+            result.Add(sb.ToString());
+            return result.ToArray();
+        }
+
+
+        private static bool IsHeaderRow(string[] parts)
+        {
+            if (parts.Length < 6) return false;
+
+            string a = parts[0].Trim().ToLowerInvariant();
+            string b = parts[1].Trim().ToLowerInvariant();
+            string c = parts[2].Trim().ToLowerInvariant();
+            string d = parts[3].Trim().ToLowerInvariant();
+            string e = parts[4].Trim().ToLowerInvariant();
+            string f = parts[5].Trim().ToLowerInvariant();
+
+            // Deteksi nama kolom umum
+            bool looksLikeHeader =
+                   a.Contains("to") && b.Contains("lm")
+                && c.Contains("tr") && (d.Contains("gi") || d.Contains("goods"))
+                && (e.Contains("receipt") || e.Contains("irn"))
+                && (f.Contains("trailer"));
+
+            return looksLikeHeader;
+        }
+
+        private static string OnlyDigits(string? s)
+            => string.IsNullOrEmpty(s) ? string.Empty : new string(s.Where(char.IsDigit).ToArray());
+
+        private static int ParseIntSafe(string? s)
+            => int.TryParse(s, out var v) ? v : 0;
+
+
 
         private void ApproveHeaderAsync()
         {

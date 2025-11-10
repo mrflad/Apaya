@@ -3,16 +3,13 @@
 @inject ILoginServices loginService
 @inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
 
-
 <style>
-
-
-
     :root {
         --primary-color: #1A73E8;
         --secondary-color: #D1D1D1;
         --background-color: #F5F7FA;
         --text-color: #333;
+        --white: #ffffff;
     }
 
     body {
@@ -21,20 +18,11 @@
         color: var(--text-color);
     }
 
-
-
     .header-section h5 {
         display: flex;
         justify-content: space-between;
         align-items: center;
         margin: 0;
-    }
-
-    .modal-content {
-        border-radius: 12px;
-        background-color: #fff;
-        color: #fff;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
     }
 
     .form-group {
@@ -44,25 +32,6 @@
         border-radius: 12px;
         box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
     }
-
-    .image-gallery {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-        gap: 20px;
-        padding: 20px;
-    }
-
-    .image-container {
-        border-radius: 8px;
-        overflow: hidden;
-        position: relative;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-        .image-container:hover {
-            transform: scale(1.05);
-            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
-        }
 
     .table-responsive {
         margin-top: 20px;
@@ -100,12 +69,13 @@
         border-radius: 8px;
         padding: 10px 20px;
         cursor: pointer;
-        transition: background 0.2s ease;
+        transition: background .2s ease;
     }
 
     .btn-primary {
-        background-color: var(--primary-color);
-        color: #fff;
+        background-color: #00264e !important;
+        color: #fff !important;
+        border-color: #007bff;
     }
 
     .btn-success {
@@ -118,25 +88,18 @@
         color: #fff;
     }
 
+    .btn-dangers {
+        background-color: #00939b !important;
+        color: white !important;
+        border-color: #dc3545;
+    }
 
     .btn-small-fix {
         padding: 10px 10px;
-        margin: 2px 0; /* Beri sedikit jarak antar tombol */
-        border-radius: 8px; /* Atur sudut agar tidak terlalu bulat */
-        font-size: 15px; /* Kecilkan ukuran font */
-        line-height: 1.2; /* Atur tinggi garis agar lebih rapat */
-    }
-
-    .btn-outline-primary {
-        border: 1px solid var(--primary-color);
-        color: var(--primary-color);
-        background: transparent;
-    }
-
-    .btn-outline-danger {
-        border: 1px solid #DC3545;
-        color: #DC3545;
-        background: transparent;
+        margin: 2px 0;
+        border-radius: 8px;
+        font-size: 15px;
+        line-height: 1.2;
     }
 
     .modal-header, .modal-body, .modal-footer {
@@ -150,26 +113,6 @@
         gap: 10px;
     }
 
-    /* Animasi muncul modal */
-    .modal.show {
-        animation: fadeIn 0.3s ease;
-    }
-
-    .form-section {
-        padding: 20px;
-    }
-
-    .form-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 20px;
-    }
-
-    .form-row {
-        display: flex;
-        flex-direction: column;
-    }
-
     .form-label {
         font-weight: bold;
         margin-bottom: 5px;
@@ -177,64 +120,121 @@
 
     .form-control {
         border-radius: 8px;
-        box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+        box-shadow: 0px 4px 8px rgba(0,0,0,.1);
     }
 
-    /* Hover effect untuk tombol */
-    .btn-close:hover {
-        background-color: #e8e8e8;
+    .meta-table td {
+        padding-top: .1rem !important;
+        padding-bottom: .1rem !important;
+        text-align: left !important;
+        vertical-align: top;
     }
 
-    .d-flex {
-        display: flex;
-        justify-content: space-between; /* Elemen START dan END sejajar kiri-kanan */
-        align-items: center; /* Vertikal sejajar */
+    .meta-key {
+        font-weight: 600;
+        white-space: nowrap;
     }
 
-    .buttons-container button {
-        margin-right: 10px; /* Jarak antar tombol */
+    .meta-sep {
+        width: 12px;
+        text-align: center !important;
     }
 
-    .year-dropdown {
-        margin-left: auto; /* Mendorong dropdown ke kanan */
+    .meta-val {
+        white-space: nowrap;
     }
 
-
-    .btn-primary {
-        background-color: #00264e !important; /* Biru Bootstrap */
-        color: white !important; /* Teks putih */
-        border-color: #007bff;
+    .reconcile-modal .modal-dialog {
+        max-width: 720px;
+        margin: 1.75rem auto;
     }
 
-    .btn-dangers {
-        background-color: #00939b !important; /* Merah Bootstrap */
-        color: white !important; /* Teks putih */
-        border-color: #dc3545;
+    .reconcile-modal .kv td {
+        padding-top: 2px !important;
+        padding-bottom: 2px !important;
+    }
+
+    .reconcile-modal .json-pre {
+        white-space: pre-wrap;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        max-height: 320px;
+        overflow: auto;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        font-size: 12px;
+        line-height: 1.45;
+        padding: 12px;
+        background: #fafafa;
+        border: 1px solid #eee;
+        border-radius: 8px;
+        margin: 0;
+    }
+
+    .reconcile-modal .badge-status {
+        padding: .35rem .5rem;
+        border-radius: .5rem;
+        font-size: 12px;
     }
 </style>
 
-
 <div class="form-group">
     <div class="header-section">
-        @if (IsAnyItemValidApprovedSuggest() == false)
-        {
-            <h5 style="color:black; margin-bottom: 10px;">
-                Detail Berita Acara Barang Bermasalah
-            </h5>
-        }
-        else
-        {
-            <h5 style="color:black; margin-bottom: 10px;">
-                Edit Berita Acara Barang Bermasalah
-            </h5>
-        }
+        <figure class="d-flex align-items-baseline gap-2 mb-1">
+            @if (!IsAnyItemValidApprovedSuggest())
+            {
+                <blockquote class="blockquote mb-0">
+                    <h5 style="color:black; margin-bottom: 10px;">Detail Berita Acara Barang Bermasalah</h5>
+                </blockquote>
+            }
+            else
+            {
+                <blockquote class="blockquote mb-0">
+                    <h5 style="color:black; margin-bottom: 10px;">Edit Berita Acara Barang Bermasalah</h5>
+                </blockquote>
+            }
+        </figure>
 
-        <p style="color:black; margin-top: 50px;">
-            <strong>Initial:</strong> @InitialNya
-        </p>
-        <p style="color:black; margin-top: 10px;">
-            <strong>Nomor Berita Acara:</strong> @NomorBANYA
-        </p>
+        <figcaption class="mt-0">
+            @{
+                var hasReference = !string.IsNullOrWhiteSpace(NoBaAuto);
+                var isAutoTRMode = !string.IsNullOrWhiteSpace(NomorBaAutoTR);   // <<— MODE penentuan UI
+            }
+            <table class="table table-borderless table-sm w-auto mb-0 meta-table">
+                <colgroup>
+                    <col style="min-width: 140px;" />
+                    <col style="width: 12px;" />
+                    <col />
+                </colgroup>
+                <tbody>
+                    <tr>
+                        <td class="p-0 pe-2 meta-key">Initial</td>
+                        <td class="p-0 pe-2 meta-sep">:</td>
+                        <td class="p-0 meta-val">@InitialNya</td>
+                    </tr>
+                    <tr>
+                        <td class="p-0 pe-2 meta-key">Nomor Berita Acara</td>
+                        <td class="p-0 pe-2 meta-sep">:</td>
+                        <td class="p-0 meta-val">@NomorBANYA</td>
+                    </tr>
+                    @if (hasReference)
+                    {
+                        <tr>
+                            <td class="p-0 pe-2 meta-key">Nomor Berita Acara Reference</td>
+                            <td class="p-0 pe-2 meta-sep">:</td>
+                            <td class="p-0 meta-val">@NoBaAuto</td>
+                        </tr>
+                    }
+                    <tr>
+                        <td class="p-0 pe-2 meta-key">Mode Data</td>
+                        <td class="p-0 pe-2 meta-sep">:</td>
+                        <td class="p-0 meta-val">
+                            @(isAutoTRMode ? "AutoTR (NoBAAutoTR terisi)" : "Normal (NoBAAutoTR kosong)")
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </figcaption>
+        <br />
     </div>
 
     @if (isDataNotFoundVisible)
@@ -256,51 +256,65 @@
         </div>
     }
 
-
-
-
-
-
+    <!-- Action atas (disembunyikan pada AutoTR mode jika tidak relevan) -->
     <div class="buttons-container">
-
-        <button class="btn btn-warning me-2" @onclick="GetDetailSuggestBarangRusakDownload" hidden="@(!IsAnyItemValid())">
+        <button class="btn btn-warning me-2"
+                @onclick="GetDetailSuggestBarangRusakDownload"
+                hidden="@( IsAutoTRView
+                    ? !AutoTR_AllSent               /* AutoTR: tampil hanya jika semua '1' */
+                    : !IsAnyItemValid() )">
+            <!-- Normal: logika lama -->
             Download Berita Acara
         </button>
-        <button class="btn btn-primary me-2" @onclick="@(() => ResultSentTR())" hidden="@(IsAnyItemValidResult() == false)">View Respon Sent TR</button>
+
+        <button class="btn btn-primary me-2"
+                @onclick="ResultSentTR"
+                hidden="@( IsAutoTRView
+                    ? !AutoTR_AllSent               /* AutoTR: tampil hanya jika semua '1' */
+                    : (!HasStatusKirim && !IsAnyItemValidResult()) )">
+            <!-- Normal: logika lama -->
+            View Respon Sent TR
+        </button>
+
+
+
+        @* TOMBOL KIRIM ULANG — tampil kalau ada entry yang tidak "1" *@
+        <button class="btn btn-dangers me-2"
+                style="float:right"
+                @onclick="KirimUlang"
+                hidden="@(
+            string.IsNullOrWhiteSpace(NomorBaAutoTR)
+                ? ( !(AutoTRDetail?.Any() ?? false)
+                    || AutoTRDetail.All(x => ((x.StatusSend ?? "").Trim()) == "1") )
+                : ( !(AutoTRDetail?.Any() ?? false)
+                    || AutoTRDetail.All(x => ((x.StatusSend ?? "").Trim()) == "1") )
+        )">
+            Kirim Ulang
+        </button>
+
 
     </div>
 
-
-
-
     <div class="d-flex justify-content-between align-items-center mt-3">
-        <!-- START: Buttons Container -->
         <div class="buttons-container">
-            <button class="btn btn-success me-2" @onclick="SentDataRevisiBarangRusak" hidden="@(IsAnyItemValidApprovedSuggest() == false)">
+            <button class="btn btn-success me-2" @onclick="SentDataRevisiBarangRusak" hidden="@(IsAnyItemValidApprovedSuggest() == false || !string.IsNullOrWhiteSpace(NomorBaAutoTR))">
                 Approved
             </button>
-            <button class="btn btn-danger" @onclick="OpenPopUpCancelBA" hidden="@(IsAnyItemValidApprovedSuggest() == false)">
+            <button class="btn btn-danger" @onclick="OpenPopUpCancelBA" hidden="@(IsAnyItemValidApprovedSuggest() == false || !string.IsNullOrWhiteSpace(NomorBaAutoTR))">
                 Reject
             </button>
         </div>
-        <!-- END: Year Dropdown -->
-        
 
-         <div class="row">
-                <div class="col-md-12 text-right d-flex justify-content-end">
-
-                <div class="dropdown m-3" hidden="@(IsAnyItemValidApprovedSuggest() == false)">
-                        <button class="btn btn-secondary dropdown-toggle" type="button" id="downloadDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            Download Report
-                        </button>
-                        <div class="dropdown-menu" aria-labelledby="downloadDropdown">
+        <div class="row">
+            <div class="col-md-12 text-right d-flex justify-content-end">
+                <div class="dropdown m-3" hidden="@(IsAnyItemValidApprovedSuggest() == false || !string.IsNullOrWhiteSpace(NomorBaAutoTR))">
+                    <button class="btn btn-secondary dropdown-toggle" type="button" id="downloadDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Action</button>
+                    <div class="dropdown-menu" aria-labelledby="downloadDropdown">
                         <button class="dropdown-item" type="button" @onclick="@(() => openPopUpEdit())">New Item</button>
-                          
-                        </div>
                     </div>
                 </div>
             </div>
-
+        </div>
     </div>
 
     <br />
@@ -309,7 +323,6 @@
             <input type="text" class="form-control" placeholder="Search..." @bind="SearchTerm" @bind:event="oninput" />
         </div>
     </div>
-
 
     <br />
     @if (isLoading)
@@ -320,103 +333,162 @@
     }
     else
     {
-
-        <div class="card shadow-sm mb-4">
-            <div class="card-header">
-                <h5 class="card-title mb-0"></h5>
-            </div>
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-bordered table-hover">
-                        <thead class="table-light">
-                            <tr>
-                                <th hidden="@(IsAnyItemValidApprovedSuggest() == false)"> </th>
-                                <th hidden>Id Detail Suggest BarangRusak</th>
-                                <th>Shipment Id</th>
-                                <th>ItemNo</th>
-                                <th>Item Name</th>
-                                <th>Lottable2</th>
-                                <th>TotalQty</th>
-                                <th>UOM</th>
-                                <th>Item Description</th>
-                                <th>Decision</th>
-                                <th>Status</th>
-
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var item in PagedFilteredData.Where(item => item.TotalQty != 0))
-                            {
+        <!-- =========================
+             MODE NORMAL (NomorBaAutoTR KOSONG) → pakai BarangRusak
+             ========================= -->
+        @if (string.IsNullOrWhiteSpace(NomorBaAutoTR))
+        {
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Daftar Item (Mode Normal)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover">
+                            <thead class="table-light">
                                 <tr>
-                                    <td hidden="@(IsAnyItemValidApprovedSuggest() == false)">
-                                        <div class="button-group">
-                                            <button type="button" class="btn btn-primary btn-small-fix" value="@item.ItemNo"
-                                                    @onclick="@(() => { HandleCheckboxChange(item); openPopUpEditItem(); })" hidden="@(item.IdStatus == 7 || IsAnyItemValidApprovedSuggest() == false)">
-                                                Edit
-                                            </button>
-                                            <button class="btn btn-danger btn-small-fix"
-                                                    @onclick="() => CancelBarangRusaak(item.IdDetailSuggestBarangRusak)"
-                                                    hidden="@(item.IdStatus == 7 || IsAnyItemValidApprovedSuggest() == false)">
-                                                Cancel
-                                            </button>
-
-
-
-                                        </div>
-                                    </td>
-
-                                    <td hidden>@item.IdDetailSuggestBarangRusak</td>
-                                    <td>@item.ShipmentId</td>
-                                    <td>@item.ItemNo</td>
-                                    <td>@item.Description</td>
-                                    <td>@item.Lottable2</td>
-                                    <td>
-
-                                        @item.TotalQty
-
-                                    </td>
-                                    <td>@item.UOM</td>
-                                    <td>
-                                        @if (@item.KeteranganBarang == "BARANG NORMAL" && @item.TotalQty < 0)
-                                        {
-                                            <span class="text-warning">BARANG KURANG</span>
-                                        }
-                                        else if (@item.KeteranganBarang == "BARANG NORMAL" && @item.TotalQty > 0)
-                                        {
-                                            <span class="text-success">BARANG LEBIH</span>
-                                        }
-                                        else if (@item.KeteranganBarang == "TIDAK ADA" && @item.TotalQty < 0)
-                                        {
-                                            <span class="text-warning">BARANG KURANG</span>
-                                        }
-                                        else
-                                        {
-                                            @item.KeteranganBarang
-                                        }
-                                    </td>
-                                    <td>@item.Decision</td>
-                                    <td>@item.StatusName</td>
-
-
-
+                                    <th hidden="@(IsAnyItemValidApprovedSuggest() == false)"> </th>
+                                    <th hidden>Id Detail Suggest BarangRusak</th>
+                                    <th>Shipment Id</th>
+                                    <th>ItemNo</th>
+                                    <th>Item Name</th>
+                                    <th>Lottable2</th>
+                                    <th>TotalQty</th>
+                                    <th>UOM</th>
+                                    <th>Item Description</th>
+                                    <th>Decision</th>
+                                    <th>Status</th>
+                                    <th hidden="@(!HasStatusKirim)">From Site</th>
+                                    <th hidden="@(!HasStatusKirim)">Status Kirim</th>
+                                    <th>Tanggal</th>
                                 </tr>
-                            }
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in PagedFilteredData.Where(item => item.TotalQty != 0))
+                                {
+                                    <tr>
+                                        <td hidden="@(IsAnyItemValidApprovedSuggest() == false)">
+                                            <div class="button-group">
+                                                <button type="button" class="btn btn-primary btn-small-fix" value="@item.ItemNo"
+                                                        @onclick="@(() => { HandleCheckboxChange(item); openPopUpEditItem(); })" hidden="@(item.IdStatus == 7 || IsAnyItemValidApprovedSuggest() == false)">
+                                                    Edit
+                                                </button>
+                                                <button class="btn btn-danger btn-small-fix"
+                                                        @onclick="() => CancelBarangRusaak(item.IdDetailSuggestBarangRusak)"
+                                                        hidden="@(item.IdStatus == 7 || IsAnyItemValidApprovedSuggest() == false)">
+                                                    Cancel
+                                                </button>
+                                            </div>
+                                        </td>
+
+                                        <td hidden>@item.IdDetailSuggestBarangRusak</td>
+                                        <td>@item.ShipmentId</td>
+                                        <td>@item.ItemNo</td>
+                                        <td>@item.Description</td>
+                                        <td>@item.Lottable2</td>
+                                        <td>@item.TotalQty</td>
+                                        <td>@item.UOM</td>
+                                        <td>
+                                            @if (@item.KeteranganBarang == "BARANG NORMAL" && @item.TotalQty < 0)
+                                            {
+                                                <span class="text-warning">BARANG KURANG</span>
+                                            }
+                                            else if (@item.KeteranganBarang == "BARANG NORMAL" && @item.TotalQty > 0)
+                                            {
+                                                <span class="text-success">BARANG LEBIH</span>
+                                            }
+                                            else if (@item.KeteranganBarang == "TIDAK ADA" && @item.TotalQty < 0)
+                                            {
+                                                <span class="text-warning">BARANG KURANG</span>
+                                            }
+                                            else
+                                            {
+                                                @item.KeteranganBarang
+                                            }
+                                        </td>
+                                        <td>@item.Decision</td>
+                                        <td>@item.StatusName</td>
+
+                                        <!-- From Site -->
+                                        <td hidden="@(!HasStatusKirim)">@ResolveLocationName(item.from)</td>
+
+                                        <!-- Status Kirim (klik untuk reconcile) -->
+                                        <td hidden="@(!HasStatusKirim)">
+                                            <a href="javascript:void(0)" @onclick="@(() => OnClickStatusKirim(item))">
+                                                @FormatStatusKirim(item.StatusSend)
+                                            </a>
+                                        </td>
+                                        <td>@item.AuditDateTime</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
-        </div>
+        }
+        else
+        {
+            <!-- =========================
+                 MODE AUTOTR (NomorBaAutoTR TERISI) → pakai AutoTRDetail
+                 ========================= -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Daftar Item (Mode AutoTR)</h5>
+                </div>
+                <div class="card-body">
+                    @if (AutoTRDetail is not null && AutoTRDetail.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ItemNo</th>
+                                        <th>Description</th>
+                                        <th>Lot No</th>
+                                        <th>UOM</th>
+                                        <th>Quantity</th>
+                                        <th>No BA</th>
+                                        <th>NoBA AutoTR</th>
+                                        <th>Status Kirim</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var r in AutoTRDetail
+                                   .Where(x => string.IsNullOrWhiteSpace(SearchTerm)
+                                   || (x.ItemNo ?? "").Contains(SearchTerm, StringComparison.OrdinalIgnoreCase)
+                                   || (x.externalDocumentNo ?? "").Contains(SearchTerm, StringComparison.OrdinalIgnoreCase)
+                                   || (x.Uom ?? "").Contains(SearchTerm, StringComparison.OrdinalIgnoreCase)
+                                   || (x.LotNo ?? "").Contains(SearchTerm, StringComparison.OrdinalIgnoreCase)))
+                                    {
+                                        <tr>
+                                            <td>@r.ItemNo</td>
+                                            <td>@r.externalDocumentNo</td>
+                                            <td>@r.LotNo</td>
+                                            <td>@r.Uom</td>
+                                            <td>@r.Quantity</td>
+                                            <td>@r.NoBA</td>
+                                            <td>@r.NoBAAutoTR</td>
+                                            <td>@FormatStatusKirim(r.StatusSend)</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info mb-0">Data AutoTR tidak ditemukan.</div>
+                    }
+                </div>
+            </div>
+        }
 
+        @* =========================
+    MODALS / POPUPS (tetap sama)
+    ========================= *@
 
-
-
-
-
-
-
-
-
-
+        @* Reject Item *@
         @if (isRejectPopupVisible && currentItemForReject != null)
         {
             <div class="modal d-block">
@@ -433,22 +505,18 @@
                                 <span class="info-title">Initial:</span>
                                 <div>@currentItemForReject.Initial</div>
                             </div>
-
                             <div class="info-row mb-2">
                                 <span class="info-title">Nomor Berita Acara:</span>
                                 <div>@currentItemForReject.NomorBA</div>
                             </div>
-
                             <div class="info-row mb-2">
                                 <span class="info-title">Item No:</span>
                                 <div>@currentItemForReject.ItemNo</div>
                             </div>
-
                             <div class="info-row mb-2">
                                 <span class="info-title">Description:</span>
                                 <div>@currentItemForReject.Description</div>
                             </div>
-
                             <div class="info-row mb-3">
                                 <label for="reason" class="info-title">Masukan Reason:</label>
                                 <input type="text" class="form-control form-control-sm" @bind="Comment" placeholder="Reason">
@@ -456,10 +524,10 @@
                         </div>
                         <div class="modal-footer">
                             <button class="btn btn-primary" @onclick="() => {
-                                            if (string.IsNullOrEmpty(currentItemForReject.Decisionbaru)) currentItemForReject.Decisionbaru = currentItemForReject.Decision;
-                                            if (currentItemForReject.TotalQtySetelahEdit == 0) currentItemForReject.TotalQtySetelahEdit = currentItemForReject.TotalQty;
-                                            SubmiteEditBarangRusakReject(currentItemForReject.IdDetailSuggestBarangRusak, currentItemForReject.ItemNo, currentItemForReject.TotalQtySetelahEdit, currentItemForReject.TotalQty, currentItemForReject.Lottable2, currentItemForReject.Decision, currentItemForReject.Decisionbaru);
-                                        }">
+                                if (string.IsNullOrEmpty(currentItemForReject.Decisionbaru)) currentItemForReject.Decisionbaru = currentItemForReject.Decision;
+                                if (currentItemForReject.TotalQtySetelahEdit == 0) currentItemForReject.TotalQtySetelahEdit = currentItemForReject.TotalQty;
+                                SubmiteEditBarangRusakReject(currentItemForReject.IdDetailSuggestBarangRusak, currentItemForReject.ItemNo, currentItemForReject.TotalQtySetelahEdit, currentItemForReject.TotalQty, currentItemForReject.Lottable2, currentItemForReject.Decision, currentItemForReject.Decisionbaru);
+                            }">
                                 Save Changes
                             </button>
                         </div>
@@ -468,7 +536,7 @@
             </div>
         }
 
-
+        @* Tambah Item *@
         @if (isTambahItem)
         {
             <div class="modal fade show" tabindex="-1" role="dialog" aria-hidden="true" style="display: block; background-color: rgba(0, 0, 0, 0.6);">
@@ -481,18 +549,10 @@
                         <div class="modal-body" style="overflow: auto; padding: 30px;">
                             <div class="form-section">
                                 <div class="input-group">
-                                    <!-- Mulai dengan layout grid -->
-                                    <div class="form-grid">
+                                    <div class="form-grid" style="display: grid; grid-template-columns: repeat(2,1fr); gap: 20px;">
                                         @foreach (var index in Enumerable.Range(0, inputContainers.Count))
                                         {
-
-
-
-
-
-
                                             <div class="form-row">
-
                                                 <label for="exampleDataList3" class="form-label">Item No :</label>
                                                 <input class="form-control"
                                                        value="@inputContainers[index].SupplierTokoSelected"
@@ -500,9 +560,9 @@
                                                        @onchange="(e) => OnSupplierTokoChanged(e, index)"
                                                        placeholder="Type to search..." />
                                                 <datalist id="UserList3">
+                                                    <option value="">Pilih Lottable</option>
                                                     @foreach (var proc in PiditiVendor.OrderBy(x => x.ItemNo))
                                                     {
-                                                        <option value="" selected>Pilih Lottable</option>
                                                         <option value="@proc.ItemNo">@proc.ItemNo</option>
                                                     }
                                                 </datalist>
@@ -513,10 +573,10 @@
                                             <label for="toSiteIdInput" class="form-label">Item Name</label>
                                             <input class="form-control" id="toSiteIdInput" value="@FullLocationInfo" readonly />
                                         </div>
+
                                         <div class="form-row">
                                             @{
                                                 bool showError = string.IsNullOrWhiteSpace(FullQTY);
-
                                                 if (showError)
                                                 {
                                                     <label style="color: red;" for="Qty" class="form-label">QTY</label>
@@ -529,6 +589,7 @@
                                                 }
                                             }
                                         </div>
+
                                         <div class="form-row">
                                             <label for="ShipmentID" class="form-label">Shipment ID</label>
                                             @if (FullShipmentIDInfoList.Count > 1)
@@ -546,9 +607,6 @@
                                                 <input type="text" class="form-control" id="ShipmentID" value="@FullShipmentID" readonly />
                                             }
                                         </div>
-
-
-
 
                                         <div class="form-row">
                                             <label for="WaveNumber" class="form-label">WaveNumber</label>
@@ -618,7 +676,6 @@
                                                 bool showErrorDecition = string.IsNullOrWhiteSpace(FullDecition);
                                                 if (showErrorDecition)
                                                 {
-
                                                     <label style="color: red;" for="Decision" class="form-label">Decision</label>
                                                     <select class="form-control" id="Decision" @bind="FullDecition" style="border: 1px solid red;">
                                                         <option value="">Pilih Decision</option>
@@ -635,18 +692,10 @@
                                                         <option value="Tolak">Tolak</option>
                                                     </select>
                                                 }
-
                                             }
-
-
                                         </div>
 
-
-
-
                                         <button class="btn btn-primary" @onclick="@(() => SubmiteTambahItem())" hidden="@(IsAnyItemValidApprovedSuggest() == false)">Simpan Item</button>
-
-
                                     </div>
                                 </div>
                             </div>
@@ -656,11 +705,7 @@
             </div>
         }
 
-
-
-
-
-
+        @* History Edit Barang Rusak *@
         @if (isHistoryRejectPopupVisible)
         {
             <div class="modal fade show" tabindex="-1" role="dialog" aria-hidden="true" style="display: block; background-color: rgba(0, 0, 0, 0.6);">
@@ -713,11 +758,7 @@
             </div>
         }
 
-
-
-
-
-
+        @* Result Sent TR *@
         @if (SentTR && TrackingUser != null && TrackingUser.Any())
         {
             <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.6);">
@@ -753,7 +794,6 @@
                                                 <td>@detail.OriginalTRNo</td>
                                                 <td>@detail.quantity</td>
                                                 <td>@detail.StatusSend</td>
-
                                             </tr>
                                         }
                                     </tbody>
@@ -765,70 +805,7 @@
             </div>
         }
 
-
-        @if (isDataNotFoundVisible)
-        {
-            <div class="modal d-block">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title">Maaf</h5>
-                            <button type="button" class="close" @onclick="() => isDataNotFoundVisible = false">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
-                        </div>
-                        <div class="modal-body">
-                            <p>Data not found.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        }
-
-
-        @if (ShowPopup)
-        {
-            <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.6);">
-                <div class="modal-dialog modal-lg">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title" style="color:white;">Barang Bermasalah</h5>
-                            <button type="button" class="btn-close" @onclick="() => ShowPopup = false" aria-label="Close"></button>
-                        </div>
-                        <div class="modal-body" style="overflow: auto; padding: 20px;">
-                            <div style="max-height: 400px; width: 100%; overflow-y: auto;">
-                                <span style="font-size: 14px;"><strong>Initial :</strong> </span>
-                                <span style="font-size: 14px;">@Initial</span>
-                                <br />
-                                <table class="table table-striped" style="width: 100%;">
-                                    <thead>
-                                        <tr>
-                                            <th>Shipment Id</th>
-                                            <th>Item No</th>
-                                            <th>Description</th>
-                                            <th>Lottable</th>
-                                            <th>QTY</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach (var detail in TempData)
-                                        {
-                                            <tr>
-                                                <td>@detail.ShipmentId</td>
-                                                <td>@detail.ItemNo</td>
-                                                <td>@detail.Description</td>
-                                                <td>@detail.Lottable2</td>
-                                                <td>@detail.BARANGBERMASALAH</td>
-                                            </tr>
-                                        }
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        }
+        @* Message Modal *@
         @if (showMessageModal)
         {
             <div class="modal d-block" tabindex="-1" role="dialog">
@@ -840,29 +817,23 @@
                                 <span aria-hidden="true">&times;</span>
                             </button>
                         </div>
-                        <div class="modal-body">
-                            <p>@message</p>
-                        </div>
+                        <div class="modal-body"><p>@message</p></div>
                     </div>
                 </div>
             </div>
         }
 
-
-
-
+        @* Detail Edit Popup *@
         @if (IsDetailPopupVisible)
         {
             <div class="modal d-block">
                 <div class="modal-dialog modal-lg">
-                    <!-- Ubah ukuran modal sesuai kebutuhan -->
                     <div class="modal-content">
                         <div class="modal-header">
                             <h5 class="modal-title">Detail Information</h5>
                             <button type="button" class="btn-close" @onclick="() => IsDetailPopupVisible = false"></button>
                         </div>
                         <div class="modal-body" style="overflow-y: auto;">
-
                             @if (selectedItems != null && selectedItems.Any())
                             {
                                 var firstDetail = selectedItems.First();
@@ -873,7 +844,6 @@
                                     <span style="font-size: 14px;"> Description : </span><br>
                                     <span style="font-size: 14px;"> @firstDetail.Description</span><br>
                                     <span style="font-size: 14px;"> Qty: </span><br>
-
 
                                     <input type="number" class="form-control form-control-sm" value="@firstDetail.TotalQty" hidden="@(IsAnyItemValidApprovedSuggest() == false)" @onchange="@(e => firstDetail.TotalQtySetelahEdit = int.Parse(e.Value.ToString()))" />
 
@@ -887,22 +857,17 @@
 
                                     <br />
                                     <span style="font-size: 14px;"> Comment: </span><br>
-
                                     <input type="text" class="form-control form-control-sm" hidden="@(IsAnyItemValidApprovedSuggest() == false)" @bind="Comment" placeholder="Reason">
-
 
                                     <br />
                                     <button class="btn btn-sm btn-success" hidden="@(IsAnyItemValidApprovedSuggest() == false)" @onclick="() => {
-                                            if (string.IsNullOrEmpty(firstDetail.Decisionbaru)) firstDetail.Decisionbaru = firstDetail.Decision;
-                                            if (firstDetail.TotalQtySetelahEdit == 0) firstDetail.TotalQtySetelahEdit = firstDetail.TotalQty;
-                                            SubmiteEditBarangRusak(firstDetail.IdDetailSuggestBarangRusak, firstDetail.ItemNo, firstDetail.TotalQtySetelahEdit, firstDetail.TotalQty, firstDetail.Lottable2, firstDetail.Decision, firstDetail.Decisionbaru);
-                                        }">
+                                        if (string.IsNullOrEmpty(firstDetail.Decisionbaru)) firstDetail.Decisionbaru = firstDetail.Decision;
+                                        if (firstDetail.TotalQtySetelahEdit == 0) firstDetail.TotalQtySetelahEdit = firstDetail.TotalQty;
+                                        SubmiteEditBarangRusak(firstDetail.IdDetailSuggestBarangRusak, firstDetail.ItemNo, firstDetail.TotalQtySetelahEdit, firstDetail.TotalQty, firstDetail.Lottable2, firstDetail.Decision, firstDetail.Decisionbaru);
+                                    }">
                                         ✔ Confirm
                                     </button>
-
                                 </div>
-
-
                             }
                             else
                             {
@@ -914,10 +879,7 @@
             </div>
         }
 
-
-
-
-
+        @* Cancel BA *@
         @if (isCancelBeritaAcaraPopupVisible)
         {
             <div class="modal d-block">
@@ -946,9 +908,7 @@
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button class="btn btn-primary" @onclick="ConfirmCancelBA">
-                                Save Changes
-                            </button>
+                            <button class="btn btn-primary" @onclick="ConfirmCancelBA">Save Changes</button>
                         </div>
                     </div>
                 </div>
@@ -956,4 +916,126 @@
         }
     }
 
+    @* History Payload/Response (raw) *@
+    @if (isHistoryPopupVisible)
+    {
+        <div class="modal d-block" tabindex="-1">
+            <div class="modal-dialog modal-xl modal-dialog-scrollable">
+                <div class="modal-content history-modal">
+                    <div class="modal-header">
+                        <h5 class="modal-title">History Edit Picklist</h5>
+                        <button type="button" class="btn-close" aria-label="Close" @onclick="() => isHistoryPopupVisible = false"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="min-width: 260px;">Format Kirim</th>
+                                        <th style="min-width: 220px;">Respon</th>
+                                        <th style="width: 1%; white-space: nowrap;">Tanggal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (ReportSent is not null && ReportSent.Any())
+                                    {
+                                        @foreach (var item in ReportSent)
+                                        {
+                                            <tr>
+                                                <td class="json-cell"><pre class="json-block">@PrettyJson(item.JsonIsiData)</pre></td>
+                                                <td class="json-cell"><pre class="json-block">@PrettyJson(item.StatusSend)</pre></td>
+                                                <td class="text-nowrap">@item.AuditDateTime</td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr><td colspan="3" class="text-center text-muted py-4">Tidak ada data.</td></tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary btn-sm" @onclick="() => isHistoryPopupVisible = false">Tutup</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @* Reconcile Popup *@
+    @if (isReconcilePopupVisible)
+    {
+        <div class="modal d-block reconcile-modal" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.6);">
+            <div class="modal-dialog modal-dialog-centered modal-md">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Status Kirim (Reconcile)</h5>
+                        <button type="button" class="btn-close" @onclick="() => isReconcilePopupVisible = false" aria-label="Close"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        @if (reconcileRow is not null)
+                        {
+                            <table class="table table-borderless table-sm w-auto mb-3 kv">
+                                <tbody>
+                                    <tr><td class="meta-key">Item No</td><td class="meta-sep">:</td><td class="meta-val">@reconcileRow.ItemNo</td></tr>
+                                    <tr><td class="meta-key">Lottable</td><td class="meta-sep">:</td><td class="meta-val">@reconcileRow.Lottable2</td></tr>
+                                    <tr><td class="meta-key">Qty</td><td class="meta-sep">:</td><td class="meta-val">@reconcileRow.TotalQty</td></tr>
+                                </tbody>
+                            </table>
+                        }
+
+                        @if (reconcilePicks != null && reconcilePicks.Count > 0)
+                        {
+                            <div class="mb-2 text-muted" style="font-size:12px;">Hasil: @reconcilePicks.Count record</div>
+
+                            @foreach (var p in reconcilePicks)
+                            {
+                                <div class="mb-3 p-2 border rounded">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <div class="fw-bold" style="font-size: 13px;">StatusSend (raw)</div>
+                                        @if (!string.IsNullOrWhiteSpace(p?.StatusSend))
+                                        {
+                                            <div class="text-end">
+                                                <span class="badge-status @(FormatStatusKirim(p?.StatusSend) == "Terkirim" ? "bg-success text-white" : (FormatStatusKirim(p?.StatusSend) == "Gagal" ? "bg-danger text-white" : "bg-secondary text-white"))">
+                                                    @FormatStatusKirim(p?.StatusSend)
+                                                </span>
+                                            </div>
+                                        }
+                                    </div>
+
+                                    <pre class="json-pre">@((p?.StatusSend ?? "-"))</pre>
+
+                                    @if (!string.IsNullOrWhiteSpace(p?.AuditDateTime))
+                                    {
+                                        <div class="mt-2 text-muted" style="font-size:12px;">Audit: @p.AuditDateTime</div>
+                                    }
+
+                                    @if (!string.IsNullOrWhiteSpace(p?.JsonIsiData))
+                                    {
+                                        <div class="mt-2">
+                                            <div class="fw-bold mb-1" style="font-size: 13px;">Payload (JsonIsiData)</div>
+                                            <pre class="json-pre">@PrettyJson(p.JsonIsiData)</pre>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="alert alert-warning mb-0">Tidak ada hasil yang cocok.</div>
+                        }
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary btn-sm" @onclick="() => isReconcilePopupVisible = false">Tutup</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
 </div>

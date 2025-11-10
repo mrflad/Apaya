@@ -79,9 +79,51 @@ namespace SCFacade.Services
             return result;
         }
 
+        public async Task<List<RespondValiedateCont>> ContainersValidate(string url, List<ReceiveWMSChecker> data, string token, string Warehouse)
+        {
+            List<RespondValiedateCont> result = new();
+
+            try
+            {
+                foreach (var valData in data)
+                {
+                    var client = new RestClient($"{url}"+valData.LicencePlate + "&warehouse="+ Warehouse + "");
+                    RestRequest request = new RestRequest();
+                    request.Method = Method.Get;
+                    request.AddHeader("accept", "application/json");
+                    request.AddHeader("Warehouse", Warehouse);
+                    request.AddHeader("Authorization", $"Bearer {token}");
+
+                    RestResponse response = client.Execute(request);
+                    if (response.IsSuccessful && response.Content != null)
+                    {
+                        var temp = System.Text.Json.JsonSerializer.Deserialize<RespondValiedateCont>(
+                            response.Content,
+                            new System.Text.Json.JsonSerializerOptions
+                            {
+                                PropertyNameCaseInsensitive = true
+                            });
+
+                        temp.Message = temp.Message + "|" + valData.ItemNo + "-"+  valData.ItemName + "|" + valData.LicencePlate;
+                        result.Add(temp);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+            }
+
+            return result;
+        }
+
 
         public async Task<Models.ReceiveWMS.Root> ProcessDataScaleReceivingCheckin(ReceiveWMSScaleData dataList)
         {
+
+            CheckinDetailEntity detail = new();
+            CheckinContainerEntity cont = new();
+
             var root = new Models.ReceiveWMS.Root
             {
                 PartialError = null,
@@ -99,57 +141,114 @@ namespace SCFacade.Services
             };
 
 
-            var detail = new CheckinDetailEntity
+            if (dataList.DispositionCode == "1")
             {
-                InternalLineNum = dataList.InternalReceiptLineNumber,
-                Quantity = (int)dataList.Qty,
-                LocatingRule = null,
-                ToLocation = null,
-                DispositionCode = dataList.DispositionCode,
-                ReasonCode = null,
-                Error = null,
-                SuppressQCCheck = false,
-                SuppressVerifyItemUOM = true,
-                SuppressItemWithNoDM = true,
-                Uoms = null,
-                LocInvAttributesId = null,
-                ItemUms = null,
-                CheckinContainerEntities = new List<CheckinContainerEntity>()
-            };
+                detail = new CheckinDetailEntity
+                {
+                    InternalLineNum = dataList.InternalReceiptLineNumber,
+                    Quantity = (int)dataList.Qty,
+                    LocatingRule = null,
+                    ToLocation = null,
+                    DispositionCode = dataList.DispositionCode,
+                    ReasonCode = null,
+                    Error = null,
+                    SuppressQCCheck = false,
+                    SuppressVerifyItemUOM = true,
+                    SuppressItemWithNoDM = true,
+                    Uoms = null,
+                    LocInvAttributesId = null,
+                    ItemUms = null,
+                    CheckinContainerEntities = new List<CheckinContainerEntity>()
+                };
 
-            CheckinContainerEntity cont;
 
-            cont = new CheckinContainerEntity
+                cont = new CheckinContainerEntity
+                {
+                    ERPLineNumber = null,
+                    InternalContainerNum = 0,
+                    InternalReceiptLineNum = 0,
+                    IncludeInterfaced = false,
+                    Item = null,
+                    ItemDesc = null,
+                    ItemImageUrl = null,
+                    Company = null,
+                    ConvertedLocQty = Convert.ToInt32(dataList.ConvertedLocQty),
+                    ConvertedLocUm = dataList.ConvertedLocUm,
+                    Quantity = (int)dataList.Qty,
+                    QuantityUm = dataList.UOM,
+                    LicensePlate = dataList.LicencePlate,
+                    CatchWeightItems = null,
+                    SerialNums = null,
+                    Lot = dataList.Lottable,
+                    LotExpiration = dataList.LotExpiration,
+                    InventoryStatus = null,
+                    Frozen = false,
+                    LotAttributes = null,
+                    Selected = false,
+                    ReasonCode = null,
+                    DispositionCode = dataList.DispositionCode,
+                    LocatingRule = null,
+                    LocInvAttributesId = null,
+                    ToLocation = null,
+                    X = 1,
+                    Y = 1
+                };
+            }
+            else
             {
-                ERPLineNumber = null,
-                InternalContainerNum = 0,
-                InternalReceiptLineNum = 0,
-                IncludeInterfaced = false,
-                Item = null,
-                ItemDesc = null,
-                ItemImageUrl = null,
-                Company = null,
-                ConvertedLocQty = Convert.ToInt32(dataList.ConvertedLocQty),
-                ConvertedLocUm = dataList.ConvertedLocUm,
-                Quantity = (int)dataList.Qty,
-                QuantityUm = dataList.UOM,
-                LicensePlate = dataList.LicencePlate,
-                CatchWeightItems = null,
-                SerialNums = null,
-                Lot = dataList.Lottable,
-                LotExpiration = dataList.LotExpiration,
-                InventoryStatus = null,
-                Frozen = false,
-                LotAttributes = null,
-                Selected = false,
-                ReasonCode = null,
-                DispositionCode = dataList.DispositionCode,
-                LocatingRule = null,
-                LocInvAttributesId = null,
-                ToLocation = null,
-                X = 1,
-                Y = 1
-            };
+                detail = new CheckinDetailEntity
+                {
+                    InternalLineNum = dataList.InternalReceiptLineNumber,
+                    Quantity = (int)dataList.Qty,
+                    LocatingRule = dataList.DispositionCodeName,
+                    ToLocation = null,
+                    DispositionCode = dataList.DispositionCode,
+                    ReasonCode = null,
+                    Error = null,
+                    SuppressQCCheck = false,
+                    SuppressVerifyItemUOM = true,
+                    SuppressItemWithNoDM = true,
+                    Uoms = null,
+                    LocInvAttributesId = null,
+                    ItemUms = null,
+                    CheckinContainerEntities = new List<CheckinContainerEntity>()
+                };
+
+
+                cont = new CheckinContainerEntity
+                {
+                    ERPLineNumber = null,
+                    InternalContainerNum = 0,
+                    InternalReceiptLineNum = 0,
+                    IncludeInterfaced = false,
+                    Item = null,
+                    ItemDesc = null,
+                    ItemImageUrl = null,
+                    Company = null,
+                    ConvertedLocQty = Convert.ToInt32(dataList.ConvertedLocQty),
+                    ConvertedLocUm = dataList.ConvertedLocUm,
+                    Quantity = (int)dataList.Qty,
+                    QuantityUm = dataList.UOM,
+                    LicensePlate = dataList.LicencePlate,
+                    CatchWeightItems = null,
+                    SerialNums = null,
+                    Lot = dataList.Lottable,
+                    LotExpiration = dataList.LotExpiration,
+                    InventoryStatus = null,
+                    Frozen = false,
+                    LotAttributes = null,
+                    Selected = false,
+                    ReasonCode = null,
+                    DispositionCode = dataList.DispositionCode,
+                    LocatingRule = dataList.DispositionCodeName,
+                    LocInvAttributesId = null,
+                    ToLocation = null,
+                    X = 1,
+                    Y = 1
+                };
+            }
+
+    
 
             #region Old
             //if (decimal.TryParse(Convert.ToString(dataList.AuditActivity), out decimal result))
@@ -322,34 +421,123 @@ namespace SCFacade.Services
 
         public async Task<ReceiptDetail> ProcessDataScaleReceiveDetailUpdateQty(ReceiveWMSDetail data, ReceiveWMSHeader Header)
         {
+            //var result = new ReceiptDetail
+            //{
+            //    InternalReceiptLineNum = data.InternalReceiptLineNumber,
+            //    CatchWeightReqd = false,
+            //    Company = "CMSS",
+            //    DateTimeStamp = DateTime.Now, 
+            //    InternalReceiptNum = data.InternalReceiptNumber,
+            //    Item = data.ItemNo,
+            //    ItemDesc = data.ItemName,
+            //    Lot = null,
+            //    OpenQty = data.OpenQty,
+            //    OriginalTotalQuantity = data.OriginalTotalQuantity,
+            //    ProcessStamp = "ValidateDO",
+            //    PurchaseOrderDetailId = data.InternalOrderLineNumber,
+            //    PurchaseOrderId = data.PurchaseOrderId,
+            //    PurchaseOrderLineNumber = data.PurchaseOrderLineNumber,
+            //    QuantityUm = data.UOM,
+            //    ReceiptDate = DateTime.Now,
+            //    ReceiptId = data.ReceiptId,
+            //    ShipFrom = Header.SourceId,
+            //    TotalQty = data.AllocatedQty,
+            //    UserDef1 = data.UOM, 
+            //    UserStamp = Header.AuditUserName,
+            //    Warehouse = Header.Warehouse,
+            //    LotControlled = data.LotControlled
+            //};
+
             var result = new ReceiptDetail
             {
                 InternalReceiptLineNum = data.InternalReceiptLineNumber,
+                CatchWeightReqd = false,
                 Company = "CMSS",
-                DateTimeStamp = DateTime.Now, 
+                ConversionHeight = 0,
+                ConversionLength = 0,
+                ConversionQty = 0,
+                ConversionUm = null,
+                ConversionWeight = 0,
+                ConversionWidth = 0,
+                CustomerOrderNum = null,
+                DateTimeStamp = DateTime.Now,
+                ErpOrderLineNum = Convert.ToInt32(data.ERPOrderLineNum),
+                ErpOrderNum = null,
+                ErpOrderType = null,
+                ExpectedInvSts = null,
+                ExpirationDateTime = null,
+                HazardousCode = null,
+                InterfaceRecordId = null,
                 InternalReceiptNum = data.InternalReceiptNumber,
+                InventorySts = null,
                 Item = data.ItemNo,
+                ItemCategory1 = data.ItemCategory1?.ToString() ?? string.Empty,
+                ItemCategory2 = data.ItemCategory2?.ToString(),
+                ItemCategory3 = data.ItemCategory3?.ToString(),
+                ItemCategory4 = data.ItemCategory4?.ToString(),
+                ItemCategory5 = data.ItemCategory5?.ToString(),
+                ItemCategory6 = data.ItemCategory6?.ToString(),
+                ItemCategory7 = null,
+                ItemCategory8 = null,
+                ItemCategory9 = null,
+                ItemCategory10 = null,
+                ItemClass = null,
+                ItemColor = null,
+                ItemDepartment = null,
                 ItemDesc = data.ItemName,
+                ItemDimensionUm = data.DimensionUm,
+                ItemDivision = null,
+                ItemHeight = data.Height,
+                ItemLength = data.Length,
+                ItemListPrice = 0,
+                ItemNetPrice = 0,
+                ItemSize = null,
+                ItemStyle = null,
+                ItemWeight = data.Weight,
+                ItemWidth = data.Width,
+                LaunchNum = 0,
+                LocatingRule = null,
                 Lot = null,
+                LotControlled = data.LotControlled,
+                ManuallyEntered = null,
+                ManufacturedDateTime = null,
                 OpenQty = data.OpenQty,
                 OriginalTotalQuantity = data.OriginalTotalQuantity,
+                Priority = 0,
                 ProcessStamp = "ValidateDO",
                 PurchaseOrderDetailId = data.InternalOrderLineNumber,
                 PurchaseOrderId = data.PurchaseOrderId,
                 PurchaseOrderLineNumber = data.PurchaseOrderLineNumber,
+                PutListNum = 0,
+                PutLoc = null,
+                PutZone = null,
                 QuantityUm = data.UOM,
                 ReceiptDate = DateTime.Now,
                 ReceiptId = data.ReceiptId,
+                SerialNumReqd = null,
                 ShipFrom = Header.SourceId,
+                SourceId = null,
+                StatusFlowName = null,
                 TotalQty = data.AllocatedQty,
-                UserDef1 = data.UOM, 
+                TotalWeight = data.TotalWeight,
+                UserDef1 = data.UserDef1,
+                UserDef2 = null,
+                UserDef3 = null,
+                UserDef4 = null,
+                UserDef5 = null,
+                UserDef6 = null,
+                UserDef7 = 0,
+                UserDef8 = 0,
                 UserStamp = Header.AuditUserName,
-                Warehouse = Header.Warehouse
+                Value = 0,
+                VolumeUm = null,
+                Warehouse = Header.Warehouse,
+                WeightUm = data.WeightUm
             };
+
 
             return result;
         }
-
 
         public async Task<List<RootNewItemUnitOfMeasure>> ProcessDataitemUnitOfMeasuresApiNew(List<ReceiveWMSItemUOM> data)
         {
@@ -459,8 +647,17 @@ namespace SCFacade.Services
             return result;
         }
 
+        public async Task<List<DeleteReceipt>> ProcessDataScaleDeletedReceipt(ReceiveWMSDetail data)
+        {
+            var result = new List<DeleteReceipt>();
 
+            result.Add(new DeleteReceipt
+            {
+                InternalReceiptNum = data.InternalReceiptNumber.ToString()
+            });
 
+            return result;
+        }
 
 
 
@@ -1101,6 +1298,88 @@ namespace SCFacade.Services
                     });
                 }
             }
+
+            return Data;
+        }
+
+        public async Task<ReceiveWMSHeaderDetail> DeletedReceipt(string url, ReceiveWMSHeaderDetail Data, string token, string Username)
+        {
+            var Cons = await ProcessDataScaleDeletedReceipt(Data.ReceiveWMSDetail.FirstOrDefault());
+
+            var jsonContent = JsonConvert.SerializeObject(Cons);
+            string contentData = "";
+            string remark = "";
+
+            try
+            {
+                RestRequest request = new RestRequest();
+                var client = new RestClient(url);
+                request.Method = Method.Post;
+                request.AddHeader("Content-Type", "application/json");
+                request.AddHeader("Accept", "application/json");
+                request.AddHeader("Warehouse", Data.ReceiveWMSHeader.Warehouse);
+                request.AddHeader("UserName", Username);
+                request.AddHeader("Authorization", "Bearer " + token);
+                request.AddJsonBody(Cons);
+
+                var response = await client.ExecuteAsync(request);
+                contentData = response?.Content ?? "";
+
+                if (string.IsNullOrWhiteSpace(contentData) || contentData.Contains("ErrorType"))
+                {
+                    try
+                    {
+                        var json = JObject.Parse(contentData);
+                        remark = json["Message"]?.ToString() ?? "Unknown error occurred.";
+
+                        foreach (var tmpVal in Data.ReceiveWMSDetail)
+                        {
+                            tmpVal.Remarks = remark;
+                        }
+                    }
+                    catch
+                    {
+                        remark = "Failed to parse error message.";
+                        foreach (var tmpVal in Data.ReceiveWMSDetail)
+                        {
+                            tmpVal.Remarks = remark;
+                        }
+                    }
+                }
+                else
+                {
+                    foreach (var tmpVal in Data.ReceiveWMSDetail)
+                    {
+                        tmpVal.Status = 5;
+                    }
+
+
+                    remark = "";
+                }
+            }
+            catch (Exception ex)
+            { 
+                foreach (var tmpVal in Data.ReceiveWMSDetail)
+                {
+                    tmpVal.Remarks = ex.Message;
+                }
+            }
+
+
+            foreach (var tmpVal in Data.ReceiveWMSDetail)
+            {
+                Data.ReceiveWMSDetailTracking.Add(new ReceiveWMSScaleTracking
+                {
+                    ReceiveTrackingId = Guid.NewGuid().ToString(),
+                    ReceiveScaleId = tmpVal.ReceiveDetailId,
+                    SentJson = jsonContent,
+                    RespondJson = contentData,
+                    AuditUserName = Username,
+                    AuditDateTime = DateTime.Now,
+                    AuditActivity = "I"
+                });
+            }
+
 
             return Data;
         }

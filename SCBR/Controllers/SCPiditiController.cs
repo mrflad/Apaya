@@ -4938,6 +4938,420 @@ namespace SCBR.Controllers
 
             return dataTable;
         }
+
+        [HttpPost("InsertValueAutoTR")]
+        public async Task<IActionResult> InsertValueAutoTR(QueryModel<AllParameterInsertAutoTR> file)
+        {
+            IActionResult actionResult;
+            ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
+
+            try
+            {
+                // Panggil API DA untuk menyimpan data
+                var result = await _http.PostAsJsonAsync<QueryModel<AllParameterInsertAutoTR>>("api/PiditiDA/InsertValueAutoTR", file);
+
+                // Baca respon dari DA API
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<ReturnMessageInsertDC>>();
+
+                if (respBody != null)
+                {
+                    res.Data = respBody.Data;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.isSuccess = false;
+                    res.ErrorCode = "03";
+                    res.ErrorMessage = "Response body is null.";
+                    actionResult = BadRequest(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Tangani error
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+                actionResult = StatusCode(500, res);
+            }
+
+            return actionResult;
+        }
+
+
+        [HttpPost("GetNoBA")]
+        public async Task<IActionResult> GetNoBA(QueryModel<ANoBAParam> data)
+        {
+            ResultModel<List<ANoBA>> res = new ResultModel<List<ANoBA>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<ANoBAParam>>($"api/PiditiDA/GetNoBA", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ANoBA>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("GetDataDetailNoBA")]
+        public async Task<IActionResult> GetDataDetailNoBA(QueryModel<ADetailNoBAParam> data)
+        {
+            var res = new ResultModel<List<ADetailNoBA>>();
+            try
+            {
+                var result = await _http.PostAsJsonAsync($"api/PiditiDA/GetDataDetailNoBA", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ADetailNoBA>>>();
+
+                if (respBody?.isSuccess == true && respBody.Data != null)
+                {
+                    // === NEW: generate BANew per 2 digit depan ItemNo ===
+                    PiditiBRService.StampBANewByFirst2Digits(respBody.Data);
+
+                    res.Data = respBody.Data;
+                    res.isSuccess = true;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                    return Ok(res);
+                }
+
+                res.Data = null;
+                res.isSuccess = respBody?.isSuccess ?? false;
+                res.ErrorCode = respBody?.ErrorCode ?? "99";
+                res.ErrorMessage = respBody?.ErrorMessage ?? "Unknown error";
+                return Ok(res);
+            }
+            catch (System.Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+                return BadRequest(res);
+            }
+        }
+
+        [HttpPost("GetDetailAutoTRItem")]
+        public async Task<IActionResult> GetDetailAutoTRItem(QueryModel<DataSuggestBA> data)
+        {
+            ResultModel<List<ADetailItemAutoTR>> res = new ResultModel<List<ADetailItemAutoTR>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<DataSuggestBA>>($"api/PiditiDA/GetDetailAutoTRItem", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ADetailItemAutoTR>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("UpdatetValueAutoTR")]
+        public async Task<IActionResult> UpdatetValueAutoTR(QueryModel<AllParameterInsertAutoTR> file)
+        {
+            IActionResult actionResult;
+            ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
+
+            try
+            {
+                // Panggil API DA untuk menyimpan data
+                var result = await _http.PostAsJsonAsync<QueryModel<AllParameterInsertAutoTR>>("api/PiditiDA/UpdatetValueAutoTR", file);
+
+                // Baca respon dari DA API
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<ReturnMessageInsertDC>>();
+
+                if (respBody != null)
+                {
+                    res.Data = respBody.Data;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.isSuccess = false;
+                    res.ErrorCode = "03";
+                    res.ErrorMessage = "Response body is null.";
+                    actionResult = BadRequest(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Tangani error
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+                actionResult = StatusCode(500, res);
+            }
+
+            return actionResult;
+        }
+
+
+        //[HttpPost("InsertSugestBarangRusakTokoAutoTR")]
+        //public async Task<IActionResult> InsertSugestBarangRusakTokoAutoTR(QueryModel<HeaderDetailSuggestBarangRusakInsertAutoTR> File)
+        //{
+        //    IActionResult actionResult = null;
+        //    ResultModel<List<DetailDataInsertReturn>> res = new ResultModel<List<DetailDataInsertReturn>>();
+        //    try
+        //    {
+        //        var result = await _http.PostAsJsonAsync<QueryModel<HeaderDetailSuggestBarangRusakInsertAutoTR>>($"api/PiditiDA/InsertSugestBarangRusakTokoAutoTR", File);
+
+        //        var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<DetailDataInsertReturn>>>();
+        //        res.Data = respBody.Data;
+        //        res.isSuccess = respBody.isSuccess;
+        //        res.ErrorCode = respBody.ErrorCode;
+        //        res.ErrorMessage = respBody.ErrorMessage;
+
+        //        actionResult = Ok(res);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        res.Data = null;
+        //        res.isSuccess = res.isSuccess;
+        //        res.ErrorCode = res.ErrorCode;
+        //        res.ErrorMessage = res.ErrorMessage;
+
+        //        actionResult = BadRequest(res);
+        //    }
+
+        //    return actionResult;
+        //}
+
+
+        [HttpPost("InsertSugestBarangRusakTokoAutoTR")]
+        public async Task<IActionResult> InsertSugestBarangRusakTokoAutoTR(QueryModel<HeaderDetailSuggestBarangRusakInsertAutoTR> data)
+        {
+            var res = new ResultModel<List<DetailDataInsertReturn>>();
+            try
+            {
+                var result = await _http.PostAsJsonAsync($"api/PiditiDA/InsertSugestBarangRusakTokoAutoTR", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<DetailDataInsertReturn>>>();
+
+                if (respBody?.isSuccess == true && respBody.Data != null)
+                {
+                    // === NEW: generate BANew per 2 digit depan ItemNo ===
+                    PiditiBRService.StampBANewByFirst2DigitsNew(respBody.Data);
+
+                    res.Data = respBody.Data;
+                    res.isSuccess = true;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                    return Ok(res);
+                }
+
+                res.Data = null;
+                res.isSuccess = respBody?.isSuccess ?? false;
+                res.ErrorCode = respBody?.ErrorCode ?? "99";
+                res.ErrorMessage = respBody?.ErrorMessage ?? "Unknown error";
+                return Ok(res);
+            }
+            catch (System.Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+                return BadRequest(res);
+            }
+        }
+        [HttpPost("UpdateTrackingSendTRAuto")]
+        public async Task<IActionResult> UpdateTrackingSendTRAuto(QueryModel<AllParameterInsertAutoTR> file)
+        {
+            IActionResult actionResult;
+            ResultModel<ReturnMessageInsertDC> res = new ResultModel<ReturnMessageInsertDC>();
+
+            try
+            {
+                // Panggil API DA untuk menyimpan data
+                var result = await _http.PostAsJsonAsync<QueryModel<AllParameterInsertAutoTR>>("api/PiditiDA/UpdateTrackingSendTRAuto", file);
+
+                // Baca respon dari DA API
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<ReturnMessageInsertDC>>();
+
+                if (respBody != null)
+                {
+                    res.Data = respBody.Data;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.isSuccess = false;
+                    res.ErrorCode = "03";
+                    res.ErrorMessage = "Response body is null.";
+                    actionResult = BadRequest(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Tangani error
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+                actionResult = StatusCode(500, res);
+            }
+
+            return actionResult;
+        }
+        [HttpPost("GetReportSentTR")]
+        public async Task<IActionResult> GetReportSentTR(QueryModel<DataSuggestBA> data)
+        {
+            ResultModel<List<AGetReportSentTRList>> res = new ResultModel<List<AGetReportSentTRList>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<DataSuggestBA>>($"api/PiditiDA/GetReportSentTR", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<AGetReportSentTRList>>>();
+
+                if (respBody.isSuccess)
+                {
+
+                    PiditiBRService.StampItemLotFromJsonIsiData(respBody.Data);
+
+                    res.Data = respBody.Data;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("GetDetailSuggestBarangRusakAutoTR")]
+        public async Task<IActionResult> GetDetailSuggestBarangRusakAutoTR(QueryModel<DataSuggestBA> data)
+        {
+            ResultModel<List<ADetailSuggestBarangRusakAutoTR>> res = new ResultModel<List<ADetailSuggestBarangRusakAutoTR>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<DataSuggestBA>>($"api/PiditiDA/GetDetailSuggestBarangRusakAutoTR", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ADetailSuggestBarangRusakAutoTR>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
     }
 }
 

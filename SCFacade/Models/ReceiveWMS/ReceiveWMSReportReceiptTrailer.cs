@@ -26,5 +26,23 @@
         public string SourceName { get; set; } = string.Empty;
         public string LotControlled { get; set; } = string.Empty;
         public string Notes { get; set; } = string.Empty;
+
+        public string UserDef1 { get; set; } = string.Empty;
+        public decimal Length { get; set; } = 0;
+        public decimal Width { get; set; } = 0;
+        public decimal Height { get; set; } = 0;
+        public string DimensionUm { get; set; } = string.Empty;
+        public decimal Volume { get; set; } = 0;
+        public decimal TotalVolume { get; set; } = 0;
+        public decimal Weight { get; set; } = 0;
+        public string WeightUm { get; set; } = string.Empty;
+        public decimal TotalWeight { get; set; } = 0;
+        public string ItemCategory1 { get; set; } = string.Empty;
+        public string ItemCategory2 { get; set; } = string.Empty;
+        public string ItemCategory3 { get; set; } = string.Empty;
+        public string ItemCategory4 { get; set; } = string.Empty;
+        public string ItemCategory5 { get; set; } = string.Empty;
+        public string ItemCategory6 { get; set; } = string.Empty;
+        public string NoSuratJalan { get; set; } = string.Empty;
     }
 }

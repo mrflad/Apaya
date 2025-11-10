@@ -24,6 +24,46 @@ namespace SupplyChainApplication.Client.Services.ReceiveWMS
 
         #region Get
 
+        public async Task<ResultModel<List<ReceiveWMSHeader>>> GetReceiveWMSHeaderStatus(string token, QueryModel<ReceiveWMSHeader> data)
+        {
+            ResultModel<List<ReceiveWMSHeader>> res = new ResultModel<List<ReceiveWMSHeader>>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ReceiveWMSHeader>>($"api/ReceiveWMS/GetReceiveWMSHeaderStatus", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ReceiveWMSHeader>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+            return res;
+        }
+
         public async Task<ResultModel<List<ReceiveWMSHeader>>> GetReceiveWMSHeaderPage(string token, QueryModel<ReceiveWMSHeader> data)
         {
             ResultModel<List<ReceiveWMSHeader>> res = new ResultModel<List<ReceiveWMSHeader>>();
@@ -784,6 +824,46 @@ namespace SupplyChainApplication.Client.Services.ReceiveWMS
             return res;
         }
 
+        public async Task<ResultModel<List<ReceiveWMSReportReceiptTrailer>>> GetReceiveDataTrailerAddReceipt(string token, QueryModel<ReceiveWMSReportReceiptTrailer> data)
+        {
+            ResultModel<List<ReceiveWMSReportReceiptTrailer>> res = new ResultModel<List<ReceiveWMSReportReceiptTrailer>>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ReceiveWMSReportReceiptTrailer>>($"api/ReceiveWMS/GetReceiveDataTrailerAddReceipt", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ReceiveWMSReportReceiptTrailer>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+            return res;
+        }
+
         public async Task<ResultModel<List<ReceiveWMSDispCode>>> GetReceiveDataDispCode(string token, QueryModel<ReceiveWMSDispCode> data)
         {
             ResultModel<List<ReceiveWMSDispCode>> res = new ResultModel<List<ReceiveWMSDispCode>>();
@@ -1104,6 +1184,46 @@ namespace SupplyChainApplication.Client.Services.ReceiveWMS
             return res;
         }
 
+        public async Task<ResultModel<byte[]>> ReceiveWMSGetReportLPNChecker(string token, QueryModel<ReceiveWMSChecker> data)
+        {
+            ResultModel<byte[]> res = new ResultModel<byte[]>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ReceiveWMSChecker>>($"api/ReceiveWMS/ReceiveWMSGetReportLPNChecker", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<byte[]>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+            return res;
+        }
+
         #endregion
 
         #region Insert
@@ -1146,6 +1266,35 @@ namespace SupplyChainApplication.Client.Services.ReceiveWMS
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
                 var result = await _http.PostAsJsonAsync<QueryModel<ReceiveWMSHeaderDetail>>($"api/ReceiveWMS/InsertReceiveWMSHeaderAndDetail", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<ReceiveWMSHeaderDetail>>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+            }
+            return res;
+
+        }
+
+        public async Task<ResultModel<QueryModel<ReceiveWMSHeaderDetail>>> InsertReceiveWMSDetail(string token, QueryModel<ReceiveWMSHeaderDetail> data)
+        {
+            ResultModel<QueryModel<ReceiveWMSHeaderDetail>> res = new();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ReceiveWMSHeaderDetail>>($"api/ReceiveWMS/InsertReceiveWMSDetail", data);
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<ReceiveWMSHeaderDetail>>>();
 
                 res.Data = respBody.Data;
@@ -1228,6 +1377,64 @@ namespace SupplyChainApplication.Client.Services.ReceiveWMS
 
         }
 
+        public async Task<ResultModel<QueryModel<ReceiveWMSGeneralModel>>> UpdateReceiveWMSSCALEStatus(string token, QueryModel<ReceiveWMSGeneralModel> data)
+        {
+            ResultModel<QueryModel<ReceiveWMSGeneralModel>> res = new();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ReceiveWMSGeneralModel>>($"api/ReceiveWMS/UpdateReceiveWMSSCALEStatus", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<ReceiveWMSGeneralModel>>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+            }
+            return res;
+
+        }
+
+        public async Task<ResultModel<QueryModel<ReceiveWMSGeneralModel>>> UpdateReceiveWMSSCALE(string token, QueryModel<ReceiveWMSGeneralModel> data)
+        {
+            ResultModel<QueryModel<ReceiveWMSGeneralModel>> res = new();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ReceiveWMSGeneralModel>>($"api/ReceiveWMS/UpdateReceiveWMSSCALE", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<QueryModel<ReceiveWMSGeneralModel>>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+            }
+            return res;
+
+        }
+
         #endregion
 
         #region SCALE
@@ -1242,6 +1449,46 @@ namespace SupplyChainApplication.Client.Services.ReceiveWMS
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
                 var result = await _http.PostAsJsonAsync<QueryModel<ReceiveWMSHeaderDetail>>($"api/ReceiveWMS/GetItemUOMs", data);
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<SCALEItemUOM>>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+            return res;
+        }
+
+        public async Task<ResultModel<List<RespondValiedateCont>>> ContainersValidate(string token, QueryModel<ReceiveWMSHeaderDetail> data)
+        {
+            ResultModel<List<RespondValiedateCont>> res = new ResultModel<List<RespondValiedateCont>>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ReceiveWMSHeaderDetail>>($"api/ReceiveWMS/ContainersValidate", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<RespondValiedateCont>>>();
 
                 if (respBody.isSuccess)
                 {
@@ -1441,6 +1688,46 @@ namespace SupplyChainApplication.Client.Services.ReceiveWMS
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
                 var result = await _http.PostAsJsonAsync<QueryModel<ReceiveWMSHeaderDetail>>($"api/ReceiveWMS/DeletedReceiptDetails", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<ReceiveWMSHeaderDetail>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+            return res;
+        }
+
+        public async Task<ResultModel<ReceiveWMSHeaderDetail>> DeletedReceipt(string token, QueryModel<ReceiveWMSHeaderDetail> data)
+        {
+            ResultModel<ReceiveWMSHeaderDetail> res = new ResultModel<ReceiveWMSHeaderDetail>();
+
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<ReceiveWMSHeaderDetail>>($"api/ReceiveWMS/DeletedReceipt", data);
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<ReceiveWMSHeaderDetail>>();
 
                 if (respBody.isSuccess)

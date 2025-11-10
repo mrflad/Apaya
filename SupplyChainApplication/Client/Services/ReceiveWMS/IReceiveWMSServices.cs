@@ -8,6 +8,7 @@ namespace SupplyChainApplication.Client.Services.ReceiveWMS
     {
         #region Get
 
+        Task<ResultModel<List<ReceiveWMSHeader>>> GetReceiveWMSHeaderStatus(string token, QueryModel<ReceiveWMSHeader> data);
         Task<ResultModel<List<ReceiveWMSHeader>>> GetReceiveWMSHeaderPage(string token, QueryModel<ReceiveWMSHeader> data);
         Task<ResultModel<int?>> GetReceiveWMSHeaderPageTotal(string token, QueryModel<ReceiveWMSHeader> data);
         Task<ResultModel<List<ReceiveWMSTrailer>>> GetReceiveWMSSCALETrailerIdPage(string token, QueryModel<ReceiveWMSTrailerData> data);
@@ -27,6 +28,7 @@ namespace SupplyChainApplication.Client.Services.ReceiveWMS
         Task<ResultModel<byte[]>> GetReceiveWMSDetailDownload(string token, QueryModel<ReceiveWMSDetailDownload> data);
         Task<ResultModel<byte[]>> GetReceiveWMSCheckerDownload(string token, QueryModel<ReceiveWMSCheckerDownload> data);
         Task<ResultModel<List<ReceiveWMSReportReceiptTrailer>>> GetReceiveDataTrailer(string token, QueryModel<ReceiveWMSReportReceiptTrailer> data);
+        Task<ResultModel<List<ReceiveWMSReportReceiptTrailer>>> GetReceiveDataTrailerAddReceipt(string token, QueryModel<ReceiveWMSReportReceiptTrailer> data);
         Task<ResultModel<List<ReceiveWMSDispCode>>> GetReceiveDataDispCode(string token, QueryModel<ReceiveWMSDispCode> data);
         Task<ResultModel<byte[]>> GetReceiveWMSTemplateUploadTrailer(string token, QueryModel<string> data);
         Task<ResultModel<byte[]>> GetReceiveWMSTemplateUOM(string token, QueryModel<string> data);
@@ -35,6 +37,7 @@ namespace SupplyChainApplication.Client.Services.ReceiveWMS
         Task<ResultModel<List<ReceiveWMSItemUOM>>> ReceiveWMSSCALEItemUOMUpdatePage(string token, QueryModel<ReceiveWMSItemUOMData> data);
         Task<ResultModel<int?>> ReceiveWMSSCALEItemUOMUpdatePageTotal(string token, QueryModel<ReceiveWMSItemUOMData> data);
         Task<ResultModel<byte[]>> ReceiveWMSGetReportLPN(string token, QueryModel<ReceiveWMSHeader> data);
+        Task<ResultModel<byte[]>> ReceiveWMSGetReportLPNChecker(string token, QueryModel<ReceiveWMSChecker> data);
 
         #endregion
 
@@ -44,6 +47,8 @@ namespace SupplyChainApplication.Client.Services.ReceiveWMS
 
         Task<ResultModel<QueryModel<ReceiveWMSHeaderDetail>>> InsertReceiveWMSHeaderAndDetail(string token, QueryModel<ReceiveWMSHeaderDetail> data);
 
+        Task<ResultModel<QueryModel<ReceiveWMSHeaderDetail>>> InsertReceiveWMSDetail(string token, QueryModel<ReceiveWMSHeaderDetail> data);
+
         #endregion
 
         #region Update
@@ -52,16 +57,22 @@ namespace SupplyChainApplication.Client.Services.ReceiveWMS
 
         Task<ResultModel<QueryModel<ReceiveWMSHeader>>> UpdateReceiveWMSHeaderStatus(string token, QueryModel<ReceiveWMSHeader> data);
 
+        Task<ResultModel<QueryModel<ReceiveWMSGeneralModel>>> UpdateReceiveWMSSCALEStatus(string token, QueryModel<ReceiveWMSGeneralModel> data);
+
+        Task<ResultModel<QueryModel<ReceiveWMSGeneralModel>>> UpdateReceiveWMSSCALE(string token, QueryModel<ReceiveWMSGeneralModel> data);
+
         #endregion
 
         #region SCALE
 
         Task<ResultModel<List<SCALEItemUOM>>> GetItemUOMs(string token, QueryModel<ReceiveWMSHeaderDetail> data);
+        Task<ResultModel<List<RespondValiedateCont>>> ContainersValidate(string token, QueryModel<ReceiveWMSHeaderDetail> data);
         Task<ResultModel<ReceiveWMSGeneralModel>> receiptcheckin(string token, QueryModel<ReceiveWMSGeneralModel> data);
         Task<ResultModel<ReceiveWMSGeneralModel>> LocatePending(string token, QueryModel<ReceiveWMSGeneralModel> data);
         Task<ResultModel<ReceiveWMSTrailerData>> AssignedToTrailerId(string token, QueryModel<ReceiveWMSTrailerData> data);
         Task<ResultModel<ReceiveWMSHeaderDetail>> DetailUpdateQty(string token, QueryModel<ReceiveWMSHeaderDetail> data);
         Task<ResultModel<ReceiveWMSHeaderDetail>> DeletedReceiptDetails(string token, QueryModel<ReceiveWMSHeaderDetail> data);
+        Task<ResultModel<ReceiveWMSHeaderDetail>> DeletedReceipt(string token, QueryModel<ReceiveWMSHeaderDetail> data);
         Task<ResultModel<ReceiveWMSItemUOMData>> itemUnitOfMeasuresApiNew(string token, QueryModel<ReceiveWMSItemUOMData> data);
         Task<ResultModel<ReceiveWMSItemUOMData>> itemUnitOfMeasuresApiUpdate(string token, QueryModel<ReceiveWMSItemUOMData> data);
 

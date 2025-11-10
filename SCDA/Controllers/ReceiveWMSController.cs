@@ -28,6 +28,65 @@ namespace SCDA.Controllers
 
         #region Get
 
+        [HttpPost("GetReceiveWMSHeaderStatus")]
+        public async Task<IActionResult> GetReceiveWMSHeaderStatus(QueryModel<ReceiveWMSHeader> data)
+        {
+            ResultModel<List<ReceiveWMSHeader>> res = new ResultModel<List<ReceiveWMSHeader>>();
+            List<ReceiveWMSHeader> Data = new List<ReceiveWMSHeader>();
+            DataTable Tmp = new DataTable();
+            IActionResult actionResult = null;
+
+            try
+            {
+                Tmp = ReceiveWMSService.GetReceiveWMSHeaderStatus(data.Data, _conString);
+                if (Tmp.Rows.Count > 0)
+                {
+
+                    foreach (DataRow dt in Tmp.Rows)
+                    {
+                        ReceiveWMSHeader tmp = new ReceiveWMSHeader();
+
+                        tmp.ReceiveHeaderId = dt["ReceiveHeaderId"].ToString() ?? string.Empty;
+                        tmp.TrailerId = dt["TrailerId"].ToString() ?? string.Empty;
+                        tmp.Warehouse = dt["Warehouse"].ToString() ?? string.Empty;
+                        tmp.WarehouseName = dt["WarehouseName"].ToString() ?? string.Empty;
+                        tmp.SourceId = dt["SourceId"].ToString() ?? string.Empty;
+                        tmp.SourceName = dt["SourceName"].ToString() ?? string.Empty;
+                        tmp.Status = dt["Status"] != DBNull.Value ? Convert.ToInt32(dt["Status"]) : 0;
+                        tmp.AuditUserName = dt["AuditUserName"].ToString() ?? string.Empty;
+                        tmp.AuditDateTime = dt["AuditDateTime"] != DBNull.Value ? Convert.ToDateTime(dt["AuditDateTime"]) : DateTime.MinValue;
+
+                        Data.Add(tmp);
+                    }
+                    res.Data = Data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = true;
+                    res.ErrorCode = "01";
+                    res.ErrorMessage = "Fetch Empty";
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
         [HttpPost("GetReceiveWMSHeaderPage")]
         public async Task<IActionResult> GetReceiveWMSHeaderPage(QueryModel<ReceiveWMSHeader> data)
         {
@@ -412,6 +471,25 @@ namespace SCDA.Controllers
                         tmp.Remarks = dt["Remarks"].ToString() ?? string.Empty;
                         tmp.AuditUserName = dt["AuditUserName"].ToString() ?? string.Empty;
                         tmp.AuditDateTime = dt["AuditDateTime"] != DBNull.Value ? Convert.ToDateTime(dt["AuditDateTime"]) : DateTime.MinValue;
+
+                        tmp.UserDef1 = dt["UserDef1"].ToString() ?? string.Empty;
+                        tmp.Length = dt["Length"] != DBNull.Value ? Convert.ToDecimal(dt["Length"]) : 0;
+                        tmp.Width = dt["Width"] != DBNull.Value ? Convert.ToDecimal(dt["Width"]) : 0;
+                        tmp.Height = dt["Height"] != DBNull.Value ? Convert.ToDecimal(dt["Height"]) : 0;
+                        tmp.DimensionUm = dt["DimensionUm"].ToString() ?? string.Empty;
+                        tmp.Volume = dt["Volume"] != DBNull.Value ? Convert.ToDecimal(dt["Volume"]) : 0;
+                        tmp.TotalVolume = dt["TotalVolume"] != DBNull.Value ? Convert.ToDecimal(dt["TotalVolume"]) : 0;
+                        tmp.Weight = dt["Weight"] != DBNull.Value ? Convert.ToDecimal(dt["Weight"]) : 0;
+                        tmp.WeightUm = dt["WeightUm"].ToString() ?? string.Empty;
+                        tmp.TotalWeight = dt["TotalWeight"] != DBNull.Value ? Convert.ToDecimal(dt["TotalWeight"]) : 0;
+                        tmp.ItemCategory1 = dt["ItemCategory1"]?.ToString() ?? string.Empty;
+                        tmp.ItemCategory2 = dt["ItemCategory2"]?.ToString() ?? string.Empty;
+                        tmp.ItemCategory3 = dt["ItemCategory3"]?.ToString() ?? string.Empty;
+                        tmp.ItemCategory4 = dt["ItemCategory4"]?.ToString() ?? string.Empty;
+                        tmp.ItemCategory5 = dt["ItemCategory5"]?.ToString() ?? string.Empty;
+                        tmp.ItemCategory6 = dt["ItemCategory6"]?.ToString() ?? string.Empty;
+                        tmp.NoSuratJalan = dt["NoSuratJalan"]?.ToString() ?? string.Empty;
+
 
                         Data.Add(tmp);
                     }
@@ -1027,6 +1105,9 @@ namespace SCDA.Controllers
                             Notes = dt["Notes"]?.ToString() ?? string.Empty,
                             StatusDetail = dt["StatusDetail"] != DBNull.Value ? Convert.ToInt32(dt["StatusDetail"]) : 0,
                             Remarks = dt["Remarks"]?.ToString() ?? string.Empty,
+                            AuditDateTime = dt["AuditDateTime"] != DBNull.Value ? Convert.ToDateTime(dt["AuditDateTime"]) : DateTime.MinValue,
+                            AuditUsername = dt["AuditUsername"]?.ToString() ?? string.Empty,
+                            NoSuratJalan = dt["NoSuratJalan"]?.ToString() ?? string.Empty,
                         };
 
 
@@ -1469,6 +1550,47 @@ namespace SCDA.Controllers
             return actionResult;
         }
 
+        [HttpPost("InsertReceiveWMSDetail")]
+        public async Task<IActionResult> InsertReceiveWMSDetail(QueryModel<ReceiveWMSHeaderDetail> data)
+        {
+            ResultModel<QueryModel<ReceiveWMSHeaderDetail>> res = new ResultModel<QueryModel<ReceiveWMSHeaderDetail>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                DataTable GetData = ReceiveWMSService.ListToDataTable<ReceiveWMSDetail>(data.Data.ReceiveWMSDetail, data.userEmail, data.userAction, data.userActionDate, "");
+                bool val = ReceiveWMSService.InsertReceiveWMSDetail(data.Data.ReceiveWMSHeader, data.Data.ReceiveWMSDetail.FirstOrDefault().InternalReceiptNumber, GetData, _conString, data.userEmail);
+                if (val == true)
+                {
+                    res.Data = data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = data;
+                    res.isSuccess = false;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "Failed Insert Data";
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
         [HttpPost("InsertReceiveWMSSCALETracking")]
         public async Task<IActionResult> InsertReceiveWMSSCALETracking(QueryModel<ReceiveWMSGeneralModel> data)
         {
@@ -1776,6 +1898,87 @@ namespace SCDA.Controllers
                 DataTable Tracking = ReceiveWMSService.ListToDataTable<ReceiveWMSScaleTracking>(data.Data.ReceiveWMSDetailTracking, data.userEmail, data.userAction, data.userActionDate, "");
 
                 bool val = ReceiveWMSService.UpdateReceiveWMSDetailStatus(data.Data, Tracking, _conString, data.userEmail);
+                if (val == true)
+                {
+                    res.Data = data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = data;
+                    res.isSuccess = false;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "Failed Insert Data";
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("UpdateReceiveWMSSCALEStatus")]
+        public async Task<IActionResult> UpdateReceiveWMSSCALEStatus(QueryModel<ReceiveWMSGeneralModel> data)
+        {
+            ResultModel<QueryModel<ReceiveWMSGeneralModel>> res = new ResultModel<QueryModel<ReceiveWMSGeneralModel>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                bool val = ReceiveWMSService.UpdateReceiveWMSSCALEStatus(data.Data, _conString, data.userEmail);
+                if (val == true)
+                {
+                    res.Data = data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = data;
+                    res.isSuccess = false;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "Failed Insert Data";
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("UpdateReceiveWMSSCALE")]
+        public async Task<IActionResult> UpdateReceiveWMSSCALE(QueryModel<ReceiveWMSGeneralModel> data)
+        {
+            ResultModel<QueryModel<ReceiveWMSGeneralModel>> res = new ResultModel<QueryModel<ReceiveWMSGeneralModel>>();
+            IActionResult actionResult = null;
+
+            try
+            {
+
+                DataTable ScaleData = ReceiveWMSService.ListToDataTable<ReceiveWMSScaleData>(data.Data.ReceiveWMSScaleData, data.userEmail, data.userAction, data.userActionDate, "");
+
+                bool val = ReceiveWMSService.UpdateReceiveWMSSCALE(data.Data, ScaleData, _conString, data.userEmail);
                 if (val == true)
                 {
                     res.Data = data;

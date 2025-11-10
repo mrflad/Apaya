@@ -14,11 +14,15 @@ using System.Text;
 using DocumentFormat.OpenXml.Drawing.Charts;
 using System.Data;
 using Microsoft.AspNetCore.Mvc;
+using DocumentFormat.OpenXml.ExtendedProperties;
+using AntDesign;
+using DocumentFormat.OpenXml.Bibliography;
 
 namespace SupplyChainApplication.Client.Pages.ReceiveWMS
 {
     public partial class ReceiveWMSChecker : ComponentBase
     {
+        List<ReceiveWMSHeader> ListTrailer = new List<ReceiveWMSHeader>();
         ReceiveWMSHeader Header = new ReceiveWMSHeader();
         List<SupplyChainApplication.Shared.MainModel.ReceiveWMS.ReceiveWMSDetail> Detail = new();
         List<SupplyChainApplication.Shared.MainModel.ReceiveWMS.ReceiveWMSChecker> Checker = new();
@@ -265,6 +269,19 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
             if (data.Data != null)
             {
                 TmpFileResult = data.Data;
+            }
+
+
+            QueryModel<ReceiveWMSHeader> Trail = new QueryModel<ReceiveWMSHeader>();
+            Trail.Data = new ReceiveWMSHeader();
+            Trail.Data.Warehouse = loginService.activeUser.location;
+            Trail.Data.Status = 1;
+            Trail.userEmail = loginService.activeUser.userName;
+
+            var dataTrail = await ReceiveWMSServices.GetReceiveWMSHeaderStatus(loginService.activeUser.token, Trail);
+            if (dataTrail.Data != null)
+            {
+                ListTrailer = dataTrail.Data;
             }
 
 
@@ -707,7 +724,7 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
                             data.AuditDateTime = DateTime.Now;
                             data.UOM = check.FirstOrDefault().UOM;
                             data.Qty = 0;
-                            data.Notes = check.FirstOrDefault()?.Notes ?? string.Empty;
+                            data.Notes = string.Join(";", check.Where(x => !string.IsNullOrEmpty(x.Notes)).Select(x => x.Notes));
                             data.LotControlled = check.FirstOrDefault()?.LotControlled ?? false;
 
                             await CheckUOM(data.ItemNo);
@@ -873,11 +890,27 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
 
         }
 
+
+        static string NormalizeLP(string? lp) => (lp ?? string.Empty).Replace("\uFEFF", "").Trim().Trim('"').ToUpperInvariant();
+
         private async Task SaveCheck()
         {
             isLoading = true;
             try
             {
+
+                foreach (var LPN in TMPChecker)
+                {
+                    foreach (var dataLPN in LPN.LPN)
+                    {
+                        if (await CheckLPN(dataLPN.LicencePlate) == true)
+                        {
+                            await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "LPN already exist..! " + LPN.ItemNo + " - " + dataLPN.LicencePlate);
+                            throw new Exception();
+                        }
+                    }
+                }
+
                 Checker.Clear();
                 foreach (var dataTmp in TMPChecker)
                 {
@@ -909,6 +942,15 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
                         Checker.Clear();
                         break;
                     }
+                    if (dataTmp.LotControlled == true && dataTmp.Lottable == string.Empty)
+                    {
+                        await _jsModule.InvokeAsync<IJSObjectReference>(
+                            "showAlert",
+                            $"Lottable : {dataTmp.ItemNo} ({dataTmp.ItemName})  is null or empty..!"
+                        );
+                        Checker.Clear();
+                        break;
+                    }
 
 
                     var valTotalQtyDetail = Detail.Where(x => x.ItemNo == dataTmp.ItemNo).ToList().Sum(y => y.OpenQty);
@@ -928,7 +970,7 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
                             tmp.UOM = tmpVal.QuantityUm;
                             tmp.ConvertedLocQty = tmpVal.ConvertedLocQty;
                             tmp.ConvertedLocUm = tmpVal.ConvertedLocUm;
-                            tmp.Lottable = dataTmp.Lottable;
+                            tmp.Lottable = dataTmp.Lottable.ToUpper();
                             tmp.LotExpiration = dataTmp.LotExpiration;
                             tmp.LicencePlate = tmpVal.LicencePlate;
                             tmp.DispositionCode = dataTmp.DispositionCode;
@@ -948,27 +990,51 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
                         break;
                     }
                 }
+           
+                var dup = Checker
+                              .Where(x => !string.IsNullOrWhiteSpace(x.LicencePlate))
+                              .Select(x => new { LP = NormalizeLP(x.LicencePlate), Row = x })
+                              .GroupBy(x => x.LP)
+                              .Where(g => g.Count() > 1)  
+                              .Select(g => new { LP = g.Key, Count = g.Count() })
+                              .ToList();
 
-                if (Checker.Count() != 0)
+                if (dup.Any())
                 {
-                    QueryModel<ReceiveWMSHeaderDetail> dataDetail = new QueryModel<ReceiveWMSHeaderDetail>();
-                    dataDetail.Data = new ReceiveWMSHeaderDetail();
+                    var first = dup.First();
+                    await _jsModule.InvokeAsync<IJSObjectReference>(
+                    "showAlert",
+                           $"Duplicate Licence Plate: {first.LP}"
+                       );
 
-                    dataDetail.Data.ReceiveWMSHeader.Warehouse = Header.Warehouse;
-                    dataDetail.Data.ReceiveWMSChecker = Checker;
-                    dataDetail.userEmail = loginService.activeUser.userName;
+                    Checker.Clear();
+                }
+                else
+                {
+                    if (Checker.Count() != 0)
+                    {
+                        QueryModel<ReceiveWMSHeaderDetail> dataDetail = new QueryModel<ReceiveWMSHeaderDetail>();
+                        dataDetail.Data = new ReceiveWMSHeaderDetail();
 
-                    var result = await ReceiveWMSServices.InsertReceiveWMSChecker(loginService.activeUser.token, dataDetail);
-                    if (result.isSuccess == true)
-                    {
-                        //Clearsync();
-                        Checker.Clear();
-                        TMPChecker.Clear();
-                        await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Success..!");
-                    }
-                    else
-                    {
-                        await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", result.ErrorMessage);
+                        dataDetail.Data.ReceiveWMSHeader.Warehouse = Header.Warehouse;
+                        dataDetail.Data.ReceiveWMSChecker = Checker;
+                        dataDetail.userEmail = loginService.activeUser.userName;
+
+                        var result = await ReceiveWMSServices.InsertReceiveWMSChecker(loginService.activeUser.token, dataDetail);
+                        if (result.isSuccess == true)
+                        {
+                            Checker.Clear();
+                            TMPChecker.Clear();
+
+                            await GetData(idTrailer);
+                            await GetReceiveWMSChecker(Header.ReceiveHeaderId);
+
+                            await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Success..!");
+                        }
+                        else
+                        {
+                            await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", result.ErrorMessage);
+                        }
                     }
                 }
             }
@@ -980,16 +1046,36 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
             StateHasChanged();
         }
 
-        private void ClearTrailer()
+        private async void ClearTrailer()
         {
+            isLoading = true;
             TrailerId = string.Empty;
             Header = new ReceiveWMSHeader();
+            Detail.Clear();
+            Checker.Clear();
+            TMPChecker.Clear();
             isInputDisabledTrailerId = false;
+
+
+            QueryModel<ReceiveWMSHeader> Trail = new QueryModel<ReceiveWMSHeader>();
+            Trail.Data = new ReceiveWMSHeader();
+            Trail.Data.Warehouse = loginService.activeUser.location;
+            Trail.Data.Status = 1;
+            Trail.userEmail = loginService.activeUser.userName;
+
+            var dataTrail = await ReceiveWMSServices.GetReceiveWMSHeaderStatus(loginService.activeUser.token, Trail);
+            if (dataTrail.Data != null)
+            {
+                ListTrailer = dataTrail.Data;
+            }
+
+            isLoading = false;
             StateHasChanged();
         }
 
-        private void Clearsync()
+        private async void Clearsync()
         {
+            isLoading = true;
             try
             {
                 TrailerId = string.Empty;
@@ -998,12 +1084,24 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
                 Checker.Clear();
                 TMPChecker.Clear();
                 isInputDisabledTrailerId = false;
+
+                QueryModel<ReceiveWMSHeader> Trail = new QueryModel<ReceiveWMSHeader>();
+                Trail.Data = new ReceiveWMSHeader();
+                Trail.Data.Warehouse = loginService.activeUser.location;
+                Trail.Data.Status = 1;
+                Trail.userEmail = loginService.activeUser.userName;
+
+                var dataTrail = await ReceiveWMSServices.GetReceiveWMSHeaderStatus(loginService.activeUser.token, Trail);
+                if (dataTrail.Data != null)
+                {
+                    ListTrailer = dataTrail.Data;
+                }
             }
             catch (Exception ex)
             {
                 ex.Message.ToString();
             }
-
+            isLoading = false;
             StateHasChanged();
         }
 
@@ -1060,6 +1158,40 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
                 }
 
                 var result = await ReceiveWMSServices.ReceiveWMSGetReportLPN(loginService.activeUser.token, TmpHeader);
+
+                if (result.isSuccess == true)
+                {
+                    var base64 = Convert.ToBase64String(result.Data);
+                    var url = $"data:application/pdf;base64,{base64}";
+                    await _jsModule.InvokeVoidAsync("openPdf", url);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ex.ToString();
+            }
+            isLoading = false;
+            StateHasChanged();
+        }
+
+        private async Task LPNPreviewChecker(ReceiveWMSCheckerLPN dataDetail, ReceiveWMSCheckerTMP dataDetailHeader)
+        {
+            isLoading = true;
+            try
+            {
+                QueryModel<SupplyChainApplication.Shared.MainModel.ReceiveWMS.ReceiveWMSChecker> TmpHeader = new();
+                TmpHeader.Data = new();
+                TmpHeader.Data.LicencePlate = dataDetail.LicencePlate;
+                TmpHeader.Data.ItemNo = dataDetailHeader.ItemNo;
+                TmpHeader.Data.ItemName = dataDetailHeader.ItemName;
+                TmpHeader.Data.TrailerId = idTrailer;
+                TmpHeader.Data.AuditDateTime = DateTime.Now;
+                TmpHeader.userAction = loginService.locationsList.Where(x => x.locationId == loginService.activeUser.location).FirstOrDefault()?.locationName ?? string.Empty;
+                TmpHeader.Data.Qty = dataDetail.Qty;
+                TmpHeader.Data.Lottable = dataDetailHeader.Lottable;
+
+                var result = await ReceiveWMSServices.ReceiveWMSGetReportLPNChecker(loginService.activeUser.token, TmpHeader);
 
                 if (result.isSuccess == true)
                 {
@@ -1151,7 +1283,7 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
 
                     while (isExist && attempt < maxAttempt)
                     {
-                        result = loginService.activeUser.location + DateTime.Now.ToString("yyMMdd") + "SCFT" + GenerateUniqueNumber(8);
+                        result = loginService.activeUser.location + DateTime.Now.ToString("yyMMdd") + "FT" + GenerateUniqueNumber(7);
 
                         isExist = await CheckLPN(result);
                         attempt++;
@@ -1334,6 +1466,56 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
                 return false;
 
             return true;
+        }
+
+        private async Task OnTabScan()
+        {
+            isLoading = true;
+            try
+            {
+                await LoadData(fuelStockPageActive, "");
+                advanceFilter.Clear();
+                advanceFilter.Add(new());
+
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+            }
+            isLoading = false;
+            StateHasChanged();
+        }
+
+        private async Task OnTabHistory()
+        {
+            isLoading = true;
+            try
+            {
+                TmpFileResult.Clear();
+
+                await GetReceiveWMSCheckerByUserPageTotal("");
+
+                QueryModel<ReceiveWMSTrailerData> ReceiveWMSHeader = new QueryModel<ReceiveWMSTrailerData>();
+                ReceiveWMSHeader.Data = new ReceiveWMSTrailerData();
+                ReceiveWMSHeader.Data.Warehouse = loginService.activeUser.location;
+                ReceiveWMSHeader.Data.PageNumber = 1;
+                ReceiveWMSHeader.Data.Condition = "";
+                ReceiveWMSHeader.userEmail = loginService.activeUser.userName;
+
+                var data = await ReceiveWMSServices.GetReceiveWMSCheckerByUserPage(loginService.activeUser.token, ReceiveWMSHeader);
+                if (data.Data != null)
+                {
+                    TmpFileResult = data.Data;
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+            }
+            isLoading = false;
+            StateHasChanged();
         }
 
         private void GetReportReceive()

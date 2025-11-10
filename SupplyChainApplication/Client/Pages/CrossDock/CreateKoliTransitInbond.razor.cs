@@ -198,18 +198,18 @@ namespace SupplyChainApplication.Client.Pages.CrossDock
         {
             try
             {
-                isConfirmButtonClicked = true;
-                isModalVisible = true;
-                //var data = CrossDockTypeFile.Where(type => type.FileName == string.Empty).ToList();
-                //if (data.Count() == 0 && CrossDockTypeFile.Count != 0)
-                //{
-                //    isConfirmButtonClicked = true;
-                //    isModalVisible = true;
-                //}
-                //else
-                //{
-                //    await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "File kosong..!");
-                //}
+                //isConfirmButtonClicked = true;
+                //isModalVisible = true;
+                var data = CrossDockTypeFile.Where(type => type.FileName == string.Empty).ToList();
+                if (data.Count() == 0 && CrossDockTypeFile.Count != 0)
+                {
+                    isConfirmButtonClicked = true;
+                    isModalVisible = true;
+                }
+                else
+                {
+                    await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "File kosong..!");
+                }
             }
             catch (Exception ex)
             {

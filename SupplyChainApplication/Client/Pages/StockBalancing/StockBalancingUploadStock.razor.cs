@@ -218,6 +218,10 @@ namespace SupplyChainApplication.Client.Pages.StockBalancing
                     new StockBalancingV2HeaderStore { FromSiteId = "13000", FromSiteName = "MITRA10 BALIKPAPAN BARU" },
                     new StockBalancingV2HeaderStore { FromSiteId = "50001", FromSiteName = "MITRA10 BYPASS NGURAH RAI" }
                 });
+
+                ListSiteExcludeOver = ListSiteExcludeOver
+                        .DistinctBy(x => x.FromSiteId)
+                        .ToList();
             }
         }
 
@@ -328,6 +332,11 @@ namespace SupplyChainApplication.Client.Pages.StockBalancing
                             }
                         }
                     }
+
+
+                    ListSiteExcludeOver = ListSiteExcludeOver
+                            .DistinctBy(x => x.FromSiteId)
+                            .ToList();
                 }
             }
             catch (Exception ex)
