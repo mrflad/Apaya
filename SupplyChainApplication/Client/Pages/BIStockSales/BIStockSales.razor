@@ -41,7 +41,7 @@
     </div>
 </div>
 
-        <form class="mt-2">
+        @* <form class="mt-2">
             @foreach (var af in advanceFilter)
             {
                 <div class="input-group my-1">
@@ -52,22 +52,22 @@
                         <option value="ItemMasterBrand">Item Master Brand</option>
                         <option value="ItemCode">Item Code</option>
                         <option value="ItemName">Item Name</option>
-                    </select>
+                    </select> *@
 
                     @* gunakan @bind (bukan @bind-value) *@
-                    <input type="text" class="form-control" @bind="af.value" placeholder="Type to filter..." />
+                    @* <input type="text" class="form-control" @bind="af.value" placeholder="Type to filter..." />
 
                     <button class="btn btn-outline-danger fw-bold" type="button"
                             title="Remove"
                             @onclick="@(() => advanceFilter.Remove(af))">
                         <i class="oi oi-x"></i>
-                    </button>
-                </div>
-            }
-        </form>
+                    </button> *@
+                @* </div> *@
+            @* } *@
+        @* </form> *@
 
         <div class="row mt-1 mb-3">
-            <div class="col d-flex align-items-center">
+            @* <div class="col d-flex align-items-center">
                 <button class="btn btn-outline-info fw-bold me-2" type="button"
                         @onclick="@(() => { if (advanceFilter.Count < 3) { advanceFilter.Add(new()); } })">
                     <i class="oi oi-plus"></i> Add Filter
@@ -80,15 +80,46 @@
                         @onclick="resetFundReturnFilter">
                     <i class="oi oi-reload"></i> Reset
                 </button>
-            </div>
-            <div class="col-auto ms-auto">
+            </div> *@
+            @* <div class="col-auto ms-auto">
                 <button class="btn btn-success" type="button" @onclick="OpenDownloadPlanogramModal">
                     Download Options
                 </button>
-            </div>
+            </div> *@
         </div>
+<div class="mb-3">
+    <label class="form-label fw-bold">Pilih Kategori</label>
+    <select id="downloadCatPlanogram"
+            class="form-select"
+            @bind="pilihKategori"
+            @bind:after="OnCategoryChanged">
+        <option value="" disabled selected>Pilih kategori...</option>
 
-        <table class="table table-bordered">
+        @if (FileResultCategory is not null && FileResultCategory.Any())
+        {
+            @foreach (var cat in FileResultCategory)
+            {
+                <option value="@cat.Category">@cat.Category</option>
+                @* kalau properti-nya beda, misal "CategoryDescription", ubah jadi:
+                                       <option value="@cat.CategoryDescription">@cat.CategoryDescription</option> *@
+            }
+        }
+        else
+        {
+            <option disabled>(Kategori belum tersedia)</option>
+        }
+    </select>
+</div>
+
+<div class="d-grid gap-2">
+    <button class="btn btn-primary"
+            type="button"
+            @onclick="DownloadBIStockSalesCategory"
+            disabled="@string.IsNullOrEmpty(pilihKategori)">
+        Download XLSX
+    </button>
+</div>
+        @* <table class="table table-bordered">
             <thead>
                 <tr>
                     <th>Location Code</th>
@@ -167,7 +198,7 @@
                     <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Next</span></li>
                 }
             </ul>
-        </nav>
+        </nav> *@
 @* }
 else
 {

@@ -85,13 +85,13 @@ namespace SupplyChainApplication.Client.Pages.BIStockSales
             token = sessionStorage.GetItem<string>("token") ?? loginService?.activeUser?.token;
 
             // Minimal 1 baris filter biar user langsung bisa isi
-            if (advanceFilter.Count == 0)
-                advanceFilter.Add(new fundReturnFilterValue());
+            //if (advanceFilter.Count == 0)
+            //    advanceFilter.Add(new fundReturnFilterValue());
 
-            fuelStockPageActive = 1;
+            //fuelStockPageActive = 1;
             await BIStockSalesGetCategory();
-            await LoadData(fuelStockPageActive, "");
-            await GetCrossDockHeaderTotalRow("");
+            //await LoadData(fuelStockPageActive, "");
+            //await GetCrossDockHeaderTotalRow("");
 
             isLoading = false;
             StateHasChanged();
