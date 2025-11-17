@@ -33,7 +33,9 @@ namespace SupplyChainApplication.Client.Pages.Planogram
         public List<PlanogramModel> FileResultRepsys = new();     // Tab2 data
         public List<PlanogramFailed> FileResultFailedFiles = new();
         private string? selectedDownloadCategory;
-     
+        private bool FailedFilesModalVisible = false;
+
+
 
         IJSObjectReference _jsModule;
 
@@ -139,14 +141,14 @@ namespace SupplyChainApplication.Client.Pages.Planogram
             if (advanceFilter.Count == 0) advanceFilter.Add(new());
             if (advanceFilterRepsys.Count == 0) advanceFilterRepsys.Add(new());
 
-            // Load awal Tab1 & info total halaman
-            fuelStockPageActive = 1;
-            await PlanogramGetData(fuelStockPageActive, "");
-            await PlanogramGetDataTotalRow("");
+            //// Load awal Tab1 & info total halaman
+            //fuelStockPageActive = 1;
+            //await PlanogramGetData(fuelStockPageActive, "");
+            //await PlanogramGetDataTotalRow("");
 
-            // (Opsional) preload Tab2 total halaman biar pagination siap
-            await PlanogramRepsysGetData(fuelStockPageActive, "");
-            await PlanogramRepsysGetDataTotalRow("");
+            //// (Opsional) preload Tab2 total halaman biar pagination siap
+            //await PlanogramRepsysGetData(fuelStockPageActive, "");
+            //await PlanogramRepsysGetDataTotalRow("");
 
             await PlanogramCount();
             await PlanogramRepsysCount();
@@ -163,6 +165,15 @@ namespace SupplyChainApplication.Client.Pages.Planogram
             isLoading = false;
             StateHasChanged();
         }
+        private void CloseFailedFilesModal()
+        {
+            FailedFilesModalVisible = false;
+        }
+        private void OpenFailedFilesModal()
+        {
+            FailedFilesModalVisible = true;
+        }
+
         private async Task DownloadAllPlanogram()
         {
             CloseDownloadPlanogramModal();
