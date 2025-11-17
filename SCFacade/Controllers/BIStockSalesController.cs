@@ -154,6 +154,7 @@ namespace SCFacade.Controllers
 
             try
             {
+                _http.Timeout = TimeSpan.FromMilliseconds(1800000);
                 var result = await _http.PostAsJsonAsync<QueryModel<BIStockSalesDownload>>($"api/BIStockSalesBR/BIStockSalesGetDownload", data);
 
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<byte[]>>();

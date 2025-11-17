@@ -158,8 +158,9 @@ namespace SCDA.Controllers
 
                 try
                 {
-                    // Ambil data.Data karena service butuh model langsung, bukan QueryModel
-                    DataTable HeaderData = BIStockSalesService.BIStockSalesGetDownload(_conStringBIStockSales, data.Data);
+                _http.Timeout = TimeSpan.FromMilliseconds(1800000);
+                // Ambil data.Data karena service butuh model langsung, bukan QueryModel
+                DataTable HeaderData = BIStockSalesService.BIStockSalesGetDownload(_conStringBIStockSales, data.Data);
 
                     if (HeaderData.Rows.Count > 0)
                     {

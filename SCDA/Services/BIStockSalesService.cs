@@ -135,7 +135,7 @@ namespace SCDA.Services
                     command.Connection = con;
                     command.CommandType = CommandType.StoredProcedure;
                     command.CommandText = "[dbo].[BIStockSalesGetDownload]";
-                    command.CommandTimeout = 1000;
+                    command.CommandTimeout = 1800;
 
                     command.Parameters.Clear();
 

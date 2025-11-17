@@ -127,6 +127,7 @@ namespace SCBR.Controllers
 
             try
             {
+                _http.Timeout = TimeSpan.FromMilliseconds(1800000);
                 var result = await _http.PostAsJsonAsync($"api/BIStockSalesDA/BIStockSalesGetDownload", data);
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<BIStockSalesDownload>>>();
 

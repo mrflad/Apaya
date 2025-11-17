@@ -130,6 +130,7 @@ namespace SupplyChainApplication.Server.Controllers
 
             try
             {
+                _http.Timeout = TimeSpan.FromMilliseconds(1800000);
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"{token}");
                 var result = await _http.PostAsJsonAsync<QueryModel<BIStockSalesDownload>>($"api/BIStockSalesFacade/BIStockSalesGetDownload", data);

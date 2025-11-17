@@ -30,6 +30,7 @@ namespace SupplyChainApplication.Client.Services.BIStockSales
             {
                 _http.DefaultRequestHeaders.Clear();
                 _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                _http.Timeout = TimeSpan.FromMilliseconds(1800000);
                 var result = await _http.PostAsJsonAsync<QueryModel<BIStockSalesData>>($"api/BIStockSales/GetBIStockSalesData", data);
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<BIStockSalesModel>>>();
 

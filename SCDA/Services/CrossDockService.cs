@@ -1151,10 +1151,10 @@ namespace SCDA.Services
                     command.CommandTimeout = 1000;
 
                     command.Parameters.Clear();
-                    command.Parameters.AddWithValue("@NoKoli", CrossDockInbondDetail.NoKoli);
-                    command.Parameters.AddWithValue("@IdSite", CrossDockInbondDetail.FromSiteId);
-                    command.Parameters.AddWithValue("@IdStatus", CrossDockInbondDetail.IdStatus);
-                    command.Parameters.AddWithValue("@Lokasi", CrossDockInbondDetail.SourceSiteId);
+                    command.Parameters.AddWithValue("@NoKoli", CrossDockInbondDetail.NoKoli); //KL1006220251111110249
+                    command.Parameters.AddWithValue("@IdSite", CrossDockInbondDetail.FromSiteId); //10062
+                    command.Parameters.AddWithValue("@IdStatus", CrossDockInbondDetail.IdStatus); //5
+                    command.Parameters.AddWithValue("@Lokasi", CrossDockInbondDetail.SourceSiteId); //10062
 
                     SqlDataAdapter da = new SqlDataAdapter();
                     da.SelectCommand = command;
