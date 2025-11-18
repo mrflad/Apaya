@@ -507,23 +507,35 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
                 List<ReceiveWMSScaleData> ValData = ScaleData.Where(x => x.Status == 6).ToList();
                 if (ValData.Count != 0)
                 {
-                    QueryModel<ReceiveWMSGeneralModel> dataDetail = new QueryModel<ReceiveWMSGeneralModel>();
-                    dataDetail.Data = new ReceiveWMSGeneralModel();
-                    dataDetail.Data.ReceiveWMSScaleData = ValData;
-                    dataDetail.Data.Warehouse = Header.Warehouse;
-                    dataDetail.userEmail = loginService.activeUser.userName;
-                    dataDetail.userAction = Guid.NewGuid().ToString();
+                    int batchSize = 30;
+                    int totalBatches = (int)Math.Ceiling((double)ValData.Count / batchSize);
 
-                    var result = await ReceiveWMSServices.receiptcheckin(loginService.activeUser.token, dataDetail);
+                    for (int i = 0; i < totalBatches; i++)
+                    {
+                        var batch = ValData.Skip(i * batchSize).Take(batchSize).ToList();
 
-                    if (result.isSuccess == true)
-                    {
-                        await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Success..!");
+                        QueryModel<ReceiveWMSGeneralModel> dataDetail = new QueryModel<ReceiveWMSGeneralModel>
+                        {
+                            Data = new ReceiveWMSGeneralModel
+                            {
+                                ReceiveWMSScaleData = batch,
+                                Warehouse = Header.Warehouse
+                            },
+                            userEmail = loginService.activeUser.userName,
+                            userAction = Guid.NewGuid().ToString()
+                        };
+
+                        await ReceiveWMSServices.receiptcheckin(loginService.activeUser.token, dataDetail);
+
+
                     }
-                    else
-                    {
-                        await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", result.ErrorMessage);
-                    }
+
+                    await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Success..!");
+
+
+
+
+
                 }
                 else
                 {
@@ -537,6 +549,7 @@ namespace SupplyChainApplication.Client.Pages.ReceiveWMS
             finally
             {
                 StatusProcess = 0;
+                await Task.Delay(TimeSpan.FromMicroseconds(20));
                 await LoadData();
                 await LoadSCALE();
                 isLoading = false;
