@@ -111,6 +111,12 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             loadedData.Clear();
         }
 
+        private static bool IsAllDigits(string s)
+        {
+            return !string.IsNullOrWhiteSpace(s) && s.All(char.IsDigit);
+        }
+
+
         private async Task InsertData()
         {
             isLoading = true;
@@ -133,8 +139,14 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
             var header = new GetNewHeaderPicklist
             {
                 Initial = Initial,
-                ToSiteId = Convert.ToInt32(selectedToSiteId) // Mengambil ToSiteId dari pilihan pengguna
+                ToSiteId = IsAllDigits(selectedToSiteId)
+                ? Convert.ToInt32(selectedToSiteId)
+                : 99 // default ketika bukan numeric
             };
+
+
+
+
 
             var details = filteredData.Select(item => new DetailPicklist
             {

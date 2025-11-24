@@ -82,6 +82,10 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                 isLoading = false;
             }
         }
+        private static bool IsAllDigits(string s)
+        {
+            return !string.IsNullOrWhiteSpace(s) && s.All(char.IsDigit);
+        }
 
         private async Task InsertData()
         {
@@ -115,13 +119,17 @@ namespace SupplyChainApplication.Client.Pages.PiditiPage
                     return;
                 }
 
+
                 // Header
                 var firstItem = filteredData.First();
                 var header = new GetNewHeaderPicklist
                 {
                     Initial = "",
-                    ToSiteId = Convert.ToInt32(firstItem.ToSiteId)
+                    ToSiteId = IsAllDigits(firstItem.ToSiteId)
+                ? Convert.ToInt32(firstItem.ToSiteId)
+                : 99
                 };
+
 
                 // Details
                 var details = filteredData.Select(item => new DetailPicklist
