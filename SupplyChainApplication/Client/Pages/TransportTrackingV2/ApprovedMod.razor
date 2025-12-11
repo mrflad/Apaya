@@ -1,0 +1,808 @@
+﻿@page "/ApprovedMOD"
+@using Microsoft.AspNetCore.Components.Web
+@inject NavigationManager navigate
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+<style>
+    :root {
+        --bg-main: #020617;
+        --bg-card: rgba(15,23,42,0.96);
+        --accent: #fbbf24;
+        --accent-soft: #facc15;
+        --accent-strong: #f59e0b;
+        --text-main: #e5e7eb;
+        --text-muted: #9ca3af;
+        --border-subtle: rgba(148,163,184,0.35);
+        --shadow-soft: 0 18px 45px rgba(15,23,42,0.8);
+        --radius-xl: 22px;
+        --radius-lg: 16px;
+        --radius-md: 12px;
+        --transition-fast: all 0.25s ease;
+        --font-main: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        background: radial-gradient(circle at top, #111827 0, #020617 40%, #000 100%);
+        font-family: var(--font-main);
+    }
+
+    .main-container {
+        max-width: min(1100px, 95vw);
+        margin: 0 auto;
+        padding: clamp(18px, 4vw, 26px) 0 40px 0;
+        min-height: 100vh;
+        color: var(--text-main);
+        position: relative;
+    }
+
+        .main-container::before {
+            content: "";
+            position: fixed;
+            inset: auto;
+            width: 520px;
+            height: 520px;
+            border-radius: 999px;
+            background: radial-gradient(circle, rgba(250,204,21,0.20) 0, transparent 60%);
+            filter: blur(18px);
+            opacity: 0.55;
+            top: -140px;
+            right: -140px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .main-container::after {
+            content: "";
+            position: fixed;
+            inset: auto;
+            width: 420px;
+            height: 420px;
+            border-radius: 999px;
+            background: radial-gradient(circle, rgba(56,189,248,0.20) 0, transparent 60%);
+            filter: blur(18px);
+            opacity: 0.4;
+            bottom: -140px;
+            left: -140px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+    /* HEADER ===================================================== */
+
+    .header-card {
+        background: linear-gradient(135deg, rgba(15,23,42,0.98), rgba(15,23,42,0.95));
+        color: white;
+        padding: clamp(18px, 4vw, 24px);
+        border-radius: var(--radius-xl);
+        margin-bottom: 22px;
+        box-shadow: var(--shadow-soft);
+        border: 1px solid rgba(148,163,184,0.45);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .header-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top left, rgba(250,204,21,0.22), transparent 65%), radial-gradient(circle at bottom right, rgba(56,189,248,0.22), transparent 65%);
+            opacity: 0.75;
+            mix-blend-mode: screen;
+            pointer-events: none;
+        }
+
+    .header-inner {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        z-index: 1;
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .brand-block {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .brand-mark {
+        width: 46px;
+        height: 46px;
+        border-radius: 999px;
+        border: 1px solid rgba(248,250,252,0.22);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle, rgba(15,23,42,0.1), rgba(15,23,42,1));
+        box-shadow: 0 10px 40px rgba(15,23,42,0.8);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .brand-mark::before {
+            content: "";
+            position: absolute;
+            inset: -40%;
+            background: conic-gradient(from 210deg, rgba(250,204,21,0.45), transparent 40%, rgba(56,189,248,0.55), transparent 80%);
+            opacity: 0.9;
+            filter: blur(8px);
+            mix-blend-mode: screen;
+        }
+
+        .brand-mark span {
+            position: relative;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #fefce8;
+        }
+
+    .header-text {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .header-text-title {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .header-card h3 {
+        margin: 0;
+        font-weight: 650;
+        font-size: clamp(1.05rem, 3.4vw, 1.45rem);
+        letter-spacing: 0.04em;
+        color: #f9fafb;
+        text-transform: uppercase;
+    }
+
+    .pill-badge {
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(250,204,21,0.6);
+        background: rgba(15,23,42,0.7);
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: #fefce8;
+    }
+
+    .header-tagline {
+        font-size: 0.86rem;
+        color: var(--text-muted);
+    }
+
+    /* DATA CARD & TABLE ========================================== */
+
+    .data-card {
+        background: var(--bg-card);
+        border-radius: var(--radius-xl);
+        padding: 0;
+        box-shadow: var(--shadow-soft);
+        overflow: hidden;
+        border: 1px solid var(--border-subtle);
+        backdrop-filter: blur(16px);
+    }
+
+    .data-header {
+        background: radial-gradient(circle at top left, rgba(250,204,21,0.22), rgba(15,23,42,1));
+        color: #f9fafb;
+        padding: 16px 20px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border-bottom: 1px solid rgba(51,65,85,0.9);
+    }
+
+        .data-header::before {
+            content: "●";
+            font-size: 0.6rem;
+            color: #22c55e;
+            text-shadow: 0 0 8px rgba(34,197,94,0.9);
+        }
+
+    .table-container {
+        padding: 16px 18px 20px 18px;
+        overflow-x: auto;
+        overflow-y: visible;
+    }
+
+        .table-container::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .table-container::-webkit-scrollbar-track {
+            background: rgba(15,23,42,0.9);
+            border-radius: 999px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb {
+            background: linear-gradient(90deg, #facc15, #f97316);
+            border-radius: 999px;
+        }
+
+            .table-container::-webkit-scrollbar-thumb:hover {
+                background: linear-gradient(90deg, #fbbf24, #fb923c);
+            }
+
+    .modern-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        table-layout: auto;
+        font-size: 0.86rem;
+    }
+
+        .modern-table thead {
+            background: radial-gradient(circle at top, rgba(15,23,42,0.9), rgba(15,23,42,1));
+        }
+
+        .modern-table th {
+            padding: 12px 10px;
+            text-align: left;
+            font-weight: 600;
+            color: #e5e7eb;
+            border-bottom: 1px solid rgba(55,65,81,0.9);
+            font-size: 0.82rem;
+            white-space: nowrap;
+            vertical-align: middle;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+            .modern-table th:first-child {
+                border-radius: 12px 0 0 0;
+            }
+
+            .modern-table th:last-child {
+                border-radius: 0 12px 0 0;
+                text-align: center;
+            }
+
+        .modern-table tbody tr {
+            background: rgba(15,23,42,0.96);
+            transition: var(--transition-fast);
+        }
+
+            .modern-table tbody tr:nth-child(odd) {
+                background: rgba(17,24,39,0.96);
+            }
+
+            .modern-table tbody tr:hover {
+                background: radial-gradient(circle at left, rgba(250,204,21,0.16), rgba(15,23,42,1));
+                transform: translateY(-1px);
+                box-shadow: 0 12px 30px rgba(0,0,0,0.9);
+            }
+
+        .modern-table td {
+            padding: 11px 10px;
+            border-bottom: 1px solid rgba(31,41,55,0.9);
+            color: var(--text-main);
+            font-size: 0.85rem;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        .modern-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .modern-table td strong {
+            color: var(--accent-soft);
+            font-weight: 600;
+        }
+
+        .modern-table td.text-center {
+            text-align: center;
+        }
+
+    /* EMPTY STATE ================================================ */
+
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--text-muted);
+    }
+
+    .empty-state-icon {
+        font-size: 3rem;
+        margin-bottom: 16px;
+        opacity: 0.4;
+    }
+
+    .empty-state-text {
+        font-size: 0.98rem;
+        font-weight: 500;
+        color: #e5e7eb;
+    }
+
+    /* LOADING OVERLAY ============================================ */
+
+    .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(circle at top, rgba(15,23,42,0.25), rgba(0,0,0,0.9));
+        z-index: 1050;
+        backdrop-filter: blur(6px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* MODAL BASE (MESSAGE & DETAIL) ============================== */
+
+    :root {
+        --modal-top: 18vh;
+        --modal-width: 560px;
+        --modal-body-max-h: 58vh;
+        --modal-pad: 14px;
+        --font-scale: 0.92;
+    }
+
+    .modal-dialog {
+        position: fixed;
+        top: var(--modal-top);
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1060;
+        max-width: min(var(--modal-width), 92vw);
+        width: auto;
+        margin: 0;
+    }
+
+    .modal-content {
+        border-radius: 18px;
+        background: linear-gradient(145deg, rgba(15,23,42,1), rgba(15,23,42,0.96));
+        box-shadow: 0 28px 80px rgba(0,0,0,0.95);
+        border: 1px solid rgba(148,163,184,0.7);
+        font-size: calc(1rem * var(--font-scale));
+        max-height: calc(var(--modal-body-max-h) + 110px);
+        display: flex;
+        flex-direction: column;
+        color: #e5e7eb;
+    }
+
+    .modal-header {
+        background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+        border-bottom: none;
+        padding: var(--modal-pad) calc(var(--modal-pad) + 6px);
+        border-radius: 18px 18px 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #fff;
+    }
+
+        .modal-header h5 {
+            margin: 0;
+            font-weight: 600;
+            font-size: 0.95rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+    .btn-close {
+        background: rgba(15,23,42,0.2);
+        border: none;
+        font-size: 1.4rem;
+        color: white;
+        opacity: 0.9;
+        cursor: pointer;
+        transition: var(--transition-fast);
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+    }
+
+        .btn-close:hover {
+            opacity: 1;
+            transform: rotate(90deg);
+            background: rgba(15,23,42,0.5);
+        }
+
+    .modal-body {
+        padding: var(--modal-pad) calc(var(--modal-pad) + 2px);
+        max-height: var(--modal-body-max-h);
+        overflow: auto;
+    }
+
+        .modal-body::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .modal-body::-webkit-scrollbar-track {
+            background: rgba(15,23,42,0.9);
+            border-radius: 999px;
+        }
+
+        .modal-body::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #a5b4fc, #6366f1);
+            border-radius: 999px;
+        }
+
+    .modal-footer {
+        border-top: 1px solid rgba(31,41,55,0.85);
+        padding: var(--modal-pad) calc(var(--modal-pad) + 6px);
+        border-radius: 0 0 18px 18px;
+        background: rgba(15,23,42,0.96);
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+    }
+
+    /* MESSAGE MODAL CONTENT ====================================== */
+
+    .message-modal-body {
+        text-align: center;
+        padding: 20px;
+    }
+
+    .message-modal-body-icon {
+        font-size: 3rem;
+        margin-bottom: 12px;
+    }
+
+    .message-modal-body-text {
+        font-size: 1rem;
+        font-weight: 500;
+        color: #e5e7eb;
+    }
+
+    /* DETAIL CARDS =============================================== */
+
+    .detail-cards-container {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding: 6px;
+    }
+
+    .detail-card {
+        padding: 12px;
+        border-radius: 14px;
+        background: radial-gradient(circle at top left, rgba(15,23,42,1), rgba(15,23,42,0.95));
+        box-shadow: 0 16px 36px rgba(0,0,0,0.9);
+        border: 1px solid rgba(55,65,81,0.95);
+    }
+
+    .detail-card-header {
+        font-size: 0.9rem;
+        padding: 8px 10px;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        text-align: center;
+        color: #f9fafb;
+        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+        .detail-card-header span {
+            font-weight: 600;
+        }
+
+    .detail-item {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 7px 0;
+        border-bottom: 1px solid rgba(31,41,55,0.9);
+        font-size: 0.86rem;
+    }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+    .detail-label {
+        font-weight: 600;
+        color: #e5e7eb;
+        min-width: 110px;
+    }
+
+    .detail-value {
+        color: #e5e7eb;
+        font-weight: 500;
+        text-align: right;
+        flex: 1;
+    }
+
+    .detail-value-highlight {
+        background: radial-gradient(circle at top left, rgba(250,204,21,0.95), rgba(234,179,8,1));
+        color: #111827;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    /* BUTTONS ==================================================== */
+
+    .btn {
+        display: inline-block;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-table {
+        padding: 6px 14px;
+        font-size: 0.8rem;
+        border-radius: 999px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #111827;
+        background: radial-gradient(circle at top left, rgba(250,204,21,0.9), rgba(245,158,11,1));
+        border: 1px solid rgba(245,158,11,0.9);
+        box-shadow: 0 10px 25px rgba(180,83,9,0.9);
+        transition: var(--transition-fast);
+    }
+
+        .btn-table:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 32px rgba(180,83,9,1);
+        }
+
+    .btn.btn-success,
+    .btn.btn-danger {
+        padding: 7px 14px;
+        font-size: 0.86rem;
+        border-radius: 999px;
+        color: #f9fafb;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.7);
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .btn.btn-success {
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        border: 1px solid rgba(34,197,94,0.95);
+    }
+
+    .btn.btn-danger {
+        background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+        border: 1px solid rgba(248,113,113,0.95);
+    }
+
+    .btn.btn-success:hover {
+        box-shadow: 0 16px 36px rgba(22,163,74,0.9);
+        transform: translateY(-1px);
+    }
+
+    .btn.btn-danger:hover {
+        box-shadow: 0 16px 36px rgba(127,29,29,0.9);
+        transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        box-shadow: none;
+        transform: none;
+    }
+     .form-control {
+        color: #ffffff !important; /* teks di input jadi putih */
+    }
+</style>
+
+@if (isLoading)
+{
+    <div class="modal-overlay">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}
+else
+{
+    @* ==== MESSAGE MODAL ================================================= *@
+    @if (showMessageModal)
+    {
+        <div class="modal-overlay" @onclick="() => showMessageModal = false"></div>
+        <div class="modal-dialog">
+            <div class="modal-content" @onclick:stopPropagation>
+                <div class="modal-header">
+                    <h5>📢 Notifikasi</h5>
+                    <button type="button" class="btn-close" @onclick="() => showMessageModal = false">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="message-modal-body">
+                        <div class="message-modal-body-icon">✅</div>
+                        <p class="message-modal-body-text">@message</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-success" @onclick="() => showMessageModal = false">
+                        OK
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="main-container">
+        <div class="header-card">
+            <div class="header-inner">
+                <div class="brand-block">
+                    <div class="brand-mark">
+                        <span>SC</span>
+                    </div>
+                    <div class="header-text">
+                        <div class="header-text-title">
+                            <h3>OTS Approved Mobil</h3>
+                            <span class="pill-badge">Transport Tracking V2</span>
+                        </div>
+                        <div class="header-tagline">
+                            Monitoring approval OTS kendaraan yang sudah disetujui oleh MOD.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="data-card">
+            <div class="data-header">
+                📊 Detail Request & Transporter
+            </div>
+            <div class="table-container">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>Request By</th>
+                            <th>Reason</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (FileResult != null && FileResult.Any())
+                        {
+                            @foreach (var group in FileResult)
+                            {
+                                <tr>
+                                    <td>@group.AuditUserName</td>
+                                    <td><strong>@group.Reason</strong></td>
+                                    <td>@group.AuditDateTime</td>
+                                    <td class="text-center">
+                                        <button class="btn btn-table" @onclick="() => OpenDetail(group)">
+                                            Detail
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="4">
+                                    <div class="empty-state">
+                                        <div class="empty-state-icon">📭</div>
+                                        <div class="empty-state-text">Tidak ada data tersedia</div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @* ==== DETAIL MODAL ============================================ *@
+        @if (showDetailModal)
+        {
+            <div class="modal-overlay" @onclick="CloseDetailModal"></div>
+            <div class="modal-dialog">
+                <div class="modal-content" @onclick:stopPropagation>
+                    <div class="modal-header">
+                        <h5>📋 Detail Data Kendaraan</h5>
+                        <button type="button" class="btn-close" @onclick="CloseDetailModal">×</button>
+                    </div>
+                    <div class="modal-body">
+                        @if (SelectedHeader is not null)
+                        {
+                            <div class="detail-card" style="margin-bottom:10px;">
+                                <div class="detail-card-header">
+                                    <span>🧾 Request</span>
+                                </div>
+
+                                <div class="detail-item">
+                                    <span class="detail-label">Request By:</span>
+                                    <span class="detail-value">@SelectedHeader.AuditUserName</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Reason:</span>
+                                    <span class="detail-value">@SelectedHeader.Reason</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Date:</span>
+                                    <span class="detail-value">@SelectedHeader.AuditDateTime</span>
+                                </div>
+                            </div>
+                        }
+
+                        @if (FileResultDetailData != null && FileResultDetailData.Any())
+                        {
+                            <div class="detail-cards-container">
+                                @foreach (var d in FileResultDetailData)
+                                {
+                                    <div class="detail-card">
+                                        <div class="detail-card-header">
+                                            🚚 @d.Nopol
+                                        </div>
+                                        <div class="detail-item">
+                                            <span class="detail-label">🏷️ Type:</span>
+                                            <span class="detail-value">@d.Type</span>
+                                        </div>
+                                        <div class="detail-item">
+                                            <span class="detail-label">📦 Jenis:</span>
+                                            <span class="detail-value">@d.Jenis</span>
+                                        </div>
+                                        <div class="detail-item">
+                                            <span class="detail-label">👤 Driver:</span>
+                                            <span class="detail-value">@d.DriverName</span>
+                                        </div>
+                                        <div class="detail-item">
+                                            <span class="detail-label">🚛 Expedisi:</span>
+                                            <span class="detail-value">@d.Expedisi</span>
+                                        </div>
+                                        <div class="detail-item">
+                                            <span class="detail-label">🎫 No Antrian:</span>
+                                            <span class="detail-value detail-value-highlight">@d.NoAntrian</span>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="empty-state">
+                                <div class="empty-state-icon">📭</div>
+                                <div class="empty-state-text">Tidak ada data tersedia</div>
+                            </div>
+                        }
+                    </div>
+
+                    @if (!HideActionButtons)
+                    {
+                        <div class="modal-footer">
+                            <button type="button"
+                                    class="btn btn-success"
+                                    @onclick="ApproveSelected"
+                                    disabled="@(!CanApprove)">
+                                Approved
+                            </button>
+                            <button type="button"
+                                    class="btn btn-danger"
+                                    @onclick="RejectSelected"
+                                    disabled="@(!CanApprove)">
+                                Reject
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}

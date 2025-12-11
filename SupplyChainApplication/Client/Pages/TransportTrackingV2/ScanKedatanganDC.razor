@@ -1,0 +1,1095 @@
+﻿@page "/ScanKedatanganDC"
+@using Microsoft.AspNetCore.Components.Web
+
+<style>
+    :root {
+        --bg-main: #020617;
+        --bg-card: rgba(15,23,42,0.96);
+        --bg-card-soft: rgba(15,23,42,0.90);
+        --accent: #fbbf24;
+        --accent-soft: #facc15;
+        --accent-strong: #f59e0b;
+        --text-main: #e5e7eb;
+        --text-muted: #9ca3af;
+        --border-subtle: rgba(148,163,184,0.35);
+        --shadow-soft: 0 18px 45px rgba(15,23,42,0.75);
+        --radius-xl: 22px;
+        --radius-lg: 16px;
+        --radius-md: 12px;
+        --transition-fast: all 0.25s ease;
+        --font-main: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        background: radial-gradient(circle at top, #111827 0, #020617 40%, #000 100%);
+        font-family: var(--font-main);
+    }
+
+    .main-container {
+        max-width: min(900px, 95vw);
+        margin: 0 auto;
+        padding: clamp(18px, 4vw, 28px) 0 40px 0;
+        min-height: 100vh;
+        color: var(--text-main);
+        position: relative;
+    }
+
+        .main-container::before {
+            content: "";
+            position: fixed;
+            inset: auto;
+            width: 520px;
+            height: 520px;
+            border-radius: 999px;
+            background: radial-gradient(circle, rgba(250,204,21,0.20) 0, transparent 60%);
+            filter: blur(18px);
+            opacity: 0.55;
+            top: -120px;
+            right: -120px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .main-container::after {
+            content: "";
+            position: fixed;
+            inset: auto;
+            width: 420px;
+            height: 420px;
+            border-radius: 999px;
+            background: radial-gradient(circle, rgba(56,189,248,0.20) 0, transparent 60%);
+            filter: blur(18px);
+            opacity: 0.4;
+            bottom: -120px;
+            left: -120px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+    /* HEADER ===================================================== */
+
+    .header-card {
+        background: linear-gradient(135deg, rgba(15,23,42,0.98), rgba(15,23,42,0.95));
+        color: white;
+        padding: clamp(18px, 4vw, 24px);
+        border-radius: var(--radius-xl);
+        margin-bottom: 20px;
+        box-shadow: var(--shadow-soft);
+        border: 1px solid rgba(148,163,184,0.45);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .header-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top left, rgba(250,204,21,0.22), transparent 65%), radial-gradient(circle at bottom right, rgba(56,189,248,0.22), transparent 65%);
+            opacity: 0.75;
+            pointer-events: none;
+            mix-blend-mode: screen;
+        }
+
+    .header-inner {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        z-index: 1;
+    }
+
+    .brand-mark {
+        width: 46px;
+        height: 46px;
+        border-radius: 999px;
+        border: 1px solid rgba(248,250,252,0.22);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle, rgba(15,23,42,0.1), rgba(15,23,42,1));
+        box-shadow: 0 10px 40px rgba(15,23,42,0.8);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .brand-mark::before {
+            content: "";
+            position: absolute;
+            inset: -40%;
+            background: conic-gradient(from 210deg, rgba(250,204,21,0.45), transparent 40%, rgba(56,189,248,0.55), transparent 80%);
+            opacity: 0.9;
+            filter: blur(8px);
+            mix-blend-mode: screen;
+        }
+
+        .brand-mark span {
+            position: relative;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #fefce8;
+        }
+
+    .header-text {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .header-text-title {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .header-card h3 {
+        margin: 0;
+        font-weight: 650;
+        font-size: clamp(1.05rem, 3.4vw, 1.45rem);
+        letter-spacing: 0.04em;
+        color: #f9fafb;
+        text-transform: uppercase;
+    }
+
+    .header-tagline {
+        font-size: 0.86rem;
+        color: var(--text-muted);
+    }
+
+    .pill-badge {
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(250,204,21,0.6);
+        background: rgba(15,23,42,0.7);
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: #fefce8;
+    }
+
+    /* TABS CONTAINER ============================================= */
+
+    .tab-container {
+        background: var(--bg-card);
+        border-radius: var(--radius-xl);
+        padding: 0;
+        box-shadow: var(--shadow-soft);
+        margin-bottom: 20px;
+        overflow: hidden;
+        border: 1px solid var(--border-subtle);
+        backdrop-filter: blur(16px);
+    }
+
+    .custom-tabs {
+        display: flex;
+        background: linear-gradient(120deg, rgba(15,23,42,1), rgba(30,64,175,0.95));
+        border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+        padding: 0;
+        margin: 0;
+        border: none;
+        flex-wrap: wrap;
+    }
+
+    .custom-tab {
+        flex: 1;
+        min-width: 150px;
+        padding: clamp(12px, 3vw, 16px);
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        font-weight: 500;
+        font-size: 0.9rem;
+        color: rgba(209,213,219,0.9);
+        transition: var(--transition-fast);
+        position: relative;
+        text-align: center;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+    }
+
+        .custom-tab.active {
+            background: radial-gradient(circle at top, rgba(250,204,21,0.22), transparent 60%);
+            color: #fefce8;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 22px rgba(15,23,42,0.9);
+        }
+
+            .custom-tab.active::after {
+                content: "";
+                position: absolute;
+                inset: auto 20px -2px 20px;
+                height: 2px;
+                border-radius: 999px;
+                background: linear-gradient(90deg, rgba(250,204,21,0.8), rgba(96,165,250,0.8));
+            }
+
+        .custom-tab:hover:not(.active) {
+            background: rgba(15,23,42,0.8);
+            color: #e5e7eb;
+        }
+
+    .tab-content {
+        padding: clamp(16px, 4vw, 24px);
+    }
+
+    .tab-pane {
+        animation: fadeIn 0.18s ease-out;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(4px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* FORM ELEMENTS ============================================== */
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+        color: #e5e7eb;
+        font-size: 0.85rem;
+    }
+
+    .form-control,
+    .form-select {
+        width: 100%;
+        padding: 11px 14px;
+        border-radius: var(--radius-md);
+        font-size: 0.9rem;
+        background: rgba(15,23,42,0.85);
+        border: 1px solid rgba(148,163,184,0.55);
+        color: var(--text-main);
+        transition: var(--transition-fast);
+        box-shadow: inset 0 0 0 1px rgba(15,23,42,0.8);
+    }
+
+        .form-control::placeholder,
+        .form-select::placeholder {
+            color: #6b7280;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--accent-soft);
+            box-shadow: 0 0 0 1px rgba(15,23,42,1), 0 0 0 1px rgba(250,204,21,0.6), 0 10px 26px rgba(15,23,42,0.8);
+            background: rgba(15,23,42,0.98);
+        }
+
+        .form-control:disabled {
+            background-color: rgba(15,23,42,0.75);
+            border-color: rgba(75,85,99,0.9);
+            color: #9ca3af;
+        }
+
+    .checkbox-container {
+        background: rgba(15,23,42,0.9);
+        border: 1px solid rgba(148,163,184,0.6);
+        border-radius: var(--radius-md);
+        padding: 12px 16px;
+        margin-bottom: 16px;
+        box-shadow: 0 2px 8px rgba(15,23,42,0.75);
+        transition: var(--transition-fast);
+    }
+
+        .checkbox-container:hover {
+            border-color: var(--accent-soft);
+        }
+
+    .form-check {
+        margin: 0;
+        display: flex;
+        align-items: center;
+    }
+
+    .form-check-input {
+        width: 18px;
+        height: 18px;
+        margin-right: 12px;
+        border: 2px solid #4b5563;
+        border-radius: 4px;
+        cursor: pointer;
+        background: transparent;
+    }
+
+        .form-check-input:checked {
+            background-color: #22c55e;
+            border-color: #22c55e;
+            box-shadow: 0 0 0 2px rgba(34,197,94,0.5);
+        }
+
+    .form-check-label {
+        font-weight: 500;
+        color: #e5e7eb;
+        cursor: pointer;
+        font-size: 0.9rem;
+    }
+
+    .status-indicator {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 8px;
+    }
+
+    .status-active {
+        background-color: #22c55e;
+        box-shadow: 0 0 10px rgba(34,197,94,0.7);
+    }
+
+    .status-inactive {
+        background-color: #dc3545;
+        box-shadow: 0 0 10px rgba(220,53,69,0.7);
+    }
+
+    /* ALERTS ===================================================== */
+
+    .alert {
+        border-radius: var(--radius-md);
+        padding: 14px 16px;
+        margin-bottom: 16px;
+        font-weight: 500;
+        font-size: 0.9rem;
+        box-shadow: 0 12px 28px rgba(15,23,42,0.9);
+        border: 1px solid rgba(15,23,42,0.9);
+    }
+
+    .alert-warning {
+        background: radial-gradient(circle at left, #f97316, #b91c1c);
+        color: #fef3c7;
+        border-left: 4px solid #fed7aa;
+    }
+
+    .alert-info {
+        background: radial-gradient(circle at left, #16a34a, #065f46);
+        color: #dcfce7;
+        border-left: 4px solid #bbf7d0;
+    }
+
+    /* BUTTONS ==================================================== */
+
+    .button-group {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+        justify-content: center;
+    }
+
+    .btn-modern {
+        padding: 11px 22px;
+        border: none;
+        border-radius: 999px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition-fast);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        min-width: 130px;
+        width: 100%;
+        max-width: 260px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 24px rgba(15,23,42,0.9);
+        color: white;
+    }
+
+        .btn-modern::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(248,250,252,0.25), transparent);
+            transition: left 0.5s;
+            mix-blend-mode: screen;
+        }
+
+        .btn-modern:hover::before {
+            left: 100%;
+        }
+
+        .btn-modern:active {
+            transform: scale(0.97);
+        }
+
+    .btn-primary-modern {
+        background: radial-gradient(circle at top left, rgba(250,204,21,0.5), rgba(234,179,8,1));
+        color: #111827;
+        border: 1px solid rgba(234,179,8,0.9);
+    }
+
+        .btn-primary-modern:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 16px 32px rgba(146,64,14,0.85);
+        }
+
+    .btn-secondary-modern {
+        background: linear-gradient(135deg, #4b5563, #111827);
+        border: 1px solid rgba(75,85,99,0.9);
+    }
+
+        .btn-secondary-modern:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 28px rgba(15,23,42,0.9);
+        }
+
+    .btn-success-modern {
+        background: linear-gradient(135deg, #22c55e, #16a34a);
+        border: 1px solid rgba(34,197,94,0.95);
+    }
+
+        .btn-success-modern:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 16px 32px rgba(22,163,74,0.85);
+        }
+
+    .btn-danger {
+        background: linear-gradient(135deg, #dc2626, #991b1b);
+        color: white;
+        padding: 7px 14px;
+        font-size: 0.8rem;
+        min-width: auto;
+        max-width: none;
+        width: auto;
+        border-radius: 999px;
+        border: 1px solid rgba(248,113,113,0.9);
+        box-shadow: 0 10px 20px rgba(127,29,29,0.7);
+    }
+
+        .btn-danger:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 26px rgba(127,29,29,0.9);
+        }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #1d4ed8, #1e40af);
+        color: white;
+        padding: 9px 18px;
+        font-size: 0.82rem;
+        border-radius: 999px;
+        border: 1px solid rgba(59,130,246,0.9);
+        box-shadow: 0 10px 22px rgba(30,64,175,0.8);
+    }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 28px rgba(30,64,175,1);
+        }
+
+    .btn-sm {
+        padding: 8px 16px;
+        font-size: 0.8rem;
+        min-width: 90px;
+        max-width: 180px;
+    }
+
+    /* LOADING MANIFEST SECTION =================================== */
+
+    .lm-section {
+        background: radial-gradient(circle at top, rgba(15,23,42,0.98), rgba(15,23,42,0.92));
+        border-radius: 18px;
+        padding: 18px;
+        margin-bottom: 20px;
+        border: 1px solid rgba(148,163,184,0.6);
+        box-shadow: 0 14px 32px rgba(15,23,42,0.95);
+    }
+
+    .section-divider {
+        height: 2px;
+        background: linear-gradient(90deg, transparent, rgba(148,163,184,0.6), transparent);
+        margin: 24px 0;
+        position: relative;
+    }
+
+        .section-divider::after {
+            content: '▼';
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(15,23,42,1);
+            padding: 0 12px;
+            color: #9ca3af;
+            font-size: 0.7rem;
+            border-radius: 999px;
+            border: 1px solid rgba(148,163,184,0.6);
+        }
+
+    .manifest-entry {
+        background: rgba(15,23,42,0.9);
+        border: 1px solid rgba(75,85,99,0.9);
+        border-radius: 16px;
+        padding: 14px 14px 16px 14px;
+        margin-bottom: 12px;
+        box-shadow: 0 8px 20px rgba(15,23,42,0.95);
+        transition: var(--transition-fast);
+    }
+
+        .manifest-entry:hover {
+            border-color: var(--accent-soft);
+            box-shadow: 0 12px 28px rgba(15,23,42,1);
+            transform: translateY(-1px);
+        }
+
+        .manifest-entry:last-child {
+            margin-bottom: 0;
+        }
+
+    .entry-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(55,65,81,0.9);
+    }
+
+    .entry-number {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #e5e7eb;
+    }
+
+    .first-entry-indicator {
+        background: radial-gradient(circle at top left, rgba(250,204,21,0.9), rgba(234,179,8,1));
+        color: #111827;
+        padding: 4px 14px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        box-shadow: 0 2px 10px rgba(180,83,9,0.8);
+    }
+
+    .checkbox-keluar-inbound {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .checkbox-keluar-inbound input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            border: 2px solid #4b5563;
+            border-radius: 4px;
+            background: transparent;
+        }
+
+            .checkbox-keluar-inbound input[type="checkbox"]:checked {
+                background-color: #22c55e;
+                border-color: #22c55e;
+                box-shadow: 0 0 0 2px rgba(34,197,94,0.5);
+            }
+
+        .checkbox-keluar-inbound label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #e5e7eb;
+            cursor: pointer;
+            margin: 0;
+        }
+
+    .input-row {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .input-group-custom {
+        flex: 1;
+        min-width: 220px;
+    }
+
+        .input-group-custom .form-control {
+            margin-bottom: 0;
+        }
+
+    /* MODAL ====================================================== */
+
+    .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle at top, rgba(15,23,42,0.3), rgba(0,0,0,0.9));
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1050;
+        backdrop-filter: blur(6px);
+    }
+
+    .modal-dialog {
+        max-width: 480px;
+        width: 90%;
+        animation: slideIn 0.25s ease-out;
+    }
+
+    @@keyframes slideIn {
+        from {
+            transform: translateY(-40px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .modal-content {
+        background: linear-gradient(145deg, rgba(15,23,42,1), rgba(15,23,42,0.96));
+        border-radius: var(--radius-xl);
+        box-shadow: 0 28px 80px rgba(0,0,0,0.95);
+        overflow: hidden;
+        border: 1px solid rgba(148,163,184,0.7);
+        color: #f9fafb;
+    }
+
+    .modal-header {
+        background: linear-gradient(135deg, rgba(30,64,175,1), rgba(30,64,175,0.9));
+        color: white;
+        padding: 14px 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-title {
+        font-size: 0.96rem;
+        font-weight: 600;
+        margin: 0;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .close {
+        background: rgba(15,23,42,0.4);
+        border: none;
+        color: white;
+        font-size: 1.4rem;
+        cursor: pointer;
+        padding: 0;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        transition: var(--transition-fast);
+    }
+
+        .close:hover {
+            background: rgba(15,23,42,0.7);
+            transform: rotate(90deg);
+        }
+
+    .modal-body {
+        padding: 18px;
+        font-size: 0.9rem;
+        color: var(--text-main);
+        line-height: 1.5;
+    }
+
+    /* SIMPLE RESPONSIVE TWEAKS (SAFE IN RAZOR) =================== */
+
+    @@media (max-width: 576px) {
+        .input-row {
+            flex-direction: column;
+        }
+
+        .btn-modern {
+            max-width: 100%;
+        }
+
+        .entry-header {
+            flex-direction: column;
+            gap: 10px;
+            align-items: flex-start;
+        }
+    }
+
+    .form-control {
+        color: #ffffff !important; /* teks di input jadi putih */
+    }
+
+
+</style>
+
+<div class="main-container">
+    <div class="header-card">
+        <div class="header-inner">
+            <div class="brand-mark">
+                <span>SC</span>
+            </div>
+            <div class="header-text">
+                <div class="header-text-title">
+                    <h3>Scan Kedatangan & Keberangkatan</h3>
+                    <span class="pill-badge">Transport Tracking V2</span>
+                </div>
+                <div class="header-tagline">
+                    Sistem By Supplychain Development.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-warning">
+            <strong>⚠️ Peringatan:</strong> @errorMessage
+        </div>
+    }
+
+    <div class="tab-container">
+        <div class="custom-tabs">
+            <button class="custom-tab @(activeTab == "list-kedatangan" ? "active" : "")"
+                    @onclick='() => SwitchTab("list-kedatangan")'>
+                📋 Kedatangan
+            </button>
+            <button class="custom-tab @(activeTab == "scan-keberangkatan" ? "active" : "")"
+                    @onclick='() => SwitchTab("scan-keberangkatan")'>
+                🚀 Keberangkatan
+            </button>
+        </div>
+
+        @if (showMessageModal)
+        {
+            <div class="modal d-block" tabindex="-1" role="dialog">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">📢 Notifikasi</h5>
+                            <button type="button" class="close" @onclick="() => showMessageModal = false">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <p>@message</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="tab-content">
+
+            <!-- ===== TAB 1: KEDATANGAN ===== -->
+            <div class="tab-pane @(activeTab == "list-kedatangan" ? "show active" : "")"
+                 style="display: @(activeTab == "list-kedatangan" ? "block" : "none")">
+
+                <div class="form-group">
+                    <label for="NoPolisi" class="form-label">🚗 No Polisi</label>
+                    <input type="text"
+                           class="form-control"
+                           id="NoPolisi"
+                           placeholder="Masukkan nomor polisi kendaraan"
+                           @bind-value="NoPolisi"
+                           @bind-value:event="oninput" />
+                </div>
+
+                @if (showFoundPrompt)
+                {
+                    <div class="alert alert-info">
+                        <div><strong>✅ DATA DITEMUKAN</strong></div>
+                        <p style="margin: 10px 0;">Apakah Anda ingin menggunakan data yang ditemukan?</p>
+                        <div class="button-group" style="margin-top: 15px;">
+                            <button class="btn-modern btn-primary-modern btn-sm" @onclick="UseFoundData">
+                                Ya, Gunakan
+                            </button>
+                            <button class="btn-modern btn-secondary-modern btn-sm" @onclick="DismissFoundPrompt">
+                                Tidak, Terima Kasih
+                            </button>
+                        </div>
+                    </div>
+                }
+
+                <div class="form-group">
+                    <label for="DriverName" class="form-label">👤 Nama Driver</label>
+                    <input type="text"
+                           class="form-control"
+                           id="DriverName"
+                           placeholder="Masukkan nama driver"
+                           @bind-value="DriverName"
+                           @bind-value:event="oninput" />
+                </div>
+
+                <div class="form-group">
+                    <label for="Expedisi" class="form-label">🏢 Nama Ekspedisi</label>
+                    <input type="text"
+                           class="form-control"
+                           id="Expedisi"
+                           placeholder="Masukkan nama ekspedisi"
+                           @bind-value="Expedisi"
+                           @bind-value:event="oninput" />
+                </div>
+
+                <div class="form-group">
+                    <label for="expeditionSelect" class="form-label">🚚 Tipe Mobil</label>
+                    <select id="expeditionSelect"
+                            class="form-select"
+                            @bind="SelectedExpedition"
+                            disabled="@(!GetTypeTruck?.Any() ?? true)">
+                        <option value="">-- Pilih Tipe Mobil --</option>
+                        @if (GetTypeTruck != null && GetTypeTruck.Any())
+                        {
+                            @foreach (var expedition in GetTypeTruck)
+                            {
+                                <option value="@expedition.TypeName">@expedition.TypeName</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="jenisMobilSelect" class="form-label">🔧 Jenis Mobil</label>
+                    <select id="jenisMobilSelect" class="form-select" @bind="JenisMobil">
+                        <option value="">-- Pilih Jenis Mobil --</option>
+                        <option value="Internal">Internal</option>
+                        <option value="External">External</option>
+                    </select>
+                </div>
+
+                <div class="checkbox-container">
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               id="AdaMuatan"
+                               @bind="AdaMuatan" />
+                        <label class="form-check-label" for="AdaMuatan">
+                            📦 Ada Muatan?
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="InOutText" class="form-label">📊 Status</label>
+                    <div style="position: relative;">
+                        <input type="text"
+                               class="form-control"
+                               id="InOutText"
+                               value="@InOutText"
+                               disabled
+                               style="padding-left: 40px;" />
+                        <span class="status-indicator status-active"
+                              style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%);"></span>
+                    </div>
+                    <input type="hidden" id="InOutFlag" value="@_inOutFlag" />
+                </div>
+
+                <div class="button-group">
+                    <button type="button"
+                            class="btn-modern btn-success-modern"
+                            @onclick="SaveSentListArrivalDC">
+                        ✅ SUBMIT DATA
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- ===== TAB 2: KEBERANGKATAN ===== -->
+            <div class="tab-pane @(activeTab == "scan-keberangkatan" ? "show active" : "")"
+                 style="display: @(activeTab == "scan-keberangkatan" ? "block" : "none")">
+
+                @if (!KeluarInbound)
+                {
+                    <div class="lm-section">
+                        @foreach (var entry in loadingManifestEntries.Select((entry, index) => new { entry, index }))
+                        {
+                            <div class="manifest-entry">
+                                <div class="entry-header">
+                                    <span class="entry-number">
+                                        @if (entry.index == 0)
+                                        {
+                                            <span class="first-entry-indicator">UTAMA</span>
+                                        }
+                                        else
+                                        {
+                                            <span>LM #@(entry.index + 1)</span>
+                                        }
+                                    </span>
+                                    <div style="display: flex; align-items: center; gap: 15px;">
+                                        @if (entry.index == 0)
+                                        {
+                                            <div class="checkbox-keluar-inbound">
+                                                <input type="checkbox"
+                                                       id="KeluarInbound"
+                                                       @bind="KeluarInbound" />
+                                                <label for="KeluarInbound">Keluar Inbound</label>
+                                            </div>
+                                        }
+                                        @if (entry.index > 0)
+                                        {
+                                            <button class="btn-modern btn-danger" @onclick="() => RemoveLoadingManifestEntry(entry.index)">
+                                                🗑️ Hapus
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+
+                                <div class="input-row">
+                                    <div class="input-group-custom">
+                                        <input type="text"
+                                               class="form-control"
+                                               placeholder="Masukkan No Loading Manifest..."
+                                               @bind="entry.entry.NolM" />
+                                    </div>
+
+                                    @if (entry.index == 0)
+                                    {
+                                        <button class="btn-modern btn-primary" @onclick="AddNewLoadingManifestEntry">
+                                            ➕ Tambah LM
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    @if (isDataSesuai && AntrianData.Any())
+                    {
+                        <div class="form-container mb-3"
+                             style="border:1px dashed rgba(148,163,184,0.7); border-radius:12px; padding:18px; background:rgba(15,23,42,0.9); box-shadow:0 10px 24px rgba(15,23,42,0.95);">
+                            <h5 class="mb-2" style="margin-bottom:10px; color:#e5e7eb;">📑 Ringkasan Mobil</h5>
+
+                            @foreach (var a in AntrianData)
+                            {
+                                <div class="mb-3" style="padding:12px; border-radius:10px; background:rgba(15,23,42,0.95); border:1px solid rgba(55,65,81,0.9); margin-bottom:8px;">
+                                    <div><strong>Type:</strong> @a.Type</div>
+                                    <div><strong>Nopol:</strong> @a.Nopol</div>
+                                    <div><strong>Driver:</strong> @a.DriverName</div>
+                                    <div><strong>Expedisi:</strong> @a.Expedisi</div>
+                                    <div><strong>Tujuan:</strong> @a.ToSiteName</div>
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <div class="button-group">
+                        @if (isDataSesuai)
+                        {
+                            <button type="button"
+                                    class="btn-modern btn-primary-modern"
+                                    @onclick="SaveInsertKeluarDC">
+                                📤 SUBMIT DATA KELUAR DC
+                            </button>
+                        }
+                        else
+                        {
+                            <button type="button"
+                                    class="btn-modern btn-success-modern"
+                                    @onclick="GetDataNopolLM">
+                                ✅ CEK DATA
+                            </button>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="lm-section">
+                        <div class="manifest-entry">
+                            <div class="entry-header">
+                                <span class="entry-number">
+                                    <span class="first-entry-indicator">UTAMA</span>
+                                </span>
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <div class="checkbox-keluar-inbound">
+                                        <input type="checkbox"
+                                               id="KeluarInbound"
+                                               @bind="KeluarInbound" />
+                                        <label for="KeluarInbound">Keluar Inbound</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="NopolInbound" class="form-label">📋 No Polisi</label>
+                                <input type="text"
+                                       class="form-control"
+                                       id="NopolInbound"
+                                       placeholder="Masukan Nomor Polisi"
+                                       @bind-value="NopolInbound"
+                                       @bind-value:event="oninput" />
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (isDataSesuai && AntrianData.Any())
+                    {
+                        <div class="form-container mb-3"
+                             style="border:1px solid #22c55e; border-radius:12px; padding:18px; background:linear-gradient(135deg,#16a34a,#15803d); box-shadow:0 14px 32px rgba(21,128,61,0.9);">
+                            <h5 class="mb-2" style="color: white; font-weight: 600; text-shadow: 0 2px 4px rgba(0,0,0,0.2);">📑 Ringkasan Mobil</h5>
+
+                            @foreach (var a in AntrianData)
+                            {
+                                <div class="mb-3"
+                                     style="padding:14px; border-radius:12px; background:linear-gradient(135deg,#166534,#022c22); box-shadow:0 6px 18px rgba(6,95,70,0.9); border:1px solid rgba(190,242,100,0.6); margin-bottom:8px;">
+                                    <div style="color: white; margin-bottom: 6px;">
+                                        <strong style="color: #d9f99d;">Type:</strong> @a.Type
+                                    </div>
+                                    <div style="color: white; margin-bottom: 6px;">
+                                        <strong style="color: #d9f99d;">Nopol:</strong> @a.Nopol
+                                    </div>
+                                    <div style="color: white; margin-bottom: 6px;">
+                                        <strong style="color: #d9f99d;">Driver:</strong> @a.DriverName
+                                    </div>
+                                    <div style="color: white;">
+                                        <strong style="color: #d9f99d;">Expedisi:</strong> @a.Expedisi
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <div class="button-group">
+                        @if (isDataSesuai)
+                        {
+                            <button type="button"
+                                    class="btn-modern btn-primary-modern"
+                                    @onclick="SaveInsertKeluarDCInbound">
+                                📤 SUBMIT DATA
+                            </button>
+                        }
+                        else
+                        {
+                            <button type="button"
+                                    class="btn-modern btn-success-modern"
+                                    @onclick="CekDataNopolInbound">
+                                ✅ CEK DATA
+                            </button>
+                        }
+                    </div>
+                }
+
+            </div>
+
+        </div>
+    </div>
+</div>

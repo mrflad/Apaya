@@ -1,0 +1,736 @@
+﻿@page "/SelesaiBongkar"
+@using Microsoft.AspNetCore.Components.Web
+@inject NavigationManager navigate
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+<style>
+    :root {
+        --bg-main: #020617;
+        --bg-card: rgba(15,23,42,0.96);
+        --accent: #fbbf24;
+        --accent-soft: #facc15;
+        --accent-strong: #f59e0b;
+        --text-main: #e5e7eb;
+        --text-muted: #9ca3af;
+        --border-subtle: rgba(148,163,184,0.35);
+        --shadow-soft: 0 18px 45px rgba(15,23,42,0.8);
+        --radius-xl: 22px;
+        --radius-lg: 16px;
+        --radius-md: 12px;
+        --transition-fast: all 0.25s ease;
+        --font-main: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        background: radial-gradient(circle at top, #111827 0, #020617 40%, #000 100%);
+        font-family: var(--font-main);
+    }
+
+    .main-container {
+        max-width: min(800px, 95vw);
+        margin: 0 auto;
+        padding: clamp(18px, 4vw, 26px) 0 40px 0;
+        min-height: 100vh;
+        color: var(--text-main);
+        position: relative;
+    }
+
+        .main-container::before {
+            content: "";
+            position: fixed;
+            inset: auto;
+            width: 460px;
+            height: 460px;
+            border-radius: 999px;
+            background: radial-gradient(circle, rgba(250,204,21,0.20) 0, transparent 60%);
+            filter: blur(18px);
+            opacity: 0.55;
+            top: -120px;
+            right: -120px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .main-container::after {
+            content: "";
+            position: fixed;
+            inset: auto;
+            width: 380px;
+            height: 380px;
+            border-radius: 999px;
+            background: radial-gradient(circle, rgba(56,189,248,0.20) 0, transparent 60%);
+            filter: blur(18px);
+            opacity: 0.4;
+            bottom: -120px;
+            left: -120px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+    /* HEADER ===================================================== */
+
+    .header-card {
+        background: linear-gradient(135deg, rgba(15,23,42,0.98), rgba(15,23,42,0.95));
+        color: white;
+        padding: clamp(18px, 4vw, 24px);
+        border-radius: var(--radius-xl);
+        margin-bottom: 22px;
+        box-shadow: var(--shadow-soft);
+        border: 1px solid rgba(148,163,184,0.45);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .header-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top left, rgba(250,204,21,0.22), transparent 65%), radial-gradient(circle at bottom right, rgba(56,189,248,0.22), transparent 65%);
+            opacity: 0.75;
+            pointer-events: none;
+            mix-blend-mode: screen;
+        }
+
+    .header-inner {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        z-index: 1;
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .brand-block {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .brand-mark {
+        width: 46px;
+        height: 46px;
+        border-radius: 999px;
+        border: 1px solid rgba(248,250,252,0.22);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle, rgba(15,23,42,0.1), rgba(15,23,42,1));
+        box-shadow: 0 10px 40px rgba(15,23,42,0.8);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .brand-mark::before {
+            content: "";
+            position: absolute;
+            inset: -40%;
+            background: conic-gradient(from 210deg, rgba(250,204,21,0.45), transparent 40%, rgba(56,189,248,0.55), transparent 80%);
+            opacity: 0.9;
+            filter: blur(8px);
+            mix-blend-mode: screen;
+        }
+
+        .brand-mark span {
+            position: relative;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #fefce8;
+        }
+
+    .header-text {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .header-text-title {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .header-card h3 {
+        margin: 0;
+        font-weight: 650;
+        font-size: clamp(1.05rem, 3.4vw, 1.45rem);
+        letter-spacing: 0.04em;
+        color: #f9fafb;
+        text-transform: uppercase;
+    }
+
+    .pill-badge {
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(250,204,21,0.6);
+        background: rgba(15,23,42,0.7);
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: #fefce8;
+    }
+
+    .header-tagline {
+        font-size: 0.86rem;
+        color: var(--text-muted);
+    }
+
+    /* CONTENT CARD =============================================== */
+
+    .content-card {
+        background: var(--bg-card);
+        border-radius: var(--radius-xl);
+        padding: clamp(18px, 4vw, 26px);
+        box-shadow: var(--shadow-soft);
+        margin-bottom: 22px;
+        border: 1px solid var(--border-subtle);
+        backdrop-filter: blur(16px);
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+        color: #e5e7eb;
+        font-size: 0.9rem;
+    }
+
+    /* FORM FIELD ================================================ */
+
+    .form-control,
+    .form-select {
+        width: 100%;
+        padding: 11px 14px;
+        border-radius: var(--radius-md);
+        font-size: 0.9rem;
+        background: rgba(15,23,42,0.85);
+        border: 1px solid rgba(148,163,184,0.55);
+        color: var(--text-main);
+        transition: var(--transition-fast);
+        box-shadow: inset 0 0 0 1px rgba(15,23,42,0.8);
+    }
+
+        .form-control::placeholder,
+        .form-select::placeholder {
+            color: #9ca3af;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--accent-soft);
+            box-shadow: 0 0 0 1px rgba(15,23,42,1), 0 0 0 1px rgba(250,204,21,0.6), 0 10px 26px rgba(15,23,42,0.8);
+            background: rgba(15,23,42,0.98);
+        }
+
+        .form-control:disabled {
+            background-color: rgba(15,23,42,0.7);
+            border-color: rgba(75,85,99,0.9);
+            color: var(--text-muted);
+        }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    /* LM SECTION / MANIFEST ===================================== */
+
+    .lm-section {
+        background: radial-gradient(circle at top left, rgba(15,23,42,0.98), rgba(15,23,42,0.96));
+        border-radius: 18px;
+        padding: 18px;
+        margin-bottom: 18px;
+        border: 1px solid rgba(55,65,81,0.9);
+        box-shadow: 0 18px 40px rgba(15,23,42,1);
+    }
+
+    .manifest-entry {
+        background: rgba(15,23,42,0.96);
+        border: 1px solid rgba(55,65,81,0.9);
+        border-radius: 14px;
+        padding: 14px 14px 16px 14px;
+        margin-bottom: 10px;
+        box-shadow: 0 12px 28px rgba(15,23,42,1);
+        transition: var(--transition-fast);
+    }
+
+        .manifest-entry:hover {
+            border-color: var(--accent-soft);
+            box-shadow: 0 18px 40px rgba(15,23,42,1);
+            transform: translateY(-1px);
+        }
+
+        .manifest-entry:last-child {
+            margin-bottom: 0;
+        }
+
+    .entry-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid rgba(55,65,81,0.9);
+    }
+
+    .entry-number {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #e5e7eb;
+    }
+
+    .first-entry-indicator {
+        background: radial-gradient(circle at top left, rgba(250,204,21,0.9), rgba(234,179,8,1));
+        color: #111827;
+        padding: 4px 14px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        box-shadow: 0 2px 10px rgba(180,83,9,0.8);
+    }
+
+    .input-row {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .input-group-custom {
+        flex: 1;
+        min-width: 240px;
+    }
+
+    /* BUTTONS ==================================================== */
+
+    .button-group {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+        justify-content: center;
+    }
+
+    .btn-modern {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 999px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition-fast);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        min-width: 130px;
+        width: 100%;
+        max-width: 260px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 12px 26px rgba(15,23,42,0.95);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        justify-content: center;
+        white-space: nowrap;
+    }
+
+        .btn-modern::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(248,250,252,0.25), transparent);
+            transition: left 0.5s;
+            mix-blend-mode: screen;
+        }
+
+        .btn-modern:hover::before {
+            left: 100%;
+        }
+
+        .btn-modern:active {
+            transform: scale(0.98);
+        }
+
+    .btn-primary-modern {
+        background: radial-gradient(circle at top left, rgba(250,204,21,0.5), rgba(234,179,8,1));
+        color: #111827;
+        border: 1px solid rgba(234,179,8,0.9);
+    }
+
+        .btn-primary-modern:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 16px 32px rgba(15,23,42,1);
+        }
+
+    .btn-success-modern {
+        background: linear-gradient(135deg, #22c55e, #16a34a);
+        color: white;
+        border: 1px solid rgba(34,197,94,0.95);
+    }
+
+        .btn-success-modern:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 16px 32px rgba(22,163,74,0.9);
+        }
+
+    .btn-danger {
+        background: linear-gradient(135deg, #dc2626, #991b1b);
+        color: white;
+        padding: 7px 14px;
+        font-size: 0.8rem;
+        min-width: auto;
+        max-width: none;
+        width: auto;
+        border: 1px solid rgba(248,113,113,0.9);
+        box-shadow: 0 10px 20px rgba(127,29,29,0.7);
+        border-radius: 999px;
+    }
+
+        .btn-danger:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 30px rgba(127,29,29,0.9);
+        }
+
+    .btn-warning {
+        background: radial-gradient(circle at top left, rgba(250,204,21,0.9), rgba(245,158,11,1));
+        color: #111827;
+        border-radius: 999px;
+        border: 1px solid rgba(245,158,11,0.9);
+        padding: 9px 18px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        box-shadow: 0 12px 26px rgba(180,83,9,0.8);
+    }
+
+        .btn-warning:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 16px 36px rgba(180,83,9,0.95);
+        }
+
+    /* ALERT / MODAL ============================================= */
+
+    .alert {
+        border-radius: var(--radius-md);
+        padding: 14px 16px;
+        margin-bottom: 12px;
+        font-weight: 500;
+        font-size: 0.85rem;
+        box-shadow: 0 14px 32px rgba(15,23,42,0.95);
+        border: 1px solid rgba(15,23,42,0.9);
+    }
+
+    .alert-warning {
+        background: radial-gradient(circle at left, #f97316, #b91c1c);
+        color: #fef2f2;
+        border-left: 4px solid #fed7aa;
+    }
+
+    .alert-info {
+        background: radial-gradient(circle at left, #16a34a, #065f46);
+        color: #dcfce7;
+        border-left: 4px solid #bbf7d0;
+    }
+
+    .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle at top, rgba(15,23,42,0.2), rgba(0,0,0,0.9));
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1050;
+        backdrop-filter: blur(6px);
+    }
+
+    .modal-dialog {
+        max-width: 480px;
+        width: 90%;
+        animation: slideIn 0.3s ease-out;
+    }
+
+    @@keyframes slideIn {
+        from {
+            transform: translateY(-40px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .modal-content {
+        background: linear-gradient(145deg, rgba(15,23,42,1), rgba(15,23,42,0.96));
+        border-radius: 18px;
+        box-shadow: 0 28px 80px rgba(0,0,0,0.95);
+        overflow: hidden;
+        border: 1px solid rgba(148,163,184,0.7);
+        color: #e5e7eb;
+    }
+
+    .modal-header {
+        background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+        color: white;
+        padding: 14px 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: none;
+    }
+
+    .modal-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        margin: 0;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .close {
+        background: rgba(15,23,42,0.2);
+        border: none;
+        color: white;
+        font-size: 1.4rem;
+        cursor: pointer;
+        padding: 0;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        transition: var(--transition-fast);
+    }
+
+        .close:hover {
+            background: rgba(15,23,42,0.5);
+            transform: rotate(90deg);
+        }
+
+    .modal-body {
+        padding: 18px 20px 20px 20px;
+        font-size: 0.9rem;
+        color: #e5e7eb;
+        line-height: 1.5;
+    }
+
+    /* RINGKASAN MOBIL =========================================== */
+
+    .summary-card {
+        border: 1px dashed rgba(148,163,184,0.7);
+        border-radius: 14px;
+        padding: 16px;
+        background: rgba(15,23,42,0.9);
+        box-shadow: 0 16px 32px rgba(15,23,42,1);
+        margin-bottom: 18px;
+    }
+
+        .summary-card h5 {
+            margin: 0 0 8px 0;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #e5e7eb;
+        }
+
+    .summary-entry {
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: rgba(15,23,42,0.98);
+        border: 1px solid rgba(55,65,81,0.9);
+        font-size: 0.86rem;
+        margin-bottom: 8px;
+    }
+
+        .summary-entry div {
+            margin-bottom: 4px;
+            color: #e5e7eb;
+        }
+
+        .summary-entry strong {
+            color: #eab308;
+        }
+
+    .form-control {
+        color: #ffffff !important; /* teks di input jadi putih */
+    }
+
+</style>
+
+<div class="main-container">
+    <div class="header-card">
+        <div class="header-inner">
+            <div class="brand-block">
+                <div class="brand-mark">
+                    <span>SC</span>
+                </div>
+                <div class="header-text">
+                    <div class="header-text-title">
+                        <h3>Selesai Bongkar</h3>
+                        <span class="pill-badge">Transport Tracking V2</span>
+                    </div>
+                    <div class="header-tagline">
+                        Sistem By Supplychain Development
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (showMessageModal)
+    {
+        <div class="modal d-block" tabindex="-1" role="dialog">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">📢 Notifikasi</h5>
+                        <button type="button" class="close" @onclick="() => showMessageModal = false">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <p>@message</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="content-card">
+        <div class="lm-section">
+            @foreach (var entry in loadingManifestEntries.Select((entry, index) => new { entry, index }))
+            {
+                <div class="manifest-entry">
+                    <div class="entry-header">
+                        <span class="entry-number">
+                            @if (entry.index == 0)
+                            {
+                                <span class="first-entry-indicator">UTAMA</span>
+                            }
+                            else
+                            {
+                                <span>LM #@(entry.index + 1)</span>
+                            }
+                        </span>
+                        @if (entry.index > 0)
+                        {
+                            <button class="btn-modern btn-danger" @onclick="() => RemoveLoadingManifestEntry(entry.index)">
+                                🗑️ Hapus
+                            </button>
+                        }
+                    </div>
+
+                    <div class="input-row">
+                        <div class="input-group-custom">
+                            <input type="text"
+                                   class="form-control"
+                                   placeholder="Masukkan No Loading Manifest..."
+                                   @bind="entry.entry.NolM" />
+                        </div>
+
+                        @if (entry.index == 0)
+                        {
+                            <button class="btn-modern btn-warning" @onclick="AddNewLoadingManifestEntry">
+                                ➕ Tambah LM
+                            </button>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (isDataSesuai && AntrianData.Any())
+        {
+            <div class="summary-card">
+                <h5>📑 Ringkasan Mobil</h5>
+
+                @foreach (var a in AntrianData)
+                {
+                    <div class="summary-entry">
+                        <div><strong>Type:</strong> @a.Type</div>
+                        <div><strong>Nopol:</strong> @a.Nopol</div>
+                        <div><strong>Driver:</strong> @a.DriverName</div>
+                        <div><strong>Expedisi:</strong> @a.Expedisi</div>
+                        <div><strong>Tujuan:</strong> @a.ToSiteName</div>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (isDataSesuai)
+        {
+            <button type="button" class="btn btn-warning me-1" @onclick="addLine">
+                &#43; Picture
+            </button>
+        }
+
+        <br /><br />
+
+        @if (TransportTrackingTypeFile.Any())
+        {
+            @for (int i = 0; i < TransportTrackingTypeFile.Count; i++)
+            {
+                var line = TransportTrackingTypeFile[i];
+                <div class="form-container mb-3" style="margin-bottom:16px;">
+                    <h5 class="mb-2" style="margin-bottom:6px;color:#e5e7eb;">@PhotoTitles[i]</h5>
+                    <label class="form-label">Image (.jpeg/.jpg/.img/.png)</label>
+                    <InputFile class="form-control"
+                               @key="@inputFileId"
+                               OnChange="@((e) => OnInputFileChange(e, line.Id))"
+                               accept=".jpeg,.jpg,.img,.png"
+                               maxFileSize="5242880"
+                               capture
+                               required />
+                    @if (line.fileContent != null)
+                    {
+                        <img src="data:image/png;base64,@Convert.ToBase64String(line.fileContent)"
+                             alt="Uploaded Image"
+                             class="img-thumbnail mt-2"
+                             style="max-width: 300px; max-height: 300px;" />
+                    }
+                    <button type="button" class="btn btn-danger mt-2" @onclick="(() => deleteTask(line))">
+                        <i class="oi oi-delete"></i> Delete
+                    </button>
+                </div>
+            }
+        }
+
+        <div class="button-group">
+            @if (isDataSesuai)
+            {
+                <button type="button"
+                        class="btn-modern btn-primary-modern"
+                        @onclick="SaveInsertMasukStore">
+                    📤 SUBMIT DATA
+                </button>
+            }
+            else
+            {
+                <button type="button"
+                        class="btn-modern btn-success-modern"
+                        @onclick="CekDataLMToko">
+                    ✅ CEK DATA
+                </button>
+            }
+        </div>
+    </div>
+</div>

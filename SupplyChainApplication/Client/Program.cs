@@ -18,7 +18,7 @@ using SupplyChainApplication.Client.Services.Shrinkage;
 using SupplyChainApplication.Client.Services.StockBalancing;
 using SupplyChainApplication.Client.Services.TransportTrackingServices;
 using SupplyChainApplication.Client.Services.ReceiveWMS;
-
+using SupplyChainApplication.Client.Services.TransportTrackingV2;
 using SupplyChainApplication.Client.Shared;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
@@ -35,6 +35,7 @@ builder.Services.AddScoped<ICrossDockServices, CrossDockServices>();
 builder.Services.AddScoped<IImportTrackingServices, ImportTrackingServices>();
 builder.Services.AddScoped<IReportDCServices, ReportDCServices>();
 builder.Services.AddScoped<ITransportTrackingService, TransportTrackingService>();
+builder.Services.AddScoped<ITransportTrackingV2Service, TransportTrackingV2Service>();
 builder.Services.AddScoped<IFlowThruServices, FlowThruServices>();
 builder.Services.AddScoped<IShrinkageServices, ShrinkageServices>();
 builder.Services.AddScoped<IStockBalancingServices, StockBalancingServices>();

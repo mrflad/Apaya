@@ -1,0 +1,889 @@
+﻿@page "/Prosesmuat"
+@using Microsoft.AspNetCore.Components.Web
+@using SupplyChainApplication.Client.Services.TransportTrackingV2
+@inject ITransportTrackingV2Service ITransportTrackingServices
+@inject NavigationManager navigate
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+<style>
+    :root {
+        --bg-main: #020617;
+        --bg-card: rgba(15,23,42,0.96);
+        --bg-card-soft: rgba(15,23,42,0.90);
+        --accent: #fbbf24;
+        --accent-soft: #facc15;
+        --accent-strong: #f59e0b;
+        --text-main: #e5e7eb;
+        --text-muted: #9ca3af;
+        --border-subtle: rgba(148,163,184,0.35);
+        --shadow-soft: 0 18px 45px rgba(15,23,42,0.8);
+        --radius-xl: 22px;
+        --radius-lg: 16px;
+        --radius-md: 12px;
+        --transition-fast: all 0.25s ease;
+        --font-main: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        background: radial-gradient(circle at top, #111827 0, #020617 40%, #000 100%);
+        font-family: var(--font-main);
+    }
+
+    .main-container {
+        max-width: min(900px, 95vw);
+        margin: 0 auto;
+        padding: clamp(18px, 4vw, 28px) 0 40px 0;
+        min-height: 100vh;
+        color: var(--text-main);
+        position: relative;
+    }
+
+        .main-container::before {
+            content: "";
+            position: fixed;
+            inset: auto;
+            width: 520px;
+            height: 520px;
+            border-radius: 999px;
+            background: radial-gradient(circle, rgba(250,204,21,0.20) 0, transparent 60%);
+            filter: blur(18px);
+            opacity: 0.55;
+            top: -120px;
+            right: -120px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .main-container::after {
+            content: "";
+            position: fixed;
+            inset: auto;
+            width: 420px;
+            height: 420px;
+            border-radius: 999px;
+            background: radial-gradient(circle, rgba(56,189,248,0.20) 0, transparent 60%);
+            filter: blur(18px);
+            opacity: 0.4;
+            bottom: -120px;
+            left: -120px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+    /* HEADER ===================================================== */
+
+    .header-card {
+        background: linear-gradient(135deg, rgba(15,23,42,0.98), rgba(15,23,42,0.95));
+        color: white;
+        padding: clamp(18px, 4vw, 24px);
+        border-radius: var(--radius-xl);
+        margin-bottom: 24px;
+        box-shadow: var(--shadow-soft);
+        border: 1px solid rgba(148,163,184,0.45);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .header-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top left, rgba(250,204,21,0.22), transparent 65%), radial-gradient(circle at bottom right, rgba(56,189,248,0.22), transparent 65%);
+            opacity: 0.75;
+            pointer-events: none;
+            mix-blend-mode: screen;
+        }
+
+    .header-inner {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        z-index: 1;
+    }
+
+    .brand-mark {
+        width: 46px;
+        height: 46px;
+        border-radius: 999px;
+        border: 1px solid rgba(248,250,252,0.22);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle, rgba(15,23,42,0.1), rgba(15,23,42,1));
+        box-shadow: 0 10px 40px rgba(15,23,42,0.8);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .brand-mark::before {
+            content: "";
+            position: absolute;
+            inset: -40%;
+            background: conic-gradient(from 210deg, rgba(250,204,21,0.45), transparent 40%, rgba(56,189,248,0.55), transparent 80%);
+            opacity: 0.9;
+            filter: blur(8px);
+            mix-blend-mode: screen;
+        }
+
+        .brand-mark span {
+            position: relative;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #fefce8;
+        }
+
+    .header-text {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .header-text-title {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .header-card h3 {
+        margin: 0;
+        font-weight: 650;
+        font-size: clamp(1.05rem, 3.4vw, 1.45rem);
+        letter-spacing: 0.04em;
+        color: #f9fafb;
+        text-transform: uppercase;
+    }
+
+    .header-tagline {
+        font-size: 0.86rem;
+        color: var(--text-muted);
+    }
+
+    .pill-badge {
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(250,204,21,0.6);
+        background: rgba(15,23,42,0.7);
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: #fefce8;
+    }
+
+    .header-right {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .icon-reload {
+        cursor: pointer;
+        transition: transform 0.3s ease, opacity 0.3s ease;
+        opacity: 0.9;
+    }
+
+        .icon-reload:hover {
+            transform: rotate(180deg) scale(1.05);
+            opacity: 1;
+        }
+
+    /* MAIN CONTENT CARD ========================================== */
+
+    .content-card {
+        background: var(--bg-card);
+        border-radius: var(--radius-xl);
+        padding: clamp(18px, 4vw, 26px);
+        box-shadow: var(--shadow-soft);
+        margin-bottom: 24px;
+        border: 1px solid var(--border-subtle);
+        backdrop-filter: blur(16px);
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+        color: #e5e7eb;
+        font-size: 0.9rem;
+    }
+
+    .location-label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+    }
+
+    /* FORM FIELDS ================================================= */
+
+    .input-row {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+    }
+
+    .input-group-custom {
+        flex: 1;
+        min-width: 230px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .form-control,
+    .form-select {
+        width: 100%;
+        padding: 11px 14px;
+        border-radius: var(--radius-md);
+        font-size: 0.9rem;
+        background: rgba(15,23,42,0.85);
+        border: 1px solid rgba(148,163,184,0.55);
+        color: var(--text-main);
+        transition: var(--transition-fast);
+        box-shadow: inset 0 0 0 1px rgba(15,23,42,0.8);
+    }
+
+        .form-control::placeholder,
+        .form-select::placeholder {
+            color: #9ca3af;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--accent-soft);
+            box-shadow: 0 0 0 1px rgba(15,23,42,1), 0 0 0 1px rgba(250,204,21,0.6), 0 10px 26px rgba(15,23,42,0.8);
+            background: rgba(15,23,42,0.98);
+        }
+
+    /* manifest / sections ======================================== */
+
+    .manifest-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+    }
+
+    .lm-section {
+        background: rgba(15,23,42,0.9);
+        padding: 16px;
+        border-radius: 16px;
+        margin-bottom: 18px;
+        border: 1px solid rgba(75,85,99,0.9);
+        box-shadow: 0 12px 28px rgba(15,23,42,0.95);
+    }
+
+    .single-field-section {
+        background: rgba(15,23,42,0.9);
+        padding: 16px;
+        border-radius: 16px;
+        margin-bottom: 18px;
+        border: 1px solid rgba(148,163,184,0.6);
+        box-shadow: 0 12px 28px rgba(15,23,42,0.95);
+    }
+
+    .manifest-entry {
+        background: rgba(15,23,42,0.98);
+        padding: 14px 14px 16px 14px;
+        border-radius: 16px;
+        margin-bottom: 12px;
+        border: 1px solid rgba(55,65,81,0.9);
+        transition: var(--transition-fast);
+        box-shadow: 0 10px 24px rgba(15,23,42,1);
+    }
+
+        .manifest-entry:hover {
+            border-color: var(--accent-soft);
+            box-shadow: 0 14px 30px rgba(15,23,42,1);
+            transform: translateY(-1px);
+        }
+
+    .entry-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid rgba(55,65,81,0.9);
+    }
+
+    .entry-number {
+        font-weight: 600;
+        color: #e5e7eb;
+        font-size: 0.9rem;
+    }
+
+    .first-entry-indicator {
+        display: inline-block;
+        padding: 4px 12px;
+        background: radial-gradient(circle at top left, rgba(250,204,21,0.9), rgba(234,179,8,1));
+        color: #111827;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        box-shadow: 0 2px 10px rgba(180,83,9,0.8);
+    }
+
+    .checkbox-multi-drop {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .checkbox-multi-drop input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            border-radius: 4px;
+            border: 2px solid #4b5563;
+            background: transparent;
+        }
+
+            .checkbox-multi-drop input[type="checkbox"]:checked {
+                background-color: #22c55e;
+                border-color: #22c55e;
+                box-shadow: 0 0 0 2px rgba(34,197,94,0.5);
+            }
+
+        .checkbox-multi-drop span {
+            font-weight: 600;
+            color: #e5e7eb;
+            font-size: 0.88rem;
+            cursor: pointer;
+            user-select: none;
+        }
+
+    /* ALERT & OVERLAY ============================================ */
+
+    .alert {
+        border-radius: var(--radius-md);
+        padding: 14px 16px;
+        margin-bottom: 16px;
+        font-weight: 500;
+        font-size: 0.9rem;
+        box-shadow: 0 14px 32px rgba(15,23,42,0.95);
+        border: 1px solid rgba(15,23,42,0.9);
+    }
+
+    .alert-danger {
+        background: radial-gradient(circle at left, #f97316, #b91c1c);
+        color: #fef2f2;
+        border-left: 4px solid #fecaca;
+    }
+
+    .modal-overlay {
+        display: block;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle at top, rgba(15,23,42,0.2), rgba(0,0,0,0.9));
+        z-index: 9999;
+        backdrop-filter: blur(6px);
+    }
+
+    /* BUTTONS ==================================================== */
+
+    .btn-modern {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 999px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition-fast);
+        letter-spacing: 0.08em;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 12px 26px rgba(15,23,42,0.95);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+        text-transform: uppercase;
+    }
+
+        .btn-modern::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(248,250,252,0.25), transparent);
+            transition: left 0.5s;
+            mix-blend-mode: screen;
+        }
+
+        .btn-modern:hover::before {
+            left: 100%;
+        }
+
+        .btn-modern:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 16px 32px rgba(15,23,42,1);
+        }
+
+    .btn-primary {
+        background: radial-gradient(circle at top left, rgba(250,204,21,0.5), rgba(234,179,8,1));
+        color: #111827;
+        border: 1px solid rgba(234,179,8,0.9);
+    }
+
+    .btn-danger {
+        background: linear-gradient(135deg, #dc2626, #991b1b);
+        color: white;
+        border: 1px solid rgba(248,113,113,0.9);
+        box-shadow: 0 10px 20px rgba(127,29,29,0.7);
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #22c55e, #16a34a);
+        color: white;
+        border: 1px solid rgba(34,197,94,0.95);
+    }
+
+    .btn-full {
+        width: 100%;
+        padding: 15px 24px;
+        font-size: 0.95rem;
+        justify-content: center;
+    }
+
+    .button-action-group {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    /* RINGKASAN ANTRIAN ========================================== */
+
+    .form-container {
+        background: rgba(15,23,42,0.9);
+        border-radius: 16px;
+        padding: 16px;
+        border: 1px dashed rgba(148,163,184,0.7);
+        box-shadow: 0 12px 28px rgba(15,23,42,0.98);
+        color: var(--text-main);
+    }
+
+        .form-container h5 {
+            margin: 0 0 8px 0;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+    /* CONFIRM MODAL (BOTTOM PART) ================================ */
+
+    .modal-content.custom-confirm {
+        background: linear-gradient(145deg, rgba(15,23,42,1), rgba(15,23,42,0.96));
+        border-radius: 16px;
+        box-shadow: 0 28px 80px rgba(0,0,0,0.95);
+        border: 1px solid rgba(148,163,184,0.7);
+        color: #f9fafb;
+    }
+
+    .modal-header.custom-confirm-header {
+        background: linear-gradient(135deg, rgba(30,64,175,1), rgba(30,64,175,0.9));
+        color: white;
+        border-radius: 16px 16px 0 0;
+        padding: 14px 18px;
+    }
+
+        .modal-header.custom-confirm-header h5 {
+            margin: 0;
+            font-size: 0.95rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+    .modal-body.custom-confirm-body {
+        padding: 18px;
+        font-size: 0.9rem;
+        color: var(--text-main);
+    }
+
+    .form-control {
+        color: #ffffff !important; /* teks di input jadi putih */
+    }
+
+</style>
+
+<div class="main-container">
+    <div class="header-card">
+        <div class="header-inner">
+            <div class="brand-mark">
+                <span>SC</span>
+            </div>
+            <div class="header-text">
+                <div class="header-text-title">
+                    <h3>Scan Proses Muat</h3>
+                    <span class="pill-badge">Transport Tracking V2</span>
+                </div>
+                <div class="header-tagline">
+                    Sistem By Supplychain Development.
+                </div>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="icon-reload">
+                <Icon Type="reload" Theme="outline" />
+            </div>
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="modal-overlay">
+            <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+        </div>
+    }
+    else
+    {
+        @if (showMessageModal)
+        {
+            <div class="modal d-block" tabindex="-1" role="dialog" style="background: rgba(0,0,0,0.55);">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content custom-confirm">
+                        <div class="modal-header custom-confirm-header">
+                            <h5 class="modal-title">📢 Message</h5>
+                            <button type="button" class="close" @onclick="() => showMessageModal = false" style="color:#e5e7eb;">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body custom-confirm-body">
+                            <p>@message</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="content-card">
+            <!-- Header dengan Label & Checkbox -->
+            <div class="manifest-header">
+                <label class="form-label">📋 Loading Manifest</label>
+                <label class="checkbox-multi-drop">
+                    <input type="checkbox" @bind="isMultiDrop" />
+                    <span>Multi Drop</span>
+                </label>
+            </div>
+
+            <!-- MODE MULTI DROP -->
+            @if (isMultiDrop)
+            {
+                <div class="lm-section">
+                    @foreach (var entry in multiDropEntries)
+                    {
+                        <div class="manifest-entry">
+                            <div class="entry-header">
+                                <span class="entry-number">
+                                    @if (entry.Id == 1)
+                                    {
+                                        <span class="first-entry-indicator">UTAMA</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Drop #@entry.Id</span>
+                                    }
+                                </span>
+                                @if (entry.Id == 1)
+                                {
+                                    <button class="btn-modern btn-primary" @onclick="AddNewMultiDropEntry">
+                                        ➕ Tambah Drop Lokasi
+                                    </button>
+                                }
+                                else if (entry.Id > 1)
+                                {
+                                    <button class="btn-modern btn-danger" @onclick="() => RemoveMultiDropEntry(entry.Id)">
+                                        🗑️ Hapus
+                                    </button>
+                                }
+                            </div>
+
+                            <div class="input-row">
+                                <div class="input-group-custom" style="flex: 2;">
+                                    <label class="form-label" style="margin-bottom: 4px;">No Loading Manifest</label>
+                                    <input type="text"
+                                           class="form-control"
+                                           placeholder="Masukkan No Loading Manifest..."
+                                           @bind="entry.NolM" />
+                                </div>
+                            </div>
+
+                            <div class="input-row">
+                                <div class="input-group-custom">
+                                    <label class="location-label">📍 Lokasi</label>
+                                    <select class="form-select" @bind="entry.LocationId">
+                                        <option hidden value="">-- Pilih Lokasi --</option>
+                                        @if (loginService.locationsList.Count != 0)
+                                        {
+                                            <option value="">HO - HEAD OFFICE</option>
+                                            @foreach (var loc in loginService.locationsList)
+                                            {
+                                                <option value="@loc.locationId">@loc.locationId - @loc.locationName</option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- NO POLISI GLOBAL -->
+                <div class="single-field-section">
+                    <div class="form-group">
+                        <label for="nopolisi" class="form-label">🚗 No Polisi</label>
+                        <input type="text"
+                               class="form-control"
+                               id="nopolisi"
+                               placeholder="Masukkan no polisi"
+                               @bind-value="NoPolisi"
+                               @bind-value:event="oninput" />
+                    </div>
+                </div>
+            }
+            else
+            {
+                <!-- MODE SINGLE DROP (ORIGINAL) -->
+                <div class="lm-section">
+                    @foreach (var entry in loadingManifestEntries.Select((entry, index) => new { entry, index }))
+                    {
+                        <div class="manifest-entry">
+                            <div class="entry-header">
+                                <span class="entry-number">
+                                    @if (entry.index == 0)
+                                    {
+                                        <span class="first-entry-indicator">UTAMA</span>
+                                    }
+                                    else
+                                    {
+                                        <span>LM #@(entry.index + 1)</span>
+                                    }
+                                </span>
+                                @if (entry.index > 0)
+                                {
+                                    <button class="btn-modern btn-danger" @onclick="() => RemoveLoadingManifestEntry(entry.index)">
+                                        🗑️ Hapus
+                                    </button>
+                                }
+                            </div>
+
+                            <div class="input-row">
+                                <div class="input-group-custom" style="flex: 2;">
+                                    <input type="text"
+                                           class="form-control"
+                                           placeholder="Masukkan No Loading Manifest..."
+                                           @bind="entry.entry.NolM" />
+                                </div>
+
+                                @if (entry.index == 0)
+                                {
+                                    <button class="btn-modern btn-primary" @onclick="AddNewLoadingManifestEntry">
+                                        ➕ Tambah LM
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- SECTION NOPOL & LOKASI -->
+                <div class="single-field-section">
+                    <div class="form-group">
+                        <label for="Expedisi" class="form-label">🚗 No Polisi</label>
+                        <input type="text"
+                               class="form-control"
+                               id="nopolisi"
+                               placeholder="Masukkan no polisi"
+                               @bind-value="NoPolisi"
+                               @bind-value:event="oninput" />
+                    </div>
+
+                    <div class="input-row">
+                        <div class="input-group-custom">
+                            <label class="location-label">📍 Lokasi</label>
+                            <select class="form-select" @bind="user.locationId">
+                                <option hidden value="99999">-- Pilih Lokasi --</option>
+                                @if (loginService.locationsList.Count != 0)
+                                {
+                                    <option value="">HO - HEAD OFFICE</option>
+                                    @foreach (var loc in loginService.locationsList)
+                                    {
+                                        <option value="@loc.locationId">@loc.locationId - @loc.locationName</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- RINGKASAN ANTRIAN -->
+            @if (isDataSesuai && AntrianData.Any())
+            {
+                <div class="form-container mb-3">
+                    <h5>📑 Ringkasan Antrian</h5>
+
+                    @foreach (var a in AntrianData)
+                    {
+                        <div class="mb-3" style="padding:10px; border-radius:10px; background:rgba(15,23,42,0.96); border:1px solid rgba(55,65,81,0.9); margin-bottom:8px;">
+                            <div><strong>No. Antrian:</strong> @a.NoAntrian</div>
+                            <div><strong>Type:</strong> @a.Type</div>
+                            <div><strong>Nopol:</strong> @a.Nopol</div>
+                            <div><strong>Driver:</strong> @a.DriverName</div>
+                            <div><strong>Expedisi:</strong> @a.Expedisi</div>
+                        </div>
+                    }
+                </div>
+            }
+
+            <!-- BUTTON ADD PICTURE -->
+            @if (isDataSesuai)
+            {
+                <button type="button" class="btn btn-warning me-1" @onclick="addLine">
+                    &#43; Picture
+                </button>
+            }
+
+            <br /><br />
+
+            <!-- UPLOAD GAMBAR -->
+            @if (TransportTrackingTypeFile.Any())
+            {
+                @for (int i = 0; i < TransportTrackingTypeFile.Count; i++)
+                {
+                    var line = TransportTrackingTypeFile[i];
+                    <div class="form-container mb-3">
+                        <h5 class="mb-2">@PhotoTitles[i]</h5>
+                        <label class="form-label">Image (.jpeg/.jpg/.img/.png)</label>
+                        <InputFile class="form-control"
+                                   @key="@inputFileId"
+                                   OnChange="@((e) => OnInputFileChange(e, line.Id))"
+                                   accept=".jpeg,.jpg,.img,.png"
+                                   maxFileSize="5242880"
+                                   capture
+                                   required />
+                        @if (line.fileContent != null)
+                        {
+                            <img src="data:image/png;base64,@Convert.ToBase64String(line.fileContent)"
+                                 alt="Uploaded Image"
+                                 class="img-thumbnail mt-2"
+                                 style="max-width: 300px; max-height: 300px;" />
+                        }
+                        <button type="button" class="btn btn-danger mt-2" @onclick="(() => deleteTask(line))">
+                            <i class="oi oi-delete"></i> Delete
+                        </button>
+                    </div>
+                }
+            }
+
+            <!-- CONFIRM DIALOG -->
+            @if (showConfirmDialog)
+            {
+                <div class="modal d-block" tabindex="-1" role="dialog" style="background: rgba(0,0,0,0.5);">
+                    <div class="modal-dialog modal-dialog-centered" role="document">
+                        <div class="modal-content custom-confirm">
+                            <div class="modal-header custom-confirm-header">
+                                <h5 class="modal-title">⚠️ Konfirmasi</h5>
+                            </div>
+                            <div class="modal-body custom-confirm-body">
+                                <div class="alert alert-warning" style="border-left: 5px solid #ffc107; margin-bottom: 20px; background:#1f2937; color:#fef3c7;">
+                                    <strong>@confirmDialogMessage</strong>
+                                </div>
+
+                                @if (showReasonInput)
+                                {
+                                    <div class="form-group mt-3">
+                                        <label class="form-label" style="font-weight: 600;">📝 Masukkan Reason:</label>
+                                        <textarea class="form-control"
+                                                  rows="4"
+                                                  placeholder="Masukkan alasan untuk melanjutkan proses..."
+                                                  @bind="reasonInput"
+                                                  style="border-radius: 10px; padding: 10px;"></textarea>
+                                    </div>
+                                }
+                            </div>
+                            <div class="modal-footer" style="border-top: 1px solid #374151; padding: 12px 18px;">
+                                <button type="button"
+                                        class="btn btn-secondary"
+                                        @onclick="OnConfirmCancel"
+                                        style="border-radius: 8px; padding: 8px 16px; font-weight: 600;">
+                                    ❌ Cancel
+                                </button>
+
+                                @if (showReasonInput)
+                                {
+                                    <button type="button"
+                                            class="btn btn-primary"
+                                            @onclick="SaveUpdateAntrian"
+                                            style="border-radius: 8px; padding: 8px 16px; font-weight: 600;">
+                                        ✅ Submit
+                                    </button>
+                                }
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            }
+
+        </div>
+
+        @if (!isDataSesuai)
+        {
+            @if (isMultiDrop)
+            {
+                <button type="button" class="btn-modern btn-success btn-full" @onclick="CekLMMultiDrop">
+                    ✅ Validasi MultiDrop
+                </button>
+            }
+            else
+            {
+                <button type="button" class="btn-modern btn-success btn-full" @onclick="CekLM">
+                    ✅ Validasi Data
+                </button>
+            }
+        }
+        else
+        {
+            @* Data sudah ditemukan/valid *@
+            @if (isMultiDrop)
+            {
+                <button type="button" class="btn-modern btn-success btn-full" @onclick="SaveProsesMuatMultiDrop">
+                    Submit Data MultiDrop
+                </button>
+            }
+            else
+            {
+                <button type="button" class="btn-modern btn-success btn-full" @onclick="SaveProsesMuatData">
+                    Submit Data nya
+                </button>
+            }
+        }
+
+    }
+</div>

@@ -1,0 +1,1432 @@
+﻿@page "/SelesaiMuat"
+@using Microsoft.AspNetCore.Components.Web
+@using SupplyChainApplication.Client.Services.TransportTrackingV2
+@inject ITransportTrackingV2Service ITransportTrackingServices
+@inject NavigationManager navigate
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+<style>
+    :root {
+        --bg-main: #020617;
+        --bg-card: rgba(15,23,42,0.96);
+        --bg-card-soft: rgba(15,23,42,0.92);
+        --accent: #fbbf24;
+        --accent-soft: #facc15;
+        --accent-strong: #f59e0b;
+        --text-main: #e5e7eb;
+        --text-muted: #9ca3af;
+        --border-subtle: rgba(148,163,184,0.35);
+        --shadow-soft: 0 18px 45px rgba(15,23,42,0.8);
+        --radius-xl: 22px;
+        --radius-lg: 16px;
+        --radius-md: 12px;
+        --transition-fast: all 0.25s ease;
+        --font-main: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        background: radial-gradient(circle at top, #111827 0, #020617 40%, #000 100%);
+        font-family: var(--font-main);
+    }
+
+    .main-container {
+        max-width: min(900px, 95vw);
+        margin: 0 auto;
+        padding: clamp(18px, 4vw, 28px) 0 40px 0;
+        min-height: 100vh;
+        color: var(--text-main);
+        position: relative;
+    }
+
+        .main-container::before {
+            content: "";
+            position: fixed;
+            inset: auto;
+            width: 520px;
+            height: 520px;
+            border-radius: 999px;
+            background: radial-gradient(circle, rgba(250,204,21,0.20) 0, transparent 60%);
+            filter: blur(18px);
+            opacity: 0.55;
+            top: -120px;
+            right: -120px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .main-container::after {
+            content: "";
+            position: fixed;
+            inset: auto;
+            width: 420px;
+            height: 420px;
+            border-radius: 999px;
+            background: radial-gradient(circle, rgba(56,189,248,0.20) 0, transparent 60%);
+            filter: blur(18px);
+            opacity: 0.4;
+            bottom: -120px;
+            left: -120px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+    /* HEADER ===================================================== */
+
+    .header-card {
+        background: linear-gradient(135deg, rgba(15,23,42,0.98), rgba(15,23,42,0.95));
+        color: white;
+        padding: clamp(18px, 4vw, 24px);
+        border-radius: var(--radius-xl);
+        margin-bottom: 24px;
+        box-shadow: var(--shadow-soft);
+        border: 1px solid rgba(148,163,184,0.45);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .header-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top left, rgba(250,204,21,0.22), transparent 65%), radial-gradient(circle at bottom right, rgba(56,189,248,0.22), transparent 65%);
+            opacity: 0.75;
+            pointer-events: none;
+            mix-blend-mode: screen;
+        }
+
+    .header-inner {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        z-index: 1;
+    }
+
+    .brand-mark {
+        width: 46px;
+        height: 46px;
+        border-radius: 999px;
+        border: 1px solid rgba(248,250,252,0.22);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle, rgba(15,23,42,0.1), rgba(15,23,42,1));
+        box-shadow: 0 10px 40px rgba(15,23,42,0.8);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .brand-mark::before {
+            content: "";
+            position: absolute;
+            inset: -40%;
+            background: conic-gradient( from 210deg, rgba(250,204,21,0.45), transparent 40%, rgba(56,189,248,0.55), transparent 80%);
+            opacity: 0.9;
+            filter: blur(8px);
+            mix-blend-mode: screen;
+        }
+
+        .brand-mark span {
+            position: relative;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #fefce8;
+        }
+
+    .header-text {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .header-text-title {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .header-card h3 {
+        margin: 0;
+        font-weight: 650;
+        font-size: clamp(1.05rem, 3.4vw, 1.45rem);
+        letter-spacing: 0.04em;
+        color: #f9fafb;
+        text-transform: uppercase;
+    }
+
+    .header-tagline {
+        font-size: 0.86rem;
+        color: var(--text-muted);
+    }
+
+    .pill-badge {
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(250,204,21,0.6);
+        background: rgba(15,23,42,0.7);
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: #fefce8;
+    }
+
+    .header-right {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .icon-reload {
+        cursor: pointer;
+        transition: transform 0.3s ease, opacity 0.3s ease;
+        opacity: 0.9;
+    }
+
+        .icon-reload:hover {
+            transform: rotate(180deg) scale(1.05);
+            opacity: 1;
+        }
+
+    /* MAIN CONTENT CARD ========================================== */
+
+    .content-card {
+        background: var(--bg-card);
+        border-radius: var(--radius-xl);
+        padding: clamp(18px, 4vw, 26px);
+        box-shadow: var(--shadow-soft);
+        margin-bottom: 24px;
+        border: 1px solid var(--border-subtle);
+        backdrop-filter: blur(16px);
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+        color: #e5e7eb;
+        font-size: 0.9rem;
+    }
+
+    .location-label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+    }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    /* FORM FIELDS ================================================= */
+
+    .form-control,
+    .form-select {
+        width: 100%;
+        padding: 11px 14px;
+        border-radius: var(--radius-md);
+        font-size: 0.9rem;
+        background: rgba(15,23,42,0.85);
+        border: 1px solid rgba(148,163,184,0.55);
+        color: var(--text-main);
+        transition: var(--transition-fast);
+        box-shadow: inset 0 0 0 1px rgba(15,23,42,0.8);
+    }
+
+        .form-control::placeholder,
+        .form-select::placeholder {
+            color: #9ca3af;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--accent-soft);
+            box-shadow: 0 0 0 1px rgba(15,23,42,1), 0 0 0 1px rgba(250,204,21,0.6), 0 10px 26px rgba(15,23,42,0.8);
+            background: rgba(15,23,42,0.98);
+        }
+
+    /* MANIFEST / SECTION CARDS =================================== */
+
+    .manifest-entry {
+        background: rgba(15,23,42,0.96);
+        padding: 14px 14px 16px 14px;
+        border-radius: 16px;
+        margin-bottom: 14px;
+        border: 1px solid rgba(55,65,81,0.9);
+        transition: var(--transition-fast);
+        box-shadow: 0 12px 28px rgba(15,23,42,1);
+    }
+
+        .manifest-entry:hover {
+            border-color: var(--accent-soft);
+            box-shadow: 0 16px 36px rgba(15,23,42,1);
+            transform: translateY(-1px);
+        }
+
+    .input-row {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+    }
+
+    .input-group-custom {
+        flex: 1;
+        min-width: 230px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .entry-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid rgba(55,65,81,0.9);
+    }
+
+    .entry-number {
+        font-weight: 600;
+        color: #e5e7eb;
+        font-size: 0.9rem;
+    }
+
+    .first-entry-indicator {
+        display: inline-block;
+        padding: 4px 12px;
+        background: radial-gradient(circle at top left, rgba(250,204,21,0.9), rgba(234,179,8,1));
+        color: #111827;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        box-shadow: 0 2px 10px rgba(180,83,9,0.8);
+    }
+
+    .step-indicator {
+        text-align: center;
+        margin-bottom: 18px;
+        font-size: 0.92rem;
+        color: var(--accent-soft);
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    /* ALERT & OVERLAY ============================================ */
+
+    .alert {
+        border-radius: var(--radius-md);
+        padding: 12px 14px;
+        margin-bottom: 12px;
+        font-weight: 500;
+        font-size: 0.85rem;
+        box-shadow: 0 14px 32px rgba(15,23,42,0.95);
+        border: 1px solid rgba(15,23,42,0.9);
+    }
+
+    .alert-danger {
+        background: radial-gradient(circle at left, #f97316, #b91c1c);
+        color: #fef2f2;
+        border-left: 4px solid #fecaca;
+    }
+
+    .alert-success {
+        background: radial-gradient(circle at left, #16a34a, #065f46);
+        color: #dcfce7;
+        border-left: 4px solid #bbf7d0;
+    }
+
+    .modal-overlay {
+        display: block;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle at top, rgba(15,23,42,0.2), rgba(0,0,0,0.9));
+        z-index: 9999;
+        backdrop-filter: blur(6px);
+    }
+
+    /* BUTTONS ==================================================== */
+
+    .btn-modern {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 999px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition-fast);
+        letter-spacing: 0.08em;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 12px 26px rgba(15,23,42,0.95);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+        text-transform: uppercase;
+    }
+
+        .btn-modern::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(248,250,252,0.25), transparent);
+            transition: left 0.5s;
+            mix-blend-mode: screen;
+        }
+
+        .btn-modern:hover::before {
+            left: 100%;
+        }
+
+        .btn-modern:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 16px 32px rgba(15,23,42,1);
+        }
+
+    .btn-primary {
+        background: radial-gradient(circle at top left, rgba(250,204,21,0.5), rgba(234,179,8,1));
+        color: #111827;
+        border: 1px solid rgba(234,179,8,0.9);
+    }
+
+    .btn-danger {
+        background: linear-gradient(135deg, #dc2626, #991b1b);
+        color: white;
+        border: 1px solid rgba(248,113,113,0.9);
+        box-shadow: 0 10px 20px rgba(127,29,29,0.7);
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #22c55e, #16a34a);
+        color: white;
+        border: 1px solid rgba(34,197,94,0.95);
+    }
+
+    .btn-secondary {
+        background: linear-gradient(135deg, #4b5563, #111827);
+        color: white;
+        border: 1px solid rgba(75,85,99,0.9);
+    }
+
+    .btn-full {
+        width: 100%;
+        padding: 15px 24px;
+        font-size: 0.95rem;
+        justify-content: center;
+    }
+
+    .button-action-group,
+    .navigation-buttons {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        margin-top: 16px;
+    }
+
+    /* DATA INFO CARD ============================================= */
+
+    .data-info-card {
+        background: radial-gradient(circle at left, rgba(22,163,74,0.9), rgba(5,46,22,1));
+        border-radius: 14px;
+        padding: 14px;
+        margin-top: 10px;
+        box-shadow: 0 14px 32px rgba(21,128,61,0.9);
+        border: 1px solid rgba(187,247,208,0.7);
+    }
+
+        .data-info-card h6 {
+            color: #ecfdf5;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .data-info-card .info-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 6px;
+            color: #f0fdf4;
+            font-size: 0.86rem;
+        }
+
+            .data-info-card .info-row strong {
+                min-width: 110px;
+                font-weight: 600;
+                color: #bbf7d0;
+            }
+
+            .data-info-card .info-row span {
+                flex: 1;
+            }
+
+    /* ACCORDION NO KOLI (ATAS) ================================== */
+
+    .accordion-header {
+        padding: 12px 16px;
+        background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+        color: #ffffff;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: var(--transition-fast);
+        user-select: none;
+    }
+
+        .accordion-header:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(30,64,175,0.9);
+        }
+
+        .accordion-header h5 {
+            color: #ffffff;
+            margin: 0;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+    .accordion-icon {
+        font-size: 1.1rem;
+        font-weight: bold;
+        color: #ffffff;
+        transition: transform 0.3s ease;
+    }
+
+    .accordion-content {
+        padding: 12px 16px 10px 16px;
+        background: rgba(15,23,42,0.95);
+        border-radius: 0 0 12px 12px;
+        border: 1px solid rgba(30,64,175,0.7);
+        border-top: none;
+    }
+
+    .table-container {
+        overflow-x: auto;
+        border-radius: 10px;
+    }
+
+    /* DETAIL KOLI TABLE ========================================== */
+
+    .detail-koli-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 6px;
+        border-radius: 10px;
+        overflow: hidden;
+        background: rgba(15,23,42,0.98);
+    }
+
+        .detail-koli-table th {
+            background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+            color: white;
+            padding: 10px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .detail-koli-table tbody tr {
+            border-bottom: 1px solid rgba(51,65,85,0.9);
+            transition: var(--transition-fast);
+        }
+
+            .detail-koli-table tbody tr:hover {
+                background: rgba(30,64,175,0.25);
+            }
+
+        .detail-koli-table td {
+            padding: 9px 10px;
+            color: #e5e7eb;
+            font-size: 0.85rem;
+        }
+
+        .detail-koli-table tfoot td {
+            background: rgba(15,23,42,0.9);
+            color: #e5e7eb;
+            font-size: 0.85rem;
+        }
+
+    .no-data-detail,
+    .no-data-message {
+        text-align: center;
+        padding: 16px;
+        color: var(--text-muted);
+        font-style: italic;
+        font-size: 0.85rem;
+    }
+
+    /* ACCORDION DATA TIDAK CLOP ================================ */
+
+    .accordion-wrapper {
+        margin-top: 14px;
+        margin-bottom: 18px;
+    }
+
+    .accordion-item {
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 10px 26px rgba(15,23,42,1);
+        transition: box-shadow 0.3s ease;
+        background: rgba(15,23,42,0.96);
+        border: 1px solid rgba(75,85,99,0.9);
+    }
+
+        .accordion-item.active {
+            box-shadow: 0 16px 40px rgba(15,23,42,1);
+        }
+
+    .accordion-btn {
+        width: 100%;
+        padding: 14px 18px;
+        background: linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%);
+        color: white;
+        border: none;
+        cursor: pointer;
+        font-size: 0.9rem;
+        font-weight: 600;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: var(--transition-fast);
+        border-radius: 16px 16px 0 0;
+        user-select: none;
+    }
+
+    .accordion-item.active .accordion-btn {
+        background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+    }
+
+    .accordion-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 12px 26px rgba(127,29,29,0.9);
+    }
+
+    .accordion-btn-content {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: 1;
+    }
+
+    .accordion-item .accordion-icon {
+        width: 22px;
+        height: 22px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+    }
+
+    .accordion-stats-info {
+        display: flex;
+        gap: 10px;
+        margin-left: auto;
+        font-size: 0.8rem;
+    }
+
+    .stat-badge-item {
+        background: rgba(248,250,252,0.2);
+        padding: 4px 10px;
+        border-radius: 999px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 500;
+    }
+
+    .accordion-panel {
+        max-height: 0;
+        overflow: hidden;
+        background: rgba(15,23,42,0.98);
+        transition: max-height 0.35s ease, padding 0.35s ease, opacity 0.35s ease;
+        opacity: 0;
+        border-top: 1px solid rgba(75,85,99,0.7);
+    }
+
+    .accordion-item.active .accordion-panel {
+        max-height: 2500px;
+        padding: 16px;
+        opacity: 1;
+    }
+
+    /* DATA TABLE (DALAM CLOP) =================================== */
+
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: rgba(15,23,42,1);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+        .data-table thead {
+            background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+        }
+
+        .data-table th {
+            color: white;
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.85rem;
+            letter-spacing: 0.03em;
+        }
+
+        .data-table tbody tr {
+            border-bottom: 1px solid rgba(55,65,81,0.9);
+            transition: var(--transition-fast);
+        }
+
+            .data-table tbody tr:hover {
+                background: rgba(31,41,55,0.95);
+            }
+
+            .data-table tbody tr:nth-child(odd) {
+                background: rgba(17,24,39,0.98);
+            }
+
+        .data-table td {
+            padding: 9px 12px;
+            color: #e5e7eb;
+            font-size: 0.85rem;
+        }
+
+    /* CONFIRM MODAL ============================================= */
+
+    .modal-content.confirm-lm {
+        background: linear-gradient(145deg, rgba(15,23,42,1), rgba(15,23,42,0.96));
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 28px 80px rgba(0,0,0,0.95);
+        border: 1px solid rgba(148,163,184,0.7);
+        color: #f9fafb;
+    }
+
+    .modal-header.confirm-lm-header {
+        background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+        color: white;
+        border: none;
+        padding: 14px 18px;
+    }
+
+        .modal-header.confirm-lm-header h5 {
+            font-weight: 600;
+            margin: 0;
+            font-size: 0.95rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+    .modal-body.confirm-lm-body {
+        padding: 24px 26px;
+        text-align: center;
+        font-size: 0.9rem;
+    }
+
+        .modal-body.confirm-lm-body p {
+            margin-bottom: 8px;
+        }
+
+    .modal-footer.confirm-lm-footer {
+        border: none;
+        padding: 14px 24px 18px 24px;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    /* teks input default putih */
+    .form-control {
+        color: #ffffff !important;
+    }
+
+        /* OVERRIDE: input disabled & readonly tetap dark, teks jelas */
+        .form-control:disabled,
+        .form-control[readonly] {
+            background: rgba(15,23,42,0.9);
+            border-color: rgba(148,163,184,0.7);
+            color: #e5e7eb;
+            opacity: 1;
+            cursor: not-allowed;
+        }
+
+            .form-control:disabled::placeholder,
+            .form-control[readonly]::placeholder {
+                color: #6b7280;
+            }
+</style>
+
+<div class="main-container">
+    <div class="header-card">
+        <div class="header-inner">
+            <div class="brand-mark">
+                <span>SC</span>
+            </div>
+            <div class="header-text">
+                <div class="header-text-title">
+                    <h3>Scan Selesai Muat</h3>
+                    <span class="pill-badge">Transport Tracking V2</span>
+                </div>
+                <div class="header-tagline">
+                    Sistem By Supplychain Development
+                </div>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="icon-reload">
+                <Icon Type="reload" Theme="outline" />
+            </div>
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="modal-overlay">
+            <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+        </div>
+    }
+    else
+    {
+        @if (showMessageModal)
+        {
+            <div class="modal d-block" tabindex="-1" role="dialog" style="background: rgba(0,0,0,0.55);">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content confirm-lm">
+                        <div class="modal-header confirm-lm-header">
+                            <h5 class="modal-title">📢 Message</h5>
+                            <button type="button" class="close" @onclick="() => showMessageModal = false" style="color:#e5e7eb;">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body confirm-lm-body">
+                            <p>@message</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="content-card">
+            <div class="step-indicator">
+                @if (currentStep == 1)
+                {
+                    <span>📋 Langkah 1 dari 3</span>
+                }
+                else if (currentStep == 2)
+                {
+                    <span>✅ Langkah 2 dari 3</span>
+                }
+                else if (currentStep == 3)
+                {
+                    <span>✅ Langkah 3 dari 3</span>
+                }
+            </div>
+
+            @* ===================== STEP 1 ===================== *@
+            @if (currentStep == 1)
+            {
+                <!-- LANGKAH 1: LOADING MANIFEST + NO KOLI -->
+                <label class="form-label">📋 Loading Manifest</label>
+                @foreach (var entry in loadingManifestEntries.Select((entry, index) => new { entry, index }))
+                {
+                    <div class="manifest-entry">
+                        <div class="entry-header">
+                            <span class="entry-number">
+                                @if (entry.index == 0)
+                                {
+                                    <span class="first-entry-indicator">UTAMA</span>
+                                }
+                                else
+                                {
+                                    <span>LM #@(entry.index + 1)</span>
+                                }
+                            </span>
+                            @if (entry.index > 0)
+                            {
+                                <button class="btn-modern btn-danger" @onclick="() => RemoveLoadingManifestEntry(entry.index)">
+                                    🗑️ Hapus
+                                </button>
+                            }
+                        </div>
+                        <div class="input-row">
+                            <div class="input-group-custom" style="flex: 2;">
+                                <input type="text"
+                                       class="form-control"
+                                       placeholder="Masukkan No Loading Manifest..."
+                                       @bind="entry.entry.NolM" />
+                            </div>
+                            @if (entry.index == 0)
+                            {
+                                <button class="btn-modern btn-primary" @onclick="AddNewLoadingManifestEntry">
+                                    ➕ Tambah LM
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <div class="manifest-entry">
+                    <div class="entry-header">
+                        <span class="entry-number">
+                            <span class="first-entry-indicator">Input No Koli</span>
+                        </span>
+                    </div>
+                    <div class="input-row">
+                        <div class="input-group-custom" style="flex: 2;">
+                            <input type="text"
+                                   class="form-control"
+                                   placeholder="Ketik No Koli..."
+                                   @bind="CurrentNoKoliInput"
+                                   @bind:event="oninput" />
+                            <small style="color:var(--text-muted);font-size:0.8rem;">
+                                Ketik langsung, akan otomatis masuk ke list
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                @* ACCORDION DAFTAR NO KOLI *@
+                @if (nokoliEntries != null && nokoliEntries.Any())
+                {
+                    <div class="content-card" style="padding:14px 16px;margin-top:10px;">
+                        <div class="accordion-header" @onclick="ToggleNoKoliAccordion">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <h5 class="form-label" style="margin: 0;">
+                                    📋 Daftar No Koli (@nokoliEntries.Count)
+                                </h5>
+                                <span class="accordion-icon">
+                                    @if (isNoKoliAccordionOpen)
+                                    {
+                                        <text>▼</text>
+                                    }
+                                    else
+                                    {
+                                        <text>▶</text>
+                                    }
+                                </span>
+                            </div>
+                        </div>
+
+                        @if (isNoKoliAccordionOpen)
+                        {
+                            <div class="accordion-content">
+                                <div class="table-container">
+                                    <table class="detail-koli-table">
+                                        <thead>
+                                            <tr>
+                                                <th>No</th>
+                                                <th>No Koli</th>
+                                                <th>QTY Per Koli</th>
+                                                <th>Source LM</th>
+                                                <th>Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @{
+                                                int nomor = 1;
+                                                var detailRows = GetAllDetailKoliRows();
+                                                Dictionary<string, (string QtyPerKoli, string NoLM)> detailDict;
+
+                                                if (detailRows != null && detailRows.Any())
+                                                {
+                                                    detailDict = detailRows.ToDictionary(
+                                                    x => x.NoKoli,
+                                                    x => (x.QtyPerKoli, x.NoLM)
+                                                    );
+                                                }
+                                                else
+                                                {
+                                                    detailDict = new Dictionary<string, (string QtyPerKoli, string NoLM)>();
+                                                }
+                                            }
+
+                                            @foreach (var entry in nokoliEntries.Select((entry, index) => new { entry, index }))
+                                            {
+                                                var noKoli = entry.entry.Nokoli;
+                                                var hasDetail = detailDict.ContainsKey(noKoli);
+                                                var qtyPerKoli = hasDetail ? detailDict[noKoli].QtyPerKoli : "-";
+                                                var noLM = hasDetail ? detailDict[noKoli].NoLM : "-";
+
+                                                <tr>
+                                                    <td>@nomor</td>
+                                                    <td><strong>@noKoli</strong></td>
+                                                    <td>@qtyPerKoli</td>
+                                                    <td>@noLM</td>
+                                                    <td>
+                                                        <button class="btn-modern btn-danger"
+                                                                style="padding: 6px 12px; font-size: 0.75rem;"
+                                                                @onclick="() => RemoveNokoliEntry(entry.index)">
+                                                            🗑️ Hapus
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                                nomor++;
+                                            }
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <td colspan="2" style="text-align:right;font-weight:600;padding-top:6px;">
+                                                    Total Keseluruhan:
+                                                </td>
+                                                <td style="font-weight:600;padding-top:6px;">
+                                                    @{
+                                                        int totalKeseluruhan = 0;
+                                                        foreach (var entry in nokoliEntries)
+                                                        {
+                                                            if (detailDict.ContainsKey(entry.Nokoli))
+                                                            {
+                                                                if (int.TryParse(detailDict[entry.Nokoli].QtyPerKoli, out int qty))
+                                                                {
+                                                                    totalKeseluruhan += qty;
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                    @totalKeseluruhan
+                                                </td>
+                                                <td colspan="2"></td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+
+                <div class="manifest-entry" style="margin-top:10px;">
+                    <button class="btn btn-primary btn-lg w-100"
+                            @onclick="ValidasiData"
+                            disabled="@isValidating">
+                        @if (isValidating)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                            <span>Memvalidasi...</span>
+                        }
+                        else if (isValidated)
+                        {
+                            <span>✅ Tervalidasi - Klik Next untuk Lanjut</span>
+                        }
+                        else
+                        {
+                            <span>🔍 Validasi Data</span>
+                        }
+                    </button>
+                    @if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        <div class="alert alert-danger mt-2" role="alert">
+                            @errorMessage
+                        </div>
+                    }
+                    @if (isValidated)
+                    {
+                        <div class="alert alert-success mt-2" role="alert">
+                            ✅ Data telah berhasil divalidasi!
+                        </div>
+                    }
+                </div>
+
+                <div class="manifest-entry">
+                    <div class="form-group">
+                        <label for="NoPolisiSelesaiMuat" class="form-label">🚗 No Polisi</label>
+                        <input type="text"
+                               class="form-control"
+                               id="nopolisiselesaimuat"
+                               placeholder="Masukkan no polisi"
+                               @bind-value="NoPolisiSelesaiMuat"
+                               @bind-value:event="oninput"
+                               disabled />
+
+                        @if (showDataInfo && dataCekLM != null)
+                        {
+                            <div class="data-info-card">
+                                <h6>✅ Data Ditemukan</h6>
+                                <div class="info-row">
+                                    <strong>Type:</strong>
+                                    <span>@dataCekLM.Type</span>
+                                </div>
+                                <div class="info-row">
+                                    <strong>No Polisi:</strong>
+                                    <span>@dataCekLM.Nopol</span>
+                                </div>
+                                <div class="info-row">
+                                    <strong>Nama Driver:</strong>
+                                    <span>@dataCekLM.DriverName</span>
+                                </div>
+                                <div class="info-row">
+                                    <strong>Expedisi:</strong>
+                                    <span>@dataCekLM.Expedisi</span>
+                                </div>
+                                <div class="info-row">
+                                    <strong>Tujuan:</strong>
+                                    <span>@dataCekLM.ToSiteId</span>
+                                </div>
+                                <div class="info-row">
+                                    <strong>Nama Toko:</strong>
+                                    <span>@dataCekLM.ToSiteName</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="manifest-entry">
+                    <div class="form-group">
+                        <label class="form-label">🏷️ Jumlah TR</label>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <input type="text"
+                                   class="form-control"
+                                   id="jumlahTR"
+                                   placeholder="Masukkan Jumlah TR"
+                                   value="@JumlahTR"
+                                   disabled />
+                            <span style="font-size:1.25rem;">@MatchIcon</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="manifest-entry">
+                    <div class="form-group">
+                        <label class="form-label">🏷️ Jumlah QTY TR</label>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <input type="text"
+                                   class="form-control"
+                                   id="jumlahQTYTR"
+                                   placeholder="QTY TR"
+                                   value="@JumlahQTYTR"
+                                   disabled />
+                            <span style="font-size:1.25rem;">@MatchIcon</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="manifest-entry">
+                    <div class="form-group">
+                        <label class="form-label">🏷️ Jumlah QTY Koli</label>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <input type="text"
+                                   class="form-control"
+                                   id="jumlahQTYKoli"
+                                   placeholder="QTY Koli"
+                                   value="@JumlahQTYKoli"
+                                   disabled />
+                            <span style="font-size:1.25rem;">@MatchIcon</span>
+                        </div>
+                    </div>
+                </div>
+
+                @if (reconcileResult != null && reconcileResult.DataTidakCLOP != null && reconcileResult.DataTidakCLOP.Any())
+                {
+                    <div class="accordion-wrapper">
+                        <div class="accordion-item @(isDataTidakCLOPOpen ? "active" : "")">
+                            <button class="accordion-btn" @onclick="ToggleAccordion" title="Click untuk membuka/menutup">
+                                <div class="accordion-btn-content">
+                                    <span class="accordion-icon">
+                                        @if (isDataTidakCLOPOpen)
+                                        {
+                                            <span>▼</span>
+                                        }
+                                        else
+                                        {
+                                            <span>▶</span>
+                                        }
+                                    </span>
+                                    <span>⚠️ Data Tidak CLOP</span>
+                                </div>
+                                <div class="accordion-stats-info">
+                                    <div class="stat-badge-item">
+                                        📊 @reconcileResult.DataTidakCLOP.Count item(s)
+                                    </div>
+                                </div>
+                            </button>
+
+                            <div class="accordion-panel">
+                                <div class="table-container">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>No</th>
+                                                <th>Shipment ID</th>
+                                                <th>Item No</th>
+                                                <th>Total Qty</th>
+                                                <th>No Koli</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var (item, idx) in reconcileResult.DataTidakCLOP.Select((x, i) => (x, i)))
+                                            {
+                                                <tr>
+                                                    <td>@(idx + 1)</td>
+                                                    <td>@item.ShipmentId</td>
+                                                    <td>@item.ItemNo</td>
+                                                    <td>@item.TotalQty</td>
+                                                    <td>@item.NoKoliTidakClop</td>
+                                                    <td>@item.InitialTidakClop</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="no-data-message">
+                        ✅ Tidak ada data yang tidak CLOP
+                    </div>
+                }
+
+                <div class="manifest-entry">
+                    <div class="form-group">
+                        <label for="qtykoli" class="form-label">📦 QTY Koli</label>
+                        <input type="text"
+                               class="form-control"
+                               id="jumlahqtykoli"
+                               placeholder="@QtyKoliPlaceholder"
+                               @bind-value="QTYKoliSelesaiMuat"
+                               @bind-value:event="oninput" />
+                        @if (!string.IsNullOrWhiteSpace(QtyKoliSuggestion))
+                        {
+                            <small style="display:block;margin-top:8px;color:var(--text-muted);font-size:0.8rem;">
+                                Saran sistem: <strong>@QtyKoliSuggestion</strong> (tidak otomatis terisi)
+                            </small>
+                        }
+                    </div>
+                </div>
+
+                <div class="manifest-entry">
+                    <div class="form-group">
+                        <label for="jumlahpalet" class="form-label">📝 Jumlah Palet</label>
+                        <input type="text"
+                               class="form-control"
+                               id="palet"
+                               placeholder="Masukkan Jumlah Palet"
+                               @bind-value="JumlahPalet"
+                               @bind-value:event="oninput" />
+                    </div>
+                </div>
+
+                <div class="manifest-entry">
+                    <div class="form-group">
+                        <label for="boxkoli" class="form-label">📦 Jumlah Box Koli</label>
+                        <input type="text"
+                               class="form-control"
+                               id="box"
+                               placeholder="Masukkan Jumlah Box Koli"
+                               @bind-value="JumlahBoxKoli"
+                               @bind-value:event="oninput" />
+                    </div>
+                </div>
+
+                <div class="navigation-buttons">
+                    <div></div>
+                    <div class="navigation-buttons">
+                        <div></div>
+
+                        <button class="btn-modern btn-success"
+                                style="display:none"
+                                @onclick="GoToNextStep"
+                                disabled="@IsNextDisabled">
+                            Next ➡️
+                        </button>
+
+                        <button class="btn-modern btn-success" @onclick="SaveSelesaiMuatDataAwal">
+                            Submit ✅
+                        </button>
+                    </div>
+                </div>
+            }
+            @* ===================== STEP 2 ===================== *@
+            else if (currentStep == 2)
+            {
+                <label class="form-label">📝 Input Data Selesai Muat</label>
+
+                <div class="manifest-entry">
+                    <div class="form-group">
+                        <label for="rtg" class="form-label">🚜 RTG</label>
+                        <input type="text"
+                               class="form-control"
+                               id="inputrtg"
+                               placeholder="Masukkan RTG"
+                               @bind-value="RTGSelesaiMuat"
+                               @bind-value:event="oninput" />
+                    </div>
+                </div>
+
+                <div class="manifest-entry">
+                    <div class="form-group">
+                        <label for="safetycheck" class="form-label">✅ Safety Check</label>
+                        <input type="text"
+                               class="form-control"
+                               id="safetycheckinput"
+                               placeholder="Safety Check"
+                               @bind-value="SafetyCheck"
+                               @bind-value:event="oninput" />
+                    </div>
+                </div>
+
+                <div class="manifest-entry">
+                    <div class="form-group">
+                        <label for="checker" class="form-label">📋 Checker</label>
+                        <input type="text"
+                               class="form-control"
+                               id="namachecker"
+                               placeholder="Nama Checker"
+                               @bind-value="Checker"
+                               @bind-value:event="oninput" />
+                    </div>
+                </div>
+
+                <div class="manifest-entry">
+                    <div class="form-group">
+                        <label for="operator" class="form-label">👷 Operator</label>
+                        <input type="text"
+                               class="form-control"
+                               id="namaoperator"
+                               placeholder="Nama Operator"
+                               @bind-value="Operator"
+                               @bind-value:event="oninput" />
+                    </div>
+                </div>
+
+                <div class="manifest-entry">
+                    <div class="form-group">
+                        <label for="noteselesaimuat" class="form-label">📄 Note</label>
+                        <input type="text"
+                               class="form-control"
+                               id="noteselesai"
+                               placeholder="Catatan"
+                               @bind-value="Note"
+                               @bind-value:event="oninput" />
+                    </div>
+                </div>
+
+                <div class="navigation-buttons">
+                    <button class="btn-modern btn-secondary" @onclick="GoToPreviousStep">
+                        ⬅️ Back
+                    </button>
+                    <button class="btn-modern btn-success" @onclick="GoToNextStep">
+                        Next ➡️
+                    </button>
+                </div>
+            }
+            @* ===================== STEP 3 ===================== *@
+            else if (currentStep == 3)
+            {
+                <!-- LANGKAH 3: FOTO -->
+                <button type="button" class="btn btn-warning me-1" @onclick="addLine">
+                    &#43; Picture
+                </button>
+
+                <br />
+                <br />
+
+                @if (TransportTrackingTypeFileSelesaiMuat.Any())
+                {
+                    @for (int i = 0; i < TransportTrackingTypeFileSelesaiMuat.Count; i++)
+                    {
+                        var line = TransportTrackingTypeFileSelesaiMuat[i];
+                        <div class="form-container mb-3">
+                            <h5 class="mb-2">@PhotoTitles[i]</h5>
+                            <label class="form-label">Image (.jpeg/.jpg/.img/.png)</label>
+                            <InputFile class="form-control"
+                                       @key="@inputFileId"
+                                       OnChange="@((e) => OnInputFileChange(e, line.Id))"
+                                       accept=".jpeg,.jpg,.img,.png"
+                                       maxFileSize="5242880"
+                                       capture
+                                       required />
+                            @if (line.fileContent != null)
+                            {
+                                <img src="data:image/png;base64,@Convert.ToBase64String(line.fileContent)"
+                                     alt="Uploaded Image"
+                                     class="img-thumbnail mt-2"
+                                     style="max-width: 300px; max-height: 300px;" />
+                            }
+                            <button type="button" class="btn btn-danger mt-2" @onclick="(() => deleteTask(line))">
+                                <i class="oi oi-delete"></i> Delete
+                            </button>
+                        </div>
+                    }
+                }
+
+                <div class="navigation-buttons">
+                    <button class="btn-modern btn-secondary" @onclick="GoToPreviousStep">
+                        ⬅️ Back
+                    </button>
+                    <button class="btn-modern btn-success" @onclick="SaveSelesaiMuatData">
+                        Submit ✅
+                    </button>
+                </div>
+            }
+        </div>
+
+        @if (showConfirmLMModal)
+        {
+            <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5);">
+                <div class="modal-dialog modal-dialog-centered" role="document">
+                    <div class="modal-content confirm-lm">
+                        <div class="modal-header confirm-lm-header">
+                            <h5 class="modal-title">
+                                📋 Konfirmasi Loading Manifest
+                            </h5>
+                        </div>
+                        <div class="modal-body confirm-lm-body">
+                            <div style="font-size: 3rem; margin-bottom: 16px;">❓</div>
+                            <p style="font-size: 1.05rem; font-weight: 500; margin-bottom: 8px;">
+                                @confirmLMMessage
+                            </p>
+                            <p style="color: var(--text-muted); font-size: 0.85rem;">
+                                Data yang sudah Anda input akan tersimpan sementara
+                            </p>
+                        </div>
+                        <div class="modal-footer confirm-lm-footer">
+                            <button type="button"
+                                    class="btn-modern btn-success"
+                                    style="min-width: 120px; padding: 10px 22px;"
+                                    @onclick="ConfirmLMYes">
+                                ✅ Ya, Ada
+                            </button>
+                            <button type="button"
+                                    class="btn-modern btn-secondary"
+                                    style="min-width: 120px; padding: 10px 22px;"
+                                    @onclick="ConfirmLMNo">
+                                ❌ Tidak
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>
