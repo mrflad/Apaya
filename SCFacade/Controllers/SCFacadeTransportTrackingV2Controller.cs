@@ -280,8 +280,8 @@ namespace SCFacade.Controllers
                 //const string endDate = "2025-08-19";
 
 
-                const string startDate = "2025-06-16";
-                const string endDate = "2025-06-16";
+                 string startDate = DateTime.Now.ToString("yyyy-MM-dd");
+                 string endDate = DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd");
 
                 // URL untuk mengambil semua data
                 var url =
@@ -647,8 +647,8 @@ namespace SCFacade.Controllers
                 //const string startDate = "2025-08-19";
                 //const string endDate = "2025-08-19";
 
-                const string startDate = "2025-06-16";
-                const string endDate = "2025-06-16";
+                 string startDate = DateTime.Now.ToString("yyyy-MM-dd"); ;
+                 string endDate = DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd"); ;
                 // Loop **SATU PER SATU** per LM
                 foreach (var lm in lmList)
                 {
@@ -1022,8 +1022,8 @@ namespace SCFacade.Controllers
                 if (toSiteList.Count != lmList.Count) return BadRequest("Jumlah NoLM dan ToSiteId harus sama.");
 
                 var inputType = data.Data.Type?.Trim() ?? string.Empty;
-                const string startDate = "2025-06-16";
-                const string endDate = "2025-06-16";
+                 string startDate = DateTime.Now.ToString("yyyy-MM-dd");
+                 string endDate = DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd");
 
 
                 //const string startDate = "2025-08-19";

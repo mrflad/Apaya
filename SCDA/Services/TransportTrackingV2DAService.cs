@@ -236,7 +236,7 @@ namespace SCDA.Services
                     // Parameter 4: @DataTransportTrackingLoadingManifest (TVP)
                     SqlParameter tvpParam = command.Parameters.AddWithValue("@DataTransportTrackingLoadingManifest", dataLoadingManifest);
                     tvpParam.SqlDbType = SqlDbType.Structured;
-                    tvpParam.TypeName = "[TransportTracking].[TransportTrackingLoadingManifest]";
+                    tvpParam.TypeName = "[TransportTrackingV2].[TransportTrackingLoadingManifest]";
 
                     SqlDataAdapter da = new SqlDataAdapter();
                     da.SelectCommand = command;
@@ -394,12 +394,12 @@ namespace SCDA.Services
                         // Table-valued parameter untuk file
                         SqlParameter tvpParam = command.Parameters.AddWithValue("@DataTransportTracking", ListData);
                         tvpParam.SqlDbType = SqlDbType.Structured;
-                        tvpParam.TypeName = "[TransportTracking].[TransportTrackingTypeFile]";
+                        tvpParam.TypeName = "[TransportTrackingV2].[TransportTrackingTypeFile]";
 
                         // Table-valued parameter untuk loading manifest
                         SqlParameter loadingmanifesttv = command.Parameters.AddWithValue("@DataTransportTrackingLoadingManifest", ListDataLoadingManifestv2);
                         loadingmanifesttv.SqlDbType = SqlDbType.Structured;
-                        loadingmanifesttv.TypeName = "[TransportTracking].[TransportTrackingLoadingManifest]";
+                        loadingmanifesttv.TypeName = "[TransportTrackingV2].[TransportTrackingLoadingManifest]";
 
                         // Log struktur DataTable untuk debugging
                         Console.WriteLine("ListDataLoadingManifestv2 Columns:");
@@ -512,7 +512,7 @@ namespace SCDA.Services
 
                     SqlParameter loadingmanifesttv = command.Parameters.AddWithValue("@DataTransportTrackingLoadingManifest", ListDataLoadingManifestv2);
                     loadingmanifesttv.SqlDbType = SqlDbType.Structured;
-                    loadingmanifesttv.TypeName = "[TransportTracking].[TransportTrackingLoadingManifest]";
+                    loadingmanifesttv.TypeName = "[TransportTrackingV2].[TransportTrackingLoadingManifest]";
 
                     SqlDataAdapter da = new SqlDataAdapter();
                     da.SelectCommand = command;
@@ -639,7 +639,7 @@ namespace SCDA.Services
                             // TVP: DataTransportTracking -> hanya ListData (TransportTrackingTypeFile)
                             SqlParameter tvpParam = command.Parameters.AddWithValue("@DataTransportTracking", ListData ?? new DataTable());
                             tvpParam.SqlDbType = SqlDbType.Structured;
-                            tvpParam.TypeName = "[TransportTracking].[TransportTrackingTypeFile]";
+                            tvpParam.TypeName = "[TransportTrackingV2].[TransportTrackingTypeFile]";
 
                             // Debug print kolom TVP bila perlu
                             if (ListData != null)
@@ -764,7 +764,7 @@ namespace SCDA.Services
                     // Add Table-Valued Parameter
                     SqlParameter tvpParam = command.Parameters.AddWithValue("@DataTransportTrackingLoadingManifest", tvpLoadingManifest);
                     tvpParam.SqlDbType = SqlDbType.Structured;
-                    tvpParam.TypeName = "[TransportTracking].[TransportTrackingLoadingManifest]";
+                    tvpParam.TypeName = "[TransportTrackingV2].[TransportTrackingLoadingManifest]";
 
                     command.Parameters.AddWithValue("@ToSideId", fromSite);
 
@@ -811,7 +811,7 @@ namespace SCDA.Services
 
                     SqlParameter paramNoKoli = command.Parameters.AddWithValue("@DataTransportTrackingNoKoli", dtNoKoli);
                     paramNoKoli.SqlDbType = SqlDbType.Structured;
-                    paramNoKoli.TypeName = "[TransportTracking].[TransportTrackingNoKoli]";
+                    paramNoKoli.TypeName = "[TransportTrackingV2].[TransportTrackingNoKoli]";
 
                     command.Parameters.AddWithValue("@ToSideId", locationId);
 
@@ -971,7 +971,7 @@ namespace SCDA.Services
                             (object)dataLoadingManifest ?? DBNull.Value
                         );
                         tvpParam.SqlDbType = SqlDbType.Structured;
-                        tvpParam.TypeName = "[TransportTracking].[TransportTrackingLoadingManifest]";
+                        tvpParam.TypeName = "[TransportTrackingV2].[TransportTrackingLoadingManifest]";
 
                         // Param 2: ToSiteId (nama param di SP: @ToSideId)
                         command.Parameters.Add("@ToSideId", SqlDbType.Int).Value = toSiteId;
@@ -1030,7 +1030,7 @@ namespace SCDA.Services
 
                     var paramTvp = new SqlParameter("@DataTransportTrackingLoadingManifest", SqlDbType.Structured)
                     {
-                        TypeName = "TransportTracking.TransportTrackingLoadingManifest",
+                        TypeName = "TransportTrackingV2.TransportTrackingLoadingManifest",
                         Value = dtTvps
                     };
                     command.Parameters.Add(paramTvp);
@@ -1119,19 +1119,19 @@ namespace SCDA.Services
                             if (listData == null) listData = new DataTable();
                             SqlParameter tvpFile = command.Parameters.AddWithValue("@DataTransportTracking", listData);
                             tvpFile.SqlDbType = SqlDbType.Structured;
-                            tvpFile.TypeName = "[TransportTracking].[TransportTrackingTypeFile]";
+                            tvpFile.TypeName = "[TransportTrackingV2].[TransportTrackingTypeFile]";
 
                             // ===== TVP: Loading Manifest =====
                             if (listDataLoadingManifestV2 == null) listDataLoadingManifestV2 = new DataTable();
                             SqlParameter tvpLm = command.Parameters.AddWithValue("@DataTransportTrackingLoadingManifest", listDataLoadingManifestV2);
                             tvpLm.SqlDbType = SqlDbType.Structured;
-                            tvpLm.TypeName = "[TransportTracking].[TransportTrackingLoadingManifest]";
+                            tvpLm.TypeName = "[TransportTrackingV2].[TransportTrackingLoadingManifest]";
 
                             // ===== TVP: Location =====
                             if (listDataLocation == null) listDataLocation = new DataTable();
                             SqlParameter tvpLoc = command.Parameters.AddWithValue("@DataTransportTrackingLocation", listDataLocation);
                             tvpLoc.SqlDbType = SqlDbType.Structured;
-                            tvpLoc.TypeName = "[TransportTracking].[TransportTrackingLocation]";
+                            tvpLoc.TypeName = "[TransportTrackingV2].[TransportTrackingLocation]";
 
                             // ===== Execute & baca MESSAGE =====
                             using (SqlDataReader reader = command.ExecuteReader())
@@ -1213,7 +1213,7 @@ namespace SCDA.Services
                             (object)dataLoadingManifest ?? DBNull.Value
                         );
                         tvpParam.SqlDbType = SqlDbType.Structured;
-                        tvpParam.TypeName = "[TransportTracking].[TransportTrackingLoadingManifest]";
+                        tvpParam.TypeName = "[TransportTrackingV2].[TransportTrackingLoadingManifest]";
 
                         // Param 2: ToSiteId (nama param di SP: @ToSideId)
                         command.Parameters.Add("@ToSideId", SqlDbType.Int).Value = toSiteId;
@@ -1279,7 +1279,7 @@ namespace SCDA.Services
 
                     SqlParameter pLM = command.Parameters.AddWithValue("@DataTransportTrackingLoadingManifest", dtLM);
                     pLM.SqlDbType = SqlDbType.Structured;
-                    pLM.TypeName = "TransportTracking.TransportTrackingLoadingManifest";
+                    pLM.TypeName = "TransportTrackingV2.TransportTrackingLoadingManifest";
 
 
                     // ============================
@@ -1373,19 +1373,19 @@ namespace SCDA.Services
 
                         var lm = command.Parameters.AddWithValue("@DataTransportTrackingLoadingManifest", ListDataLoadingManifestv2);
                         lm.SqlDbType = SqlDbType.Structured;
-                        lm.TypeName = "[TransportTracking].[TransportTrackingLoadingManifest]";
+                        lm.TypeName = "[TransportTrackingV2].[TransportTrackingLoadingManifest]";
 
                         var sj = command.Parameters.AddWithValue("@DataTransportTrackingSJKoli", ListDataSJKoli);
                         sj.SqlDbType = SqlDbType.Structured;
-                        sj.TypeName = "[TransportTracking].[TransportTrackingSJKoli]";
+                        sj.TypeName = "[TransportTrackingV2].[TransportTrackingSJKoli]";
 
                         var nk = command.Parameters.AddWithValue("@DataTransportTrackingNoKoli", ListDataNoKoli);
                         nk.SqlDbType = SqlDbType.Structured;
-                        nk.TypeName = "[TransportTracking].[TransportTrackingNoKoliSelesaiMuat]";
+                        nk.TypeName = "[TransportTrackingV2].[TransportTrackingNoKoliSelesaiMuat]";
 
                         var ots = command.Parameters.AddWithValue("@DataTransportTrackingOTS", ListDataOTS);
                         ots.SqlDbType = SqlDbType.Structured;
-                        ots.TypeName = "[TransportTracking].[TransportTrackingOTS]";
+                        ots.TypeName = "[TransportTrackingV2].[TransportTrackingOTS]";
 
                         // ========== EXECUTE ==========
                         using (SqlDataReader reader = command.ExecuteReader())
@@ -1461,7 +1461,7 @@ namespace SCDA.Services
 
                     var pLM = command.Parameters.AddWithValue("@DataTransportTrackingLoadingManifest", dtLoadingManifest);
                     pLM.SqlDbType = SqlDbType.Structured;
-                    pLM.TypeName = "TransportTracking.TransportTrackingLoadingManifest";
+                    pLM.TypeName = "TransportTrackingV2.TransportTrackingLoadingManifest";
 
                     // TVP Files
                     if (dtFiles == null)
@@ -1477,7 +1477,7 @@ namespace SCDA.Services
 
                     var pFiles = command.Parameters.AddWithValue("@DataTransportTracking", dtFiles);
                     pFiles.SqlDbType = SqlDbType.Structured;
-                    pFiles.TypeName = "TransportTracking.TransportTrackingTypeFile";
+                    pFiles.TypeName = "TransportTrackingV2.TransportTrackingTypeFile";
 
                     // Parameter biasa: @OutboundId, @DepartureSite, @AuditUsername
                     // Pastikan header memiliki properti yang dipakai (OutbondId dan locationID)
@@ -1628,7 +1628,7 @@ namespace SCDA.Services
 
                     var pFiles = command.Parameters.AddWithValue("@DataTransportTracking", dtFiles);
                     pFiles.SqlDbType = SqlDbType.Structured;
-                    pFiles.TypeName = "TransportTracking.TransportTrackingTypeFile";
+                    pFiles.TypeName = "TransportTrackingV2.TransportTrackingTypeFile";
 
               
 
