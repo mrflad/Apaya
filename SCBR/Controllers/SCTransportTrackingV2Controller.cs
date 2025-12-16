@@ -1,10 +1,12 @@
-﻿using ICSharpCode.SharpZipLib.Core;
+﻿using DocumentFormat.OpenXml.Bibliography;
+using ICSharpCode.SharpZipLib.Core;
 using Microsoft.AspNetCore.Mvc;
 using SCBR.Models;
 using SCBR.Models.DbModel;
 using SCBR.Models.Piditi;
 using SCBR.Models.TransportTrackingV2;
 using SCBR.Services;
+using System.Data;
 
 namespace SCBR.Controllers
 {
@@ -20,7 +22,7 @@ namespace SCBR.Controllers
             TransportTrackingV2BRService TransportTrackingV2BRService = new TransportTrackingV2BRService();
             private string PathFolder;
             private readonly string _pathFolderV2; // root folder foto
-
+        private int _Days = 0;
         public SCTransportTrackingV2Controller(HttpClient http, IConfiguration config)
             {
 
@@ -29,6 +31,7 @@ namespace SCBR.Controllers
                 PathFolderV2 = config.GetValue<string>("File:TransportTrackingV2:UploadFilePath");
                 _pathFolderV2 = config.GetValue<string>("File:TransportTrackingV2:UploadFilePath")
                             ?? throw new ArgumentNullException("File:TransportTrackingV2:UploadFilePath belum diset");
+            _Days = config.GetValue<int>("tanggalreport:daysreportingtanggal");
 
 
         }
@@ -173,7 +176,15 @@ namespace SCBR.Controllers
                     res.ErrorCode = respBody.ErrorCode;
                     res.ErrorMessage = respBody.ErrorMessage;
 
+                    
+
+                    foreach (var item in respBody.Data)
+                    {
+                        item.days = _Days;
+                    }
+
                     actionResult = Ok(res);
+
                 }
                 else
                 {
@@ -1363,6 +1374,86 @@ namespace SCBR.Controllers
 
             return actionResult;
         }
+        [HttpPost("GetDataReportMobilDC")]
+        public async Task<IActionResult> GetDatCheckerDC(QueryModel<GetDataTrackingParam> data)
+        {
+            ResultModel<byte[]> res = new ResultModel<byte[]>();
+            IActionResult actionResult = null;
 
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<GetDataTrackingParam>>($"api/TransportTrackingV2DA/GetDataReportMobilDC", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<List<ListDataReport>>>();
+
+                if (respBody.isSuccess)
+                {
+                    // Optimized data conversion and writing process
+                    byte[] DataStream = await TransportTrackingV2BRService.GetProsesReportTracking(ConvertToDataTableDataListReportTracking(respBody.Data));
+                    res.Data = DataStream;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        // Convert List to DataTable
+        private DataTable ConvertToDataTableDataListReportTracking(List<ListDataReport> data)
+        {
+            DataTable dataTable = new DataTable();
+            dataTable.Columns.Add("SiteId", typeof(string));
+            dataTable.Columns.Add("SiteName", typeof(string));
+            dataTable.Columns.Add("Type", typeof(string));
+            dataTable.Columns.Add("Jenis", typeof(string));
+            dataTable.Columns.Add("Nopol", typeof(string));
+            dataTable.Columns.Add("DriverName", typeof(string));
+            dataTable.Columns.Add("Expedisi", typeof(string));
+            dataTable.Columns.Add("RTG", typeof(string));
+            dataTable.Columns.Add("SafetyChecklist", typeof(string));
+            dataTable.Columns.Add("Checker", typeof(string));
+            dataTable.Columns.Add("Operator", typeof(string));
+            dataTable.Columns.Add("Note", typeof(string));
+            dataTable.Columns.Add("NoLM", typeof(string));
+            dataTable.Columns.Add("JumlahTR", typeof(string));
+            dataTable.Columns.Add("QtyLD", typeof(string));
+            dataTable.Columns.Add("JumlahPalet", typeof(string));
+            dataTable.Columns.Add("JumlahKoli", typeof(string));
+            dataTable.Columns.Add("JumlahBoxKoli", typeof(string));
+            dataTable.Columns.Add("StatusName", typeof(string));
+
+
+            foreach (var item in data)
+            {
+                dataTable.Rows.Add(item.SiteId, item.SiteName, item.Type, item.Jenis, 
+                    item.Nopol, item.DriverName, item.Expedisi, item.RTG, item.SafetyChecklist, 
+                    item.Checker, item.Operator, item.Note, item.NoLM, item.JumlahTR, item.QtyLD,
+                    item.JumlahPalet, item.JumlahKoli, item.JumlahBoxKoli, item.StatusName);
+            }
+
+            return dataTable;
+        }
     }
 }

@@ -280,8 +280,8 @@ namespace SCFacade.Controllers
                 //const string endDate = "2025-08-19";
 
 
-                const string startDate = "2025-06-20";
-                const string endDate = "2025-06-20";
+                const string startDate = "2025-06-16";
+                const string endDate = "2025-06-16";
 
                 // URL untuk mengambil semua data
                 var url =
@@ -647,8 +647,8 @@ namespace SCFacade.Controllers
                 //const string startDate = "2025-08-19";
                 //const string endDate = "2025-08-19";
 
-                const string startDate = "2025-06-20";
-                const string endDate = "2025-06-20";
+                const string startDate = "2025-06-16";
+                const string endDate = "2025-06-16";
                 // Loop **SATU PER SATU** per LM
                 foreach (var lm in lmList)
                 {
@@ -1022,8 +1022,8 @@ namespace SCFacade.Controllers
                 if (toSiteList.Count != lmList.Count) return BadRequest("Jumlah NoLM dan ToSiteId harus sama.");
 
                 var inputType = data.Data.Type?.Trim() ?? string.Empty;
-                const string startDate = "2025-06-20";
-                const string endDate = "2025-06-20";
+                const string startDate = "2025-06-16";
+                const string endDate = "2025-06-16";
 
 
                 //const string startDate = "2025-08-19";
@@ -1840,6 +1840,52 @@ namespace SCFacade.Controllers
                     res.isSuccess = result.isSuccess;
                     res.ErrorCode = result.ErrorCode;
                     res.ErrorMessage = result.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
+        [HttpPost("GetDataReportMobilDC")]
+        public async Task<IActionResult> GetDataReportMobilDC([FromHeader(Name = "Authorization")] string token, QueryModel<GetDataTrackingParam> data)
+        {
+            ResultModel<byte[]> res = new ResultModel<byte[]>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<GetDataTrackingParam>>($"api/TransportTrackingV2BR/GetDataReportMobilDC", data);
+
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<byte[]>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
 
                     actionResult = Ok(res);
                 }

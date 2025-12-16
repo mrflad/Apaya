@@ -702,6 +702,86 @@
             border-radius: var(--radius-md);
             border: 1px solid rgba(55,65,81,0.9);
         }
+
+
+
+    /* =========================================================
+       REPORT POPUP - THEME SYNC (TANPA UBAH STRUKTUR)
+       ========================================================= */
+
+    .report-modal .modal-content {
+        background: linear-gradient(145deg, rgba(15,23,42,1), rgba(15,23,42,0.96));
+        border-radius: var(--radius-xl);
+        border: 1px solid rgba(148,163,184,0.6);
+        box-shadow: 0 28px 80px rgba(0,0,0,0.95);
+        color: var(--text-main);
+    }
+
+    .report-modal .modal-header {
+        background: linear-gradient(120deg, rgba(15,23,42,1), rgba(30,64,175,0.95));
+        border-bottom: 1px solid rgba(148,163,184,0.35);
+    }
+
+        .report-modal .modal-header h5 {
+            color: #f9fafb !important;
+            font-size: 0.9rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+    .report-modal .modal-body {
+        padding: 18px 20px;
+    }
+
+    /* Date input with calendar icon */
+    .report-date {
+        position: relative;
+    }
+
+        .report-date::before {
+            content: "📅";
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .report-date input[type="date"] {
+            padding-left: 42px;
+            background: rgba(15,23,42,0.9);
+            border: 1px solid rgba(148,163,184,0.6);
+            color: var(--text-main);
+        }
+
+            .report-date input[type="date"]::-webkit-calendar-picker-indicator {
+                filter: invert(1);
+                opacity: 0.6;
+                cursor: pointer;
+            }
+
+    /* Download button */
+    .btn-report-download {
+        padding: 11px 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(250,204,21,0.9);
+        background: radial-gradient(circle at top left, rgba(250,204,21,0.45), rgba(234,179,8,1));
+        color: #1f2937;
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        width: 100%;
+        transition: var(--transition-fast);
+        box-shadow: 0 14px 30px rgba(146,64,14,0.8);
+    }
+
+        .btn-report-download:hover {
+            transform: translateY(-1px) scale(1.02);
+            box-shadow: 0 18px 36px rgba(146,64,14,0.95);
+        }
+
 </style>
 
 <div class="main-container">
@@ -754,7 +834,7 @@
             <div class="filter-group">
                 <select class="form-select" @bind="advFilter.type">
                     <option hidden disabled value="">Filter Berdasarkan</option>
-                    <option value="Plat_Nomor">Plat Nomor</option>
+                    <option value="Nopol">Plat Nomor</option>
                 </select>
 
                 <input type="text"
@@ -840,6 +920,76 @@
                 Summary View
             </div>
         </div>
+        <div class="row">
+            <div class="col-md-12 text-right d-flex justify-content-end">
+
+                <div class="dropdown m-3">
+                    <button class="btn btn-secondary dropdown-toggle" type="button" id="downloadDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        Download Report
+                    </button>
+                    <div class="dropdown-menu" aria-labelledby="downloadDropdown">
+                        <button type="button" class="dropdown-item" @onclick="OpenPopUpReport">Report Tracking Mobil</button>
+                       
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        @if (ShowPopup)
+        {
+            <div class="modal-overlay report-modal" role="dialog">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+
+                        <div class="modal-header">
+                            <h5>Generate Report Tracking Mobil</h5>
+                            <button type="button"
+                                    class="btn-close"
+                                    @onclick="() => ClosePopUP()"
+                                    aria-label="Close">
+                                ×
+                            </button>
+                        </div>
+
+                        <div class="modal-body">
+                            <div class="row mb-3">
+
+                                <div class="col-md-4 col-12">
+                                    <div class="report-date">
+                                        <input type="date"
+                                               class="form-control"
+                                               value="@tanggalAwal?.ToString("yyyy-MM-dd")"
+                                               @oninput="HandleTanggalAwalChange" />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 col-12">
+                                    <div class="report-date">
+                                        <input type="date"
+                                               class="form-control"
+                                               @bind="tanggalAkhir"
+                                               min="@tanggalAwal?.ToString("yyyy-MM-dd")"
+                                               max="@tanggalAkhirLimit?.ToString("yyyy-MM-dd")" />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 col-12">
+                                    <button class="btn-report-download"
+                                            type="button"
+                                            @onclick="GetReportTracking">
+                                        Download
+                                    </button>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        }
+
 
         <div class="table-container">
             <table class="modern-table">
@@ -904,5 +1054,45 @@
                 </tbody>
             </table>
         </div>
+
+        <nav aria-label="Fuel Stock Pagination">
+            <ul class="pagination pagination-sm justify-content-center my-2">
+                @if ((fuelStockPageActive - 2) > 0)
+                {
+                    <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+                    <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 2)))"><span class="page-link">@(fuelStockPageActive - 2)</span></li>
+                    <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+                }
+                else if ((fuelStockPageActive - 1) > 0)
+                {
+                    <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">Previous</span></li>
+                    <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive - 1)))"><span class="page-link">@(fuelStockPageActive - 1)</span></li>
+                }
+                else
+                {
+                    <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Previous</span></li>
+                    <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+                }
+
+                <li class="page-item active dis-paging-style"><span class="page-link">@fuelStockPageActive</span></li>
+
+                @if ((fuelStockPageActive + 1) < fuelStockNumberofPages)
+                {
+                    <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                    <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 2)))"><span class="page-link">@(fuelStockPageActive + 2)</span></li>
+                    <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+                }
+                else if (fuelStockPageActive < fuelStockNumberofPages)
+                {
+                    <li class="page-item paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">@(fuelStockPageActive + 1)</span></li>
+                    <li class="page-item px-1 paging-style" @onclick="(() => GetPage((fuelStockPageActive + 1)))"><span class="page-link">Next</span></li>
+                }
+                else
+                {
+                    <li class="page-item disabled dis-paging-style"><span class="page-link">. . .</span></li>
+                    <li class="page-item px-1 disabled dis-paging-style"><span class="page-link">Next</span></li>
+                }
+            </ul>
+        </nav>
     </div>
 </div>

@@ -43,7 +43,10 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
         private List<string> currentFileNames = new();
         private string currentMessage = "";
         private bool showShareModal = false;
-
+        private DateTime? tanggalAwal;
+        private DateTime? tanggalAkhir;
+        private DateTime? tanggalAkhirLimit;
+        public bool ShowPopup { get; set; }
         private bool ShowActionColumn =>
         FileResult.Any(x => x.ID != "1" && x.ID != "2");
 
@@ -135,9 +138,9 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
 
                     foreach (var fil in advanceFilter)
                     {
-                        if (fil.type.Equals("Plat_Nomor"))
+                        if (fil.type.Equals("Nopol"))
                         {
-                            compileCond += $"HP.Plat_Nomor LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                            compileCond += $"D.Nopol LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
                         }
 
 
@@ -193,7 +196,10 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
             }
         }
 
-
+        public async Task OpenPopUpReport()
+        {
+            ShowPopup = true;
+        }
         private async Task GetDetailDataOUT(string OutbondId)
         {
             try
@@ -330,6 +336,108 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
             currentMessage = "";
             StateHasChanged();
         }
+        private async Task GetPage(int page)
+        {
 
+            fundReturnPageActive = page;
+
+            isLoading = true;
+            string getFundReturnDocumentParam = string.Empty;
+
+            if (isAdvancedFilterActive)
+            {
+                string compileCond = "WHERE ";
+
+                foreach (var fil in advanceFilter)
+                {
+                    if (fil.type.Equals("Nopol"))
+                    {
+                        compileCond += $"D.Nopol LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                    }
+
+
+                }
+
+                compileCond = compileCond.Substring(0, compileCond.Length - (advanceFilterOperandi.Length + 2));
+                //compileCond = $"{activeUser.location}!_!" + compileCond;
+                fuelStockPageActive = page;
+                await LoadData(fuelStockPageActive, compileCond);
+
+            }
+            else
+            {
+                fuelStockPageActive = page;
+                await LoadData(fuelStockPageActive, "");
+            }
+
+            isLoading = false;
+            StateHasChanged();
+        }
+
+        private void HandleTanggalAwalChange(ChangeEventArgs e)
+        {
+            if (DateTime.TryParse(e.Value?.ToString(), out DateTime selectedTanggalAwal))
+            {
+                tanggalAwal = selectedTanggalAwal;
+
+
+                tanggalAkhirLimit = selectedTanggalAwal.AddDays(FileResult.First()?.days ?? 1);
+
+
+                if (tanggalAkhir.HasValue && (tanggalAkhir < tanggalAwal || tanggalAkhir > tanggalAkhirLimit))
+                {
+                    tanggalAkhir = null;
+                }
+
+                StateHasChanged();
+            }
+        }
+        public async Task ClosePopUP()
+        {
+            ShowPopup = false;
+            tanggalAwal = null;
+            tanggalAkhir = null;
+        }
+        private async Task GetReportTracking()
+        {
+            if (!tanggalAwal.HasValue || !tanggalAkhir.HasValue)
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "Tanggal awal dan akhir harus dipilih.");
+                return;
+            }
+
+            isLoading = true;
+            var getDataDownloadTrackingDC = new GetDataTrackingParam
+            {
+                TanggalAwal = tanggalAwal.Value.ToString("yyyy-MM-dd"),
+                TanggalAkhir = tanggalAkhir.Value.ToString("yyyy-MM-dd")
+            };
+
+            var queryModel = new QueryModel<GetDataTrackingParam> { Data = getDataDownloadTrackingDC };
+            queryModel.locationid = Convert.ToInt32(loginService.activeUser.location);
+
+            var result = await TransportTrackingV2.GetDataReportMobilDC(queryModel, token);
+            if (result.isSuccess && result.Data != null)
+            {
+                using (var stream = new MemoryStream(result.Data))
+                {
+
+
+                    await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", "ReportCheckerDC" + " (" + tanggalAwal.Value.ToString("dd-MM-yyyy") + " - " + tanggalAkhir.Value.ToString("dd-MM-yyyy") + ")" + ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", stream.ToArray());
+
+
+
+
+                    ShowPopup = false;
+                    tanggalAwal = null;
+                    tanggalAkhir = null;
+                }
+            }
+            else
+            {
+                Console.WriteLine("Error: " + result.ErrorMessage);
+            }
+            isLoading = false;
+        }
     }
 }

@@ -1,4 +1,7 @@
-﻿namespace SCBR.Services
+﻿using ClosedXML.Excel;
+using System.Data;
+
+namespace SCBR.Services
 {
     public class TransportTrackingV2BRService
     {
@@ -59,6 +62,89 @@
                 throw new FileNotFoundException($"File tidak ditemukan: {fullPath}", fullPath);
 
             return File.ReadAllBytes(fullPath);
+        }
+
+        public async Task<byte[]> GetProsesReportTracking(DataTable data)
+        {
+            byte[]? result = null;
+            int row = 1;
+            try
+            {
+                using (XLWorkbook wb = new XLWorkbook())
+                {
+                    var worksheet = wb.Worksheets.Add("Piditi Checker DC");
+
+
+
+                    worksheet.Cell(row, 1).Value = "SiteId";
+                    worksheet.Cell(row, 2).Value = "SiteName";
+                    worksheet.Cell(row, 3).Value = "Type";
+                    worksheet.Cell(row, 4).Value = "Jenis";
+                    worksheet.Cell(row, 5).Value = "Nopol";
+                    worksheet.Cell(row, 6).Value = "DriverName";
+
+                    worksheet.Cell(row, 7).Value = "Expedisi";
+                    worksheet.Cell(row, 8).Value = "RTG";
+                    worksheet.Cell(row, 9).Value = "SafetyChecklist";
+                    worksheet.Cell(row, 10).Value = "Checker";
+                    worksheet.Cell(row, 11).Value = "Operator";
+                    worksheet.Cell(row, 12).Value = "Note";
+                    worksheet.Cell(row, 13).Value = "NoLM";
+                    worksheet.Cell(row, 14).Value = "JumlahTR";
+                    worksheet.Cell(row, 15).Value = "QtyLD";
+                    worksheet.Cell(row, 16).Value = "JumlahPalet";
+                    worksheet.Cell(row, 17).Value = "JumlahKoli";
+                    worksheet.Cell(row, 18).Value = "JumlahBoxKoli";
+                    worksheet.Cell(row, 19).Value = "StatusName";
+                  
+
+
+
+
+
+
+
+
+                    foreach (DataRow item in data.Rows)
+                    {
+                        row++;
+                        worksheet.Cell(row, 1).Value = item["SiteId"].ToString();
+                        worksheet.Cell(row, 2).Value = item["SiteName"].ToString();
+                        worksheet.Cell(row, 3).Value = item["Type"].ToString();
+                        worksheet.Cell(row, 4).Value = item["Jenis"].ToString();
+                        worksheet.Cell(row, 5).Value = item["Nopol"].ToString();
+                        worksheet.Cell(row, 6).Value = item["DriverName"].ToString();
+                        worksheet.Cell(row, 7).Value = item["Expedisi"].ToString();
+                        worksheet.Cell(row, 8).Value = item["RTG"].ToString();
+                        worksheet.Cell(row, 9).Value = item["SafetyChecklist"].ToString();
+                        worksheet.Cell(row, 10).Value = item["Checker"].ToString();
+                        worksheet.Cell(row, 11).Value = item["Operator"].ToString();
+                        worksheet.Cell(row, 12).Value = item["Note"].ToString();
+                        worksheet.Cell(row, 13).Value = item["NoLM"].ToString();
+                        worksheet.Cell(row, 14).Value = item["JumlahTR"].ToString();
+                        worksheet.Cell(row, 15).Value = item["QtyLD"].ToString();
+                        worksheet.Cell(row, 16).Value = item["JumlahPalet"].ToString();
+                        worksheet.Cell(row, 17).Value = item["JumlahKoli"].ToString();
+                        worksheet.Cell(row, 18).Value = item["JumlahBoxKoli"].ToString();
+                        worksheet.Cell(row, 19).Value = item["StatusName"].ToString();
+                    }
+
+                    worksheet.Columns().AdjustToContents();
+
+                    using (MemoryStream stream = new MemoryStream())
+                    {
+                        wb.SaveAs(stream);
+                        stream.Position = 0;
+                        result = stream.ToArray();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.Message.ToString();
+                throw;
+            }
+            return result;
         }
 
     }

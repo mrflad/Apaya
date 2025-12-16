@@ -17,6 +17,7 @@
         public string NoAntrian { get; set; }
 
         public string ID { get; set; }
+        public int days { get; set; }
 
     }
 }

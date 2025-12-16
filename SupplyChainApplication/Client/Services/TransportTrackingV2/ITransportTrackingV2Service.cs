@@ -64,6 +64,6 @@ namespace SupplyChainApplication.Client.Services.TransportTrackingV2
         Task<ResultModel<List<TransportTrackingFileIN>>> GetDetailFotoTrackingMobilDCIN(string InboundId, Int32 locationid, string Token);
         Task<ResultModel<List<DetailDataOUTModel>>> GetDetailTrackingMobilDC(QueryModel<DetailTrackingMobilINModel> data, string Token);
         Task<ResultModel<List<TransportTrackingFileIN>>> GetDetailFotoTrackingMobilDCOUT(string OutbondId, Int32 locationid, string Token);
-
+        Task<ResultModel<byte[]>> GetDataReportMobilDC(QueryModel<GetDataTrackingParam> data, string Token);
     }
 }

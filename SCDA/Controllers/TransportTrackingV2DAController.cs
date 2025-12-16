@@ -2098,5 +2098,74 @@ namespace SCDA.Controllers
             }
             return actionResult;
         }
+
+        [HttpPost("GetDataReportMobilDC")]
+        public async Task<IActionResult> GetDataReportMobilDC(QueryModel<GetDataTrackingParam> data)
+        {
+            ResultModel<List<ListDataReport>> res = new ResultModel<List<ListDataReport>>();
+            DataTable HeaderData = new DataTable();
+            IActionResult actionResult = null;
+            List<ListDataReport> Data = new List<ListDataReport>();
+
+            try
+            {
+                HeaderData = TransportTrackingV2DAService.GetDataReportMobilDC(_conString, data.Data.TanggalAwal, data.Data.TanggalAkhir, data.locationid);
+                if (HeaderData.Rows.Count > 0)
+                {
+                    foreach (DataRow dt in HeaderData.Rows)
+                    {
+                        ListDataReport tmp = new ListDataReport();
+                        tmp.SiteId = dt["SiteId"].ToString();
+                        tmp.SiteName = dt["SiteName"].ToString();
+                        tmp.Type = dt["Type"].ToString();
+                        tmp.Jenis = dt["Jenis"].ToString();
+                        tmp.Nopol = dt["Nopol"].ToString();
+                        tmp.DriverName = dt["DriverName"].ToString();
+                        tmp.Expedisi = dt["Expedisi"].ToString();
+                        tmp.RTG = dt["RTG"].ToString();
+                        tmp.SafetyChecklist = dt["SafetyChecklist"].ToString();
+
+                        tmp.Checker = dt["Checker"].ToString();
+                        tmp.Operator = dt["Operator"].ToString();
+                        tmp.Note = dt["Note"].ToString();
+                        tmp.NoLM = dt["NoLM"].ToString();
+                        tmp.JumlahTR = dt["JumlahTR"].ToString();
+                        tmp.QtyLD = dt["QtyLD"].ToString();
+                        tmp.JumlahPalet = dt["JumlahPalet"].ToString();
+                        tmp.JumlahKoli = dt["JumlahKoli"].ToString();
+                        tmp.JumlahBoxKoli = dt["JumlahBoxKoli"].ToString();
+                        tmp.StatusName = dt["StatusName"].ToString();
+                        Data.Add(tmp);
+
+                    }
+
+                    res.Data = Data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = true;
+                    res.ErrorCode = "01";
+                    res.ErrorMessage = "Fetch Empty";
+
+                    actionResult = Ok(res);
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
     }
 }
