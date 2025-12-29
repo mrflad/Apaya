@@ -284,12 +284,12 @@ namespace SCFacade.Controllers
                 //const string endDate = "2025-08-19";
 
 
-                 //string startDate = DateTime.Now.ToString("yyyy-MM-dd");
-                 //string endDate = DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd");
+                string startDate = DateTime.Now.ToString("yyyy-MM-dd");
+                string endDate = DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd");
 
 
-                string startDate = _config.GetValue<string>("DateTransportTrackingV2:startdate");
-                string endDate = _config.GetValue<string>("DateTransportTrackingV2:startend");
+                //string startDate = _config.GetValue<string>("DateTransportTrackingV2:startdate");
+                //string endDate = _config.GetValue<string>("DateTransportTrackingV2:startend");
 
                 if (string.IsNullOrWhiteSpace(startDate))
                 {
@@ -666,12 +666,12 @@ namespace SCFacade.Controllers
                 //const string startDate = "2025-08-19";
                 //const string endDate = "2025-08-19";
 
-                 //string startDate = DateTime.Now.ToString("yyyy-MM-dd"); ;
-                 //string endDate = DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd"); ;
+                string startDate = DateTime.Now.ToString("yyyy-MM-dd"); ;
+                string endDate = DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd"); ;
 
 
-                string startDate = _config.GetValue<string>("DateTransportTrackingV2:startdate");
-                string endDate = _config.GetValue<string>("DateTransportTrackingV2:startend");
+                //string startDate = _config.GetValue<string>("DateTransportTrackingV2:startdate");
+                //string endDate = _config.GetValue<string>("DateTransportTrackingV2:startend");
 
                 if (string.IsNullOrWhiteSpace(startDate))
                 {
@@ -1057,12 +1057,12 @@ namespace SCFacade.Controllers
                 if (toSiteList.Count != lmList.Count) return BadRequest("Jumlah NoLM dan ToSiteId harus sama.");
 
                 var inputType = data.Data.Type?.Trim() ?? string.Empty;
-                 //string startDate = DateTime.Now.ToString("yyyy-MM-dd");
-                 //string endDate = DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd");
+                string startDate = DateTime.Now.ToString("yyyy-MM-dd");
+                string endDate = DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd");
 
 
-                string startDate = _config.GetValue<string>("DateTransportTrackingV2:startdate");
-                string endDate = _config.GetValue<string>("DateTransportTrackingV2:startend");
+                //string startDate = _config.GetValue<string>("DateTransportTrackingV2:startdate");
+                //string endDate = _config.GetValue<string>("DateTransportTrackingV2:startend");
 
                 if (string.IsNullOrWhiteSpace(startDate))
                 {
