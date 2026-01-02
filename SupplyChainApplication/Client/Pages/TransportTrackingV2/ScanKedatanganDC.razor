@@ -404,7 +404,7 @@
         font-weight: 600;
         cursor: pointer;
         transition: var(--transition-fast);
-        text-transform: uppercase;
+        
         letter-spacing: 0.08em;
         min-width: 130px;
         width: 100%;
@@ -911,7 +911,32 @@
                         ✅ SUBMIT DATA
                     </button>
                 </div>
-
+                @if (showMuatanConfirmModal)
+                {
+                    <div class="modal d-block" tabindex="-1" role="dialog">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">🚛 Konfirmasi Muatan</h5>
+                                    <button type="button" class="close" @onclick="CancelMuatanConfirm">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    <p style="font-size: 1rem; margin-bottom: 20px;">@muatanConfirmMessage</p>
+                                    <div class="button-group" style="margin-top: 15px;">
+                                        <button class="btn-modern btn-primary-modern btn-sm" @onclick="ConfirmAdaMuatanLagi">
+                                            ✅ Ya
+                                        </button>
+                                        <button class="btn-modern btn-secondary-modern btn-sm" @onclick="ConfirmTidakAdaMuatanLagi">
+                                            ❌ Tidak 
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
             </div>
 
             <!-- ===== TAB 2: KEBERANGKATAN ===== -->

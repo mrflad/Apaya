@@ -12,6 +12,7 @@
         public string DriverName { get; set; }
         public string Expedisi { get; set; }
         public string Muatan { get; set; }
+        public string MuatLagi { get; set; }
 
     }
 }

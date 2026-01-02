@@ -40,11 +40,18 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
         private bool showFoundPrompt = false;
         private string message = "";
         private bool showMessageModal = false;
+
+        // ========== TAMBAHAN UNTUK KONFIRMASI MUATAN ==========
+        private bool showMuatanConfirmModal = false;
+        private string muatanConfirmMessage = "";
+        // ========================================================
+
         private readonly List<ReturnMessageAntrian> _antrianData = new();
         public IReadOnlyList<ReturnMessageAntrian> AntrianData => _antrianData;
         private ReturnMessageAntrian? _pendingInsertForUpdate;
         private bool isDataSesuai = false;
         bool allSesuai = true;
+        private bool _muatanLagi = false;
         public bool AdaMuatan
         {
             get => _adaMuatan;
@@ -71,14 +78,11 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
         public class LoadingManifestEntry
         {
             public string NolM { get; set; } = string.Empty;
-
         }
-
 
         private void AddNewLoadingManifestEntry()
         {
             loadingManifestEntries.Add(new LoadingManifestEntry());
-
             StateHasChanged();
         }
 
@@ -87,7 +91,6 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
             if (index >= 0 && index < loadingManifestEntries.Count)
             {
                 loadingManifestEntries.RemoveAt(index);
-
                 StateHasChanged();
             }
         }
@@ -107,7 +110,6 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
 
                 _nopolisi = cleaned;
 
-                // Trigger pencarian otomatis ketika panjang 7/8
                 if (_nopolisi.Length == 7 || _nopolisi.Length == 8)
                 {
                     _ = InvokeAsync(LoadData);
@@ -177,17 +179,14 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
 
         private void SwitchTab(string tabName)
         {
-
             if (!string.Equals(activeTab, tabName, StringComparison.OrdinalIgnoreCase))
             {
                 if (activeTab == "list-kedatangan")
                 {
-
                     ResetArrivalForm();
                 }
                 else if (activeTab == "scan-keberangkatan")
                 {
-
                     ResetKeberangkatanForm();
                 }
             }
@@ -195,7 +194,6 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
             activeTab = tabName;
             StateHasChanged();
         }
-
 
         protected override async Task OnInitializedAsync()
         {
@@ -209,7 +207,6 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
             token = SessionStorage.GetItem<string>("token");
             await GetTypeTruckParameter();
         }
-
 
         private async Task LoadData()
         {
@@ -228,37 +225,28 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
 
                 if (result.isSuccess && result.Data != null && result.Data.Any())
                 {
-                    // Ambil record pertama
                     var first = result.Data.First();
-
-                    // Normalisasi IdStatus (hilangkan spasi)
                     var idStatusRaw = first.IdStatus ?? string.Empty;
                     var idStatus = idStatusRaw.Trim();
 
-                    // Hanya treat "7" sebagai sudah diproses oleh toko
                     if (!string.Equals(idStatus, "7", StringComparison.Ordinal))
                     {
-                        // Jika bukan 7 -> TAMPILKAN MESSAGE MODAL & JANGAN TAMPILKAN DATA
                         message = "Data Belum Di Proses Oleh Toko, Mohon Hubungi toko untuk menyelesaikan Proses Terlebih dahulu.";
                         showMessageModal = true;
-
-                        // Jangan tampilkan data hasil pencarian
                         GetCekNoPolisi.Clear();
                         showFoundPrompt = false;
                     }
                     else
                     {
-                        // Sudah diproses (IdStatus == "7") -> tampilkan hasil seperti sebelumnya
                         GetCekNoPolisi = result.Data;
                         errorMessage = string.Empty;
-                        showFoundPrompt = true;  // tampilkan popup konfirmasi
+                        showFoundPrompt = true;
                         message = string.Empty;
                         showMessageModal = false;
                     }
                 }
                 else
                 {
-                    // Tidak ada data
                     GetCekNoPolisi.Clear();
                     errorMessage = string.Empty;
                     showFoundPrompt = false;
@@ -276,9 +264,6 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
             }
         }
 
-
-
-        // === Klik "IYA": isi field dari hasil pencarian ===
         private void UseFoundData()
         {
             var first = GetCekNoPolisi?.FirstOrDefault();
@@ -289,12 +274,10 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
                 return;
             }
 
-            // NoPolisi setter bisa memicu LoadData lagi — tidak masalah.
             NoPolisi = first.Nopol ?? string.Empty;
             DriverName = (first.DriverName ?? string.Empty).ToUpperInvariant();
             Expedisi = (first.Expedisi ?? string.Empty).ToUpperInvariant();
 
-            // Cocokkan Type ke dropdown "Tipe Mobil"
             if (!string.IsNullOrWhiteSpace(first.Type))
             {
                 var match = GetTypeTruck?.FirstOrDefault(t =>
@@ -306,11 +289,10 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
                 SelectedExpedition = string.Empty;
             }
 
-            showFoundPrompt = false; // tutup popup
+            showFoundPrompt = false;
             StateHasChanged();
         }
 
-        // === Klik "TIDAK": tutup popup tanpa mengubah field ===
         private void DismissFoundPrompt()
         {
             showFoundPrompt = false;
@@ -345,7 +327,49 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
             return matched?.locationName ?? loginService?.activeUser?.location ?? string.Empty;
         }
 
-        private async Task SaveSentListArrivalDC()
+        // ========== METHOD BARU UNTUK MENAMPILKAN KONFIRMASI ==========
+        private void SaveSentListArrivalDC()
+        {
+            // Jika checkbox "Ada Muatan" dicentang, tampilkan konfirmasi
+            if (AdaMuatan)
+            {
+                muatanConfirmMessage = "Apakah mobil mau ada muatan lagi atau tidak?";
+                showMuatanConfirmModal = true;
+                StateHasChanged();
+            }
+            else
+            {
+                // Jika tidak ada muatan, langsung submit
+                _ = ProsesSubmitData();
+            }
+        }
+
+        
+        private void ConfirmAdaMuatanLagi()
+        {
+            showMuatanConfirmModal = false;
+            _muatanLagi = true; 
+            _ = ProsesSubmitData();
+        }
+
+       
+        private void ConfirmTidakAdaMuatanLagi()
+        {
+            showMuatanConfirmModal = false;
+            _muatanLagi = false; 
+            AdaMuatan = false;
+            _ = ProsesSubmitData();
+        }
+
+        // Method untuk membatalkan konfirmasi
+        private void CancelMuatanConfirm()
+        {
+            showMuatanConfirmModal = false;
+            StateHasChanged();
+        }
+        // ================================================================
+
+        private async Task ProsesSubmitData()
         {
             try
             {
@@ -359,8 +383,8 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
                     Nopol = NoPolisi ?? string.Empty,
                     DriverName = DriverName ?? string.Empty,
                     Expedisi = Expedisi ?? string.Empty,
-                    Muatan = AdaMuatan ? "1" : "0"
-
+                    Muatan = AdaMuatan ? "1" : "0",
+                    MuatLagi = _muatanLagi ? "1" : "0" // Gunakan flag _muatanLagi
                 };
 
                 var req = new QueryModel<ASentDataMasukDCParameter>
@@ -376,11 +400,8 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
                 {
                     message = "Data berhasil dikirimkan.";
                     showMessageModal = true;
-
-                    // Boleh reset form di sini karena message tidak lagi dibersihkan
                     ResetForm();
                 }
-
                 else
                 {
                     message = "Error occurred: " + (result.ErrorMessage ?? "Unknown error");
@@ -396,32 +417,17 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
 
         private void ResetForm()
         {
-            // kosongkan field teks
             NoPolisi = string.Empty;
             DriverName = string.Empty;
             Expedisi = string.Empty;
-
-            // kosongkan dropdown
             SelectedExpedition = string.Empty;
             JenisMobil = string.Empty;
-
-            // kosongkan hasil pencarian & popup
             GetCekNoPolisi.Clear();
             showFoundPrompt = false;
-
-            // reset checkbox & status
             AdaMuatan = false;
-
-            // bersihkan error lokal
-            // message = string.Empty;   // <-- HAPUS baris ini
             errorMessage = string.Empty;
-
-            // ===== PERBAIKAN: RESET LOADING MANIFEST ENTRIES =====
-            // Reset ke 1 entry kosong
             loadingManifestEntries.Clear();
             loadingManifestEntries.Add(new LoadingManifestEntry());
-            // ===== AKHIR PERBAIKAN =====
-
             StateHasChanged();
         }
 
@@ -464,7 +470,7 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
                         ToSiteName = result.Data.ToSiteName
                     });
 
-                    isDataSesuai = true; // <--- aktifkan tombol submit
+                    isDataSesuai = true;
                     message = "Data Sesuai";
                     showMessageModal = true;
                 }
@@ -480,9 +486,10 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
             }
             finally
             {
-                await InvokeAsync(StateHasChanged); // pastikan UI update
+                await InvokeAsync(StateHasChanged);
             }
         }
+
         private async Task SaveInsertKeluarDC()
         {
             try
@@ -504,7 +511,6 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
                    {
                        LoadingManifestV2 = container.NolM.Trim()
                    }).ToList();
-
 
                 var sentUpdateAntrian = new SaveUpdateAntrianDCParam
                 {
@@ -528,8 +534,6 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
                 {
                     message = "Data Berhasil Disimpan";
                     showMessageModal = true;
-
-                    // ✅ Reset khusus TAB Keberangkatan (LM + Ringkasan)
                     ResetKeberangkatanForm();
                 }
                 else if (msg.Trim().Equals("GAGALINSERT", StringComparison.OrdinalIgnoreCase))
@@ -537,8 +541,6 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
                     message = "Jumlah LM tidak sesuai dengan yang di masukan";
                     showMessageModal = true;
                     ResetGagalInsert();
-
-
                 }
                 else
                 {
@@ -557,60 +559,40 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
             }
         }
 
-
         private void ResetArrivalForm()
         {
-            // kosongkan field teks
             NoPolisi = string.Empty;
             DriverName = string.Empty;
             Expedisi = string.Empty;
-
-            // kosongkan dropdown
             SelectedExpedition = string.Empty;
             JenisMobil = string.Empty;
-
-            // kosongkan hasil pencarian & popup
             GetCekNoPolisi.Clear();
             showFoundPrompt = false;
-
-            // reset checkbox & status
-            AdaMuatan = false;          // ini juga otomatis set _inOutFlag = 1
-
-            // bersihkan error lokal
+            AdaMuatan = false;
             errorMessage = string.Empty;
-
-            // Arrival tidak menyentuh LM
             _ = InvokeAsync(StateHasChanged);
         }
+
         private void ResetKeberangkatanForm()
         {
-            // Reset LM -> 1 entry kosong
             loadingManifestEntries.Clear();
             loadingManifestEntries.Add(new LoadingManifestEntry());
-
             isDataSesuai = false;
             _antrianData.Clear();
             _pendingInsertForUpdate = null;
             _keluarInbound = false;
             _nopolInbound = string.Empty;
-
-
             _ = InvokeAsync(StateHasChanged);
         }
-
 
         private void ResetGagalInsert()
         {
-            // Reset LM -> 1 entry kosong
-
-
             isDataSesuai = false;
             _antrianData.Clear();
             _pendingInsertForUpdate = null;
-
-
             _ = InvokeAsync(StateHasChanged);
         }
+
         private async Task CekDataNopolInbound()
         {
             try
@@ -647,7 +629,6 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
                     return;
                 }
 
-                // result.Data bisa berupa: List<ReturnMessageAntrian> atau ReturnMessageAntrian (single)
                 ReturnMessageAntrian? row = null;
 
                 if (result.Data == null)
@@ -659,7 +640,6 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
                     return;
                 }
 
-                // 1) jika Data mengimplement IEnumerable<ReturnMessageAntrian>, ambil item pertama
                 if (result.Data is System.Collections.IEnumerable enumerable)
                 {
                     foreach (var item in enumerable)
@@ -667,12 +647,11 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
                         if (item is ReturnMessageAntrian r)
                         {
                             row = r;
-                            break; // ambil yang pertama
+                            break;
                         }
                     }
                 }
 
-                // 2) jika belum dapat, coba cast langsung (single object)
                 if (row == null)
                 {
                     if (result.Data is ReturnMessageAntrian single)
@@ -695,13 +674,9 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
                 {
                     var toSiteId = (row.ToSiteId ?? string.Empty).Trim();
                     var userLocation = (loginService?.activeUser?.location ?? string.Empty).Trim();
-
-                    // Gunakan row (item pertama) untuk cek IdStatus
                     var idStatusRaw = row.IdStatus ?? string.Empty;
                     var idStatus = idStatusRaw.Trim();
 
-                    // >>> PERUBAHAN DI SINI <<<
-                    // Jika IdStatus = "8" -> tampilkan popup & jangan keluarkan data
                     if (string.Equals(idStatus, "8", StringComparison.Ordinal))
                     {
                         isDataSesuai = false;
@@ -710,12 +685,9 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
                         await InvokeAsync(StateHasChanged);
                         return;
                     }
-                    // >>> AKHIR PERUBAHAN <<<
 
-                    // Hanya treat "7" sebagai sudah diproses oleh toko
                     if (!string.Equals(idStatus, "9", StringComparison.Ordinal))
                     {
-                        // Jika bukan 7 -> TAMPILKAN MESSAGE MODAL & JANGAN TAMPILKAN DATA
                         isDataSesuai = false;
                         message = "Data Sudah Di Proses";
                         showMessageModal = true;
@@ -724,8 +696,6 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
                     }
                     else
                     {
-                        // status 7 -> lanjutkan normal (boleh tampil)
-                        // kosongkan message modal jika diinginkan
                         message = string.Empty;
                         showMessageModal = false;
                     }
@@ -776,6 +746,7 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
                 await InvokeAsync(StateHasChanged);
             }
         }
+
         private async Task SaveInsertKeluarDCInbound()
         {
             try
@@ -794,8 +765,6 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
                 var sentKeluarDCInbound = new SaveInsertKeluarDCInboundParam
                 {
                     InboundId = primaryOutboundId.Trim(),
-                    
-          
                     locationID = loginService.activeUser.location
                 };
 
@@ -808,12 +777,11 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
 
                 var resultData = await TransportTrackingV2.SentInsertKeluarDCInbound(reqsentKeluarDCInbound, token);
                 var msg = resultData?.Data?.message?.ToString() ?? string.Empty;
+
                 if (msg.Trim().Equals("BERHASIL", StringComparison.OrdinalIgnoreCase))
                 {
                     message = "Data Berhasil Disimpan";
                     showMessageModal = true;
-
-                    // ✅ Reset khusus TAB Keberangkatan (LM + Ringkasan)
                     ResetKeberangkatanForm();
                 }
                 else

@@ -169,6 +169,7 @@ namespace SCDA.Controllers
                     data.Data.DriverName,
                     data.Data.Expedisi,
                     data.Data.Muatan,
+                    data.Data.MuatLagi,
                     data.userEmail
                   
                     

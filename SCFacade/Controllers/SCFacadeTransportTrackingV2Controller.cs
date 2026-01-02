@@ -280,8 +280,9 @@ namespace SCFacade.Controllers
 
                 // ✅ Ambil Type dari input user
                 var inputType = data.Data.Type?.Trim() ?? string.Empty;
-                //const string startDate = "2025-08-19";
-                //const string endDate = "2025-08-19";
+
+                //const string startDate = "2025-06-20";
+                //const string endDate = "2025-06-20";
 
 
                 string startDate = DateTime.Now.ToString("yyyy-MM-dd");
@@ -291,15 +292,7 @@ namespace SCFacade.Controllers
                 //string startDate = _config.GetValue<string>("DateTransportTrackingV2:startdate");
                 //string endDate = _config.GetValue<string>("DateTransportTrackingV2:startend");
 
-                if (string.IsNullOrWhiteSpace(startDate))
-                {
-                    startDate = DateTime.Now.ToString("yyyy-MM-dd");
-                }
 
-                if (string.IsNullOrWhiteSpace(endDate))
-                {
-                    endDate = DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd");
-                }
 
 
                 // URL untuk mengambil semua data
@@ -663,8 +656,8 @@ namespace SCFacade.Controllers
                 var headerWritten = false;
 
                 // Hardcode periode (sesuai kode kamu). Kalau nanti mau dinamis tinggal ganti dari File.
-                //const string startDate = "2025-08-19";
-                //const string endDate = "2025-08-19";
+                //const string startDate = "2025-06-20";
+                //const string endDate = "2025-06-20";
 
                 string startDate = DateTime.Now.ToString("yyyy-MM-dd"); ;
                 string endDate = DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd"); ;
@@ -673,15 +666,6 @@ namespace SCFacade.Controllers
                 //string startDate = _config.GetValue<string>("DateTransportTrackingV2:startdate");
                 //string endDate = _config.GetValue<string>("DateTransportTrackingV2:startend");
 
-                if (string.IsNullOrWhiteSpace(startDate))
-                {
-                    startDate = DateTime.Now.ToString("yyyy-MM-dd");
-                }
-
-                if (string.IsNullOrWhiteSpace(endDate))
-                {
-                    endDate = DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd");
-                }
 
 
                 // Loop **SATU PER SATU** per LM
@@ -1057,24 +1041,17 @@ namespace SCFacade.Controllers
                 if (toSiteList.Count != lmList.Count) return BadRequest("Jumlah NoLM dan ToSiteId harus sama.");
 
                 var inputType = data.Data.Type?.Trim() ?? string.Empty;
+
                 string startDate = DateTime.Now.ToString("yyyy-MM-dd");
                 string endDate = DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd");
 
+                //const string startDate = "2025-06-20";
+                //const string endDate = "2025-06-20";
 
                 //string startDate = _config.GetValue<string>("DateTransportTrackingV2:startdate");
                 //string endDate = _config.GetValue<string>("DateTransportTrackingV2:startend");
 
-                if (string.IsNullOrWhiteSpace(startDate))
-                {
-                    startDate = DateTime.Now.ToString("yyyy-MM-dd");
-                }
-
-                if (string.IsNullOrWhiteSpace(endDate))
-                {
-                    endDate = DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd");
-                }
-
-
+                
                 //const string startDate = "2025-08-19";
                 //const string endDate = "2025-08-19";
 

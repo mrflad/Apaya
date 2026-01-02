@@ -94,7 +94,7 @@ namespace SCDA.Services
         }
 
 
-        internal void SaveSentListArrivalDC(string _conString, string OutbondId, string SiteId, string SiteName, string Type, string Jenis, string Nopol, string DriverName, string Expedisi, string muatan, string auditUsername)
+        internal void SaveSentListArrivalDC(string _conString, string OutbondId, string SiteId, string SiteName, string Type, string Jenis, string Nopol, string DriverName, string Expedisi, string muatan, string muatlagi, string auditUsername)
         {
             using (SqlConnection con = new SqlConnection(_conString))
             {
@@ -115,6 +115,7 @@ namespace SCDA.Services
                 command.Parameters.AddWithValue("@DriverName", DriverName);
                 command.Parameters.AddWithValue("@Expedisi", Expedisi);
                 command.Parameters.AddWithValue("@Muatan", muatan);
+                command.Parameters.AddWithValue("@Muatlagi", muatlagi);
                 command.Parameters.AddWithValue("@AuditUserName", auditUsername);
 
 
