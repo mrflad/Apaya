@@ -31,6 +31,7 @@ namespace SCFacade.Controllers
         private string ReportServiceDOWithValueV2 = string.Empty;
         private string DateNYA = string.Empty;
         private readonly IConfiguration _config;
+
         public SCFacadeTransportTrackingV2Controller(HttpClient http, IConfiguration config)
         {
             _config = config; 
@@ -281,16 +282,11 @@ namespace SCFacade.Controllers
                 // ✅ Ambil Type dari input user
                 var inputType = data.Data.Type?.Trim() ?? string.Empty;
 
-                //const string startDate = "2025-06-20";
-                //const string endDate = "2025-06-20";
+           
 
 
                 string startDate = DateTime.Now.ToString("yyyy-MM-dd");
-                string endDate = DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd");
-
-
-                //string startDate = _config.GetValue<string>("DateTransportTrackingV2:startdate");
-                //string endDate = _config.GetValue<string>("DateTransportTrackingV2:startend");
+                string endDate = DateTime.Now.AddDays(-3).ToString("yyyy-MM-dd");
 
 
 
@@ -299,8 +295,8 @@ namespace SCFacade.Controllers
                 var url =
             $"{ReportServiceDOWithValueV2}{data.locationid}" +
             $"&SiteIdTo={Uri.EscapeDataString(data.Data.ToSiteId ?? string.Empty)}" +
-             $"&StartDate={startDate}" +
-                        $"&EndDate={endDate}" +
+             $"&StartDate={endDate}" +
+                        $"&EndDate={startDate}" +
             $"&LoadManifestNo:isNull=True22" +
             $"&rs:Format=EXCELOPENXML";
 
@@ -655,16 +651,9 @@ namespace SCFacade.Controllers
                 var writeRow = 1;
                 var headerWritten = false;
 
-                // Hardcode periode (sesuai kode kamu). Kalau nanti mau dinamis tinggal ganti dari File.
-                //const string startDate = "2025-06-20";
-                //const string endDate = "2025-06-20";
-
+         
                 string startDate = DateTime.Now.ToString("yyyy-MM-dd"); ;
-                string endDate = DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd"); ;
-
-
-                //string startDate = _config.GetValue<string>("DateTransportTrackingV2:startdate");
-                //string endDate = _config.GetValue<string>("DateTransportTrackingV2:startend");
+                string endDate = DateTime.Now.AddDays(-3).ToString("yyyy-MM-dd"); ;
 
 
 
@@ -678,8 +667,8 @@ namespace SCFacade.Controllers
                     var url =
                         $"{ReportServiceDOWithValueV2}{File.locationid}" +
                         siteIdFilter +
-                        $"&StartDate={startDate}" +
-                        $"&EndDate={endDate}" +
+                        $"&StartDate={endDate}" +
+                        $"&EndDate={startDate}" +
                         $"&LoadManifestNo={Uri.EscapeDataString(lm)}" +   // <== SATU LM SAJA
                         $"&rs:Format=EXCELOPENXML";
 
@@ -1043,17 +1032,8 @@ namespace SCFacade.Controllers
                 var inputType = data.Data.Type?.Trim() ?? string.Empty;
 
                 string startDate = DateTime.Now.ToString("yyyy-MM-dd");
-                string endDate = DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd");
+                string endDate = DateTime.Now.AddDays(-3).ToString("yyyy-MM-dd");
 
-                //const string startDate = "2025-06-20";
-                //const string endDate = "2025-06-20";
-
-                //string startDate = _config.GetValue<string>("DateTransportTrackingV2:startdate");
-                //string endDate = _config.GetValue<string>("DateTransportTrackingV2:startend");
-
-                
-                //const string startDate = "2025-08-19";
-                //const string endDate = "2025-08-19";
 
                 _http.Timeout = TimeSpan.FromMinutes(5);
 
@@ -1076,8 +1056,8 @@ namespace SCFacade.Controllers
                         var url =
                             $"{ReportServiceDOWithValueV2}{data.locationid}" +
                             $"&SiteIdTo={Uri.EscapeDataString(p.site)}" +
-                            $"&StartDate={startDate}" +
-                            $"&EndDate={endDate}" +
+                            $"&StartDate={endDate}" +
+                            $"&EndDate={startDate}" +
                             $"&LoadManifestNo:isNull=True22" +
                             $"&rs:Format=EXCELOPENXML";
 
