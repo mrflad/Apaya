@@ -1791,6 +1791,84 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
                 return ((long)total).ToString(CultureInfo.InvariantCulture);
             return total.ToString(CultureInfo.InvariantCulture);
         }
+        private Dictionary<string, (string Qty, string NoLM, string Initial)> BuildNoKoliReconcileDict()
+        {
+            var qtyAggregator = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
+            var metaAggregator = new Dictionary<string, (string NoLM, string Initial)>(
+                StringComparer.OrdinalIgnoreCase
+            );
+
+            if (reconcileResult?.DataCLOP == null || !reconcileResult.DataCLOP.Any())
+                return new Dictionary<string, (string Qty, string NoLM, string Initial)>();
+
+            foreach (var clop in reconcileResult.DataCLOP)
+            {
+                var noLM = clop.NoLM ?? "-";
+                var initial = clop.Initial ?? "-";
+
+                var noKoliList = (clop.NoKoli ?? string.Empty)
+                    .Split(new[] { ',', ';', '\n', '\r', '\t' }, StringSplitOptions.RemoveEmptyEntries)
+                    .Select(x => x.Trim())
+                    .ToList();
+
+                var qtyList = (clop.QtyPerKoli ?? string.Empty)
+                    .Split(new[] { ',', ';', '\n', '\r', '\t' }, StringSplitOptions.RemoveEmptyEntries)
+                    .Select(x => x.Trim())
+                    .ToList();
+
+                bool singleQtyForAll = qtyList.Count == 1 && noKoliList.Count > 1;
+
+                for (int i = 0; i < noKoliList.Count; i++)
+                {
+                    var noKoli = noKoliList[i];
+
+                    var qtyStr = singleQtyForAll
+                        ? qtyList[0]
+                        : (i < qtyList.Count ? qtyList[i] : "0");
+
+                    if (!decimal.TryParse(
+                        qtyStr,
+                        System.Globalization.NumberStyles.Number,
+                        System.Globalization.CultureInfo.InvariantCulture,
+                        out var qty))
+                    {
+                        qty = 0m;
+                    }
+
+                    // ✅ SUM PER NOKOLI
+                    if (!qtyAggregator.ContainsKey(noKoli))
+                    {
+                        qtyAggregator[noKoli] = qty;
+                        metaAggregator[noKoli] = (noLM, initial);
+                    }
+                    else
+                    {
+                        qtyAggregator[noKoli] += qty;
+                    }
+                }
+            }
+
+            // FINAL RESULT
+            var result = new Dictionary<string, (string Qty, string NoLM, string Initial)>(
+                StringComparer.OrdinalIgnoreCase
+            );
+
+            foreach (var kv in qtyAggregator)
+            {
+                var totalQty = kv.Value;
+
+                var qtyStr = decimal.Truncate(totalQty) == totalQty
+                    ? ((long)totalQty).ToString()
+                    : totalQty.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+                var meta = metaAggregator[kv.Key];
+
+                result[kv.Key] = (qtyStr, meta.NoLM, meta.Initial);
+            }
+
+            return result;
+        }
+
 
 
         private async Task SaveSelesaiMuatDataAwal()

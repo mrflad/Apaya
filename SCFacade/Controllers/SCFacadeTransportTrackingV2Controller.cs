@@ -282,7 +282,7 @@ namespace SCFacade.Controllers
                 // ✅ Ambil Type dari input user
                 var inputType = data.Data.Type?.Trim() ?? string.Empty;
 
-           
+
 
 
                 string startDate = DateTime.Now.ToString("yyyy-MM-dd");
@@ -651,9 +651,10 @@ namespace SCFacade.Controllers
                 var writeRow = 1;
                 var headerWritten = false;
 
-         
+
                 string startDate = DateTime.Now.ToString("yyyy-MM-dd"); ;
                 string endDate = DateTime.Now.AddDays(-3).ToString("yyyy-MM-dd"); ;
+
 
 
 
@@ -1033,6 +1034,7 @@ namespace SCFacade.Controllers
 
                 string startDate = DateTime.Now.ToString("yyyy-MM-dd");
                 string endDate = DateTime.Now.AddDays(-3).ToString("yyyy-MM-dd");
+
 
 
                 _http.Timeout = TimeSpan.FromMinutes(5);

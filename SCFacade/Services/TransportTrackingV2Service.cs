@@ -306,28 +306,32 @@ namespace SCFacade.Services
 
 
         public object ProcessAndFilterDailyDeliveryWithReconcile(
-     IXLWorksheet worksheet,
-     List<string> inputLMList,
-     List<ReturnHasilNya> inputDataList)
+    IXLWorksheet worksheet,
+    List<string> inputLMList,
+    List<ReturnHasilNya> inputDataList)
         {
-            if (worksheet == null || inputLMList == null || !inputLMList.Any() || inputDataList == null || !inputDataList.Any())
+            if (worksheet == null || inputLMList == null || !inputLMList.Any() ||
+                inputDataList == null || !inputDataList.Any())
                 return new { Message = "Data tidak valid" };
 
-            // ---------- Helpers ----------
             static string Norm(string? s) => (s ?? string.Empty).Trim();
 
             static decimal ParseQty(string? s)
             {
                 if (string.IsNullOrWhiteSpace(s)) return 0m;
                 s = s.Trim();
-                if (decimal.TryParse(s, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var d1)) return d1;
+                if (decimal.TryParse(s, System.Globalization.NumberStyles.Any,
+                    System.Globalization.CultureInfo.InvariantCulture, out var d1)) return d1;
                 var id = new System.Globalization.CultureInfo("id-ID");
                 if (decimal.TryParse(s, System.Globalization.NumberStyles.Any, id, out var d2)) return d2;
                 var cleaned = s.Replace(".", "").Replace(",", ".");
-                if (decimal.TryParse(cleaned, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var d3)) return d3;
+                if (decimal.TryParse(cleaned, System.Globalization.NumberStyles.Any,
+                    System.Globalization.CultureInfo.InvariantCulture, out var d3)) return d3;
                 return 0m;
             }
-            static string FmtQty(decimal d) => d.ToString("0.########", System.Globalization.CultureInfo.InvariantCulture);
+
+            static string FmtQty(decimal d) =>
+                d.ToString("0.########", System.Globalization.CultureInfo.InvariantCulture);
 
             static string NormNoKoliToken(string? s)
             {
@@ -341,13 +345,12 @@ namespace SCFacade.Services
                 }
                 return noSpaces;
             }
+
             static string NormInitialToken(string? s)
             {
                 s = (s ?? string.Empty).Trim();
                 if (s.Length == 0) return s;
-                var up = s.ToUpperInvariant();
-                up = Regex.Replace(up, @"\s+", " ");
-                return up;
+                return Regex.Replace(s.ToUpperInvariant(), @"\s+", " ");
             }
 
             static IEnumerable<string> ExpandRangeToken(string token)
@@ -367,9 +370,8 @@ namespace SCFacade.Services
 
             static List<string> ParseNoKoliTokens(string? raw)
             {
-                raw = raw ?? string.Empty;
-                var rough = Regex
-                    .Split(raw, @"[,\;\s/]+", RegexOptions.Compiled)
+                raw ??= "";
+                var rough = Regex.Split(raw, @"[,\;\s/]+")
                     .Where(x => !string.IsNullOrWhiteSpace(x))
                     .Select(NormNoKoliToken)
                     .ToList();
@@ -380,17 +382,21 @@ namespace SCFacade.Services
                     if (t.Contains('-'))
                     {
                         var exp = ExpandRangeToken(t).ToList();
-                        if (exp.Count > 0) { res.AddRange(exp); continue; }
+                        if (exp.Count > 0)
+                        {
+                            res.AddRange(exp);
+                            continue;
+                        }
                     }
                     res.Add(t);
                 }
                 return res.Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
             }
+
             static List<string> ParseInitialTokens(string? raw)
             {
-                raw = raw ?? string.Empty;
-                return Regex
-                    .Split(raw, @"[,\;/]+", RegexOptions.Compiled)
+                raw ??= "";
+                return Regex.Split(raw, @"[,\;/]+")
                     .Select(NormInitialToken)
                     .Where(x => !string.IsNullOrWhiteSpace(x))
                     .Distinct(StringComparer.OrdinalIgnoreCase)
@@ -405,74 +411,121 @@ namespace SCFacade.Services
                 return true;
             }
 
-            // ---------- DETEKSI HEADER ----------
             int headerRow = Enumerable.Range(1, 100)
-                .FirstOrDefault(r => worksheet.Cell(r, "A").GetString().Trim()
+                .FirstOrDefault(r => worksheet.Cell(r, "A").GetString()
                     .Equals("Departure Site", StringComparison.OrdinalIgnoreCase));
             if (headerRow == 0) headerRow = 4;
             int startDataRow = headerRow + 1;
 
-            // Kolom template (pakai XLHelper sesuai struktur Anda)
             int colLM = XLHelper.GetColumnNumberFromLetter("L");
             int colExternalDoc = XLHelper.GetColumnNumberFromLetter("M");
             int colItemNo = XLHelper.GetColumnNumberFromLetter("Q");
-            int colQty = XLHelper.GetColumnNumberFromLetter("T"); // kolom T sesuai permintaan
+            int colQty = XLHelper.GetColumnNumberFromLetter("T");
             int colVehicleType = XLHelper.GetColumnNumberFromLetter("G");
             int colNoVehicle = XLHelper.GetColumnNumberFromLetter("E");
             int colDestSite = XLHelper.GetColumnNumberFromLetter("C");
             int colDestSiteName = XLHelper.GetColumnNumberFromLetter("D");
 
-            // ---------- 1) Baca Excel ----------
             var excelRowsFiltered = new List<_ExcelRow>();
             var uniqueExternalDocNoExcel = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             int row = startDataRow;
             while (!worksheet.Cell(row, 1).IsEmpty())
             {
-                var lmNumber = Norm(worksheet.Cell(row, colLM).GetString());
-                var externalDocNo = Norm(worksheet.Cell(row, colExternalDoc).GetString());
-                var itemNo = Norm(worksheet.Cell(row, colItemNo).GetString());
-                var qty = ParseQty(worksheet.Cell(row, colQty).GetString());
-
-                if (!string.IsNullOrWhiteSpace(externalDocNo))
-                    uniqueExternalDocNoExcel.Add(externalDocNo);
-
-                if (!string.IsNullOrWhiteSpace(externalDocNo))
+                var ext = Norm(worksheet.Cell(row, colExternalDoc).GetString());
+                if (!string.IsNullOrWhiteSpace(ext))
                 {
                     excelRowsFiltered.Add(new _ExcelRow
                     {
-                        LmNumber = lmNumber,
-                        ExternalDocNo = externalDocNo,
-                        ItemNo = itemNo,
-                        Qty = qty,
+                        LmNumber = Norm(worksheet.Cell(row, colLM).GetString()),
+                        ExternalDocNo = ext,
+                        ItemNo = Norm(worksheet.Cell(row, colItemNo).GetString()),
+                        Qty = ParseQty(worksheet.Cell(row, colQty).GetString()),
                         VehicleType = Norm(worksheet.Cell(row, colVehicleType).GetString()),
                         NoVehicle = Norm(worksheet.Cell(row, colNoVehicle).GetString()),
                         DestSite = Norm(worksheet.Cell(row, colDestSite).GetString()),
                         DestSiteName = Norm(worksheet.Cell(row, colDestSiteName).GetString()),
                         RowNumber = row
                     });
+                    uniqueExternalDocNoExcel.Add(ext);
                 }
-
                 row++;
             }
+
             int jumlahShipmentIdExcel = uniqueExternalDocNoExcel.Count;
 
             var excelItemTotalsByShipment = excelRowsFiltered
-                .Where(r => !string.IsNullOrWhiteSpace(r.ExternalDocNo))
                 .GroupBy(r => r.ExternalDocNo, StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(
                     g => g.Key,
                     g => g.GroupBy(x => x.ItemNo, StringComparer.OrdinalIgnoreCase)
-                          .ToDictionary(gg => gg.Key, gg => gg.Sum(x => x.Qty), StringComparer.OrdinalIgnoreCase),
+                          .ToDictionary(gg => gg.Key, gg => gg.Sum(x => x.Qty),
+                              StringComparer.OrdinalIgnoreCase),
                     StringComparer.OrdinalIgnoreCase);
 
             var excelRowsByShipment = excelRowsFiltered
                 .GroupBy(r => r.ExternalDocNo, StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.OrdinalIgnoreCase);
 
-            // ---------- 2) Model: kumpulkan baris (+ NoKoli & Initial) ----------
+            var itemTidakClopKeySet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            var modelGrouped = inputDataList
+                .GroupBy(x => new
+                {
+                    ShipmentId = Norm(x.ShipmentId),
+                    ItemNo = Norm(x.ItemNo)
+                });
+
+            foreach (var grp in modelGrouped)
+            {
+                var excelQty = excelRowsFiltered
+                    .Where(x => x.ExternalDocNo.Equals(grp.Key.ShipmentId, StringComparison.OrdinalIgnoreCase)
+                             && x.ItemNo.Equals(grp.Key.ItemNo, StringComparison.OrdinalIgnoreCase))
+                    .Sum(x => x.Qty);
+
+                var modelPerKoli = grp
+                    .GroupBy(x => NormNoKoliToken(x.NoKoli))
+                    .Select(g => new
+                    {
+                        NoKoli = g.Key,
+                        Qty = g.Sum(x => ParseQty(x.TotalQty))
+                    })
+                    .OrderBy(x => x.NoKoli)
+                    .ToList();
+
+                var modelTotal = modelPerKoli.Sum(x => x.Qty);
+
+                if (modelTotal > excelQty)
+                {
+                    decimal sisaExcel = excelQty;
+
+                    foreach (var mk in modelPerKoli)
+                    {
+                        if (sisaExcel <= 0)
+                        {
+                            itemTidakClopKeySet.Add($"{grp.Key.ShipmentId}|{grp.Key.ItemNo}|{mk.NoKoli}");
+                            continue;
+                        }
+
+                        if (mk.Qty <= sisaExcel)
+                        {
+                            sisaExcel -= mk.Qty;
+                        }
+                        else
+                        {
+                            itemTidakClopKeySet.Add($"{grp.Key.ShipmentId}|{grp.Key.ItemNo}|{mk.NoKoli}");
+                            sisaExcel = 0;
+                        }
+                    }
+                }
+            }
+
             var modelRowsByShipment = inputDataList
-                .Where(m => !string.IsNullOrWhiteSpace(m.ShipmentId))
+                .Where(m =>
+                {
+                    var key = $"{Norm(m.ShipmentId)}|{Norm(m.ItemNo)}|{NormNoKoliToken(m.NoKoli)}";
+                    return !itemTidakClopKeySet.Contains(key);
+                })
                 .GroupBy(m => m.ShipmentId, StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(
                     g => g.Key,
@@ -490,506 +543,184 @@ namespace SCFacade.Services
             var modelTotalsByShipment = modelRowsByShipment
                 .ToDictionary(
                     kv => kv.Key,
-                    kv => kv.Value.GroupBy(x => x.ItemNo, StringComparer.OrdinalIgnoreCase)
-                                  .ToDictionary(gg => gg.Key, gg => gg.Sum(x => x.Qty), StringComparer.OrdinalIgnoreCase),
+                    kv => kv.Value
+                        .GroupBy(x => x.ItemNo, StringComparer.OrdinalIgnoreCase)
+                        .ToDictionary(g => g.Key, g => g.Sum(x => x.Qty),
+                            StringComparer.OrdinalIgnoreCase),
                     StringComparer.OrdinalIgnoreCase);
 
-            // -------- ADDED: Hitung total QTY Excel vs total QTY Model (global) --------
-            decimal jumlahQtyExcel = excelItemTotalsByShipment
-                .Values
-                .SelectMany(dict => dict.Values)
-                .Sum();
-
-            decimal jumlahQtyModel = modelTotalsByShipment
-                .Values
-                .SelectMany(dict => dict.Values)
-                .Sum();
-
+            decimal jumlahQtyExcel = excelItemTotalsByShipment.Values.SelectMany(x => x.Values).Sum();
+            decimal jumlahQtyModel = modelTotalsByShipment.Values.SelectMany(x => x.Values).Sum();
             string matchQtyStatus = (jumlahQtyExcel == jumlahQtyModel) ? "1" : "0";
 
-            // ---------- 4) Tentukan CLOP (total qty per ItemNo) ----------
             var reconciledShipmentIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var ship in excelItemTotalsByShipment.Keys)
-            {
-                if (!modelTotalsByShipment.TryGetValue(ship, out var modelTotals)) continue;
-                if (DictQtyEqual(excelItemTotalsByShipment[ship], modelTotals))
+                if (modelTotalsByShipment.TryGetValue(ship, out var modelTotals)
+                    && DictQtyEqual(excelItemTotalsByShipment[ship], modelTotals))
                     reconciledShipmentIds.Add(ship);
-            }
 
-            // ---------- 5) Build supply per NoKoli & Initial (EXPAND tokens & SUM) ----------
             var supplyKoliPerShipment = new Dictionary<string, Dictionary<string, Dictionary<string, decimal>>>(StringComparer.OrdinalIgnoreCase);
             var supplyInitialPerShipment = new Dictionary<string, Dictionary<string, Dictionary<string, decimal>>>(StringComparer.OrdinalIgnoreCase);
 
             foreach (var kv in modelRowsByShipment)
             {
                 var ship = kv.Key;
-                if (!supplyKoliPerShipment.TryGetValue(ship, out var perShipKoli))
-                {
-                    perShipKoli = new Dictionary<string, Dictionary<string, decimal>>(StringComparer.OrdinalIgnoreCase);
-                    supplyKoliPerShipment[ship] = perShipKoli;
-                }
-                if (!supplyInitialPerShipment.TryGetValue(ship, out var perShipInit))
-                {
-                    perShipInit = new Dictionary<string, Dictionary<string, decimal>>(StringComparer.OrdinalIgnoreCase);
-                    supplyInitialPerShipment[ship] = perShipInit;
-                }
+                if (!supplyKoliPerShipment.ContainsKey(ship))
+                    supplyKoliPerShipment[ship] = new Dictionary<string, Dictionary<string, decimal>>(StringComparer.OrdinalIgnoreCase);
+                if (!supplyInitialPerShipment.ContainsKey(ship))
+                    supplyInitialPerShipment[ship] = new Dictionary<string, Dictionary<string, decimal>>(StringComparer.OrdinalIgnoreCase);
 
                 foreach (var mr in kv.Value)
                 {
-                    var tokens = (mr.KoliTokens != null && mr.KoliTokens.Count > 0)
-                        ? mr.KoliTokens
-                        : (!string.IsNullOrWhiteSpace(mr.NoKoli) ? new List<string> { mr.NoKoli } : new List<string>());
+                    var tokens = mr.KoliTokens.Count > 0 ? mr.KoliTokens :
+                        (!string.IsNullOrWhiteSpace(mr.NoKoli) ? new List<string> { mr.NoKoli } : new List<string>());
 
                     foreach (var t in tokens)
                     {
-                        if (!perShipKoli.TryGetValue(t, out var itemDict))
+                        if (!supplyKoliPerShipment[ship].TryGetValue(t, out var dict))
                         {
-                            itemDict = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
-                            perShipKoli[t] = itemDict;
+                            dict = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
+                            supplyKoliPerShipment[ship][t] = dict;
                         }
-                        if (!itemDict.TryGetValue(mr.ItemNo, out var cur)) cur = 0m;
-                        itemDict[mr.ItemNo] = cur + mr.Qty;
+                        if (!dict.ContainsKey(mr.ItemNo)) dict[mr.ItemNo] = 0m;
+                        dict[mr.ItemNo] += mr.Qty;
                     }
 
-                    var inits = (mr.InitTokens != null && mr.InitTokens.Count > 0)
-                        ? mr.InitTokens
-                        : (!string.IsNullOrWhiteSpace(mr.Initial) ? new List<string> { mr.Initial } : new List<string>());
+                    var inits = mr.InitTokens.Count > 0 ? mr.InitTokens :
+                        (!string.IsNullOrWhiteSpace(mr.Initial) ? new List<string> { mr.Initial } : new List<string>());
 
                     foreach (var it in inits)
                     {
-                        if (!perShipInit.TryGetValue(it, out var itemDict2))
+                        if (!supplyInitialPerShipment[ship].TryGetValue(it, out var dict))
                         {
-                            itemDict2 = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
-                            perShipInit[it] = itemDict2;
+                            dict = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
+                            supplyInitialPerShipment[ship][it] = dict;
                         }
-                        if (!itemDict2.TryGetValue(mr.ItemNo, out var cur2)) cur2 = 0m;
-                        itemDict2[mr.ItemNo] = cur2 + mr.Qty;
+                        if (!dict.ContainsKey(mr.ItemNo)) dict[mr.ItemNo] = 0m;
+                        dict[mr.ItemNo] += mr.Qty;
                     }
                 }
             }
 
-            // ---------- 5b) Build supplyTotalsPerShipment (sum across item dict) ----------
-            var supplyTotalsPerShipment = new Dictionary<string, Dictionary<string, decimal>>(StringComparer.OrdinalIgnoreCase);
-            foreach (var kv in supplyKoliPerShipment)
-            {
-                var ship = kv.Key;
-                var dict = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
-                foreach (var noKoli in kv.Value.Keys)
-                {
-                    var itemDict = kv.Value[noKoli];
-                    dict[noKoli] = itemDict.Values.Sum();
-                }
-                supplyTotalsPerShipment[ship] = dict;
-            }
+            var supplyTotalsPerShipment = supplyKoliPerShipment
+                .ToDictionary(
+                    kv => kv.Key,
+                    kv => kv.Value.ToDictionary(k2 => k2.Key, k2 => k2.Value.Values.Sum(),
+                        StringComparer.OrdinalIgnoreCase),
+                    StringComparer.OrdinalIgnoreCase);
 
-            // ---------- BUILD globalQtyPerKoli (decimal + formatted) ----------
-            var globalQtyPerKoliDecimal = supplyTotalsPerShipment
-                .SelectMany(kv => kv.Value.Select(k2 => new { NoKoli = k2.Key, Qty = k2.Value }))
-                .GroupBy(x => x.NoKoli, StringComparer.OrdinalIgnoreCase)
-                .ToDictionary(g => g.Key, g => g.Sum(x => x.Qty), StringComparer.OrdinalIgnoreCase);
+            var globalQtyPerKoli = supplyTotalsPerShipment
+                .SelectMany(kv => kv.Value)
+                .GroupBy(x => x.Key, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(g => g.Key, g => FmtQty(g.Sum(x => x.Value)),
+                    StringComparer.OrdinalIgnoreCase);
 
-            var globalQtyPerKoliFormatted = globalQtyPerKoliDecimal
-                .ToDictionary(kv => kv.Key, kv => FmtQty(kv.Value), StringComparer.OrdinalIgnoreCase);
-
-            // ---------- 6) Greedy pilih NoKoli & Initial that used (same as before) ----------
-            var usedKoliPerShipment = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
-            var unusedKoliPerShipment = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
-            var usedInitPerShipment = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
-            var unusedInitPerShipment = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
-
-            foreach (var ship in modelRowsByShipment.Keys)
-            {
-                var demandKoli = excelItemTotalsByShipment.TryGetValue(ship, out var dK) ?
-                                 dK.ToDictionary(k => k.Key, v => v.Value, StringComparer.OrdinalIgnoreCase) :
-                                 new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
-
-                var demandInit = excelItemTotalsByShipment.TryGetValue(ship, out var dI) ?
-                                 dI.ToDictionary(k => k.Key, v => v.Value, StringComparer.OrdinalIgnoreCase) :
-                                 new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
-
-                var supKoli = supplyKoliPerShipment.TryGetValue(ship, out var sK) ? sK : new Dictionary<string, Dictionary<string, decimal>>(StringComparer.OrdinalIgnoreCase);
-                var supInit = supplyInitialPerShipment.TryGetValue(ship, out var sI) ? sI : new Dictionary<string, Dictionary<string, decimal>>(StringComparer.OrdinalIgnoreCase);
-
-                var selKoli = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                var remainKoli = new HashSet<string>(supKoli.Keys, StringComparer.OrdinalIgnoreCase);
-
-                if (reconciledShipmentIds.Contains(ship))
-                {
-                    while (demandKoli.Any(x => x.Value > 0))
-                    {
-                        string? best = null;
-                        decimal coverBest = 0m;
-                        foreach (var k in remainKoli)
-                        {
-                            var cover = 0m;
-                            foreach (var it in supKoli[k])
-                                if (demandKoli.TryGetValue(it.Key, out var need) && need > 0)
-                                    cover += Math.Min(need, it.Value);
-                            if (cover > coverBest) { coverBest = cover; best = k; }
-                        }
-                        if (best == null || coverBest == 0m) break;
-
-                        selKoli.Add(best);
-                        remainKoli.Remove(best);
-                        foreach (var it in supKoli[best])
-                            if (demandKoli.TryGetValue(it.Key, out var need) && need > 0)
-                                demandKoli[it.Key] = Math.Max(0m, need - it.Value);
-                    }
-                    usedKoliPerShipment[ship] = selKoli;
-                    unusedKoliPerShipment[ship] = new HashSet<string>(supKoli.Keys.Where(k => !selKoli.Contains(k)), StringComparer.OrdinalIgnoreCase);
-                }
-                else
-                {
-                    usedKoliPerShipment[ship] = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                    unusedKoliPerShipment[ship] = new HashSet<string>(supKoli.Keys, StringComparer.OrdinalIgnoreCase);
-                }
-
-                var selInit = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                var remainInit = new HashSet<string>(supInit.Keys, StringComparer.OrdinalIgnoreCase);
-
-                if (reconciledShipmentIds.Contains(ship))
-                {
-                    while (demandInit.Any(x => x.Value > 0))
-                    {
-                        string? best = null;
-                        decimal coverBest = 0m;
-                        foreach (var k in remainInit)
-                        {
-                            var cover = 0m;
-                            foreach (var it in supInit[k])
-                                if (demandInit.TryGetValue(it.Key, out var need) && need > 0)
-                                    cover += Math.Min(need, it.Value);
-                            if (cover > coverBest) { coverBest = cover; best = k; }
-                        }
-                        if (best == null || coverBest == 0m) break;
-
-                        selInit.Add(best);
-                        remainInit.Remove(best);
-                        foreach (var it in supInit[best])
-                            if (demandInit.TryGetValue(it.Key, out var need) && need > 0)
-                                demandInit[it.Key] = Math.Max(0m, need - it.Value);
-                    }
-                    usedInitPerShipment[ship] = selInit;
-                    unusedInitPerShipment[ship] = new HashSet<string>(supInit.Keys.Where(k => !selInit.Contains(k)), StringComparer.OrdinalIgnoreCase);
-                }
-                else
-                {
-                    usedInitPerShipment[ship] = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                    unusedInitPerShipment[ship] = new HashSet<string>(supInit.Keys, StringComparer.OrdinalIgnoreCase);
-                }
-            }
-
-            // ---------- 7) Ringkasan GLOBAL NoKoli & Initial ----------
-            var noKoliCLOPSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var noKoliTidakCLOPSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var initialCLOPSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var initialTidakCLOPSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-            int jumlahNoKoliCLOP = 0; // sesuai permintaan: tetap 0
-            int jumlahNoKoliTidakCLOP = noKoliTidakCLOPSet.Count;
-            int jumlahInitialCLOP = initialCLOPSet.Count;
-            int jumlahInitialTidakCLOP = initialTidakCLOPSet.Count;
-
-            // ---------- 8) Susun output detail ----------
             var dataCLOP = new List<ReturnHasilClop>();
-            var itemClopStatus = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var dataTidakCLOP = new List<ReturnHasilTidakClop>();
 
             var jumlahTRCLOPStr = reconciledShipmentIds.Count.ToString();
-
-            bool shipmentsMatch = (jumlahShipmentIdExcel == reconciledShipmentIds.Count);
-            bool qtyMatch = (jumlahQtyExcel == jumlahQtyModel);
+            bool shipmentsMatch = jumlahShipmentIdExcel == reconciledShipmentIds.Count;
+            bool qtyMatch = jumlahQtyExcel == jumlahQtyModel;
             string combinedMatch = (shipmentsMatch && qtyMatch) ? "1" : "0";
 
             foreach (var ship in reconciledShipmentIds)
             {
                 if (!excelRowsByShipment.TryGetValue(ship, out var excelRows)) continue;
+
+                supplyKoliPerShipment.TryGetValue(ship, out var koliMap);
+                supplyInitialPerShipment.TryGetValue(ship, out var initialMap);
+
                 foreach (var r in excelRows)
                 {
-                    List<_ModelRow> matched = new();
-                    if (modelRowsByShipment.TryGetValue(ship, out var modelList))
+                    string noKoliStr = string.Empty;
+                    string qtyPerKoliStr = FmtQty(r.Qty);
+                    string initialStr = string.Empty;
+                    var matchedInitial = new List<string>();
+
+                    if (koliMap != null)
                     {
-                        matched = modelList
-                            .Where(m => string.Equals(m.ItemNo, r.ItemNo, StringComparison.OrdinalIgnoreCase)
-                                        && m.Qty == r.Qty)
+                        var matchedKoli = koliMap
+                            .Where(k => k.Value.ContainsKey(r.ItemNo))
                             .ToList();
 
-                        if (!matched.Any())
+                        if (matchedKoli.Count > 0)
                         {
-                            matched = modelList
-                                .Where(m => string.Equals(m.ItemNo, r.ItemNo, StringComparison.OrdinalIgnoreCase))
-                                .ToList();
+                            noKoliStr = string.Join(", ", matchedKoli.Select(x => x.Key));
+                            qtyPerKoliStr = string.Join(", ",
+                                matchedKoli.Select(x => FmtQty(x.Value[r.ItemNo])));
                         }
                     }
 
-                    var koliTokens = new List<string>();
-                    foreach (var mm in matched)
+                    if (initialMap != null)
                     {
-                        if (mm.KoliTokens != null && mm.KoliTokens.Count > 0)
-                            koliTokens.AddRange(mm.KoliTokens);
-                        else if (!string.IsNullOrWhiteSpace(mm.NoKoli))
-                            koliTokens.Add(mm.NoKoli);
+                        matchedInitial = initialMap
+                            .Where(i => i.Value.ContainsKey(r.ItemNo))
+                            .Select(i => i.Key)
+                            .Distinct(StringComparer.OrdinalIgnoreCase)
+                            .ToList();
+
+                        if (matchedInitial.Count > 0)
+                            initialStr = string.Join(", ", matchedInitial);
                     }
-                    koliTokens = koliTokens
-                        .Where(x => !string.IsNullOrWhiteSpace(x))
-                        .Distinct(StringComparer.OrdinalIgnoreCase)
-                        .OrderBy(x => x, StringComparer.OrdinalIgnoreCase)
-                        .ToList();
 
-                    var initTokens = new List<string>();
-                    foreach (var mm in matched)
+                    dataCLOP.Add(new ReturnHasilClop
                     {
-                        if (mm.InitTokens != null && mm.InitTokens.Count > 0)
-                            initTokens.AddRange(mm.InitTokens);
-                        else if (!string.IsNullOrWhiteSpace(mm.Initial))
-                            initTokens.Add(mm.Initial);
-                    }
-                    var initialForRow = initTokens.Any()
-                        ? string.Join(",", initTokens.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
-                        : string.Empty;
-
-                    string key = $"{r.ExternalDocNo}|{r.ItemNo}";
-                    string isClopForThisRow = (matched.Any(m => m.ItemNo.Equals(r.ItemNo, StringComparison.OrdinalIgnoreCase) && m.Qty == r.Qty)) ? "1" : "0";
-                    itemClopStatus[key] = isClopForThisRow;
-
-                    // ===== NEW: jika ada multiple NoKoli -> buat 1 baris per NoKoli (NoKoli satu-satu)
-                    if (koliTokens.Any())
-                    {
-                        supplyTotalsPerShipment.TryGetValue(ship, out var totalsForShip);
-                        supplyKoliPerShipment.TryGetValue(ship, out var supKoliDict);
-
-                        foreach (var singleKoli in koliTokens)
-                        {
-                            string qtyPerKoliStr;
-
-                            // 1) prefer globalQtyPerKoliDecimal if has entry
-                            if (globalQtyPerKoliDecimal.TryGetValue(singleKoli, out var gVal))
-                            {
-                                qtyPerKoliStr = FmtQty(gVal);
-                            }
-                            // 2) else prefer totalsForShip[noKoli]
-                            else if (totalsForShip != null && totalsForShip.TryGetValue(singleKoli, out var val))
-                            {
-                                qtyPerKoliStr = FmtQty(val);
-                            }
-                            // 3) else fallback to itemDict sum
-                            else if (supKoliDict != null && supKoliDict.TryGetValue(singleKoli, out var itemDict))
-                            {
-                                qtyPerKoliStr = FmtQty(itemDict.Values.Sum());
-                            }
-                            else
-                            {
-                                // final fallback: 0
-                                qtyPerKoliStr = FmtQty(0m);
-                            }
-
-                            dataCLOP.Add(new ReturnHasilClop
-                            {
-                                NoLM = r.LmNumber,
-                                ExternalDocumentNo = r.ExternalDocNo,
-                                ItemNo = r.ItemNo,
-                                Qty = FmtQty(r.Qty),
-
-                                JumlahTR = jumlahTRCLOPStr,
-                                match = combinedMatch,
-
-                                JumlahNoki = "0",
-                                NoKoli = singleKoli,
-                                QtyPerKoli = qtyPerKoliStr,
-
-                                JumlahInitial = jumlahInitialCLOP.ToString(),
-                                Initial = initialForRow,
-
-                                JumlahQTYExcel = FmtQty(jumlahQtyExcel),
-                                JumlahQTYKoli = FmtQty(jumlahQtyModel)
-                            });
-                        }
-                    }
-                    else if (supplyTotalsPerShipment.TryGetValue(ship, out var totalsForShip) && totalsForShip.Any())
-                    {
-                        // Jika matched item tidak punya koliTokens, tapi supply memiliki daftar NoKoli untuk shipment ini:
-                        // buat satu baris per NoKoli dari supplyTotalsPerShipment
-                        foreach (var kvKoli in totalsForShip.OrderBy(k => k.Key, StringComparer.OrdinalIgnoreCase))
-                        {
-                            // prefer global if present
-                            string qtyPerKoliStr = globalQtyPerKoliFormatted.TryGetValue(kvKoli.Key, out var gFmt) ? gFmt : FmtQty(kvKoli.Value);
-
-                            dataCLOP.Add(new ReturnHasilClop
-                            {
-                                NoLM = r.LmNumber,
-                                ExternalDocumentNo = r.ExternalDocNo,
-                                ItemNo = r.ItemNo,
-                                Qty = FmtQty(r.Qty),
-
-                                JumlahTR = jumlahTRCLOPStr,
-                                match = combinedMatch,
-
-                                JumlahNoki = "0",
-                                NoKoli = kvKoli.Key,
-                                QtyPerKoli = qtyPerKoliStr,
-
-                                JumlahInitial = jumlahInitialCLOP.ToString(),
-                                Initial = initialForRow,
-
-                                JumlahQTYExcel = FmtQty(jumlahQtyExcel),
-                                JumlahQTYKoli = FmtQty(jumlahQtyModel)
-                            });
-                        }
-                    }
-                    else
-                    {
-                        // tidak ada NoKoli sama sekali → isi QtyPerKoli dengan sum of supplyTotalsPerShipment[ship] jika ada,
-                        // else fallback ke jumlahQtyModel (agar tidak kosong)
-                        string qtyPerKoliStr;
-                        if (supplyTotalsPerShipment.TryGetValue(ship, out var sumsForShip) && sumsForShip != null && sumsForShip.Any())
-                        {
-                            var sumShip = sumsForShip.Values.Sum();
-                            qtyPerKoliStr = FmtQty(sumShip);
-                        }
-                        else if (globalQtyPerKoliDecimal.Any())
-                        {
-                            // fallback: total global (sum across all noKoli) — last resort
-                            var globalSum = globalQtyPerKoliDecimal.Values.Sum();
-                            qtyPerKoliStr = FmtQty(globalSum);
-                        }
-                        else
-                        {
-                            qtyPerKoliStr = FmtQty(jumlahQtyModel);
-                        }
-
-                        dataCLOP.Add(new ReturnHasilClop
-                        {
-                            NoLM = r.LmNumber,
-                            ExternalDocumentNo = r.ExternalDocNo,
-                            ItemNo = r.ItemNo,
-                            Qty = FmtQty(r.Qty),
-
-                            JumlahTR = jumlahTRCLOPStr,
-                            match = combinedMatch,
-
-                            JumlahNoki = "0",
-                            NoKoli = string.Empty,
-                            QtyPerKoli = qtyPerKoliStr,
-
-                            JumlahInitial = jumlahInitialCLOP.ToString(),
-                            Initial = initialForRow,
-
-                            JumlahQTYExcel = FmtQty(jumlahQtyExcel),
-                            JumlahQTYKoli = FmtQty(jumlahQtyModel)
-                        });
-                    }
-                }
-            }
-
-            var dataTidakCLOP = new List<ReturnHasilTidakClop>();
-            foreach (var kv in modelRowsByShipment)
-            {
-                var ship = kv.Key;
-                if (reconciledShipmentIds.Contains(ship)) continue;
-
-                var notUsedKoli = unusedKoliPerShipment.TryGetValue(ship, out var setK) ? setK.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList() : new List<string>();
-                var notUsedInit = unusedInitPerShipment.TryGetValue(ship, out var setI) ? setI.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList() : new List<string>();
-
-                foreach (var mr in kv.Value)
-                {
-                    dataTidakCLOP.Add(new ReturnHasilTidakClop
-                    {
-                        ShipmentId = ship,
-                        ItemNo = mr.ItemNo,
-                        TotalQty = FmtQty(mr.Qty),
-
-                        JumlahKoliTidakClop = notUsedKoli.Count.ToString(),
-                        NoKoliTidakClop = string.Join(",", notUsedKoli),
-
-                        JumlahInitialTidakClop = notUsedInit.Count.ToString(),
-                        InitialTidakClop = string.Join(",", notUsedInit)
+                        NoLM = r.LmNumber,
+                        ExternalDocumentNo = r.ExternalDocNo,
+                        ItemNo = r.ItemNo,
+                        Qty = FmtQty(r.Qty),
+                        JumlahTR = jumlahTRCLOPStr,
+                        match = combinedMatch,
+                        JumlahNoki = "0",
+                        NoKoli = noKoliStr,
+                        QtyPerKoli = qtyPerKoliStr,
+                        JumlahInitial = matchedInitial.Count.ToString(),
+                        Initial = initialStr,
+                        JumlahQTYExcel = FmtQty(jumlahQtyExcel),
+                        JumlahQTYKoli = FmtQty(jumlahQtyModel)
                     });
                 }
             }
 
-            // ---------- 9) Ringkasan ----------
-            int uniqueShipmentIdsModel = inputDataList
-                .Select(x => x.ShipmentId)
-                .Where(x => !string.IsNullOrWhiteSpace(x))
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .Count();
-
-            int jumlahShipmentIdCLOP = reconciledShipmentIds.Count;
-            string matchStatus = combinedMatch;
-
-            foreach (var item in dataCLOP)
+            foreach (var key in itemTidakClopKeySet)
             {
-                item.match = matchStatus;
-                item.JumlahTR = jumlahShipmentIdCLOP.ToString();
+                var parts = key.Split('|');
+                var shipmentId = parts[0];
+                var itemNo = parts[1];
+                var noKoli = parts[2];
+
+                var filteredModel = inputDataList
+                    .Where(x =>
+                        Norm(x.ShipmentId) == shipmentId &&
+                        Norm(x.ItemNo) == itemNo &&
+                        NormNoKoliToken(x.NoKoli) == noKoli)
+                    .ToList();
+
+                var totalQtyTidakClop = filteredModel.Sum(x => ParseQty(x.TotalQty));
+
+                var initialTidakClop = filteredModel
+                    .Select(x => NormInitialToken(x.Initial))
+                    .Where(x => !string.IsNullOrWhiteSpace(x))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+
+                dataTidakCLOP.Add(new ReturnHasilTidakClop
+                {
+                    ShipmentId = shipmentId,
+                    ItemNo = itemNo,
+                    TotalQty = FmtQty(totalQtyTidakClop),
+                    NoKoliTidakClop = noKoli,
+                    InitialTidakClop = string.Join(", ", initialTidakClop)
+                });
             }
-
-            var itemClopStatusList = itemClopStatus
-                .OrderBy(kv => kv.Key, StringComparer.OrdinalIgnoreCase)
-                .Select(kv => new { Key = kv.Key, IsClop = kv.Value })
-                .ToList();
-
-            // --- siapkan struktur QtyPerKoli untuk dikembalikan ke client
-            var supplyQtyPerKoliForReturn = supplyTotalsPerShipment
-                .ToDictionary(
-                    kv => kv.Key, // ShipmentId
-                    kv => kv.Value
-                            .OrderBy(k2 => k2.Key, StringComparer.OrdinalIgnoreCase)
-                            .Select(k2 => new
-                            {
-                                NoKoli = k2.Key,
-                                QtyPerKoli = FmtQty(k2.Value)
-                            })
-                            .ToList(),
-                    StringComparer.OrdinalIgnoreCase
-                );
-
-            var globalQtyPerKoli = globalQtyPerKoliFormatted; // already formatted mapping
 
             return new
             {
-                StartDataRow = startDataRow,
-                JumlahShipmentIdExcel = jumlahShipmentIdExcel,
-                JumlahShipmentIdModel = uniqueShipmentIdsModel,
-                JumlahShipmentIdCLOP = jumlahShipmentIdCLOP,
-                JumlahTRCLOP = jumlahShipmentIdCLOP,
-                Match = matchStatus, // combined match: shipmentIds CLOP && qty match
-
-                // --- tambahan qty-check global
-                JumlahQtyExcel = FmtQty(jumlahQtyExcel),
-                JumlahQtyModel = FmtQty(jumlahQtyModel),
-                MatchQty = matchQtyStatus,
-
-                JumlahDataCLOP = dataCLOP.Count,
-                JumlahDataTidakCLOP = dataTidakCLOP.Count,
                 DataCLOP = dataCLOP,
-                DataTidakCLOP = dataTidakCLOP,
-
-                ReconciledShipmentIds = reconciledShipmentIds.ToList(),
-
-                // === Ringkasan GLOBAL NoKoli & Initial
-                JumlahNoKoliCLOP = jumlahNoKoliCLOP,
-                NoKoliCLOP = noKoliCLOPSet.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList(),
-                JumlahNoKoliTidakCLOP = jumlahNoKoliTidakCLOP,
-                NoKoliTidakCLOP = noKoliTidakCLOPSet.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList(),
-
-                JumlahInitialCLOP = jumlahInitialCLOP,
-                InitialCLOP = initialCLOPSet.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList(),
-                JumlahInitialTidakCLOP = jumlahInitialTidakCLOP,
-                InitialTidakCLOP = initialTidakCLOPSet.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList(),
-
-                // ADDED: status CLOP per item (ExternalDocumentNo|ItemNo => "1"/"0")
-                ItemClopStatus = itemClopStatusList,
-
-                // Per shipment: list of { NoKoli, QtyPerKoli }
-                QtyPerKoliPerShipment = supplyQtyPerKoliForReturn,
-
-                // Global agregasi per NoKoli (NoKoli -> totalQty across all shipments), Qty already formatted
-                GlobalQtyPerKoli = globalQtyPerKoli
+                DataTidakCLOP = dataTidakCLOP
             };
         }
 
-
-
-        // ------- kelas internal (taruh di file yang sama jika belum ada) -------
         private sealed class _ExcelRow
         {
             public string LmNumber { get; set; } = string.Empty;
@@ -1002,20 +733,18 @@ namespace SCFacade.Services
             public string DestSiteName { get; set; } = string.Empty;
             public int RowNumber { get; set; }
         }
+
         private sealed class _ModelRow
         {
             public string ItemNo { get; set; } = string.Empty;
             public decimal Qty { get; set; }
-            public string NoKoli { get; set; } = string.Empty;      // primary key per koli (untuk grouping supply)
-            public string Initial { get; set; } = string.Empty;     // primary key per initial (untuk grouping supply)
-            public List<string> KoliTokens { get; set; } = new();   // kalau NoKoli berupa list/range (untuk display/debug)
-            public List<string> InitTokens { get; set; } = new();   // jika Initial berisi multi token (untuk display/debug)
+            public string NoKoli { get; set; } = string.Empty;
+            public string Initial { get; set; } = string.Empty;
+            public List<string> KoliTokens { get; set; } = new();
+            public List<string> InitTokens { get; set; } = new();
         }
 
 
-
-     
-       
 
 
         //Inibuatmultiple

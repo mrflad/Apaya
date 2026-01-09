@@ -951,34 +951,30 @@
                                         <tbody>
                                             @{
                                                 int nomor = 1;
-                                                var detailRows = GetAllDetailKoliRows();
-                                                Dictionary<string, (string QtyPerKoli, string NoLM)> detailDict;
-
-                                                if (detailRows != null && detailRows.Any())
-                                                {
-                                                    detailDict = detailRows.ToDictionary(
-                                                    x => x.NoKoli,
-                                                    x => (x.QtyPerKoli, x.NoLM)
-                                                    );
-                                                }
-                                                else
-                                                {
-                                                    detailDict = new Dictionary<string, (string QtyPerKoli, string NoLM)>();
-                                                }
+                                                var reconcileDict = BuildNoKoliReconcileDict();
                                             }
 
                                             @foreach (var entry in nokoliEntries.Select((entry, index) => new { entry, index }))
                                             {
                                                 var noKoli = entry.entry.Nokoli;
-                                                var hasDetail = detailDict.ContainsKey(noKoli);
-                                                var qtyPerKoli = hasDetail ? detailDict[noKoli].QtyPerKoli : "-";
-                                                var noLM = hasDetail ? detailDict[noKoli].NoLM : "-";
+
+                                                var isClop = reconcileDict.ContainsKey(noKoli);
+
+                                                var qtyPerKoli = isClop ? reconcileDict[noKoli].Qty : "-";
+                                                var noLM = isClop ? reconcileDict[noKoli].NoLM : "-";
+                                                var initial = isClop ? reconcileDict[noKoli].Initial : "-";
 
                                                 <tr>
                                                     <td>@nomor</td>
                                                     <td><strong>@noKoli</strong></td>
                                                     <td>@qtyPerKoli</td>
-                                                    <td>@noLM</td>
+                                                    <td>
+                                                        @noLM
+                                                        <br />
+                                                        <small style="color:#9ca3af;">
+                                                            Initial: @initial
+                                                        </small>
+                                                    </td>
                                                     <td>
                                                         <button class="btn-modern btn-danger"
                                                                 style="padding: 6px 12px; font-size: 0.75rem;"
@@ -987,9 +983,11 @@
                                                         </button>
                                                     </td>
                                                 </tr>
+
                                                 nomor++;
                                             }
                                         </tbody>
+
                                         <tfoot>
                                             <tr>
                                                 <td colspan="2" style="text-align:right;font-weight:600;padding-top:6px;">
@@ -997,29 +995,42 @@
                                                 </td>
                                                 <td style="font-weight:600;padding-top:6px;">
                                                     @{
-                                                        int totalKeseluruhan = 0;
+                                                        decimal totalKeseluruhan = 0m;
+
                                                         foreach (var entry in nokoliEntries)
                                                         {
-                                                            if (detailDict.ContainsKey(entry.Nokoli))
+                                                            if (reconcileDict.TryGetValue(entry.Nokoli, out var data))
                                                             {
-                                                                if (int.TryParse(detailDict[entry.Nokoli].QtyPerKoli, out int qty))
+                                                                if (decimal.TryParse(
+                                                                data.Qty,
+                                                                System.Globalization.NumberStyles.Number,
+                                                                System.Globalization.CultureInfo.InvariantCulture,
+                                                                out var qty))
                                                                 {
                                                                     totalKeseluruhan += qty;
                                                                 }
                                                             }
                                                         }
+
+                                                        var totalStr =
+                                                        decimal.Truncate(totalKeseluruhan) == totalKeseluruhan
+                                                        ? ((long)totalKeseluruhan).ToString()
+                                                        : totalKeseluruhan.ToString(System.Globalization.CultureInfo.InvariantCulture);
                                                     }
-                                                    @totalKeseluruhan
+                                                    @totalStr
                                                 </td>
                                                 <td colspan="2"></td>
                                             </tr>
                                         </tfoot>
+
+
                                     </table>
                                 </div>
                             </div>
                         }
                     </div>
                 }
+
 
                 <div class="manifest-entry" style="margin-top:10px;">
                     <button class="btn btn-primary btn-lg w-100"
