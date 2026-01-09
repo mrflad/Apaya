@@ -33,10 +33,11 @@ namespace SupplyChainApplication.Client.Pages.FlowThru
         private bool isAdvancedFilterActive { get; set; } = false;
 
         private bool isConfirmButtonClicked = false;
-        private bool isModalVisible = false;
+        bool isModalVisible = false;
+        bool isBatchDelete = false;
+        int IdDelete = -1;
         private bool userChoice;
         private bool isLoading = false;
-        int IdDelete = -1;
 
         private int fuelStockPageActive = 0;
         private int? fuelStockNumberofPages = 0;
@@ -45,7 +46,7 @@ namespace SupplyChainApplication.Client.Pages.FlowThru
         private int fundReturnPageActive = 0;
         private bool remarkReject = false;
         private string alertMessageRemark = string.Empty;
-
+        private string pageActive = string.Empty;
 
         IJSObjectReference _jsModule;
         int Type = 1;
@@ -60,7 +61,7 @@ namespace SupplyChainApplication.Client.Pages.FlowThru
         private string ErrorMessage { get; set; } = string.Empty;
         private bool IsDownloadDisabled => EndDate < FromDate || (EndDate - FromDate).TotalDays > 30;
 
-        List<int> MasterType = new List<int> { 1, 2 };
+        List<int> MasterType = new List<int> { 1, 2};
         string Site = string.Empty;
         string SupplierId = string.Empty;
         string SupplierName = string.Empty;
@@ -68,11 +69,28 @@ namespace SupplyChainApplication.Client.Pages.FlowThru
         string ItemName = string.Empty;
         string UOM = string.Empty;
         public List<ModelFlowThruMasterSupplier> UploadFile = new();
+        public List<ModelFlowThruMasterSupplier> BatchDeleteFile = new();
+        string SiteDelete = string.Empty;
+        string SupplierIdDelete = string.Empty;
+        string SupplierNameDelete = string.Empty;
+        string ItemNoDelete = string.Empty;
+        string ItemNameDelete = string.Empty;
+        string UOMDelete = string.Empty;
 
-        private class fundReturnFilterValue
+        public class fundReturnFilterValue
         {
             public string type { get; set; } = string.Empty;
             public string value { get; set; } = string.Empty;
+        }
+
+        public class FlowThruPageState
+        {
+            public int fuelStockPageActive { get; set; }
+            public int fundReturnPageActive { get; set; }
+            public bool isAdvancedFilterActive { get; set; }
+            public List<fundReturnFilterValue> advanceFilter { get; set; } = new();
+            public string advanceFilterOperandi { get; set; } = "AND";
+            public string pageActive { get; set; } = string.Empty;
         }
 
         internal class NoGraphicsEngine : IXLGraphicEngine
@@ -91,18 +109,64 @@ namespace SupplyChainApplication.Client.Pages.FlowThru
         private Guid inputFileId = Guid.NewGuid();
 
 
+        //protected override async Task OnInitializedAsync()
+        //{
+        //    isLoading = true;
+        //    await GetPriv();
+        //    _jsModule = await iJSRuntime.InvokeAsync<IJSObjectReference>("import", "./Pages/ELogBook/SummaryLogBookPages.razor.js");
+        //    fuelStockPageActive = 1;
+        //    await FlowThruGetMasterSupplier_UI_2TotalRow("");
+        //    await LoadData(fuelStockPageActive, "");
+        //    //await CheckVendor();
+        //    //await CheckItem();
+        //    isLoading = false;
+        //}
         protected override async Task OnInitializedAsync()
         {
             isLoading = true;
+            sessionStorage.RemoveItem("paginationState");
             await GetPriv();
-            _jsModule = await iJSRuntime.InvokeAsync<IJSObjectReference>("import", "./Pages/ELogBook/SummaryLogBookPages.razor.js");
-            fuelStockPageActive = 1;
-            await FlowThruGetMasterSupplier_UI_2TotalRow("");
-            await LoadData(fuelStockPageActive, "");
-            //await CheckVendor();
-            //await CheckItem();
+
+            _jsModule = await iJSRuntime.InvokeAsync<IJSObjectReference>(
+                "import", "./Pages/ELogBook/SummaryLogBookPages.razor.js"
+            );
+
+            var paginationStateJson = sessionStorage.GetItem<string>("paginationState");
+
+            if (!string.IsNullOrEmpty(paginationStateJson))
+            {
+                LoadPaginationState();
+
+                if (pageActive == "SummaryFlowThru")
+                {
+                    if (isAdvancedFilterActive && advanceFilter.Any())
+                    {
+                        await fundReturnAdvanceFilterPaginationState();
+                    }
+                    else
+                    {
+                        await FlowThruGetMasterSupplier_UI_2TotalRow("");
+                        await LoadData(fuelStockPageActive, "");
+                    }
+                }
+                else
+                {
+                    resetPagination();
+                    fuelStockPageActive = 1;
+                    await FlowThruGetMasterSupplier_UI_2TotalRow("");
+                    await LoadData(1, "");
+                }
+            }
+            else
+            {
+                fuelStockPageActive = 1;
+                await FlowThruGetMasterSupplier_UI_2TotalRow("");
+                await LoadData(1, "");
+            }
+
             isLoading = false;
         }
+
 
         private async Task GetPriv()
         {
@@ -284,131 +348,113 @@ namespace SupplyChainApplication.Client.Pages.FlowThru
 
         private async Task GetPage(int page)
         {
-            fundReturnPageActive = page;
             isLoading = true;
-            string getFundReturnDocumentParam = string.Empty;
+            fuelStockPageActive = page;
 
             if (isAdvancedFilterActive)
             {
-                string compileCond = "WHERE ";
-
-                foreach (var fil in advanceFilter)
-                {
-                    if (fil.type.Equals("Site Id"))
-                    {
-                        compileCond += $"SiteMaster LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
-                    }
-                    else if (fil.type.Equals("ItemNo"))
-                    {
-                        compileCond += $"ItemNo LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
-                    }
-                    else if (fil.type.Equals("SupplierId"))
-                    {
-                        compileCond += $"VendorNo LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
-                    }
-                }
-
-                compileCond = compileCond.Substring(0, compileCond.Length - (advanceFilterOperandi.Length + 2));
-                //compileCond = $"{activeUser.location}!_!" + compileCond;
-                fuelStockPageActive = page;
-                await LoadData(fuelStockPageActive, compileCond);
-
+                string compileCond = BuildWhereClause();
+                await LoadData(page, compileCond);
             }
             else
             {
-                fuelStockPageActive = page;
-                await LoadData(fuelStockPageActive, "");
+                await LoadData(page, "");
             }
 
+            SavePaginationState();
             isLoading = false;
             StateHasChanged();
         }
+
 
         private async Task fundReturnAdvanceFilter()
         {
             try
             {
-                if (!advanceFilter.Any(x => x.type.Length < 1))
-                {
-                    if (advanceFilter.Any(x => !validateInputFilter(x.value)))
-                    {
-                        await _jsModule.InvokeVoidAsync("showAlert", "Input Value is not Valid !");
-                        return;
-                    }
-
-                    QueryModel<string> param = new();
-                    //fundReturnFilterActive = true;
-                    isAdvancedFilterActive = true;
-                    isLoading = true;
-                    //FundReturnService.fundReturns = new();
-                    //FundReturnService.fundReturns.Clear();
-                    fundReturnPageActive = 1;
-
-                    string compileCond = "WHERE ";
-
-                    foreach (var fil in advanceFilter)
-                    {
-                        if (fil.type.Equals("Site Id"))
-                        {
-                            compileCond += $"SiteMaster LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
-                        }
-                        else if (fil.type.Equals("ItemNo"))
-                        {
-                            compileCond += $"ItemNo LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
-                        }
-                        else if (fil.type.Equals("SupplierId"))
-                        {
-                            compileCond += $"VendorNo LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
-                        }
-                    }
-
-                    compileCond = compileCond.Substring(0, compileCond.Length - (advanceFilterOperandi.Length + 2));
-                    //compileCond = $"{activeUser.location}!_!" + compileCond;
-                    fuelStockPageActive = 1;
-                    await LoadData(fuelStockPageActive, compileCond);
-
-                    await FlowThruGetMasterSupplier_UI_2TotalRow(compileCond);
-
-                    isLoading = false;
-                    StateHasChanged();
-                }
-                else
+                if (advanceFilter.Any(x => string.IsNullOrEmpty(x.type)))
                 {
                     await _jsModule.InvokeVoidAsync("showAlert", "Please Select Filter Type !");
+                    return;
                 }
+
+                if (advanceFilter.Any(x => !validateInputFilter(x.value)))
+                {
+                    await _jsModule.InvokeVoidAsync("showAlert", "Input Value is not Valid !");
+                    return;
+                }
+
+                isAdvancedFilterActive = true;
+                isLoading = true;
+                fundReturnPageActive = 1;
+                fuelStockPageActive = 1;
+
+                string compileCond = BuildWhereClause();
+
+                await LoadData(fuelStockPageActive, compileCond);
+                await FlowThruGetMasterSupplier_UI_2TotalRow(compileCond);
+
+                SavePaginationState(); // 🔥 WAJIB
+
+                isLoading = false;
+                StateHasChanged();
             }
             catch (Exception ex)
             {
                 isLoading = false;
                 StateHasChanged();
-                await _jsModule.InvokeVoidAsync("showAlert", $"Error : {ex.Message} from {ex.Source} {ex.InnerException} !");
+                await _jsModule.InvokeVoidAsync(
+                    "showAlert",
+                    $"Error : {ex.Message} from {ex.Source} {ex.InnerException} !"
+                );
             }
+        }
+        private string BuildWhereClause()
+        {
+            if (!advanceFilter.Any())
+                return string.Empty;
+
+            string compileCond = "WHERE ";
+
+            foreach (var fil in advanceFilter)
+            {
+                if (fil.type == "Site Id")
+                {
+                    compileCond += $"SiteMaster LIKE '%{fil.value}%' {advanceFilterOperandi} ";
+                }
+                else if (fil.type == "ItemNo")
+                {
+                    compileCond += $"ItemNo LIKE '%{fil.value}%' {advanceFilterOperandi} ";
+                }
+                else if (fil.type == "SupplierId")
+                {
+                    compileCond += $"VendorNo LIKE '%{fil.value}%' {advanceFilterOperandi} ";
+                }
+            }
+
+            return compileCond.Substring(
+                0,
+                compileCond.Length - (advanceFilterOperandi.Length + 2)
+            );
         }
 
         private async Task resetFundReturnFilter()
         {
-            try
-            {
-                isLoading = true;
-                //fundReturnFilterActive = false;
-                isAdvancedFilterActive = false;
-                fundReturnPageActive = 1;
-                QueryModel<string> param = new();
+            isLoading = true;
 
-                await FlowThruGetMasterSupplier_UI_2TotalRow("");
-                await LoadData(1, "");
+            isAdvancedFilterActive = false;
+            fuelStockPageActive = 1;
+            fundReturnPageActive = 1;
 
-                isLoading = false;
-                advanceFilter.Clear();
-                //advanceFilter.Add(new());
-                StateHasChanged();
-            }
-            catch (Exception ex)
-            {
-                isLoading = false;
-                StateHasChanged();
-                await _jsModule.InvokeVoidAsync("showAlert", $"Error : {ex.Message} from {ex.Source} {ex.InnerException} !");
-            }
+            advanceFilter.Clear();
+            advanceFilter.Add(new());
+
+            sessionStorage.RemoveItem("paginationState");
+
+            await FlowThruGetMasterSupplier_UI_2TotalRow("");
+            await LoadData(1, "");
+
+            isLoading = false;
+            StateHasChanged();
         }
 
         private bool validateInputFilter(string paramValue)
@@ -494,12 +540,13 @@ namespace SupplyChainApplication.Client.Pages.FlowThru
             UOM = string.Empty;
 
             UploadFile.Clear();
+            BatchDeleteFile.Clear();
             inputFileId = Guid.NewGuid();
             Type = 1;
             StateHasChanged();
         }
 
-        private async Task  CheckVendorData(FocusEventArgs e)
+        private async Task CheckVendorData(FocusEventArgs e)
         {
             isLoading = true;
             try
@@ -550,7 +597,7 @@ namespace SupplyChainApplication.Client.Pages.FlowThru
             StateHasChanged();
         }
 
-        private async void AddNewItem()
+        private async Task AddNewItem()
         {
             isLoading = true;
             try
@@ -697,7 +744,6 @@ namespace SupplyChainApplication.Client.Pages.FlowThru
 
         private async Task SplitExcel(IBrowserFile file)
         {
-
             int tmpVal = 1;
             try
             {
@@ -787,25 +833,159 @@ namespace SupplyChainApplication.Client.Pages.FlowThru
                 throw;
             }
         }
-
-        private async Task HandleUserChoiceAsync(bool choice)
+        private async Task HandleUserChoiceAsync(bool confirm)
         {
-            userChoice = choice;
-
-            if (choice == true && isConfirmButtonClicked == true)
+            if (!confirm)
             {
-                await Cancel(); 
+                ResetDeleteState();
+                return;
             }
 
-            if (choice == true && isConfirmButtonClicked == false)
+            if (isBatchDelete)
             {
-
+                await ActionBatchDelete();   // 🔥 batch delete
+            }
+            else
+            {
+                await Cancel();              // 🔥 single delete
             }
 
+            ResetDeleteState();
+        }
+        private void ResetDeleteState()
+        {
             isModalVisible = false;
+            isBatchDelete = false;
             IdDelete = -1;
             StateHasChanged();
+        }
+        public async Task OnBatchDeleteFileChange(InputFileChangeEventArgs e)
+        {
+            isLoading = true;
+            BatchDeleteFile.Clear();
 
+            try
+            {
+                if (e.File == null || e.File.Size > 5242880)
+                {
+                    await _jsModule.InvokeVoidAsync("showAlert", "Maximum File Size 5Mb!");
+                    return;
+                }
+
+                if (!Regex.IsMatch(e.File.Name, ".+\\.xlsx"))
+                {
+                    await _jsModule.InvokeVoidAsync("showAlert", "Only Excel File!");
+                    return;
+                }
+
+                await SplitBatchDeleteExcel(e.File);
+            }
+            catch (Exception ex)
+            {
+                alertMessage = ex.Message;
+            }
+
+            isLoading = false;
+            StateHasChanged();
+        }
+
+        private async Task SplitBatchDeleteExcel(IBrowserFile file)
+        {
+            int tmpVal = 1;
+            try
+            {
+                var buffer = new byte[file.Size];
+                await file.OpenReadStream().ReadAsync(buffer);
+
+                using (var ms = new MemoryStream(buffer))
+                {
+                    var loadOptions = new ClosedXML.Excel.LoadOptions
+                    {
+                        GraphicEngine = NoGraphicsEngine.Instance
+                    };
+
+                    using (var workbook = new XLWorkbook(ms, loadOptions))
+                    {
+                        var worksheet = workbook.Worksheet(1);
+                        while (true)
+                        {
+                            tmpVal++;
+
+                            ModelFlowThruMasterSupplier tmp = new();
+
+                            if (worksheet.Cell("A" + tmpVal).Value.ToString() != "")
+                            {
+                                tmp.SiteMaster = worksheet.Cell("A" + tmpVal).Value.ToString();
+                                tmp.VendorNo = worksheet.Cell("B" + tmpVal).Value.ToString();
+                                tmp.IdCategory = worksheet.Cell("C" + tmpVal).Value.ToString();
+                                tmp.ItemNo = worksheet.Cell("D" + tmpVal).Value.ToString();
+                                tmp.UnitofMeasureCode = worksheet.Cell("E" + tmpVal).Value.ToString();
+                                BatchDeleteFile.Add(tmp);
+                            }
+                            else
+                            {
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                if (BatchDeleteFile.Count() != 0)
+                {
+                    UploadImportRequestVendorResult.Clear();
+                    foreach (var data in BatchDeleteFile.GroupBy(x => x.VendorNo))
+                    {
+                        QueryModel<ImportDataV2> Vendor = new QueryModel<ImportDataV2>();
+                        Vendor.Data = new ImportDataV2();
+                        Vendor.Data.ImportHeader.IdVendor = data.Key;
+
+
+                        var getVendor = await ImportTrackingServices.GetVendor(loginService.activeUser.token, Vendor);
+                        if (getVendor.Data != null)
+                        {
+                            UploadImportRequestVendorResult.Add(getVendor.Data);
+                        }
+                    }
+
+
+                    UploadImportRequestItemResult = new();
+
+                    QueryModel<ImportDataV2> item = new QueryModel<ImportDataV2>();
+                    item.Data = new ImportDataV2();
+
+                    foreach (var data in BatchDeleteFile.GroupBy(x => x.ItemNo))
+                    {
+                        if (data.Key != "SAMPLE")
+                        {
+                            ImportDetailV2 valData = new ImportDetailV2();
+                            valData.IdItem = data.Key;
+                            item.Data.ImportDetail.Add(valData);
+                        }
+                    }
+
+                    var getItem = await ImportTrackingServices.GetItem(loginService.activeUser.token, item);
+                    if (getItem.Data != null)
+                    {
+                        UploadImportRequestItemResult = getItem.Data;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                alertMessage = ex.Message.ToString();
+                throw;
+            }
+        }
+        private void ConfirmBatchDelete()
+        {
+            if (BatchDeleteFile == null || !BatchDeleteFile.Any())
+            {
+                _ = iJSRuntime.InvokeVoidAsync("alert", "No data to delete");
+                return;
+            }
+
+            isBatchDelete = true;
+            isModalVisible = true;
         }
 
         private async Task Cancel()
@@ -837,6 +1017,45 @@ namespace SupplyChainApplication.Client.Pages.FlowThru
             StateHasChanged();
         }
 
+        private async Task ActionBatchDelete()
+        {
+            if (!BatchDeleteFile.Any())
+            {
+                await _jsModule.InvokeVoidAsync("showAlert", "No data to delete!");
+                return;
+            }
+
+            isLoading = true;
+
+            QueryModel<List<ModelFlowThruMasterSupplier>> DataVal = new();
+            DataVal.Data = BatchDeleteFile.Select(x => new ModelFlowThruMasterSupplier
+            {
+                SiteMaster = x.SiteMaster,
+                VendorNo = x.VendorNo,
+                ItemNo = x.ItemNo,
+                IdCategory = x.IdCategory,
+                UnitofMeasureCode = x.UnitofMeasureCode,
+                AuditDateTime = DateTime.Now
+            }).ToList();
+
+            var result = await FlowThruServices.FlowThruBatchDeleteMasterItem(
+                loginService.activeUser.token, DataVal
+            );
+
+            if (result.isSuccess)
+            {
+                await OnInitializedAsync();
+                ClearData();
+            }
+            else
+            {
+                await _jsModule.InvokeVoidAsync("showAlert", result.ErrorMessage);
+            }
+
+            isLoading = false;
+            StateHasChanged();
+        }
+
         private void CancelAsync(int Id)
         {
             isConfirmButtonClicked = true;
@@ -847,5 +1066,73 @@ namespace SupplyChainApplication.Client.Pages.FlowThru
             StateHasChanged();
         }
 
+        private void SavePaginationState()
+        {
+            try
+            {
+                FlowThruPageState state = new();
+
+                state.fuelStockPageActive = fuelStockPageActive;
+                state.fundReturnPageActive = fundReturnPageActive;
+                state.isAdvancedFilterActive = isAdvancedFilterActive;
+                state.advanceFilter = advanceFilter;
+                state.advanceFilterOperandi = advanceFilterOperandi;
+                state.pageActive = "SummaryFlowThru";
+
+                var json = System.Text.Json.JsonSerializer.Serialize(state);
+                sessionStorage.SetItem("paginationState", json);
+            }
+            catch (Exception ex)
+            {
+                ex.ToString();
+            }
+        }
+        private void LoadPaginationState()
+        {
+            try
+            {
+                var json = sessionStorage.GetItem<string>("paginationState");
+
+                if (!string.IsNullOrEmpty(json))
+                {
+                    var state = System.Text.Json.JsonSerializer.Deserialize<FlowThruPageState>(json);
+
+                    fuelStockPageActive = state.fuelStockPageActive;
+                    fundReturnPageActive = state.fundReturnPageActive;
+                    isAdvancedFilterActive = state.isAdvancedFilterActive;
+                    advanceFilter = state.advanceFilter ?? new();
+                    advanceFilterOperandi = state.advanceFilterOperandi;
+                    pageActive = state.pageActive;
+                }
+            }
+            catch (Exception ex)
+            {
+                ex.ToString();
+            }
+        }
+
+        private async Task fundReturnAdvanceFilterPaginationState()
+        {
+            isAdvancedFilterActive = true;
+            isLoading = true;
+
+            string compileCond = BuildWhereClause();
+
+            await LoadData(fuelStockPageActive, compileCond);
+            await FlowThruGetMasterSupplier_UI_2TotalRow(compileCond);
+
+            SavePaginationState();
+            isLoading = false;
+            StateHasChanged();
+        }
+
+        private void resetPagination()
+        {
+            fuelStockPageActive = 1;
+            fundReturnPageActive = 1;
+            isAdvancedFilterActive = false;
+            advanceFilter.Clear();
+            sessionStorage.RemoveItem("paginationState");
+        }
     }
 }

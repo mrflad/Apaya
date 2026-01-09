@@ -50,21 +50,81 @@ namespace SupplyChainApplication.Client.Pages.FlowThru
         private bool IsDownloadDisabled => EndDate < FromDate || (EndDate - FromDate).TotalDays > 30;
 
 
-        private class fundReturnFilterValue
+        public class fundReturnFilterValue
         {
             public string type { get; set; } = string.Empty;
             public string value { get; set; } = string.Empty;
         }
 
+        private string pageActive = string.Empty;
 
+        public class FlowThruPageState
+        {
+            public int fuelStockPageActive { get; set; }
+            public int fundReturnPageActive { get; set; }
+            public bool isAdvancedFilterActive { get; set; }
+            public List<fundReturnFilterValue> advanceFilter { get; set; } = new();
+            public string advanceFilterOperandi { get; set; } = "AND";
+            public string pageActive { get; set; } = string.Empty;
+        }
+
+
+
+        //protected override async Task OnInitializedAsync()
+        //{
+        //    isLoading = true;
+        //    await GetPriv();
+        //    _jsModule = await iJSRuntime.InvokeAsync<IJSObjectReference>("import", "./Pages/ELogBook/SummaryLogBookPages.razor.js");
+        //    fuelStockPageActive = 1;
+        //    await FlowThruGetHeaderPOTotalRow("");
+        //    await LoadData(fuelStockPageActive, "");
+
+        //    isLoading = false;
+        //}
         protected override async Task OnInitializedAsync()
         {
             isLoading = true;
             await GetPriv();
-            _jsModule = await iJSRuntime.InvokeAsync<IJSObjectReference>("import", "./Pages/ELogBook/SummaryLogBookPages.razor.js");
-            fuelStockPageActive = 1;
-            await FlowThruGetHeaderPOTotalRow("");
-            await LoadData(fuelStockPageActive, "");
+
+            _jsModule = await iJSRuntime.InvokeAsync<IJSObjectReference>(
+                "import", "./Pages/ELogBook/SummaryLogBookPages.razor.js"
+            );
+
+            var paginationStateJson = sessionStorage.GetItem<string>("paginationState");
+
+            if (!string.IsNullOrEmpty(paginationStateJson))
+            {
+                LoadPaginationState();
+
+                if (pageActive == "SummaryFlowThru")
+                {
+                    // restore filter kalau memang active & valid
+                    if (isAdvancedFilterActive && advanceFilter.Any(x => !string.IsNullOrWhiteSpace(x.type)))
+                    {
+                        await fundReturnAdvanceFilterPaginationState();
+                    }
+                    else
+                    {
+                        fuelStockPageActive = fuelStockPageActive <= 0 ? 1 : fuelStockPageActive;
+                        await FlowThruGetHeaderPOTotalRow("");
+                        await LoadData(fuelStockPageActive, "");
+                    }
+                }
+                else
+                {
+                    // state milik page lain → reset
+                    resetFundReturnFilterLocalOnly(); // bikin helper reset tanpa load (opsional)
+                    fuelStockPageActive = 1;
+                    await FlowThruGetHeaderPOTotalRow("");
+                    await LoadData(1, "");
+                }
+            }
+            else
+            {
+                fuelStockPageActive = 1;
+                await FlowThruGetHeaderPOTotalRow("");
+                await LoadData(1, "");
+            }
 
             isLoading = false;
         }
@@ -242,8 +302,9 @@ namespace SupplyChainApplication.Client.Pages.FlowThru
             }
         }
 
-        private async Task GetDetail(string id)
+        private void GetDetail(string id)
         {
+            SavePaginationState();
             navigate.NavigateTo($"/DetailFlowThru/{id}");
         }
 
@@ -323,7 +384,7 @@ namespace SupplyChainApplication.Client.Pages.FlowThru
                 fuelStockPageActive = page;
                 await LoadData(fuelStockPageActive, "");
             }
-
+            SavePaginationState();
             isLoading = false;
             StateHasChanged();
         }
@@ -372,6 +433,7 @@ namespace SupplyChainApplication.Client.Pages.FlowThru
                     await LoadData(fuelStockPageActive, compileCond);
 
                     await FlowThruGetHeaderPOTotalRow(compileCond);
+                    SavePaginationState();
 
                     isLoading = false;
                     StateHasChanged();
@@ -425,6 +487,86 @@ namespace SupplyChainApplication.Client.Pages.FlowThru
 
             return true;
         }
+
+        private void SavePaginationState()
+        {
+            try
+            {
+                FlowThruPageState state = new()
+                {
+                    fuelStockPageActive = fuelStockPageActive,
+                    fundReturnPageActive = fundReturnPageActive,
+                    isAdvancedFilterActive = isAdvancedFilterActive,
+                    advanceFilter = advanceFilter,
+                    advanceFilterOperandi = advanceFilterOperandi,
+                    pageActive = "SummaryFlowThru"
+                };
+
+                var json = System.Text.Json.JsonSerializer.Serialize(state);
+                sessionStorage.SetItem("paginationState", json);
+            }
+            catch { }
+        }
+
+        private void LoadPaginationState()
+        {
+            try
+            {
+                var json = sessionStorage.GetItem<string>("paginationState");
+                if (!string.IsNullOrEmpty(json))
+                {
+                    var state = System.Text.Json.JsonSerializer.Deserialize<FlowThruPageState>(json);
+
+                    fuelStockPageActive = state.fuelStockPageActive;
+                    fundReturnPageActive = state.fundReturnPageActive;
+                    isAdvancedFilterActive = state.isAdvancedFilterActive;
+                    advanceFilter = state.advanceFilter ?? new();
+                    advanceFilterOperandi = state.advanceFilterOperandi;
+                    pageActive = state.pageActive;
+                }
+            }
+            catch { }
+        }
+
+        private async Task fundReturnAdvanceFilterPaginationState()
+        {
+            isAdvancedFilterActive = true;
+            isLoading = true;
+
+            string compileCond = "WHERE ";
+
+            foreach (var fil in advanceFilter)
+            {
+                if (fil.type.Equals("DocumentNo"))
+                    compileCond += $"DocumentNo LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                else if (fil.type.Equals("Category Name"))
+                    compileCond += $"CategoryName LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+                else if (fil.type.Equals("RepsysDate"))
+                    compileCond += $"RepsysDate LIKE \'%{fil.value}%\' {advanceFilterOperandi} ";
+            }
+
+            compileCond = compileCond.Substring(0, compileCond.Length - (advanceFilterOperandi.Length + 2));
+
+            await LoadData(fuelStockPageActive <= 0 ? 1 : fuelStockPageActive, compileCond);
+            await FlowThruGetHeaderPOTotalRow(compileCond);
+
+            SavePaginationState();
+            isLoading = false;
+            StateHasChanged();
+        }
+
+        private void resetFundReturnFilterLocalOnly()
+        {
+            isAdvancedFilterActive = false;
+            advanceFilter.Clear();
+            advanceFilterOperandi = "AND";
+
+            fuelStockPageActive = 1;
+            fundReturnPageActive = 1;
+
+            pageActive = string.Empty;
+        }
+
 
     }
 

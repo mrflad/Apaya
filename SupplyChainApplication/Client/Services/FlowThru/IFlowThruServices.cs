@@ -21,6 +21,8 @@ namespace SupplyChainApplication.Client.Services.FlowThru
         Task<ResultModel<List<ModelFlowThruMasterSupplier>>> FlowThruGetMasterSupplier_UI_2(string token, QueryModel<ModelFlowThruMasterSupplier> data);
         Task<ResultModel<int?>> FlowThruGetMasterSupplier_UI_2TotalRow(string token, QueryModel<ModelFlowThruMasterSupplier> data);
         Task<ResultModel<bool>> FlowThruDeleteMasterItem(string token, QueryModel<ModelFlowThruMasterSupplier> data);
+        Task<ResultModel<bool>> FlowThruBatchDeleteMasterItem(string token, QueryModel<List<ModelFlowThruMasterSupplier>> data);
+
         Task<ResultModel<List<ModelFlowThruMasterSupplier>>> FlowThruInsertMasterItem(string token, QueryModel<List<ModelFlowThruMasterSupplier>> data);
         Task<ResultModel<byte[]>> FlowThruGetMasterItemSupplier(string token, QueryModel<string> data);
         Task<ResultModel<byte[]>> FlowThruTemplateUpload(string token, QueryModel<string> data);

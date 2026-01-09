@@ -660,6 +660,44 @@ namespace SCFacade.Controllers
             return actionResult;
         }
 
+        [HttpPost("FlowThruBatchDeleteMasterItem")]
+        public async Task<IActionResult> FlowThruBatchDeleteMasterItem(
+    QueryModel<List<ModelFlowThruMasterSupplier>> data)
+        {
+            ResultModel<bool> res = new();
+            IActionResult actionResult;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync(
+                    "api/FlowThruBR/FlowThruBatchDeleteMasterItem",
+                    data
+                );
+
+                var respBody = await result.Content
+                    .ReadFromJsonAsync<ResultModel<bool>>();
+
+                res.Data = respBody.Data;
+                res.isSuccess = respBody.isSuccess;
+                res.ErrorCode = respBody.ErrorCode;
+                res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = false;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+
+
         [HttpPost("FlowThruInsertMasterItem")]
         public async Task<IActionResult> FlowThruInsertMasterItem(QueryModel<List<ModelFlowThruMasterSupplier>> data)
         {

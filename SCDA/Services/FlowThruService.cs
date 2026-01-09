@@ -974,6 +974,43 @@ namespace SCDA.Services
             return Data;
         }
 
+        internal bool FlowThruBatchDeleteMasterItem(
+    DataTable ModelFlowThruMasterSupplier,
+    string _conString)
+        {
+            bool Data = false;
+
+            using (SqlConnection con = new SqlConnection(_conString))
+            using (SqlCommand command = new SqlCommand("[FlowThruBatchDeleteMasterItem]", con))
+            {
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = 1000;
+
+                command.Parameters.AddWithValue("@FlowThruData", ModelFlowThruMasterSupplier);
+
+                var outParam = new SqlParameter("@DeletedCount", SqlDbType.Int)
+                {
+                    Direction = ParameterDirection.Output
+                };
+                command.Parameters.Add(outParam);
+
+                try
+                {
+                    con.Open();
+                    command.ExecuteNonQuery();
+
+                    int deleted = (int)(outParam.Value ?? 0);
+
+                    Data = deleted >= 0;
+                }
+                catch (SqlException)
+                {
+                    throw;
+                }
+            }
+
+            return Data;
+        }
         internal bool FlowThruInsertMasterItem(DataTable ModelFlowThruMasterSupplier, string _conString)
         {
             bool Data = false;

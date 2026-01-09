@@ -1293,6 +1293,52 @@ namespace SCDA.Controllers
             }
             return actionResult;
         }
+        [HttpPost("FlowThruBatchDeleteMasterItem")]
+        public async Task<IActionResult> FlowThruBatchDeleteMasterItem(
+    QueryModel<List<ModelFlowThruMasterSupplier>> data)
+        {
+            ResultModel<bool> res = new();
+            IActionResult actionResult;
+
+            try
+            {
+                if (data?.Data == null || !data.Data.Any())
+                    throw new Exception("No data to delete");
+
+                DataTable tvpData = FlowThruService.ListToDataTable<ModelFlowThruMasterSupplier>(
+                    data.Data,
+                    data.userEmail,
+                    data.userAction,
+                    data.userActionDate,
+                    ""
+                );
+
+                bool val = FlowThruService.FlowThruBatchDeleteMasterItem(
+                    tvpData,
+                    _conString
+                );
+
+                res.Data = val;
+                res.isSuccess = val;
+                res.ErrorCode = "00";
+                res.ErrorMessage = val ? "" : "Failed Delete Data";
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = false;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+
+            return actionResult;
+        }
+
+
 
         [HttpPost("FlowThruInsertMasterItem")]
         public async Task<IActionResult> FlowThruInsertMasterItem(QueryModel<List<ModelFlowThruMasterSupplier>> data)

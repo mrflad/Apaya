@@ -62,9 +62,47 @@
     </div>
     <hr />
     <div class="mt-auto d-flex justify-content-end">
-        <button class="btn btn-warning m-1" @onclick="@(() => DownloadAsync())">Download</button>
-        <button class="btn btn-success m-1" data-toggle="modal" data-target="#AddItem" @onclick="@(() => ClearData())">Add Item</button>
+    <div class="dropdown">
+        <button class="btn btn-primary dropdown-toggle m-1"
+                type="button"
+                data-toggle="dropdown"
+                aria-haspopup="true"
+                aria-expanded="false">
+            Action
+        </button>
+
+        <div class="dropdown-menu dropdown-menu-right">
+
+            <!-- DOWNLOAD -->
+            <button class="dropdown-item"
+                    type="button"
+                    @onclick="DownloadAsync">Download
+            </button>
+
+            @if (userPriv.Contains("ED"))
+            {
+                <div class="dropdown-divider"></div>
+
+                <!-- ADD ITEM -->
+                <button class="dropdown-item text-success"
+                        type="button"
+                        data-toggle="modal"
+                        data-target="#AddItem"
+                        @onclick="ClearData">Add Item
+                </button>
+
+                <!-- BATCH DELETE -->
+                <button class="dropdown-item text-danger"
+                        type="button"
+                        data-toggle="modal"
+                        data-target="#DeleteItem"
+                        @onclick="ClearData">Batch Delete
+                </button>
+            }
+        </div>
     </div>
+</div>
+
     <br />
     <hr />
     <div class="table-responsive">
@@ -299,28 +337,160 @@
         </div>
     </div>
 
+    <div id="DeleteItem" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content">
+
+            <!-- HEADER -->
+            <div class="modal-header">
+                <h5 class="modal-title">Batch Delete Master Supplier</h5>
+                <button type="button" class="close" data-dismiss="modal" @onclick="ClearData">
+                    &times;
+                </button>
+            </div>
+
+            <!-- BODY -->
+            <div class="modal-body">
+
+                <!-- DOWNLOAD + UPLOAD INLINE -->
+                <!-- DOWNLOAD TEMPLATE -->
+<div class="form-group mb-3">
+    <button class="btn btn-outline-primary"
+            type="button"
+            @onclick="DownloadTemplateAsync">
+        Download Template
+    </button>
+</div>
+
+<!-- UPLOAD FILE -->
+<div class="form-group row">
+    <label class="col-sm-2 col-form-label">
+        Upload File
+    </label>
+
+    <div class="col-sm-10">
+        <InputFile class="form-control"
+                   @key="inputFileId"
+                   OnChange="OnBatchDeleteFileChange"
+                   accept=".xlsx"
+                   maxFileSize="5242880" />
+    </div>
+</div>
+
+
+                <!-- PREVIEW TABLE -->
+                @if (BatchDeleteFile?.Any() == true)
+{
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr class="align-text-top">
+                    <th>SiteMaster</th>
+                    <th>SiteMaster Name</th>
+                    <th>VendorNo</th>
+                    <th>VendorName</th>
+                    <th>IdCategory</th>
+                    <th>ItemNo</th>
+                    <th>ItemName</th>
+                    <th>UnitofMeasureCode</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var data in BatchDeleteFile)
+                {
+                    <tr>
+                        <td>@data.SiteMaster</td>
+                        <td>
+    @{
+        var siteName = loginService.locationsList
+            .FirstOrDefault(x => x.locationId == data.SiteMaster)
+            ?.locationName ?? "-";
+    }
+    @siteName
+</td>
+
+                        <td>@data.VendorNo</td>
+                        <td>
+                            @{
+                                var vendor = UploadImportRequestVendorResult
+                                    .FirstOrDefault(x => x.Data.Any(y => y.No_ == data.VendorNo));
+                                var name = vendor?.Data
+                                    .FirstOrDefault(y => y.No_ == data.VendorNo)
+                                    ?.Name;
+                            }
+                            @name
+                        </td>
+                        <td>@data.IdCategory</td>
+                        <td>@data.ItemNo</td>
+                        <td>
+                            @{
+                                var itemName = UploadImportRequestItemResult.Data?
+                                    .FirstOrDefault(x => x.no == data.ItemNo)
+                                    ?.itemName ?? string.Empty;
+                            }
+                            @itemName
+                        </td>
+                        <td>@data.UnitofMeasureCode</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+
+            </div>
+
+            <!-- FOOTER -->
+            <div class="modal-footer">
+                <button class="btn btn-danger"
+        data-dismiss="modal"
+        @onclick="ConfirmBatchDelete">
+    Delete
+</button>
+
+
+                <button class="btn btn-secondary"
+                        type="button"
+                        data-dismiss="modal"
+                        @onclick="ClearData">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div>
+
+</div>
 
     @if (isModalVisible)
-    {
-        <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
-            <div class="modal-dialog" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">Konfirmasi</h5>
-                        <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsync(false))"></button>
-                    </div>
-                    <div class="modal-body">
-                        <p>Apakah anda yakin untuk delete data ini ?</p>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsync(false))">No</button>
-                        <button type="button" class="btn btn-primary" @onclick="@(() =>  HandleUserChoiceAsync(true))">Yes</button>
-                    </div>
+{
+    <div class="modal" tabindex="-1" role="dialog"
+         style="display:block; background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Konfirmasi</h5>
+                </div>
+                <div class="modal-body">
+                    <p>Apakah anda yakin untuk delete data ini?</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary"
+                            @onclick="@(() => HandleUserChoiceAsync(false))">
+                        No
+                    </button>
+                    <button class="btn btn-danger"
+                            @onclick="@(() => HandleUserChoiceAsync(true))">
+                        Yes
+                    </button>
                 </div>
             </div>
         </div>
-    }
-
+    </div>
+}
 
 }
 else
