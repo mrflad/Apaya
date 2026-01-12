@@ -229,21 +229,13 @@ namespace SupplyChainApplication.Client.Pages.TransportTrackingV2
                     var idStatusRaw = first.IdStatus ?? string.Empty;
                     var idStatus = idStatusRaw.Trim();
 
-                    if (!string.Equals(idStatus, "7", StringComparison.Ordinal))
-                    {
-                        message = "Data Belum Di Proses Oleh Toko, Mohon Hubungi toko untuk menyelesaikan Proses Terlebih dahulu.";
-                        showMessageModal = true;
-                        GetCekNoPolisi.Clear();
-                        showFoundPrompt = false;
-                    }
-                    else
-                    {
+                    
                         GetCekNoPolisi = result.Data;
                         errorMessage = string.Empty;
                         showFoundPrompt = true;
                         message = string.Empty;
                         showMessageModal = false;
-                    }
+                    
                 }
                 else
                 {
