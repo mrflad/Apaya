@@ -19,6 +19,7 @@ using SupplyChainApplication.Client.Services.StockBalancing;
 using SupplyChainApplication.Client.Services.TransportTrackingServices;
 using SupplyChainApplication.Client.Services.ReceiveWMS;
 using SupplyChainApplication.Client.Services.TransportTrackingV2;
+using SupplyChainApplication.Client.Services.AutoWave;
 using SupplyChainApplication.Client.Shared;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
@@ -41,6 +42,7 @@ builder.Services.AddScoped<IShrinkageServices, ShrinkageServices>();
 builder.Services.AddScoped<IStockBalancingServices, StockBalancingServices>();
 builder.Services.AddScoped<IPlanogramServices, PlanogramServices>();
 builder.Services.AddScoped<IReceiveWMSServices, ReceiveWMSServices>();
+builder.Services.AddScoped<IAutoWaveServices, AutoWaveServices>();
 
 builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
 

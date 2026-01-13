@@ -1,0 +1,491 @@
+﻿@using Microsoft.AspNetCore.Components.Web
+@inject IAutoWaveServices AutoWaveServices
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+@inject INotificationService _notice
+
+@page "/AutoWaveDetail/{Id}"
+
+<div class="row">
+    <div class="col-8">
+        <figure style="height: 40px;">
+            <blockquote class="blockquote">
+                <h3>AutoWave Detail <Icon Type="reload" Theme="outline" OnClick="OnInitializedAsync" /></h3>
+            </blockquote>
+            <figcaption class="blockquote-footer">
+                Distribution Center
+            </figcaption>
+        </figure>
+    </div>
+    <div class="col-4 d-flex justify-content-end">
+        @if (FileResult.AutoWaveHeader.IdStatus == 1)
+        {
+            <button class="btn btn-danger m-1" @onclick="() => ConfirmAsync(2)">Cancel</button>
+            <button class="btn btn-success m-1" @onclick="() => ConfirmAsync(1)">Confirm</button>
+        }
+    </div>
+</div>
+<hr />
+<br />
+<div class="row">
+    <div class="col-md-12">
+        <table class="table">
+            <tbody>
+                <tr>
+                    <td><strong>Id System</strong></td>
+                    <td>:</td>
+                    <td>@FileResult.AutoWaveHeader.IdCode</td>
+                </tr>
+                @if(FileResult.AutoWaveHeader.Type != 3)
+                {
+                    <tr>
+                        <td><strong>No Wave</strong></td>
+                        <td>:</td>
+                        <td>
+                            <a data-toggle="modal" data-target="#TrackingLogWave" class="text-primary text-decoration-underline">
+                                @FileResult.AutoWaveHeader.InternalLaunchNum
+                            </a>
+                        </td>
+                    </tr>
+                }
+                <tr>
+                    <td><strong>Create Date</strong></td>
+                    <td>:</td>
+                    <td>@FileResult.AutoWaveHeader.AuditDateTime.ToString("dd-MM-yyyy")</td>
+                </tr>
+                <tr>
+                    <td><strong>Location Name</strong></td>
+                    <td>:</td>
+                    <td>@FileResult.AutoWaveHeader.LocationCode - @FileResult.AutoWaveHeader.LocationName</td>
+                </tr>
+                <tr>
+                    <td><strong>Detail Filter</strong></td>
+                    <td>:</td>
+                    <td>
+                        <a data-toggle="modal" data-target="#DetailFilter" class="text-primary text-decoration-underline">
+                            View 🔍
+                        </a>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Process Type</strong></td>
+                    <td>:</td>
+               
+                    @if (FileResult.AutoWaveHeader.Type == 1)
+                    {
+                        <td>Split & Wave</td>
+                    }
+                    else if (FileResult.AutoWaveHeader.Type == 2)
+                    {
+                        <td>Wave</td>
+                    }
+                    else if (FileResult.AutoWaveHeader.Type == 3)
+                    {
+                        <td>Split</td>
+                    }
+                </tr>
+                <tr>
+                    <td><strong>Status</strong></td>
+                    <td>:</td>
+                    <td class="text-primary">@Status.Where(x => x.IdStatus == FileResult.AutoWaveHeader.IdStatus).FirstOrDefault()?.StatusName</td>
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+</div>
+<br />
+
+
+<div class="row">
+    <div class="col-8">
+    @if (FileResult.AutoWaveHeader.IdStatus == 1)
+    {
+        <button class="btn btn-danger" @onclick="() => DeleteAsync()">Delete Item</button>
+    }
+    </div>
+    <div class="col-4 d-flex justify-content-end">
+        <input type="text"
+                class="form-control form-control-sm mb-2"
+                placeholder="Search (TR No / Item No / Item Name / To Site)"
+            @bind="SearchText"
+            @bind:event="oninput" />
+
+    </div>
+</div>
+
+
+<hr />
+<div class="table-responsive-sm ">
+    <table class="table table-striped table-sm ">
+        <thead>
+            @if (FileResult.AutoWaveHeader.Type == 1 || FileResult.AutoWaveHeader.Type == 3)
+            {
+                <tr class="align-text-top">
+                    <th><input type="checkbox" @onchange="ToggleSelectAll" checked="@selectAll" /></th>
+                    <th class="d-none">Id</th>
+                    <th>To Site</th>
+                    <th>To Site Name</th>
+                    <th>TR No</th>
+                    <th style="text-align:center">Shipment No</th>
+                    @if (FileResult.AutoWaveDetailSplit.Count() != 0)
+                    {
+                        <th style="text-align:center">Shipment No New</th>
+                    }
+                    <th style="text-align:center">Line No</th>
+                    <th>Type TR</th>
+                    <th>Item No</th>
+                    <th>Item Name</th>
+                    <th style="text-align:right">Quantity</th>
+                    @if (FileResult.AutoWaveHeader.IdStatus == 1 && FileResult.AutoWaveDetailSplit.Count() != 0)
+                    {
+                        <th></th>
+                    }
+                </tr>
+            }
+            else
+            {
+                <tr class="align-text-top">
+                    <th><input type="checkbox" @onchange="ToggleSelectAll" checked="@selectAll" /></th>
+                    <th class="d-none">Id</th>
+                    <th>To Site</th>
+                    <th>To Site Name</th>
+                    <th>TR No</th>
+                    <th style="text-align:center">Shipment No</th>
+                    <th>Type TR</th>
+                </tr>
+            }
+
+
+        </thead>
+
+        <tbody>
+            @if (FileResult.AutoWaveHeader.Type == 1 || FileResult.AutoWaveHeader.Type == 3)
+            {
+                @foreach (var item in FilteredData)
+                {
+                    <tr>
+                        <td><input type="checkbox" @onchange="(e)=>ToggleSelectItem(e,item)" checked="@selectedItems.Contains(item)" /></td>
+                        <td class="d-none">@item.AutoWaveDetailId</td>
+                        <td>@item.ToSiteId</td>
+                        <td>@item.ToSiteName</td>
+                        <td>@item.TransferRequestNo</td>
+                        <td style="text-align:center">@item.InternalShipNum</td>
+                        @if (FileResult.AutoWaveDetailSplit.Count() != 0)
+                        {
+                            var ISNNew = FileResult.AutoWaveDetailSplit.Where(x => x.AutoWaveDetailId == item.AutoWaveDetailId).FirstOrDefault();
+
+                            <td style="text-align:center">
+                                <a data-toggle="modal" data-target="#TrackingSplitItem" class="text-primary text-decoration-underline" @onclick="() => SelectSplitTrackingId(ISNNew.AutoWaveDetailSplitId)">
+                                    @ISNNew.InternalShipNumNew
+                                </a>
+                            </td>
+                        }
+                        <td style="text-align:center">@item.InternalShipmentLineNumber</td>
+                        <td>@item.TypeTR</td>
+                        <td>@item.ItemNo</td>
+                        <td>@item.ItemName</td>
+                        @if (FileResult.AutoWaveDetailSplit.Count() != 0)
+                        {
+                            var QtySplit = FileResult.AutoWaveDetailSplit.Where(x => x.AutoWaveDetailId == item.AutoWaveDetailId).FirstOrDefault()?.QtyBase ?? 0;
+                            <td style="text-align:right">@QtySplit</td>
+                        }
+                        else
+                        {
+                            <td style="text-align:right">@item.QtyBase</td>
+                        }
+                        @if (FileResult.AutoWaveHeader.IdStatus == 1 && FileResult.AutoWaveDetailSplit.Count() != 0)
+                        {
+                            <td>
+                                <button class="btn btn-outline-warning btn-sm mt-1" data-toggle="modal" data-target="#Updateqty" @onclick="() => PrepareUpdateQty(item.AutoWaveDetailId,item.InternalShipNum, item.TransferRequestNo,item.ItemNo, item.ItemName, item.QtyBase)">
+                                    ✏️
+                                </button>
+                            </td>
+                        }
+                    </tr>
+                }
+            }
+            else
+            {
+                @foreach (var group in FilteredData.GroupBy(x => new
+                   {
+                       x.AutoWaveDetailId,
+                       x.ToSiteId,
+                       x.ToSiteName,
+                       x.TransferRequestNo,
+                       x.InternalShipNum,
+                       x.TypeTR
+                   }))
+                {
+                    <tr>
+                        <td>
+                            <input type="checkbox"
+                                   checked="@IsGroupSelected(group.Key.InternalShipNum)"
+                           @onchange="(e) => ToggleSelectTR(e, group.Key.InternalShipNum)" />
+                        </td>
+                        <td class="d-none">@group.Key.AutoWaveDetailId</td>
+                        <td>@group.Key.ToSiteId</td>
+                        <td>@group.Key.ToSiteName</td>
+                        <td>@group.Key.TransferRequestNo</td>
+                        <td style="text-align:center">@group.Key.InternalShipNum</td>
+                        <td>@group.Key.TypeTR</td>
+                    </tr>
+                }
+                
+            }
+
+        </tbody>
+    </table>
+
+</div>
+
+@if (isModalVisible)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmation</h5>
+                    <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsync(false))"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to proceed with this data ?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsync(false))">No</button>
+                    <button type="button" class="btn btn-primary" @onclick="@(() =>  HandleUserChoiceAsync(true))">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (isModalVisibleDeleteItem)
+{
+    <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmation Delete Item</h5>
+                    <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsyncDeleteItem(false))"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive-sm" style="max-height: 400px; overflow-y: auto;">
+                        <table class="table table-striped table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Site Name</th>
+                                    <th>TR No</th>
+                                    <th>ShipmentNo</th>
+                                    <th>Item</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in selectedItems.OrderBy(x => x.ItemNo))
+                                {
+                                    <tr>
+                                        <td>@item.ToSiteName</td>
+                                        <td>@item.TransferRequestNo</td>
+                                        <td>@item.InternalShipNum</td>
+                                        <td>@item.ItemName</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsyncDeleteItem(false))">No</button>
+                    <button type="button" class="btn btn-primary" @onclick="@(() =>  HandleUserChoiceAsyncDeleteItem(true))">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+
+<div class="modal fade" id="TrackingLogWave" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Tracking Log Wave</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <div class="table-responsive-sm" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-striped table-sm">
+                        <thead>
+                            <tr>
+                                <th>Sent Json</th>
+                                <th>Respond Json</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in FileResult.AutoWaveHeaderTracking.OrderBy(x => x.AuditDateTime))
+                            {
+                                <tr>
+                                    <td>@item.SentJson</td>
+                                    <td>@item.RespondJson</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="TrackingSplitItem" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Tracking Log Split</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <div class="table-responsive-sm" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-striped table-sm">
+                        <thead>
+                            <tr>
+                                <th>Sent Json</th>
+                                <th>Respond Json</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in FileResult.AutoWaveDetailSplitTracking.Where(y => y.AutoWaveDetailSplitId == IdSplitTracking).OrderBy(x => x.AuditDateTime))
+                            {
+                                <tr>
+                                    <td>@item.SentJson</td>
+                                    <td>@item.RespondJson</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="DetailFilter" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Detail Filter</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <div class="table-responsive-sm" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-striped table-sm">
+                        <thead>
+                            <tr>
+                                <th>Filter Type</th>
+                                <th>Filter Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in FileResult.AutoWaveHeaderFilter.OrderBy(x => x.FilterType))
+                            {
+                                <tr>
+                                    <td>@item.FilterType</td>
+                                    <td>@item.FilterValue</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="Updateqty" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Update Qty</h5>
+                <button type="button" class="close" data-dismiss="modal" @onclick="() => ClearEdit()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="form-group row mb-2">
+                        <label for="ItemData" class="col-sm-2 col-form-label">TR No</label>
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control form-control-sm" value="@editTRNo" id="exampleFormControlInput1" readonly />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-2">
+                        <label for="ItemData" class="col-sm-2 col-form-label">ShipmentNo</label>
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control form-control-sm" value="@editISN" id="exampleFormControlInput1" readonly />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-2">
+                        <label for="ItemData" class="col-sm-2 col-form-label">Item No</label>
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control form-control-sm" value="@editItemNo" id="exampleFormControlInput1" readonly />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-2">
+                        <label for="ItemData" class="col-sm-2 col-form-label">Item Name</label>
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control form-control-sm" value="@editItemName" id="exampleFormControlInput1" readonly />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-2">
+                        <label for="ItemData" class="col-sm-2 col-form-label">Open Qty</label>
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control form-control-sm" value="@editQty" id="exampleFormControlInput1" readonly />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-2">
+                        <label for="ItemData" class="col-sm-2 col-form-label">Update Qty</label>
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control form-control-sm" @bind-value="@editAllQty" id="exampleFormControlInput1" />
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary m-1" data-dismiss="modal" @onclick="() => UpdateQty()">Save</button>
+                <button type="button" class="btn btn-danger m-1" data-dismiss="modal" @onclick="() => ClearEdit()">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}

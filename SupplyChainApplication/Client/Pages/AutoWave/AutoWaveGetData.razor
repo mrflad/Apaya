@@ -1,0 +1,398 @@
+﻿@using Microsoft.AspNetCore.Components.Web
+@inject IAutoWaveServices AutoWaveServices
+@inject IPiditiService PiditiService
+@inject NavigationManager navigate
+@inject IJSRuntime iJSRuntime;
+@inject ILoginServices loginService
+@inject Blazored.SessionStorage.ISyncSessionStorageService sessionStorage
+
+@page "/AutoWaveGetData"
+
+@if (userPriv.Contains("VW"))
+{
+    <figure>
+        <blockquote class="blockquote">
+            <h3>Create Wave <Icon Type="reload" Theme="outline" OnClick="OnInitializedAsync" /></h3>
+        </blockquote>
+        <figcaption class="blockquote-footer">
+            Supply Chain Application
+        </figcaption>
+    </figure>
+    <hr />
+
+    <div class="form-container mb-3">
+        <div class="form-group row mb-2">
+            <label for="ItemData" class="col-sm-3 col-form-label">Process</label>
+            <div class="col-sm-9">
+                <select class="form-select" id="exampleFormControlSelect1" @onchange="OnProcessChanged">
+                    <option value="1">Split & Wave</option>
+                    <option value="2">Wave</option>
+                    <option value="3">Split</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group row mb-2">
+            <label for="ItemData" class="col-sm-3 col-form-label">Choose</label>
+            <div class="col-sm-9">
+                <select class="form-select" id="exampleFormControlSelect1" @onchange="OnChooseChanged">
+                    @foreach (var data in MasterType)
+                    {
+                        <option value="@data">
+                            @if (data == 1)
+                            {
+                                <a>Manual</a>
+                            }
+                            else
+                            {
+                                <a>Upload</a>
+                            }
+
+                        </option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        @if (TypeOpt == 1)
+        {
+            <div class="form-group row mb-2">
+                <label class="col-sm-3 col-form-label">Destination Site</label>
+                <div class="col-sm-9">
+                    <div class="input-group">
+                        <select class="form-select" @bind="selectedSite">
+                            <option value="All">-- All --</option>
+                            @if (loginService.locationsList.Count != 0)
+                            {
+                                foreach (var loc in loginService.locationsList)
+                                {
+                                    <option value="@loc.locationId">
+                                        @loc.locationId - @loc.locationName
+                                    </option>
+                                }
+                            }
+                        </select>
+                        <button type="button" class="btn btn-warning" @onclick="addSite">+</button>
+                    </div>
+                </div>
+            </div>
+            @if (ListSite.Any())
+            {
+                <div class="form-group row mb-2">
+                    <label class="col-sm-3 col-form-label"></label>
+                    <div class="col-sm-9">
+
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th style="width:5%">Action</th>
+                                        <th>Site Name</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var data in ListSite)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <button type="button"
+                                                        class="btn btn-sm btn-danger w-100" @onclick="(() => deleteSite(data))">
+                                                    <i class="oi oi-delete"></i>
+                                                </button>
+                                            </td>
+                                            <td>@data.SiteCode - @data.SiteName</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <div class="form-group row mb-2">
+                <label class="col-sm-3 col-form-label">Type TR</label>
+                <div class="col-sm-9">
+                    <div class="input-group">
+                        <select class="form-select" @bind="selectedTypeTR">
+                            <option value="All">-- All --</option>
+                            @if (trTypes.Count() != 0)
+                            {
+                                foreach (var type in trTypes)
+                                {
+                                    <option value="@type.TypeTR">@type.TypeTR</option>
+                                }
+                            }
+                        </select>
+                        <button type="button" class="btn btn-warning" @onclick="addTypeTR">+</button>
+                    </div>
+                </div>
+            </div>
+            @if (ListTRType.Any())
+            {
+                <div class="form-group row mb-2">
+                    <label class="col-sm-3 col-form-label"></label>
+                    <div class="col-sm-9">
+
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th style="width:5%">Action</th>
+                                        <th>Type TR</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var data in ListTRType)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <button type="button"
+                                                        class="btn btn-sm btn-danger w-100" @onclick="(() => deleteTypeTR(data))">
+                                                    <i class="oi oi-delete"></i>
+                                                </button>
+                                            </td>
+                                            <td>@data.TypeTR</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <div class="form-group row mb-2">
+                <label class="col-sm-3 col-form-label">Category</label>
+                <div class="col-sm-9">
+                    <div class="input-group">
+                        <select class="form-select" @bind="selectedCategory">
+                            <option value="All">-- All --</option>
+                            @if (CategoryType.Count() != 0)
+                            {
+                                foreach (var type in CategoryType)
+                                {
+                                    <option value="@type.CategoryType">@type.CategoryType</option>
+                                }
+                            }
+                        </select>
+                        <button type="button" class="btn btn-warning" @onclick="addCategory">+</button>
+                    </div>
+                </div>
+            </div>
+            @if (ListCategory.Any())
+            {
+                <div class="form-group row mb-2">
+                    <label class="col-sm-3 col-form-label"></label>
+                    <div class="col-sm-9">
+
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th style="width:5%">Action</th>
+                                        <th>Category</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var data in ListCategory)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <button type="button"
+                                                        class="btn btn-sm btn-danger w-100" @onclick="(() => deleteCategory(data))">
+                                                    <i class="oi oi-delete"></i>
+                                                </button>
+                                            </td>
+                                            <td>@data.CategoryType</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (TypeSplit == 1 || TypeSplit == 3)
+            {
+
+                <div class="form-group row mb-2">
+                    <label class="col-sm-3 col-form-label">Item No</label>
+                    <div class="col-sm-9">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="exampleFormControlInput1" @bind="@selectedItemNo" />
+                            <button type="button" class="btn btn-warning" @onclick="addItem">+</button>
+                        </div>
+                    </div>
+                </div>
+                @if (ListItem.Any())
+                {
+                    <div class="form-group row mb-2">
+                        <label class="col-sm-3 col-form-label"></label>
+                        <div class="col-sm-9">
+
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:5%">Action</th>
+                                            <th>Item</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var data in ListItem)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <button type="button"
+                                                            class="btn btn-sm btn-danger w-100" @onclick="(() => deleteItem(data))">
+                                                        <i class="oi oi-delete"></i>
+                                                    </button>
+                                                </td>
+                                                <td>@data.ItemCode - @data.ItemName</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+
+            <div class="form-group row mb-2">
+                <label class="col-sm-3 col-form-label"></label>
+                <div class="col-sm-9">
+                    <button type="button" class="btn btn-primary mt-3 btn-group-sm" @onclick="() => ConfirmAsync(1)">Process</button>
+                    <button type="button" class="btn btn-danger mt-3 btn-group-sm" @onclick="() => ClearData()">Clear All</button>
+                </div>
+            </div>
+        }
+        else
+        {
+            <hr />
+            <div class="form-group row mb-2">
+                <label for="ItemData" class="col-sm-3 col-form-label">Upload File</label>
+                <div class="col-sm-9">
+                    <InputFile class="form-control" @key=@(inputFileId) OnChange="@OnInputFileUpload" accept=".xlsx,.csv" maxFileSize="5242880" />
+                </div>
+            </div>
+            <br />
+            <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                <table class="table table-striped">
+                    <thead>
+                        @if (TypeSplit == 1 || TypeSplit == 3)
+                        {
+                            <tr class="align-text-top">
+                                <th>To Site Name</th>
+                                <th>TR No</th>
+                                <th>Shipment No</th>
+                                <th>Item No</th>
+                                <th>Item Name</th>
+                                <th style="text-align:right">Qty</th>
+                            </tr>
+                        }
+                        else
+                        {
+                            <tr class="align-text-top">
+                                <th>To Site Name</th>
+                                <th>TR No</th>
+                                <th>Shipment No</th>
+                                <th>TypeTR</th>
+                            </tr>
+                        }
+                    </thead>
+                    <tbody>
+                        @if (TypeSplit == 1 || TypeSplit == 3)
+                        {
+                            @foreach (var data in UploadAutowaveData.AutoWaveDetail)
+                            {
+                                <tr>
+                                    <td>@data.ToSiteName</td>
+                                    <td>@data.TransferRequestNo</td>
+                                    <td>@data.InternalShipNum</td>
+                                    <td>@data.ItemNo</td>
+                                    <td>@data.ItemName</td>
+                                    <td style="text-align:right">@data.QtyBase</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            @foreach (var group in UploadAutowaveData.AutoWaveDetail
+                           .GroupBy(x => new
+                           {
+                               x.ToSiteName,
+                               x.TransferRequestNo,
+                               x.InternalShipNum,
+                               x.TypeTR
+                           }))
+                            {
+                                <tr>
+                                    <td>@group.Key.ToSiteName</td>
+                                    <td>@group.Key.TransferRequestNo</td>
+                                    <td>@group.Key.InternalShipNum</td>
+                                    <td>@group.Key.TypeTR</td>
+                                </tr>
+                            }
+
+                        }
+
+
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="form-group row mb-2">
+                <label class="col-sm-3 col-form-label"></label>
+                <div class="col-sm-9 d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-primary mt-3 btn-group-sm" @onclick="() => ConfirmAsync(2)">Process</button>
+                    <button type="button" class="btn btn-danger mt-3 btn-group-sm" @onclick="@(() => ClearDataUpload())">Clear All</button>
+                </div>
+            </div>
+        }
+
+    </div>
+
+    @if (isModalVisible)
+    {
+        <div class="modal" tabindex="-1" role="dialog" style="display: block; background-color: rgba(0, 0, 0, 0.5);">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Confirmation</h5>
+                        <button type="button" class="btn-close" @onclick="@(() => HandleUserChoiceAsync(false))"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Are you sure you want to proceed with this data ?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @onclick="@(() => HandleUserChoiceAsync(false))">No</button>
+                        <button type="button" class="btn btn-primary" @onclick="@(() =>  HandleUserChoiceAsync(true))">Yes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <h3>User Verification Process...</h3>
+        </div>
+    </div> 
+}
+
+
+
+
+
+
+
+@if (isLoading)
+{
+    <div class="modal show" id="splashLoading" tabindex="-5" role="dialog" aria-labelledby="splashLoadingDialog" aria-hidden="true" style="display:block; background: rgba(0,0,0, 0.7);">
+        <SupplyChainApplication.Client.Shared.SplashScreen></SupplyChainApplication.Client.Shared.SplashScreen>
+    </div>
+}

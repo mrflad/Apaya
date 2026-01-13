@@ -30,6 +30,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="Pages\AutoWave\AutoWaveDetail.razor" />
+    <None Include="Pages\AutoWave\AutoWaveGetData.razor" />
+    <None Include="Pages\AutoWave\AutoWaveOutstanding.razor" />
     <None Include="Pages\ReceiveWMS\ReceiveWMSChecker.razor" />
     <None Include="Pages\ReceiveWMS\ReceiveWMSDetail.razor" />
     <None Include="Pages\ReceiveWMS\ReceiveWMSGetTrailer.razor" />
