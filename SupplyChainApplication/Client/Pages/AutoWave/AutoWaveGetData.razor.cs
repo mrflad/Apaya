@@ -501,6 +501,7 @@ namespace SupplyChainApplication.Client.Pages.AutoWave
                 AutoWaveData.Data = new AutoWaveData();
                 AutoWaveData.Data.AutoWaveHeader = UploadAutowaveData.AutoWaveHeader;
                 AutoWaveData.Data.AutoWaveDetail = UploadAutowaveData.AutoWaveDetail;
+                AutoWaveData.Data.AutoWaveDetailSplit = UploadAutowaveData.AutoWaveDetailSplit;
                 AutoWaveData.userEmail = loginService.activeUser.userName;
 
 
