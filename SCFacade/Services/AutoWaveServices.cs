@@ -33,7 +33,7 @@ namespace SCFacade.Services
             var root = new CreateWaveRequest
             {
                 WaveName = null,
-                WaveMaster = "STANDARD",
+                WaveMaster = "STANDARD PACKING",
                 WaveFlow = null,
                 Warehouse = Location,
                 AutoReleased = null
