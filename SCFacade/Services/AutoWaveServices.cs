@@ -27,13 +27,13 @@ namespace SCFacade.Services
             return detail;
         }
 
-        public async Task<CreateWaveRequest> ProcessDataCreateWave(string Location)
+        public async Task<CreateWaveRequest> ProcessDataCreateWave(string Location, string WaveType)
         {
 
             var root = new CreateWaveRequest
             {
                 WaveName = null,
-                WaveMaster = "STANDARD PACKING",
+                WaveMaster = WaveType,
                 WaveFlow = null,
                 Warehouse = Location,
                 AutoReleased = null
@@ -244,7 +244,7 @@ namespace SCFacade.Services
 
             if (GeneralData.AutoWaveHeader.LocationCode != string.Empty)
             {
-                CreateWaveRequest root = await ProcessDataCreateWave(GeneralData.AutoWaveHeader.LocationCode);
+                CreateWaveRequest root = await ProcessDataCreateWave(GeneralData.AutoWaveHeader.LocationCode, GeneralData.AutoWaveHeader.WaveType);
 
                 try
                 {
@@ -479,6 +479,59 @@ namespace SCFacade.Services
 
             return GeneralData;
         }
+
+        public async Task<List<AutoWaveMasterWave>> waveMasters(string url, AutoWaveHeader AutoWaveHeader, string token, string Username)
+        {
+            List<AutoWaveMasterWave> waveMaster = new();
+
+            try
+            {
+                var client = new RestClient(url + AutoWaveHeader.LocationCode);
+                var request = new RestRequest("", Method.Get);
+
+                request.AddHeader("Content-Type", "application/json");
+                request.AddHeader("Accept", "application/json");
+                request.AddHeader("Warehouse", AutoWaveHeader.LocationCode);
+                request.AddHeader("UserName", Username);
+                request.AddHeader("Authorization", "Bearer " + token);
+
+                var response = await client.ExecuteAsync(request);
+                string contentData = response.Content ?? string.Empty;
+
+                if (!string.IsNullOrWhiteSpace(contentData))
+                {
+                    try
+                    {
+                        var json = JToken.Parse(contentData);
+
+                        if (json.Type == JTokenType.Object &&(json["ErrorType"] != null || json["MessageCode"]?.ToString()?.StartsWith("ERR") == true))
+                        {
+                           
+                        }
+                        else
+                        {
+                            if (json.Type == JTokenType.Array)
+                            {
+                                waveMaster = json.ToObject<List<AutoWaveMasterWave>>() ?? new List<AutoWaveMasterWave>();
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        ex.Message.ToString();
+                        throw ;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                throw;
+            }
+
+            return waveMaster;
+        }
+
 
 
         public List<string> GetFilter(List<AutoWaveHeaderFilter> filters, string filterType)

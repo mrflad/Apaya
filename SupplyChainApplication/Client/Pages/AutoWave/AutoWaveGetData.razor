@@ -22,6 +22,17 @@
 
     <div class="form-container mb-3">
         <div class="form-group row mb-2">
+            <label for="ItemData" class="col-sm-3 col-form-label">Wave Type</label>
+            <div class="col-sm-9">
+                <select class="form-select" id="exampleFormControlSelect1" @bind=WaveTypeData>
+                    @foreach (var data in AutoWaveMasterWave.OrderBy(x => x.WaveName))
+                    {
+                        <option value="@data.WaveName">@data.WaveName</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="form-group row mb-2">
             <label for="ItemData" class="col-sm-3 col-form-label">Process</label>
             <div class="col-sm-9">
                 <select class="form-select" id="exampleFormControlSelect1" @onchange="OnProcessChanged">

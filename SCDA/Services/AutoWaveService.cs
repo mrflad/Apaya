@@ -417,6 +417,7 @@ namespace SCDA.Services
                         command.Parameters.AddWithValue("@LocationName", AutoWaveHeader.LocationName);
                         command.Parameters.AddWithValue("@AuditUserName", AutoWaveHeader.AuditUserName);
                         command.Parameters.AddWithValue("@Type", AutoWaveHeader.Type);
+                        command.Parameters.AddWithValue("@WaveType", AutoWaveHeader.WaveType);
                         command.Parameters.AddWithValue("@Filters", ListDataFilter);
                         command.Parameters.AddWithValue("@Details", ListDataDetails);
                         command.Parameters.AddWithValue("@Splits", ListDataSplits);

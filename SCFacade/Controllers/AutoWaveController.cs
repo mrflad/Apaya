@@ -42,6 +42,7 @@ namespace SCFacade.Controllers
         private string urlShipmentsSplit = string.Empty;
         private string urlCreateWave = string.Empty;
         private string urlAddToWave = string.Empty;
+        private string urlWaveMaster = string.Empty;
 
         AutoWaveServices AutoWaveServices = new AutoWaveServices();
 
@@ -67,7 +68,7 @@ namespace SCFacade.Controllers
             urlShipmentsSplit = config.GetValue<string>("ScaleAuth:ShipmentsSplit");
             urlCreateWave = config.GetValue<string>("ScaleAuth:CreateWave");
             urlAddToWave = config.GetValue<string>("ScaleAuth:AddToWave");
-
+            urlWaveMaster = config.GetValue<string>("ScaleAuth:MasterWave");
         }
 
         #region Get
@@ -410,6 +411,7 @@ namespace SCFacade.Controllers
                                 LocationCode = data.Data.AutoWaveHeader.LocationCode,
                                 LocationName = data.Data.AutoWaveHeader.LocationName,
                                 Type = data.Data.AutoWaveHeader.Type,
+                                WaveType = data.Data.AutoWaveHeader.WaveType,
                                 IdStatus = 1,
                                 AuditUserName = data.userEmail
                             });
@@ -848,6 +850,44 @@ namespace SCFacade.Controllers
                 res.isSuccess = respBody.isSuccess;
                 res.ErrorCode = respBody.ErrorCode;
                 res.ErrorMessage = respBody.ErrorMessage;
+
+                actionResult = Ok(res);
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+
+        }
+
+        [HttpPost("waveMasters")]
+        public async Task<IActionResult> waveMasters(QueryModel<AutoWaveHeader> data)
+        {
+            ResultModel<List<AutoWaveMasterWave>> res = new ();
+            IActionResult actionResult = null;
+
+            try
+            {
+                string token = AutoWaveServices.GetToken(url, client_id, client_secret, resource);
+
+                var urlTmp = urlWaveMaster.Replace("zzzzz", data.Data.LocationCode);
+
+                if (token != string.Empty || token != null)
+                {
+                    res.Data = await AutoWaveServices.waveMasters(urlTmp, data.Data, token, data.userEmail);
+                }
+
+
+                res.Data = res.Data;
+                res.isSuccess = true;
+                res.ErrorCode = "00";
+                res.ErrorMessage = string.Empty;
 
                 actionResult = Ok(res);
             }

@@ -52,6 +52,7 @@ namespace SCDA.Controllers
                         tmp.Type = dt["Type"] != DBNull.Value ? Convert.ToInt32(dt["Type"]) : 0;
                         tmp.IdStatus = dt["IdStatus"] != DBNull.Value ? Convert.ToInt32(dt["IdStatus"]) : 0;
                         tmp.Remark = dt["Remark"].ToString() ?? string.Empty;
+                        tmp.WaveType = dt["WaveType"].ToString() ?? string.Empty;
                         tmp.AuditUserName = dt["AuditUserName"].ToString() ?? string.Empty;
                         tmp.AuditDateTime = dt["AuditDateTime"] != DBNull.Value ? Convert.ToDateTime(dt["AuditDateTime"]) : DateTime.MinValue;
 
@@ -163,6 +164,7 @@ namespace SCDA.Controllers
                         tmp.LocationCode = dt["LocationCode"].ToString() ?? string.Empty;
                         tmp.LocationName = dt["LocationName"].ToString() ?? string.Empty;
                         tmp.Type = dt["Type"] != DBNull.Value ? Convert.ToInt32(dt["Type"]) : 0;
+                        tmp.WaveType = dt["WaveType"].ToString() ?? string.Empty;
                         tmp.IdStatus = dt["IdStatus"] != DBNull.Value ? Convert.ToInt32(dt["IdStatus"]) : 0;
                         tmp.Remark = dt["Remark"].ToString() ?? string.Empty;
                         tmp.AuditUserName = dt["AuditUserName"].ToString() ?? string.Empty;
@@ -415,6 +417,7 @@ namespace SCDA.Controllers
                         tmp.Type = dt["Type"]?.ToString() ?? string.Empty;
                         tmp.StatusName = dt["StatusName"]?.ToString() ?? string.Empty;
                         tmp.Remark = dt["Remark"]?.ToString() ?? string.Empty;
+                        tmp.WaveType = dt["WaveType"]?.ToString() ?? string.Empty;
                         tmp.FromSiteId = dt["FromSiteId"]?.ToString() ?? string.Empty;
                         tmp.FromSiteName = dt["FromSiteName"]?.ToString() ?? string.Empty;
                         tmp.ToSiteId = dt["ToSiteId"]?.ToString() ?? string.Empty;
@@ -430,6 +433,7 @@ namespace SCDA.Controllers
                         tmp.QtyBaseOriginal = dt["QtyBaseOriginal"] != DBNull.Value ? Convert.ToDecimal(dt["QtyBaseOriginal"]) : 0;
                         tmp.QtyBaseSplit = dt["QtyBaseSplit"] != DBNull.Value ? Convert.ToDecimal(dt["QtyBaseSplit"]) : (decimal?)null;
                         tmp.Active = dt["Active"] != DBNull.Value && Convert.ToBoolean(dt["Active"]);
+                        tmp.WaveType = dt["WaveType"]?.ToString() ?? string.Empty;
 
                         Data.Add(tmp);
 

@@ -13,6 +13,7 @@
 
         public int IdStatus { get; set; } = 0;
         public string Remark { get; set; } = string.Empty;
+        public string WaveType { get; set; } = string.Empty;
 
         public string AuditUserName { get; set; } = string.Empty;
 

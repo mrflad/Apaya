@@ -29,7 +29,8 @@ namespace SupplyChainApplication.Client.Pages.AutoWave
         List<int> MasterType = new List<int> { 1, 2 };
         private UserPrivileges privilegeDataParam = new();
         private List<string> userPriv = new();
-
+        string WaveTypeData = string.Empty;
+        private List<AutoWaveMasterWave> AutoWaveMasterWave = new();
         private Guid inputFileId = Guid.NewGuid();
 
         int TypeSplit = 1;
@@ -91,6 +92,7 @@ namespace SupplyChainApplication.Client.Pages.AutoWave
             _jsModule = await iJSRuntime.InvokeAsync<IJSObjectReference>("import", "./Pages/CrossDock/KoliDetailInbond.razor.js");
             LoadTrType();
             LoadCategory();
+            await LoadWaveMaster();
             isLoading = false;
             StateHasChanged();
         }
@@ -258,6 +260,30 @@ namespace SupplyChainApplication.Client.Pages.AutoWave
         private void deleteTypeTR(TRType data)
         {
             ListTRType.Remove(data);
+        }
+
+
+        private async Task LoadWaveMaster()
+        {
+            try
+            {
+                QueryModel<AutoWaveHeader> Tmp = new();
+                Tmp.Data = new();
+                Tmp.Data.LocationCode = loginService.activeUser?.location;
+
+                var valData = await AutoWaveServices.waveMasters(loginService.activeUser.token, Tmp);
+
+                if (valData.Data.Count() != 0)
+                {
+                    AutoWaveMasterWave = valData.Data;
+                    WaveTypeData = valData.Data.OrderBy(x => x.WaveName).FirstOrDefault()?.WaveName ?? string.Empty;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", ex.Message.ToString());
+            }
         }
 
         private async Task addItem()
@@ -463,6 +489,7 @@ namespace SupplyChainApplication.Client.Pages.AutoWave
                     AutoWaveData.Data.AutoWaveHeader = Header;
                     AutoWaveData.Data.AutoWaveHeaderFilter = FilterData;
                     AutoWaveData.Data.AutoWaveHeader.Type = TypeSplit;
+                    AutoWaveData.Data.AutoWaveHeader.WaveType = WaveTypeData;
                     AutoWaveData.userEmail = loginService.activeUser.userName;
 
 
@@ -755,6 +782,7 @@ namespace SupplyChainApplication.Client.Pages.AutoWave
                                 LocationCode = item.FromSiteId,
                                 LocationName = item.FromSiteName,
                                 Type = TypeSplit,
+                                WaveType = WaveTypeData,
                                 IdStatus = 1,
                                 AuditUserName = loginService.activeUser.userName
                             });
@@ -810,6 +838,7 @@ namespace SupplyChainApplication.Client.Pages.AutoWave
                                 LocationCode = item.FromSiteId,
                                 LocationName = item.FromSiteName,
                                 Type = TypeSplit,
+                                WaveType = WaveTypeData,
                                 IdStatus = 1,
                                 AuditUserName = loginService.activeUser.userName
                             });

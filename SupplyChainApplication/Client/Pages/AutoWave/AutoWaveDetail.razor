@@ -88,6 +88,11 @@
                     }
                 </tr>
                 <tr>
+                    <td><strong>Wave Type</strong></td>
+                    <td>:</td>
+                    <td>@FileResult.AutoWaveHeader.WaveType</td>
+                </tr>
+                <tr>
                     <td><strong>Status</strong></td>
                     <td>:</td>
                     <td class="text-primary">@Status.Where(x => x.IdStatus == FileResult.AutoWaveHeader.IdStatus).FirstOrDefault()?.StatusName</td>

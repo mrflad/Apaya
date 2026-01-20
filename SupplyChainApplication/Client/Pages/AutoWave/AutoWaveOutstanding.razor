@@ -70,6 +70,7 @@
                     <th>Location Code</th>
                     <th>Location Name</th>
                     <th>Process Type</th>
+                    <th>Wave Type</th>
                     <th>No Wave</th>
                     <th class="text-center">Status</th>
                 </tr>
@@ -100,6 +101,7 @@
                         {
                             <td>Split</td>
                         }
+                        <td>@data.WaveType</td>
                         <td>@data.InternalLaunchNum</td>
                         @{
                             string StatusVal = Status.Where(x => x.IdStatus == data.IdStatus).FirstOrDefault()?.StatusName ?? string.Empty;

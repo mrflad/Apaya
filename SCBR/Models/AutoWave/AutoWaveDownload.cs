@@ -24,6 +24,7 @@
         public decimal QtyBaseOriginal { get; set; } = 0;
         public decimal? QtyBaseSplit { get; set; } = 0;
         public bool Active { get; set; } = false;
+        public string WaveType { get; set; } = string.Empty;
 
     }
 }

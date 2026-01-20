@@ -40,6 +40,7 @@ namespace SCBR.Services
                     worksheet.Cell(1, 20).Value = "QtyBaseOriginal";
                     worksheet.Cell(1, 21).Value = "QtyBaseSplit";
                     worksheet.Cell(1, 22).Value = "Active";
+                    worksheet.Cell(1, 23).Value = "Wave Type";
 
                     foreach (var dataRow in Data)
                     {
@@ -65,6 +66,7 @@ namespace SCBR.Services
                         worksheet.Cell(row, 20).Value = dataRow.QtyBaseOriginal;
                         worksheet.Cell(row, 21).Value = dataRow.QtyBaseSplit;
                         worksheet.Cell(row, 22).Value = dataRow.Active ? "Yes" : "No";
+                        worksheet.Cell(row, 23).Value = dataRow.WaveType;
 
                         row++;
                     }

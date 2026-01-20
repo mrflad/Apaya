@@ -37,6 +37,8 @@ namespace SupplyChainApplication.Client.Services.AutoWave
 
         Task<ResultModel<QueryModel<AutoWaveData>>> SentScale(string token, QueryModel<AutoWaveData> data);
 
+        Task<ResultModel<List<AutoWaveMasterWave>>> waveMasters(string token, QueryModel<AutoWaveHeader> data);
+
         #endregion
     }
 }
