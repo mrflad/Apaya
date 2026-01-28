@@ -226,6 +226,37 @@ namespace SCDA.Services
             return Data;
         }
 
+        internal DataTable StockBalancingGetRepsysTotalRowDate(StockBalancingHeader StockBalancingHeader, string _conString)
+        {
+            DataTable Data = new DataTable(); ;
+            using (SqlConnection con = new SqlConnection(_conString))
+            {
+                con.Open();
+                SqlCommand command = new SqlCommand();
+
+                try
+                {
+                    command.Connection = con;
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "[StockBalancingGetRepsysTotalRowDate]";
+                    command.CommandTimeout = 1000;
+
+                    SqlDataAdapter da = new SqlDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(Data);
+                }
+                catch (SqlException ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    con.Close();
+                }
+            }
+            return Data;
+        }
+
         internal DataTable StockBalancingGetUIDetailByHeaderId(StockBalancingDetail StockBalancingDetail, string _conString)
         {
             DataTable Data = new DataTable(); ;
@@ -244,9 +275,9 @@ namespace SCDA.Services
                     command.Parameters.Clear();
                     command.Parameters.AddWithValue("@StockBalancingHeaderId", StockBalancingDetail.StockBalancingHeaderId);
 
-                    SqlDataAdapter da = new SqlDataAdapter();
-                    da.SelectCommand = command;
+                    SqlDataAdapter da = new SqlDataAdapter(command);
                     da.Fill(Data);
+
                 }
                 catch (SqlException ex)
                 {

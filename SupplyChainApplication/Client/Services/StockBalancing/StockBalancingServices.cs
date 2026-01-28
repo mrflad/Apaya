@@ -214,7 +214,45 @@ namespace SupplyChainApplication.Client.Services.StockBalancing
             }
             return res;
         }
+        public async Task<ResultModel<StockBalancingHeader>> StockBalancingGetRepsysTotalRowDate(string token, QueryModel<StockBalancingHeader> data)
+        {
+            ResultModel<StockBalancingHeader> res = new ResultModel<StockBalancingHeader>();
 
+            try
+            {
+                _http.DefaultRequestHeaders.Clear();
+                _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                var result = await _http.PostAsJsonAsync<QueryModel<StockBalancingHeader>>($"api/StockBalancing/StockBalancingGetRepsysTotalRowDate", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<StockBalancingHeader>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+            }
+            return res;
+        }
         public async Task<ResultModel<List<StockBalancingDetail>>> StockBalancingGetUIDetailByHeaderId(string token, QueryModel<StockBalancingDetail> data)
         {
             ResultModel<List<StockBalancingDetail>> res = new ResultModel<List<StockBalancingDetail>>();

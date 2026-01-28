@@ -278,6 +278,51 @@ namespace SCFacade.Controllers
             return actionResult;
         }
 
+        [HttpPost("StockBalancingGetRepsysTotalRowDate")]
+        public async Task<IActionResult> StockBalancingGetRepsysTotalRowDate(QueryModel<StockBalancingHeader> data)
+        {
+            ResultModel<StockBalancingHeader> res = new ResultModel<StockBalancingHeader>();
+            IActionResult actionResult = null;
+
+            try
+            {
+                var result = await _http.PostAsJsonAsync<QueryModel<StockBalancingHeader>>($"api/StockBalancingBR/StockBalancingGetRepsysTotalRowDate", data);
+                var respBody = await result.Content.ReadFromJsonAsync<ResultModel<StockBalancingHeader>>();
+
+                if (respBody.isSuccess)
+                {
+                    res.Data = respBody.Data;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+
+                    res.isSuccess = respBody.isSuccess;
+                    res.ErrorCode = respBody.ErrorCode;
+                    res.ErrorMessage = respBody.ErrorMessage;
+
+                    actionResult = Ok(res);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
+
         [HttpPost("StockBalancingGetUIDetailByHeaderId")]
         public async Task<IActionResult> StockBalancingGetUIDetailByHeaderId(QueryModel<StockBalancingDetail> data)
         {

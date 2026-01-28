@@ -42,7 +42,6 @@ namespace SupplyChainApplication.Client.Pages.FlowThru
         private DateTime FromDate { get; set; } = DateTime.Today;
         private DateTime EndDate { get; set; } = DateTime.Today;
         private string ErrorMessage { get; set; } = string.Empty;
-        private bool IsDownloadDisabled => EndDate < FromDate || (EndDate - FromDate).TotalDays > 30;
 
         private class fundReturnFilterValue
         {
@@ -231,12 +230,6 @@ namespace SupplyChainApplication.Client.Pages.FlowThru
             isLoading = true;
             try
             {
-                if (IsDownloadDisabled)
-                {
-                    ErrorMessage = "Invalid date range! Ensure the range is within 30 days.";
-                }
-                else
-                {
                     QueryModel<ModelFlowThruHeaderPO> FlowThruData = new QueryModel<ModelFlowThruHeaderPO>();
                     FlowThruData.Data = new ModelFlowThruHeaderPO();
                     FlowThruData.Data.RepsysDateFrom = FromDate;
@@ -254,7 +247,7 @@ namespace SupplyChainApplication.Client.Pages.FlowThru
                     {
                         alertMessage = data.ErrorMessage.ToString();
                     }
-                }
+                
             }
             catch (Exception ex)
             {

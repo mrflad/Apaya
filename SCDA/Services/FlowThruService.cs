@@ -784,7 +784,7 @@ namespace SCDA.Services
                     command.Connection = con;
                     command.CommandType = CommandType.StoredProcedure;
                     command.CommandText = "[FlowThruGetDownloadAll]";
-                    command.CommandTimeout = 1000;
+                    command.CommandTimeout = 600;
 
                     command.Parameters.Clear();
                     command.Parameters.AddWithValue("@RepsysDateFrom", ModelFlowThruHeaderPO.RepsysDateFrom);

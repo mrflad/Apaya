@@ -297,6 +297,58 @@ namespace SCDA.Controllers
             }
             return actionResult;
         }
+        [HttpPost("StockBalancingGetRepsysTotalRowDate")]
+        public async Task<IActionResult> StockBalancingGetRepsysTotalRowDate(QueryModel<StockBalancingHeader> data)
+        {
+            ResultModel<StockBalancingHeader> res = new ResultModel<StockBalancingHeader>();
+            StockBalancingHeader Data = new StockBalancingHeader();
+            DataTable TmpData = new DataTable();
+            IActionResult actionResult = null;
+
+            try
+            {
+                TmpData = StockBalancingService.StockBalancingGetRepsysTotalRowDate(data.Data, _conString);
+                if (TmpData.Rows.Count > 0)
+                {
+
+                    foreach (DataRow dt in TmpData.Rows)
+                    {
+                        StockBalancingHeader tmp = new StockBalancingHeader();
+
+                        tmp.StockBalancingHeaderId = Convert.ToInt32(dt["TotalRow"]);
+                        tmp.RepsysDate = dt["Date"] != DBNull.Value ? Convert.ToDateTime(dt["Date"]) : DateTime.MinValue;
+
+                        Data = tmp;
+                    }
+                    res.Data = Data;
+                    res.isSuccess = true;
+                    res.ErrorCode = "00";
+                    res.ErrorMessage = "";
+
+                    actionResult = Ok(res);
+                }
+                else
+                {
+                    res.Data = null;
+                    res.isSuccess = true;
+                    res.ErrorCode = "01";
+                    res.ErrorMessage = "Fetch Empty";
+                    actionResult = Ok(res);
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+                res.Data = null;
+                res.isSuccess = false;
+                res.ErrorCode = "99";
+                res.ErrorMessage = ex.Message;
+
+                actionResult = BadRequest(res);
+            }
+            return actionResult;
+        }
 
         [HttpPost("StockBalancingGetUIDetailByHeaderId")]
         public async Task<IActionResult> StockBalancingGetUIDetailByHeaderId(QueryModel<StockBalancingDetail> data)

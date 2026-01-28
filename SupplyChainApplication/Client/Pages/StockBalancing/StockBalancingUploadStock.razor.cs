@@ -9,6 +9,7 @@ using SupplyChainApplication.Shared.DbModel;
 using SupplyChainApplication.Shared.MainModel.Login;
 using SupplyChainApplication.Shared.MainModel.StockBalancing;
 using System.Text.RegularExpressions;
+using static SupplyChainApplication.Client.Pages.ProjectPlanning.ProjectTaskPages;
 using static SupplyChainApplication.Client.Pages.PurchaseImportPages.Merchandise.UploadPI;
 
 namespace SupplyChainApplication.Client.Pages.StockBalancing
@@ -17,10 +18,15 @@ namespace SupplyChainApplication.Client.Pages.StockBalancing
     {
 
         private bool isLoading = false;
+        private bool hasDuplicate = false;
         private decimal txtPercentage = 0;
         List<StockBalancingV2HeaderStore> Site = new();
         List<StockBalancingV2Param> OrderDay = new();
         StockBalancingV2Header RepsysDate = new();
+        QueryModel<StockBalancingHeader> TotalRowDate = new()
+        {
+            Data = new StockBalancingHeader()
+        };
 
         List<StockBalancingV2HeaderStore> ListSiteExcludeOver = new();
         List<StockBalancingV2HeaderStore> ListSiteExcludeMinus = new();
@@ -38,6 +44,10 @@ namespace SupplyChainApplication.Client.Pages.StockBalancing
         string selectedSiteExcludeMinus = string.Empty;
         string selectedOrderDay = string.Empty;
 
+        int TotalRowRepsys = 0;
+        DateTime RecentDate;
+        DateTime RecentDateNow = DateTime.Now;
+
         List<int> MasterType = new List<int> { 1, 2 };
 
         IJSObjectReference _jsModule;
@@ -51,9 +61,18 @@ namespace SupplyChainApplication.Client.Pages.StockBalancing
             await GetPriv();
             _jsModule = await iJSRuntime.InvokeAsync<IJSObjectReference>("import", "./Pages/ImportTrackingV2/DetailProformaInvoice.razor.js");
             await LoadData();
+
+            var resp = await StockBalancing.StockBalancingGetRepsysTotalRowDate(loginService.activeUser.token, TotalRowDate);
+            if (resp.isSuccess && resp.Data != null)
+            {
+                TotalRowRepsys = resp.Data.StockBalancingHeaderId;
+                RecentDate = resp.Data.RepsysDate;
+            }
+
+
             isLoading = false;
         }
-
+            
         private async Task GetPriv()
         {
             try
@@ -573,93 +592,172 @@ namespace SupplyChainApplication.Client.Pages.StockBalancing
 
         private async Task SplitExcelItem(IBrowserFile file)
         {
-            int tmpVal = 1;
+            int row = 1;
+            hasDuplicate = false;
+            ListItem.Clear();
+
+            var itemNoCounter = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
             try
             {
-                var buffer = new byte[file.Size];
-                await file.OpenReadStream().ReadAsync(buffer);
+                await using var stream = file.OpenReadStream(maxAllowedSize: 5 * 1024 * 1024); // 5MB
+                using var ms = new MemoryStream();
+                await stream.CopyToAsync(ms);
+                ms.Position = 0;
 
-                using (var ms = new MemoryStream(buffer))
+                var loadOptions = new ClosedXML.Excel.LoadOptions
                 {
-                    var loadOptions = new ClosedXML.Excel.LoadOptions
+                    GraphicEngine = NoGraphicsEngine.Instance
+                };
+
+                using var workbook = new XLWorkbook(ms, loadOptions);
+                var worksheet = workbook.Worksheet(1);
+
+                while (true)
+                {
+                    row++;
+
+                    var itemNo = worksheet.Cell($"A{row}").GetString().Trim();
+                    if (string.IsNullOrEmpty(itemNo))
+                        break;
+
+                    if (itemNoCounter.ContainsKey(itemNo))
                     {
-                        GraphicEngine = NoGraphicsEngine.Instance
-                    };
-
-                    using (var workbook = new XLWorkbook(ms, loadOptions))
-                    {
-                        var worksheet = workbook.Worksheet(1);
-                        while (true)
-                        {
-                            tmpVal++;
-
-                            //StockBalancingData tmp = new();
-
-                            if (worksheet.Cell("A" + tmpVal).Value.ToString() != "")
-                            {
-                                StockBalancingV2Item newData = new StockBalancingV2Item();
-                                newData.ItemNo = worksheet.Cell("A" + tmpVal).Value.ToString();
-                                newData.ItemName = worksheet.Cell("B" + tmpVal).Value.ToString();
-                                newData.UOM = worksheet.Cell("C" + tmpVal).Value.ToString();
-
-                                ListItem.Add(
-
-                                    newData
-
-                                );
-                            }
-                            else
-                            {
-                                break;
-                            }
-                        }
+                        itemNoCounter[itemNo]++;
+                        hasDuplicate = true;
                     }
+                    else
+                    {
+                        itemNoCounter[itemNo] = 1;
+                    }
+
+                    ListItem.Add(new StockBalancingV2Item
+                    {
+                        ItemNo = itemNo,
+                        ItemName = worksheet.Cell($"B{row}").GetString(),
+                        UOM = worksheet.Cell($"C{row}").GetString()
+                    });
+                }
+
+                if (hasDuplicate)
+                {
+                    var dupList = itemNoCounter.Where(x => x.Value > 1).Select(x => x.Key).Take(10);
+                    await _jsModule.InvokeVoidAsync(
+                        "showAlert",
+                        $"Terdapat Item Duplikat: {string.Join(", ", dupList)}"
+                    );
                 }
             }
             catch (Exception ex)
             {
-                ex.Message.ToString();
-                throw;
+                await _jsModule.InvokeVoidAsync("showAlert", $"Gagal baca file: {ex.Message}");
             }
+        }
+        //private async Task SplitExcelItem(IBrowserFile file)
+        //{
+        //    int row = 1;
+        //    bool hasDuplicate = false;
+
+        //    try
+        //    {
+        //        ListItem.Clear();
+
+        //        var buffer = new byte[file.Size];
+        //        await file.OpenReadStream().ReadAsync(buffer);
+
+        //        using var ms = new MemoryStream(buffer);
+
+        //        var loadOptions = new ClosedXML.Excel.LoadOptions
+        //        {
+        //            GraphicEngine = NoGraphicsEngine.Instance
+        //        };
+
+        //        using var workbook = new XLWorkbook(ms, loadOptions);
+        //        var worksheet = workbook.Worksheet(1);
+
+        //        while (true)
+        //        {
+        //            row++;
+
+        //            var itemNo = worksheet.Cell($"A{row}").GetString().Trim();
+        //            if (string.IsNullOrEmpty(itemNo))
+        //                break;
+
+        //            if (ListItem.Any(x =>
+        //                string.Equals(x.ItemNo?.Trim(), itemNo, StringComparison.OrdinalIgnoreCase)))
+        //            {
+        //                hasDuplicate = true;
+        //            }
+
+        //            ListItem.Add(new StockBalancingV2Item
+        //            {
+        //                ItemNo = itemNo,
+        //                ItemName = worksheet.Cell($"B{row}").GetString(),
+        //                UOM = worksheet.Cell($"C{row}").GetString()
+        //            });
+        //        }
+
+        //        if (hasDuplicate)
+        //        {
+        //            await _jsModule.InvokeAsync<IJSObjectReference>(
+        //                "showAlert",
+        //                "Terdapat Item Duplikat"
+        //            );
+        //        }
+        //    }
+        //    catch
+        //    {
+        //        throw;
+        //    }
+        //}
+
+        bool IsDuplicateItem(string itemNo)
+        {
+            return ListItem.Count(x =>
+                string.Equals(x.ItemNo?.Trim(), itemNo?.Trim(), StringComparison.OrdinalIgnoreCase)
+            ) > 1;
         }
 
         private async Task GetData()
         {
-            isLoading = true;
-
             try
             {
-                //GetDataList.Clear();
-
-                var siteExcludeOver = string.Join(",", ListSiteExcludeOver.Select(x => x.FromSiteId).Distinct().Where(x => !string.IsNullOrWhiteSpace(x)));
-                var siteExcludeMinus = string.Join(",", ListSiteExcludeMinus.Select(x => x.FromSiteId).Distinct().Where(x => !string.IsNullOrWhiteSpace(x)));
-                var OrderDayData = string.Join(",", ListOrderDay.Select(x => x.OrderDay).Distinct().Where(x => !string.IsNullOrWhiteSpace(x)));
-
-                QueryModel<StockBalancingV2Param> tmpSite = new();
-                tmpSite.Data = new StockBalancingV2Param();
-                tmpSite.Data.Percentage = ConvertPercentToDecimal(txtPercentage);
-                tmpSite.Data.SiteExcOver = siteExcludeOver;
-                tmpSite.Data.SiteExcMinus = siteExcludeMinus;
-                tmpSite.Data.OrderDay = OrderDayData;
-                tmpSite.Data.StockBalancingV2Item = ListItem;
-                tmpSite.userEmail = loginService.activeUser.userName;
-
-
-                var data = await StockBalancing.StockBalancingV2InsertData(loginService.activeUser.token, tmpSite);
-                if (data.isSuccess == true)
+                isLoading = true;
+                if (RecentDate.ToString("dd-MM-yyyy") == RecentDateNow.ToString("dd-MM-yyyy") && TotalRowRepsys >= 400000)
                 {
-                    navigate.NavigateTo($"/StockBalancingData");
-                }
+                        //GetDataList.Clear();
 
+                        var siteExcludeOver = string.Join(",", ListSiteExcludeOver.Select(x => x.FromSiteId).Distinct().Where(x => !string.IsNullOrWhiteSpace(x)));
+                        var siteExcludeMinus = string.Join(",", ListSiteExcludeMinus.Select(x => x.FromSiteId).Distinct().Where(x => !string.IsNullOrWhiteSpace(x)));
+                        var OrderDayData = string.Join(",", ListOrderDay.Select(x => x.OrderDay).Distinct().Where(x => !string.IsNullOrWhiteSpace(x)));
+
+                        QueryModel<StockBalancingV2Param> tmpSite = new();
+                        tmpSite.Data = new StockBalancingV2Param();
+                        tmpSite.Data.Percentage = ConvertPercentToDecimal(txtPercentage);
+                        tmpSite.Data.SiteExcOver = siteExcludeOver;
+                        tmpSite.Data.SiteExcMinus = siteExcludeMinus;
+                        tmpSite.Data.OrderDay = OrderDayData;
+                        tmpSite.Data.StockBalancingV2Item = ListItem;
+                        tmpSite.userEmail = loginService.activeUser.userName;
+
+
+                        var data = await StockBalancing.StockBalancingV2InsertData(loginService.activeUser.token, tmpSite);
+                        if (data.isSuccess == true)
+                        {
+                            navigate.NavigateTo($"/StockBalancingData");
+                        }
+                }
+                else
+                {
+                    await _jsModule.InvokeAsync<IJSObjectReference>("showAlert", "Total Row Repsys harus lebih besar dari 400.000 dan Recent Date harus sama dengan tanggal hari ini");
+                }
             }
             catch (Exception ex)
             {
-                ex.Message.ToString();
+                ex.ToString();
             }
-
             isLoading = false;
             StateHasChanged();
-
         }
 
         private void ClearAll()

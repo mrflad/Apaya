@@ -157,7 +157,7 @@
                                 <input type="date" id="endDate" class="form-control" @bind="EndDate" />
                             </div>
                             <div class="col-md-4 d-flex align-items-end">
-                                <button class="btn btn-primary" @onclick="@(() => DownloadAsync())" disabled="@IsDownloadDisabled">Download</button>
+                                <button class="btn btn-primary" @onclick="@(() => DownloadAsync())">Download</button>
                             </div>
                         </div>
                         @if (!string.IsNullOrEmpty(ErrorMessage))

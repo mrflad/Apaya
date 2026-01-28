@@ -11,14 +11,30 @@
 @if (userPriv.Contains("VW"))
 {
     <figure>
-        <blockquote class="blockquote">
-            <h3>Stock Balancing Data<Icon Type="reload" Theme="outline" OnClick="OnInitializedAsync" /></h3>
-        </blockquote>
-        <figcaption class="blockquote-footer">
-            Supply Chain Application
-        </figcaption>
-    </figure>
-    <hr />
+    <blockquote class="blockquote">
+        <h3>
+            Stock Balancing Data
+            <Icon Type="reload" Theme="outline" OnClick="OnInitializedAsync" />
+        </h3>
+    </blockquote>
+
+    <figcaption class="blockquote-footer">
+        Supply Chain Application
+    </figcaption>
+    <small class="text-muted">
+        Total Row Repsys :
+        <strong>@TotalRowRepsys.ToString("N0")</strong>
+        |
+        Recent Date :
+        <strong>@(RecentDate.ToString("dd-MM-yyyy") ?? "-")</strong>
+        |
+        Current Date : 
+        <strong>@(RecentDateNow.ToString("dd-MM-yyyy") ?? "-")</strong>
+    </small>
+</figure>
+
+<hr />
+
 
     <div class="form-container mb-3">
         <div class="accordion" id="accordionExample">
@@ -618,22 +634,25 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach (var data in ListItem)
-                                    {
-                                        <tr>
-                                            <td>@data.ItemNo</td>
-                                            <td>@data.ItemName</td>
-                                            <td>@data.UOM</td>
-                                        </tr>
-                                    }
+                                @foreach (var data in ListItem)
+                                {
+                                    <tr class="@(IsDuplicateItem(data.ItemNo) ? "table-danger" : "")">
+                                        <td>@data.ItemNo</td>
+                                        <td>@data.ItemName</td>
+                                        <td>@data.UOM</td>
+                                    </tr>
+                                }
+
                                 </tbody>
+
+
                             </table>
                         </div>
 
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-primary m-1" data-dismiss="modal">Save</button>
+                    <button type="button" class="btn btn-primary m-1" data-dismiss="modal" disabled="@hasDuplicate">Save</button>
                     <button type="button" class="btn btn-danger m-1" data-dismiss="modal" @onclick="@(() => ClearDataItem())">Close</button>
                 </div>
             </div>

@@ -353,6 +353,7 @@ namespace SCFacade.Controllers
 
             try
             {
+                _http.Timeout = TimeSpan.FromMilliseconds(600000);
                 var result = await _http.PostAsJsonAsync<QueryModel<ModelFlowThruHeaderPO>>($"api/FlowThruBR/FlowThruGetDownloadAll", data);
                 var respBody = await result.Content.ReadFromJsonAsync<ResultModel<byte[]>>();
 

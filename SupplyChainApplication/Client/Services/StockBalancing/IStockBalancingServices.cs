@@ -13,9 +13,11 @@ namespace SupplyChainApplication.Client.Services.StockBalancing
         Task<ResultModel<List<StockBalancingMasterItem>>> StockBalancingGetUIMasterItem(string token, QueryModel<StockBalancingMasterItem> data);
         Task<ResultModel<int?>> StockBalancingGetUIMasterItemTotalRow(string token, QueryModel<StockBalancingMasterItem> data);
         Task<ResultModel<StockBalancingHeader>> StockBalancingGetUIHeaderById(string token, QueryModel<StockBalancingHeader> data);
+        Task<ResultModel<StockBalancingHeader>> StockBalancingGetRepsysTotalRowDate(string token, QueryModel<StockBalancingHeader> data);
         Task<ResultModel<List<StockBalancingDetail>>> StockBalancingGetUIDetailByHeaderId(string token, QueryModel<StockBalancingDetail> data);
         Task<ResultModel<byte[]>> StockBalancingGetUIDownload(string token, QueryModel<string> data);
         Task<ResultModel<byte[]>> StockBalancingGetUIDownloadMasterItem(string token, QueryModel<string> data);
+
 
         #endregion
 
